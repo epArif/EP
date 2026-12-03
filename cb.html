@@ -1186,9 +1186,13 @@ body { background: var(--bgimg), var(--bg); }
     else if (now > en) dl.textContent = 'পিরিয়ড শেষ · আজকে ফিরতে ট্যাপ করো';
     else { left = Math.round((en - now) / DAY) + 1; dl.textContent = 'বাকি ' + left + ' দিন'; }
     var daily = $('daily');
-    var rsv = recPending() ? (plan.rec || []).reduce(function (a, r) { return a + (Number(r.amount) || 0); }, 0) : 0, eff = bal - rsv;
-    if (eff > 0 && left > 0) { daily.hidden = false; daily.innerHTML = 'হাতে আছে, তাই দিনে গড়ে <b class="num">' + fmt(Math.floor(eff / left)) + '</b> খরচ করা যাবে (' + left + ' দিনে' + (rsv ? T(', নিয়মিত ' + fmt(rsv) + ' বাদে', ', excl. recurring ' + fmt(rsv)) : '') + ')'; }
-    else daily.hidden = true;
+    var Mo = model(p, aggPeriod(p.s), PL());
+    if (Mo.isCur && Mo.dl > 0 && Mo.canSpend > 0) {
+      daily.hidden = false;
+      daily.innerHTML = Mo.dl === 1
+        ? T('আজ ফিক্সড বাদে <b class="num">' + fmt(Mo.canSpend) + '</b> পর্যন্ত খরচ করা যাবে (শেষ দিন)', 'You can spend up to <b class="num">' + fmt(Mo.canSpend) + '</b> today beyond fixed costs (last day)')
+        : T('ফিক্সড বাদে দিনে গড়ে <b class="num">' + fmt(Math.floor(Mo.canSpend / Mo.dl)) + '</b> খরচ করা যাবে (' + Mo.dl + ' দিনে' + (Mo.cashFree < Mo.varRem ? ', হাতের টাকাই সীমা' : '') + ')', 'About <b class="num">' + fmt(Math.floor(Mo.canSpend / Mo.dl)) + '</b> a day beyond fixed costs (' + Mo.dl + ' days' + (Mo.cashFree < Mo.varRem ? ', limited by cash in hand' : '') + ')');
+    } else daily.hidden = true;
     var cbx = $('closebox');
     if (entries.some(function (e) { return e.closeOf === p.s; })) { cbx.hidden = false; cbx.textContent = '✓ এই পিরিয়ডের বাকি টাকা সেভিংসে নেওয়া হয়েছে'; }
     else if (bal > 0) { cbx.hidden = false; cbx.innerHTML = '<button class="close-btn" data-act="close-month">বাকি <span class="num">' + fmt(bal) + '</span> সেভিংসে নাও →</button>'; }
@@ -1305,16 +1309,122 @@ body { background: var(--bgimg), var(--bg); }
       if (g.s.indexOf(w) >= 0) sc += 2;
       else if (g.w.indexOf(w) >= 0) sc += 1;
       else if (g.s.some(function (x) { return stemOf(w, x); })) sc += 1.5;
+      else if (w.length >= 3) {                          /* spelling is close to a built-in keyword (rikshaw ~ rickshaw, bajar ~ বাজার) */
+        var bs = 0, ws = stm(w);
+        g.s.forEach(function (x) { var q = wsim(ws, x); if (q >= .75 && q > bs) bs = q; });
+        if (bs) sc += 2 * bs;
+      }
     });
     return sc;
   }
+  /* ---------- fuzzy word matching: free, offline, no AI service ----------
+     case is ignored, Bengali spelling variants are folded (ি/ী, ু/ূ, শ/ষ/স, ন/ণ, য়, ড়…),
+     English spelling variants are folded (ph/f, ck/k, aa/a…), typos are tolerated (edit distance),
+     and Bangla <-> Banglish is matched by consonant skeleton (বাজার ~ bazar ~ bajar). */
+  function nz(w) { try { return String(w).normalize('NFC'); } catch (x) { return String(w); } }
+  var BNRE = /[\u0980-\u09FF]/;
+  var SKB = { 'ক':'k','খ':'k','গ':'g','ঘ':'g','ঙ':'n','ঞ':'n','ণ':'n','ন':'n','ং':'n','চ':'C','ছ':'C','জ':'j','ঝ':'j','য':'j','ট':'t','ঠ':'t','ত':'t','থ':'t','ৎ':'t','ড':'d','ঢ':'d','দ':'d','ধ':'d','প':'p','ফ':'p','ব':'b','ভ':'b','ম':'m','র':'r','ল':'l','শ':'s','ষ':'s','স':'s','হ':'h' };
+  var SKL = { k:'k', c:'k', q:'k', g:'g', j:'j', z:'j', t:'t', d:'d', n:'n', p:'p', f:'p', b:'b', v:'b', m:'m', r:'r', l:'l', s:'s', h:'h', C:'C' };
+  var _fm = {}, _sk = {};
+  function fold(w) {
+    if (_fm[w] != null) return _fm[w];
+    var x = nz(w).toLowerCase().replace(/[\u200b-\u200d\ufeff]/g, '');
+    if (BNRE.test(x)) {
+      x = x.replace(/[ড\u09BC]{2}/g, 'র').replace(/[ডঢ]\u09BC/g, 'র').replace(/য\u09BC/g, '').replace(/[\u09BC\u0981\u0983]/g, '')
+        .replace(/[ঈী]/g, 'ি').replace(/[ঊূ]/g, 'ু').replace(/[ণঞঙং]/g, 'ন').replace(/[শষ]/g, 'স').replace(/য/g, 'জ').replace(/ৎ/g, 'ত');
+    } else {
+      x = x.replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/c(?!h)/g, 'k').replace(/q/g, 'k').replace(/z/g, 'j').replace(/(.)\1+/g, '$1');
+    }
+    return (_fm[w] = x);
+  }
+  function skel(w) {
+    if (_sk[w] != null) return _sk[w];
+    var x = nz(w).toLowerCase().replace(/[ডঢ]\u09BC/g, 'র').replace(/য\u09BC/g, '')
+      .replace(/sh/g, 's').replace(/ch/g, 'C').replace(/kh/g, 'k').replace(/gh/g, 'g').replace(/th/g, 't').replace(/dh/g, 'd').replace(/ph/g, 'p').replace(/bh/g, 'b').replace(/jh/g, 'j');
+    var o = '', i, ch, m, last = '';
+    for (i = 0; i < x.length; i++) {
+      ch = x.charAt(i); m = SKB[ch] || SKL[ch] || (ch === 'x' ? 'k' : '');
+      if (m && m !== last) o += m;
+      if (m) last = m;
+    }
+    return (_sk[w] = o);
+  }
+  function ed(a, b, max) {                               /* edit distance, a swapped pair of letters counts as 1 */
+    var la = a.length, lb = b.length, i, j, d = [], c;
+    if (Math.abs(la - lb) > max) return max + 1;
+    for (i = 0; i <= la; i++) { d[i] = [i]; }
+    for (j = 1; j <= lb; j++) d[0][j] = j;
+    for (i = 1; i <= la; i++) for (j = 1; j <= lb; j++) {
+      c = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[la][lb];
+  }
+  /* how alike are two words, 0..1:  1 same, .95 same after folding, .85/.75 one/two typos, .7 same consonant skeleton */
+  function wsim(a, b) {
+    if (a === b) return 1;
+    var fa = fold(a), fb = fold(b);
+    if (fa === fb) return .95;
+    var L = Math.min(fa.length, fb.length), bn = BNRE.test(fa) || BNRE.test(fb);
+    var mx = bn ? (L <= 4 ? 0 : L <= 8 ? 1 : 2) : (L <= 3 ? 0 : L <= 6 ? 1 : 2);
+    if (mx) { var d = ed(fa, fb, mx); if (d <= mx) return d <= 1 ? .85 : .75; }
+    var sa = skel(a), sb = skel(b), cross = BNRE.test(a) !== BNRE.test(b);
+    if (sa && sa === sb && sa.length >= (cross ? 2 : 3) && Math.min(a.length, b.length) >= 3) return .7;
+    return 0;
+  }
+
+  /* ---------- learning: from your past entries (stem-aware, recency-aware, whole-note memory) ---------- */
+  var SUFN = SUF.map(nz).sort(function (a, b) { return b.length - a.length; });
+  function stm(w) {                                   /* আম্মুকে -> আম্মু, রিকশায় -> রিকশা, বাজারে -> বাজার */
+    w = nz(w);
+    for (var i = 0; i < SUFN.length; i++) { var x = SUFN[i]; if (w.length - x.length >= 3 && w.slice(-x.length) === x) return w.slice(0, -x.length); }
+    return w;
+  }
+  function noteKey(n) { return tok(n).map(function (w) { return fold(stm(w)); }).sort().join(' '); }
   function buildLearn(type) {
-    var m = {};
+    var m = { w: {}, n: {} }, now = Date.now();
     entries.forEach(function (e) {
       if (e.type !== type || !e.note || !e.cat || e.cat === 'save') return;
-      tok(e.note).forEach(function (w) { var o = m[w] || (m[w] = {}); o[e.cat] = (o[e.cat] || 0) + 1; });
+      var age = (now - (e.ts || now)) / 864e5, wt = age < 60 ? 1.3 : age < 180 ? 1 : 0.7;   /* newer habits count more */
+      var k = noteKey(e.note);
+      if (k) { var nn = m.n[k] || (m.n[k] = {}); nn[e.cat] = (nn[e.cat] || 0) + wt; }
+      tok(e.note).forEach(function (w) { w = stm(w); var o = m.w[w] || (m.w[w] = {}); o[e.cat] = (o[e.cat] || 0) + wt; });
     });
     return m;
+  }
+  function learnedFor(w) {                              /* best learned word for what was typed: exact, spelling variant, typo, Banglish, or half-typed */
+    var s0 = stm(w), hit = lrn.w[s0], best = hit ? 1 : 0, key, q, f0 = fold(s0);
+    if (best === 1) return { o: hit, q: 1 };
+    for (key in lrn.w) {
+      q = wsim(s0, key);
+      if (!q && s0.length >= 3 && key.length > s0.length && fold(key).indexOf(f0) === 0) q = .6;   /* still typing */
+      if (q > best) { best = q; hit = lrn.w[key]; }
+    }
+    return best >= .6 ? { o: hit, q: best } : null;
+  }
+  function learnScore(tk, c, note) {
+    if (!lrn || !lrn.w) return 0;
+    var sc = 0, k = noteKey(note), nn = lrn.n[k];
+    if (k && nn && nn[c.id]) {                         /* this exact note was used before: strongest signal */
+      var tot = 0; for (var q in nn) tot += nn[q];
+      sc += 3 * (nn[c.id] / tot);
+    }
+    tk.forEach(function (w) {
+      var h = learnedFor(w);
+      if (!h || !h.o[c.id]) return;
+      var N = 0; for (var q2 in h.o) N += h.o[q2];
+      /* share of this word that went to this category x how often it was seen x how close the spelling is */
+      sc += h.q * (h.o[c.id] / N) * Math.min(1.8 + 0.5 * (N - 1), 3);
+    });
+    return sc;
+  }
+  function nameScore(nm, w) {                           /* the typed word looks like the category's own name */
+    if (w.length < 3 || isWeak(w)) return 0;
+    if (nm.some(function (n) { return n === w || n.indexOf(w) === 0 || stemOf(w, n); })) return 3;
+    var b = 0, ws = stm(w);
+    nm.forEach(function (n) { var q = wsim(ws, stm(n)); if (q > b) b = q; });
+    return b >= .75 ? 3 * b : 0;
   }
   function guessCat(note) {
     var tk = tok(note); if (!tk.length) return null;
@@ -1322,15 +1432,12 @@ body { background: var(--bgimg), var(--bg); }
     curCatList().forEach(function (c) {
       if (c.id === 'save') return;
       var nm = tok(c.bn + ' ' + c.en), sc = 0;
-      tk.forEach(function (w) {
-        sc += seedScore(c, w);
-        if (w.length >= 3 && !isWeak(w) && nm.some(function (n) { return n === w || n.indexOf(w) === 0 || stemOf(w, n); })) sc += 3;
-        sc += (lrn[w] && lrn[w][c.id]) || 0;
-      });
+      tk.forEach(function (w) { sc += seedScore(c, w) + nameScore(nm, w); });
+      sc += learnScore(tk, c, note);
       total += sc;
       if (sc > bs) { second = bs; bs = sc; best = c; } else if (sc > second) second = sc;
     });
-    return best && bs >= 1.5 && bs > second && bs >= total * 0.6 ? best.id : null;
+    return best && bs >= 1.5 && bs > second * 1.15 && bs >= total * 0.55 ? best.id : null;
   }
   function showCatHint(on) { var h = $('f-cat-hint'); if (!h) return; h.hidden = !on; if (on) h.textContent = T('✨ নোট দেখে বুঝেছে', '✨ Auto-picked'); }
   function buildRecents() {
@@ -1471,7 +1578,7 @@ body { background: var(--bgimg), var(--bg); }
     job.then(function () {
       vib(); toast(msg, undo);
       if (again && !old) {
-        $('f-amount').value = ''; $('f-note').value = ''; $('f-err').textContent = ''; $('f-prev').textContent = ''; catTouched = false; showCatHint(false);
+        $('f-amount').value = ''; $('f-note').value = ''; $('f-err').textContent = ''; $('f-prev').textContent = ''; catTouched = false; showCatHint(false); lrn = buildLearn(mode);
         buildRecents(); $('f-amount').focus();
       } else closeSheets();
     }).catch(function () { $('f-err').textContent = 'সেভ হয়নি। আবার চেষ্টা করো।'; });
@@ -1653,17 +1760,29 @@ body { background: var(--bgimg), var(--bg); }
      fix = budgeted lump (rent, family) or recurring: counts as its full budget, never scaled by days
      var = budgeted day-to-day spending: projected from the real daily pace */
   var fixHint = {};   /* categories that were a lump (fixed) last period: still fixed this period even before they are paid */
+  var LUMPRE = /rent|ভাড়া|emi|loan|ঋণ|লোন|কিস্তি|installment|family|পরিবার|বাসায় দেওয়া|given to|insurance|বীমা|tuition/i;
   function costKind(id, it, sp, cnt, fxIds) {
     var amt = it && it.amt > 0 ? it.amt : 0;
     if (!amt) return 'exc';
     if (fxIds.indexOf(id) >= 0 || (cnt <= 2 && (sp >= amt * 0.5 || fixHint[id]))) return 'fix';
+    /* not paid yet and no history to learn from: a big share of the salary, or a rent/loan/family-style name, is a lump, not a daily habit */
+    if (cnt <= 2 && sp < amt * 0.5 && ((cnt === 0 && plan.salary > 0 && amt >= plan.salary * 0.25) || LUMPRE.test(String(it.bn || '') + ' ' + String(it.en || '')))) return 'fix';
     return 'var';
   }
   function refreshHints() {
     fixHint = {};
     try {
-      var ps = shiftStart(P().s, -1), a = aggPeriod(ps), its = planAt(ps).items, fxI = (plan.rec || []).map(function (r) { return r.cat; }), h = {};
-      Object.keys(a.spent).forEach(function (id) { if (costKind(id, its.filter(function (i) { return i.id === id; })[0], a.spent[id], a.cnt[id] || 0, fxI) === 'fix') h[id] = 1; });
+      var fxI = (plan.rec || []).map(function (r) { return r.cat; }), votes = {}, seenN = {}, k, base = P().s;
+      for (k = 1; k <= 3; k++) {
+        var ps = shiftStart(base, -k), a = aggPeriod(ps), its = planAt(ps).items;
+        if (!a.n) continue;
+        Object.keys(a.spent).forEach(function (id) {
+          seenN[id] = (seenN[id] || 0) + 1;
+          if (costKind(id, its.filter(function (i) { return i.id === id; })[0], a.spent[id], a.cnt[id] || 0, fxI) === 'fix') votes[id] = (votes[id] || 0) + 1;
+        });
+      }
+      var h = {};
+      Object.keys(votes).forEach(function (id) { if (votes[id] * 2 > seenN[id]) h[id] = 1; });
       fixHint = h;
     } catch (e) { fixHint = {}; }
   }
@@ -1695,11 +1814,8 @@ body { background: var(--bgimg), var(--bg); }
     return cn(OTHER_OUT);
   }
 
-  var insOpen = false;
-  function renderInsight() {
-    if (!showW('insight')) { $('insight').hidden = true; $('insight').innerHTML = ''; return; }
-    var el = $('insight'), p = P(), a = aggPeriod(p.s), PLN = PL();
-    if (!a.n) { el.hidden = true; el.innerHTML = ''; return; }
+  /* one model of a salary period, shared by the daily box and the insights card */
+  function model(p, a, PLN) {
     var DAY = 86400000, s0 = parseDate(p.s), en = parseDate(p.e), n = Math.round((en - s0) / DAY) + 1, now = parseDate(dstr(new Date()));
     var isCur = now >= s0 && now <= en, elapsed = isCur ? Math.round((now - s0) / DAY) + 1 : n, left = isCur ? n - elapsed : 0, w = elapsed / n;
     var fxIds = (plan.rec || []).map(function (r) { return r.cat; }), recAmt = {};
@@ -1715,7 +1831,8 @@ body { background: var(--bgimg), var(--bg); }
       if (kd === 'exc') pj = sp;
       else if (kd === 'fix') { var fa = Math.max(amt, recAmt[id] || 0); pj = Math.max(fa, sp); pendFx += Math.max(0, fa - sp); if (sp > amt) rows.push({ c: it, sp: sp, pc: sp / amt * 100 }); }
       else {
-        pj = Math.max(sp, w * (sp / elapsed * n) + (1 - w) * Math.max(amt, sp));
+        /* one or two big purchases are a lump, not a pace: do not stretch them over the month */
+        pj = (cnt <= 2 && sp > 0) ? sp + (1 - w) * Math.max(0, amt - sp) : Math.max(sp, w * (sp / elapsed * n) + (1 - w) * Math.max(amt, sp));
         varRem += Math.max(0, amt - sp); vrSp += sp;
         if (sp > 0) rows.push({ c: it, sp: sp, pc: sp / amt * 100 });
       }
@@ -1723,12 +1840,22 @@ body { background: var(--bgimg), var(--bg); }
       if (pj > 0) { proj[kk] += pj; names[kk].push(catLbl(id, p.s, p.s)); }
     });
     rows.sort(function (x, y) { return y.pc - x.pc; });
-    var pct = budget > 0 ? Math.round(planSp / budget * 100) : 0, pb = null, canDay = 0;
+    var cashFree = Math.max(0, a.tin - a.out - pendFx), canSpend = Math.min(varRem, cashFree);
+    return { n: n, isCur: isCur, elapsed: elapsed, left: left, dl: isCur ? left + 1 : 0, w: w, budget: budget, planSp: planSp, varRem: varRem, pendFx: pendFx, vrSp: vrSp, rows: rows, proj: proj, names: names, cashFree: cashFree, canSpend: canSpend, pct: budget > 0 ? Math.round(planSp / budget * 100) : 0 };
+  }
+
+  var insOpen = false;
+  function renderInsight() {
+    if (!showW('insight')) { $('insight').hidden = true; $('insight').innerHTML = ''; return; }
+    var el = $('insight'), p = P(), a = aggPeriod(p.s), PLN = PL();
+    if (!a.n) { el.hidden = true; el.innerHTML = ''; return; }
+    var M = model(p, a, PLN), n = M.n, isCur = M.isCur, elapsed = M.elapsed, left = M.left, dl = M.dl, budget = M.budget, planSp = M.planSp, varRem = M.varRem, pendFx = M.pendFx, vrSp = M.vrSp, rows = M.rows, proj = M.proj, names = M.names, pct = M.pct, pb = null, canDay = 0;
 
     /* 1. short summary + forecast */
     var h = '<div class="ins-sum">' + T(
-      'এই পিরিয়ডে <b class="num">' + fmt(a.exp) + '</b> খরচ হয়েছে' + (a.exc > 0 ? ' (বাজেটহীন ' + fmt(a.exc) + ' সহ)' : '') + (budget > 0 ? ', বাজেটের খাতে <b class="num">' + pct + '%</b> শেষ' : '') + '।',
-      'Spent <b class="num">' + fmt(a.exp) + '</b> this period' + (a.exc > 0 ? ' (incl. ' + fmt(a.exc) + ' unbudgeted)' : '') + (budget > 0 ? ', <b class="num">' + pct + '%</b> of budgeted categories used' : '') + '.') + '</div>';
+      'এই পিরিয়ডে <b class="num">' + fmt(a.exp) + '</b> খরচ হয়েছে' + (a.exc > 0 ? ' (বাজেটহীন ' + fmt(a.exc) + ' সহ)' : '') + (budget > 0 ? ', বাজেটের খাতে <b class="num">' + pct + '%</b> শেষ' : '') + (isCur ? ' (দিন ' + elapsed + '/' + n + ')' : '') + '।',
+      'Spent <b class="num">' + fmt(a.exp) + '</b> this period' + (a.exc > 0 ? ' (incl. ' + fmt(a.exc) + ' unbudgeted)' : '') + (budget > 0 ? ', <b class="num">' + pct + '%</b> of budgeted categories used' : '') + (isCur ? ' (day ' + elapsed + '/' + n + ')' : '') + '.') + '</div>';
+    if (isCur && a.tin === 0 && a.out > 0) h += '<div class="note" style="padding:0 0 8px">' + T('এই পিরিয়ডে এখনো কোনো আয় লেখা হয়নি, তাই পূর্বাভাস আর দৈনিক সীমা বন্ধ আছে। স্যালারি যোগ করলে চালু হবে।', 'No income logged this period yet, so the forecast and daily limit are paused. Add your salary to turn them on.') + '</div>';
     if (isCur && left > 0 && elapsed >= 3 && a.tin > 0) {
       var sv = a.out - a.exp, R = function (l, v, sub) { return '<div class="ins-r"><span>' + l + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</span><b class="num">' + v + '</b></div>'; };
       pb = Math.round(a.tin - sv - proj.fix - proj.exc - proj.vr);
@@ -1750,12 +1877,16 @@ body { background: var(--bgimg), var(--bg); }
     }
 
     /* 2. where can I still spend: day-to-day categories, most used first; limit = min(budget left, cash left after fixed dues) */
-    if (isCur && left > 0 && varRem > 0) {
-      var cashFree = Math.max(0, a.tin - a.out - pendFx), canSpend = Math.min(varRem, cashFree);
-      canDay = Math.floor(canSpend / left);
-      h += '<div class="note" style="padding:0 0 8px">' + T(
-        'ফিক্সড বাদে খরচের মতো <b class="num">' + fmt(canSpend) + '</b> আছে' + (cashFree < varRem ? ' (হাতের টাকাই সীমা)' : '') + ', মাস শেষ হতে ' + left + ' দিন। দিনে গড়ে <b class="num">' + fmt(canDay) + '</b> পর্যন্ত খরচ করা যাবে।',
-        '<b class="num">' + fmt(canSpend) + '</b> is free to spend beyond fixed costs' + (cashFree < varRem ? ' (limited by cash in hand)' : '') + ', ' + left + ' days left. About <b class="num">' + fmt(canDay) + '</b> a day.') + '</div>';
+    var cashFree = M.cashFree, canSpend = M.canSpend;
+    if (isCur && dl > 0 && varRem > 0 && a.tin > 0) {
+      canDay = Math.floor(canSpend / dl);
+      h += '<div class="note" style="padding:0 0 8px">' + (dl === 1 ? T(
+        'ফিক্সড বাদে আজ <b class="num">' + fmt(canSpend) + '</b> পর্যন্ত খরচ করা যাবে' + (cashFree < varRem ? ' (হাতের টাকাই সীমা)' : '') + '। আজ পিরিয়ডের শেষ দিন।',
+        'Up to <b class="num">' + fmt(canSpend) + '</b> can be spent today beyond fixed costs' + (cashFree < varRem ? ' (limited by cash in hand)' : '') + '. Today is the last day of the period.') : T(
+        'ফিক্সড বাদে খরচের মতো <b class="num">' + fmt(canSpend) + '</b> আছে' + (cashFree < varRem ? ' (হাতের টাকাই সীমা)' : '') + ', আজসহ ' + dl + ' দিন বাকি। দিনে গড়ে <b class="num">' + fmt(canDay) + '</b> পর্যন্ত খরচ করা যাবে।',
+        '<b class="num">' + fmt(canSpend) + '</b> is free to spend beyond fixed costs' + (cashFree < varRem ? ' (limited by cash in hand)' : '') + ', ' + dl + ' days left including today. About <b class="num">' + fmt(canDay) + '</b> a day.')) + '</div>';
+    } else if (isCur && dl > 0 && cashFree > 0 && a.tin > 0) {
+      h += '<div class="note" style="padding:0 0 8px">' + T('দৈনিক খাতের বাজেট শেষ। হাতে <b class="num">' + fmt(cashFree) + '</b> আছে, ফিক্সড বাদ দিয়ে। এটা সেভিংসে রাখাই ভালো।', 'Day-to-day budgets are used up. <b class="num">' + fmt(cashFree) + '</b> is still in hand after fixed costs. Best kept as savings.') + '</div>';
     }
     if (rows.length) {
       h += '<div class="alerts">' + rows.slice(0, 4).map(function (x) {
@@ -1763,8 +1894,8 @@ body { background: var(--bgimg), var(--bg); }
         return '<div class="alert' + (over ? ' over' : '') + '"><span>' + esc(cn(x.c)) + '<span class="a-sub num">' +
           (over ? T('বাজেট ছাড়িয়ে গেছে · ' + fmt(x.sp - x.c.amt) + ' বেশি', 'Over budget · ' + fmt(x.sp - x.c.amt) + ' over')
                 : full ? T('বাজেট পুরোটা শেষ', 'Budget fully used')
-                : (isCur && left > 0)
-                  ? T(fmt(rem) + ' বাকি · দিনে ' + fmt(Math.floor(rem / left)) + ' পর্যন্ত', fmt(rem) + ' left · up to ' + fmt(Math.floor(rem / left)) + ' a day')
+                : (isCur && dl > 1)
+                  ? T(fmt(rem) + ' বাকি · দিনে ' + fmt(Math.floor(rem / dl)) + ' পর্যন্ত', fmt(rem) + ' left · up to ' + fmt(Math.floor(rem / dl)) + ' a day')
                   : T(fmt(rem) + ' বাকি ছিল', fmt(rem) + ' was left')) +
           '</span></span><b class="num">' + Math.round(x.pc) + '%</b></div>';
       }).join('') + '</div>';
@@ -2263,7 +2394,7 @@ body { background: var(--bgimg), var(--bg); }
         if (res.error) throw { msg: res.error === 'auth' ? 'token ভুল' : String(res.error) };
         applyRemote(res); syncCfg.last = Date.now(); lsSet('cb-sync', syncCfg); setSyncState('ok');
       })
-      .catch(function (err) { if (err && err.offline) setSyncState('offline'); else setSyncState('err', err && err.msg ? err.msg : 'নেটওয়ার্ক বা URL ঠিক নেই'); })
+      .catch(function (err) { if ((err && err.offline) || !navigator.onLine) setSyncState('offline'); else setSyncState('err', err && err.msg ? err.msg : 'নেটওয়ার্ক বা URL ঠিক নেই'); })
       .then(function () { syncBusy = false; if (syncAgain) { syncAgain = false; schedSync(); } });
   }
   $('sync-form').addEventListener('submit', function (ev) {
@@ -2318,7 +2449,7 @@ body { background: var(--bgimg), var(--bg); }
   }
   function gmCall(body) {
     return fetch(gmailCfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (r.status === 202) throw { msg: 'অফলাইন, নেট এলে আবার চেষ্টা করো' }; return r.json(); })
       .then(function (res) { if (res.error) throw { msg: res.error === 'auth' ? 'token ভুল' : String(res.error) }; return res; });
   }
   function gmailBackup(silent) {
@@ -2777,7 +2908,30 @@ body { background: var(--bgimg), var(--bg); }
 })();
 </script>
 
-<script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+<script>
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  (function () {
+    var hadCtl = !!navigator.serviceWorker.controller, reloaded = false, reg = null;
+    function sheetOpen() { return !!document.querySelector('.scrim:not([hidden])'); }
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadCtl) { hadCtl = true; return; }          /* first install: nothing old to replace */
+      if (reloaded) return;
+      var a = document.activeElement;
+      if (sheetOpen() || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) {   /* don't wipe what you're typing */
+        window.__cbNewVer = true; return;
+      }
+      reloaded = true; location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) {
+      reg = r;
+      function chk() { try { r.update(); } catch (x) {} }
+      chk();
+      window.addEventListener('online', chk);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) { chk(); if (window.__cbNewVer && !sheetOpen()) { reloaded = true; location.reload(); } } });
+    }).catch(function () {});
+  })();
+}
+</script>
 <script>
 /* keep the app glued to the screen: no sideways pan, no pinch zoom (iOS ignores user-scalable=no) */
 (function () {
