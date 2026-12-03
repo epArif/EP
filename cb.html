@@ -1293,11 +1293,19 @@ body { background: var(--bgimg), var(--bg); }
     { t: ['যাতায়াত', 'travel', 'transport', 'ভ্রমণ'], s: ['রিকশা', 'রিক্সা', 'বাস', 'সিএনজি', 'উবার', 'পাঠাও', 'ট্রেন', 'লঞ্চ', 'বাইক', 'তেল', 'ফুয়েল', 'টিকিট', 'টেম্পু', 'অটো', 'rickshaw', 'rikshaw', 'bus', 'cng', 'uber', 'pathao', 'train', 'launch', 'ticket', 'bike', 'fuel', 'petrol', 'taxi', 'auto', 'fare'], w: ['ভাড়া', 'vara', 'bhara'] },
     { t: ['ইমার্জেন্সি', 'জরুরি', 'emergency'], s: ['ডাক্তার', 'ওষুধ', 'হাসপাতাল', 'চিকিৎসা', 'টেস্ট', 'জরুরি', 'doctor', 'medicine', 'hospital', 'emergency', 'test'], w: [] },
     { t: ['ঋণ', 'ঋন', 'ধার', 'loan', 'দেনা'], s: ['ঋণ', 'ঋন', 'ধার', 'লোন', 'কিস্তি', 'কর্জ', 'দেনা', 'loan', 'installment', 'emi'], w: [] },
-    { t: ['স্যালারি', 'salary', 'বেতন'], s: ['বেতন', 'স্যালারি', 'সালারি', 'salary', 'বোনাস', 'bonus'], w: [] }
+    { t: ['স্যালারি', 'salary', 'বেতন'], s: ['বেতন', 'স্যালারি', 'সালারি', 'salary', 'বোনাস', 'bonus'], w: [] },
+    { t: ['অন্যান্য খরচ', 'not in plan'], s: ['সাবান', 'শ্যাম্পু', 'কন্ডিশনার', 'পেস্ট', 'টুথপেস্ট', 'ব্রাশ', 'ট্রিমার', 'রেজার', 'ব্লেড', 'সার্ফ', 'ডিটারজেন্ট', 'তোয়ালে', 'রিচার্জ', 'ফ্লেক্সিলোড', 'মোবাইল', 'ইন্টারনেট', 'ডাটা', 'চার্জার', 'ব্যাটারি', 'জুতা', 'স্যান্ডেল', 'জামা', 'কাপড়', 'লন্ড্রি', 'সেলুন', 'চুল', 'কাটিং', 'বই', 'খাতা', 'কলম', 'ফটোকপি', 'প্রিন্ট', 'ফি', 'ফরম', 'ফর্ম',
+      'soap', 'sabun', 'shampu', 'shampoo', 'toothbrush', 'boi', 'kolom', 'jama', 'kapor', 'juta', 'saloon', 'conditioner', 'toothpaste', 'paste', 'brush', 'trimmer', 'razor', 'blade', 'nail', 'cutter', 'surf', 'excel', 'detergent', 'tissue', 'parachute', 'cream', 'lotion', 'powder', 'perfume', 'deo', 'comb', 'towel', 'recharge', 'flexiload', 'load', 'mobile', 'internet', 'data', 'sim', 'charger', 'battery', 'shoes', 'sandal', 'shirt', 'pant', 'laundry', 'salon', 'haircut', 'book', 'khata', 'pen', 'photocopy', 'xerox', 'print', 'fee', 'form'], w: [] },
+    { t: ['অন্যান্য আয়', 'other income'], s: ['ট্রেনিং', 'প্রশিক্ষণ', 'টিউশন', 'টিউশনি', 'উপহার', 'গিফট', 'রিফান্ড', 'কমিশন', 'ফ্রিল্যান্স', 'সুদ', 'পুরস্কার', 'বৃত্তি', 'ভাতা', 'ক্যাশব্যাক',
+      'training', 'tuition', 'tution', 'gift', 'refund', 'commission', 'freelance', 'freelancing', 'interest', 'prize', 'scholarship', 'stipend', 'allowance', 'cashback', 'honorarium'], w: [] }
   ];
+  /* filler words (Banglish + Bangla + English) carry no category meaning: ignoring them keeps 'taka', 'chilo', 'ager diner' from being learned as Food */
+  var STOP = {}; ('taka tk tkr chilo silo ache kichu kisu ager agerdin diner din er ke theke jonno jnno diye dilam nilam dilo nilo kinlam kena kore korlam ar ei ota ata abar aro not plan with for the and to of in on from my '
+    + 'টাকা কিছু আগের দিনের দিন জন্য থেকে এর এই আর ছিল দিয়ে দিলাম নিলাম কিনলাম কেনা করলাম').split(' ').forEach(function (w) { if (w) STOP[nzs(w)] = 1; });
+  function nzs(w) { try { return String(w).normalize('NFC'); } catch (x) { return String(w); } }
   function tok(str) {
     var m = String(str || '').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || [], seen = {};
-    return m.filter(function (w) { if (w.length < 2 || /^[\d০-৯]+$/.test(w) || seen[w]) return false; seen[w] = 1; return true; });
+    return m.filter(function (w) { if (w.length < 2 || /^[\d০-৯]+$/.test(w) || STOP[nzs(w)] || seen[w]) return false; seen[w] = 1; return true; });
   }
   var SUF = ['কে', 'র', 'ের', 'তে', 'েত', 'য়', 'ে', 'টা', 'টি', 'গুলো', 'দের', 'ও'];   /* Bengali endings: আম্মুকে = আম্মু + কে */
   function stemOf(w, x) { return x.length >= 3 && w.length > x.length && w.indexOf(x) === 0 && SUF.indexOf(w.slice(x.length)) >= 0; }
@@ -1383,11 +1391,12 @@ body { background: var(--bgimg), var(--bg); }
   }
   function noteKey(n) { return tok(n).map(function (w) { return fold(stm(w)); }).sort().join(' '); }
   function buildLearn(type) {
-    var m = { w: {}, n: {} }, now = Date.now();
+    var m = { w: {}, n: {}, l: {} }, now = Date.now();
     entries.forEach(function (e) {
       if (e.type !== type || !e.note || !e.cat || e.cat === 'save') return;
       var age = (now - (e.ts || now)) / 864e5, wt = age < 60 ? 1.3 : age < 180 ? 1 : 0.7;   /* newer habits count more */
       var k = noteKey(e.note);
+      if (k && (e.ts || 0) >= ((m.l[k] || {}).ts || 0)) m.l[k] = { c: e.cat, ts: e.ts || 0 };   /* habits change: remember the latest pick for this exact note */
       if (k) { var nn = m.n[k] || (m.n[k] = {}); nn[e.cat] = (nn[e.cat] || 0) + wt; }
       tok(e.note).forEach(function (w) { w = stm(w); var o = m.w[w] || (m.w[w] = {}); o[e.cat] = (o[e.cat] || 0) + wt; });
     });
@@ -1410,6 +1419,7 @@ body { background: var(--bgimg), var(--bg); }
       var tot = 0; for (var q in nn) tot += nn[q];
       sc += 3 * (nn[c.id] / tot);
     }
+    if (k && lrn.l && lrn.l[k] && lrn.l[k].c === c.id) sc += 1.2;
     tk.forEach(function (w) {
       var h = learnedFor(w);
       if (!h || !h.o[c.id]) return;
@@ -2611,7 +2621,7 @@ body { background: var(--bgimg), var(--bg); }
       ['Fixed costs', grp.fix.n.join(', '), grp.fix.v, '-', RED], ['Day-to-day spending', grp['var'].n.join(', '), grp['var'].v, '-', RED],
       ['Unbudgeted / one-off', grp.exc.n.join(', '), grp.exc.v, '-', RED]].filter(function (r) { return r[2] > 0 || r[0] === 'Cash in'; });
     ensure(ov.length * 24 + 58);
-    var bh = ov.length * 24 + 54; fc(ZEB); doc.roundedRect(M, y - 6, R - M, bh, 7, 7, 'F'); y += 12;
+    var bh = ov.length * 24 + 46; fc(ZEB); doc.roundedRect(M, y - 6, R - M, bh, 7, 7, 'F'); y += 12;
     ov.forEach(function (r) {
       fnt('normal', 10); tc(INK); doc.text(r[0], M + 14, y);
       if (r[1]) { fnt('normal', 8.5); tc(GREY); doc.text(fit(r[1], 230), M + 150, y); }
@@ -2619,7 +2629,7 @@ body { background: var(--bgimg), var(--bg); }
     });
     y += 4; dc(LINE); doc.line(M + 14, y - 14, R - 14, y - 14);
     fnt('bold', 10.5); tc(INK); doc.text('Balance in hand', M + 14, y + 4);
-    tc(bal < 0 ? RED : GREEN); doc.text((bal < 0 ? '-' : '') + fp(Math.abs(bal)), R - 14, y + 4, { align: 'right' }); y += 34;
+    tc(bal < 0 ? RED : GREEN); doc.text((bal < 0 ? '-' : '') + fp(Math.abs(bal)), R - 14, y + 4, { align: 'right' }); y += 40;
 
     /* ---- budget table ---- */
     sec('Budget vs spent', 'amounts in BDT');
@@ -2637,7 +2647,7 @@ body { background: var(--bgimg), var(--bg); }
       if (bud) {
         var left = bud - sp, pc = sp / bud;
         tc(left < 0 && c._kd !== 'sav' ? RED : INK); doc.text((left < 0 ? '-' : '') + fp(Math.abs(left)), 450, y, { align: 'right' });
-        var col = c._kd === 'sav' ? GREEN : pc > 1 ? RED : pc >= 0.8 ? AMBER : INDIGO;
+        var col = c._kd === 'sav' ? GREEN : pc > 1 ? RED : c._kd === 'fix' ? INDIGO : pc >= 0.8 ? AMBER : INDIGO;
         fc(LINE); doc.roundedRect(R - 88, y - 6, 42, 5, 2, 2, 'F'); fc(col); doc.roundedRect(R - 88, y - 6, Math.max(2, Math.min(1, pc) * 42), 5, 2, 2, 'F');
         fnt('normal', 8); tc(GREY); doc.text(Math.round(pc * 100) + '%', R - 8, y, { align: 'right' });
       } else { tc(GREY); doc.text('-', 450, y, { align: 'right' }); }
@@ -2652,35 +2662,65 @@ body { background: var(--bgimg), var(--bg); }
     doc.text('Unbudgeted = loan or one-off with no budget: counted only as paid.   Salary ' + fp(PLN.salary) + '  |  Planned ' + fp(PLN.items.reduce(function (a, i) { return a + i.amt; }, 0)) + '.', M, y); y += 14;
 
     /* ---- entries ---- */
-    function ledger(list, inL, outL, noEmpty) {
-      var IN = 392, OUT = 466, BAL = R - 8, run = 0, last = '';
-      hdrFn = function () { band([['DATE', M + 12], ['DESCRIPTION', M + 66], [inL, IN, 1], [outL, OUT, 1], ['BALANCE', BAL, 1]]); last = ''; };
+    function pdfSort(list) {                              /* same day: money in first, so the running balance never dips below zero by order alone */
+      return list.slice().sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        if (a.type !== b.type) return a.type === 'in' ? -1 : 1;
+        return (a.ts || 0) - (b.ts || 0);
+      });
+    }
+    function ledger(list, inL, outL, noEmpty, withCat) {
+      var IN = 392, OUT = 466, BAL = R - 8, CX = M + 62, NX = withCat ? M + 138 : M + 62, NW = 346 - NX, run = 0, last = '', tin = 0, tout = 0;
+      hdrFn = function () {
+        var cols = [['DATE', M + 12]]; if (withCat) cols.push(['CATEGORY', CX]);
+        cols.push(['DESCRIPTION', NX], [inL, IN, 1], [outL, OUT, 1], ['BALANCE', BAL, 1]); band(cols); last = '';
+      };
       ensure(60); hdrFn();
       if (!list.length) { fnt('normal', 10); tc(GREY); doc.text(noEmpty, M + 12, y); y += 20; hdrFn = null; return; }
-      var tin = 0, tout = 0;
-      list.forEach(function (e, i) {
-        ensure(20); var isIn = e.type === 'in'; run += isIn ? e.amount : -e.amount; if (isIn) tin += e.amount; else tout += e.amount;
-        zebra(i); fc(isIn ? GREEN : RED); doc.rect(M, y - 12, 3, 19, 'F');
-        fnt('normal', 9); tc(GREY); doc.text(e.date !== last ? shortD(e.date) : '', M + 12, y); last = e.date;
-        var note = ascii(e.note), d = (e.cat !== undefined && !e._sav ? lab(catName(e.type, e.cat)) + (note ? ' - ' + note : '') : (note || 'Savings'));
-        fnt('normal', 9.5); tc(INK); doc.text(fit(d, 238), M + 66, y);
-        fnt('bold', 9.5);
-        if (isIn) { tc(GREEN); doc.text('+' + fp(e.amount), IN, y, { align: 'right' }); } else { tc(RED); doc.text('-' + fp(e.amount), OUT, y, { align: 'right' }); }
-        fnt('normal', 9.5); tc(run < 0 ? RED : INK); doc.text((run < 0 ? '-' : '') + fp(Math.abs(run)), BAL, y, { align: 'right' });
-        y += 19;
+      var groups = [];
+      list.forEach(function (e) { var g = groups[groups.length - 1]; if (!g || g.date !== e.date) { g = { date: e.date, rows: [] }; groups.push(g); } g.rows.push(e); });
+      groups.forEach(function (g, gi) {
+        var dIn = 0, dOut = 0;
+        g.rows.forEach(function (e, ri) {
+          var isIn = e.type === 'in', note = ascii(e.note), cat = '', txt = note, all, lines, h, tail;
+          if (withCat) cat = lab(catName(e.type, e.cat)).replace(/\s*\(not in plan\)/i, ''); else txt = note || 'Savings';
+          fnt('normal', 9.5); all = txt ? doc.splitTextToSize(txt, NW) : ['-'];
+          lines = all.slice(0, 2); if (all.length > 2) lines[1] = fit(lines[1] + '...', NW);
+          h = 19 + (lines.length - 1) * 10;
+          tail = ri === g.rows.length - 1 ? (g.rows.length > 1 ? 16 : 0) + (gi === groups.length - 1 ? 40 : 0) : 0;   /* keep the Total with the last rows */
+          ensure(h + tail);
+          run += isIn ? e.amount : -e.amount; if (isIn) { tin += e.amount; dIn += e.amount; } else { tout += e.amount; dOut += e.amount; }
+          if (gi % 2 === 1) { fc(ZEB); doc.rect(M, y - 12, R - M, h, 'F'); }
+          fc(isIn ? GREEN : RED); doc.rect(M, y - 12, 3, h, 'F');
+          if (g.date !== last) { fnt('bold', 9); tc(INK); doc.text(shortD(g.date), M + 12, y); last = g.date; }
+          if (withCat) { fnt('bold', 8.5); tc([84, 86, 150]); doc.text(fit(cat, 72), CX, y); }
+          fnt('normal', 9.5); tc(txt ? INK : GREY); lines.forEach(function (ln, li) { doc.text(ln, NX, y + li * 10); });
+          fnt('bold', 9.5);
+          if (isIn) { tc(GREEN); doc.text('+' + fp(e.amount), IN, y, { align: 'right' }); } else { tc(RED); doc.text('-' + fp(e.amount), OUT, y, { align: 'right' }); }
+          fnt('normal', 9.5); tc(run < 0 ? RED : INK); doc.text((run < 0 ? '-' : '') + fp(Math.abs(run)), BAL, y, { align: 'right' });
+          y += h;
+        });
+        if (g.rows.length > 1) {                          /* one quiet line per busy day */
+          if (gi % 2 === 1) { fc(ZEB); doc.rect(M, y - 12, R - M, 16, 'F'); }
+          fnt('normal', 8); tc(GREY); doc.text('Day total', NX, y - 1);
+          if (dIn) doc.text('+' + fp(dIn), IN, y - 1, { align: 'right' });
+          if (dOut) doc.text('-' + fp(dOut), OUT, y - 1, { align: 'right' });
+          y += 16;
+        }
+        dc(LINE); doc.setLineWidth(0.4); doc.line(M, y - 12, R, y - 12); doc.setLineWidth(0.6);
       });
       ensure(28); dc(LINE); doc.line(M, y - 11, R, y - 11); fnt('bold', 10); tc(INK); doc.text('Total', M + 12, y + 3);
       tc(tin ? GREEN : GREY); doc.text(tin ? '+' + fp(tin) : '-', IN, y + 3, { align: 'right' }); tc(tout ? RED : GREY); doc.text(tout ? '-' + fp(tout) : '-', OUT, y + 3, { align: 'right' });
       tc(run < 0 ? RED : GREEN); doc.text((run < 0 ? '-' : '') + fp(Math.abs(run)), BAL, y + 3, { align: 'right' }); y += 26; hdrFn = null;
     }
-    sec('Cash book', 'green = cash in, red = cash out');
-    ledger(sortAsc(curEntries()), 'CASH IN', 'CASH OUT', 'No entries yet.');
+    ensure(150); sec('Cash book', 'green = cash in, red = cash out');
+    ledger(pdfSort(curEntries()), 'CASH IN', 'CASH OUT', 'No entries yet.', true);
 
     /* ---- savings ---- */
     if (withSav) {
       var sin = 0, sout = 0; savings.forEach(function (e) { if (e.type === 'in') sin += e.amount; else sout += e.amount; });
-      sec('Savings', 'saved balance ' + money(sin - sout));
-      ledger(sortAsc(savings).map(function (e) { return Object.assign({}, e, { _sav: 1 }); }), 'SAVED', 'TAKEN OUT', 'No savings entries yet.');
+      ensure(120); sec('Savings', 'saved balance ' + money(sin - sout));
+      ledger(pdfSort(savings).map(function (e) { return Object.assign({}, e, { _sav: 1 }); }), 'SAVED', 'TAKEN OUT', 'No savings entries yet.');
     }
   }
 
