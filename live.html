@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="bn" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<title>Jervis Live Exam</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg-deep:#020308;--bg-mid:#060810;--bg-surface:#0a0e1a;--bg-elevated:#101628;--bg-hover:#161e34;
+  --gold-1:#ffd166;--gold-2:#f4a832;--gold-3:#d4820a;--gold-glow:rgba(255,209,102,.20);--gold-glow-lg:rgba(255,209,102,.10);
+  --green:#0ef87a;--green-dim:rgba(14,248,122,.12);--green-border:rgba(14,248,122,.35);
+  --red:#ff4d6d;--red-dim:rgba(255,77,109,.12);--red-border:rgba(255,77,109,.35);
+  --blue:#74b9ff;--blue-dim:rgba(116,185,255,.12);
+  --text-primary:#e8eaf2;--text-secondary:#9aa3b8;--text-muted:#545d75;
+  --border:rgba(255,255,255,.06);--border-gold:rgba(245,200,66,.25);--border-hover:rgba(245,200,66,.5);
+  --radius-sm:8px;--radius-md:14px;--radius-lg:20px;--radius-xl:28px;--radius-pill:999px;
+  --font-bn:'Noto Sans Bengali',sans-serif;--font-en:'Inter',sans-serif;
+  --ease-spring:cubic-bezier(.175,.885,.32,1.275);--ease-smooth:cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg-deep);color:var(--text-primary);font-family:var(--font-bn);min-height:100%;
+  -webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{background:radial-gradient(1200px 600px at 50% -10%,rgba(255,209,102,.07),transparent 60%),var(--bg-deep);
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 96px)}
+.wrap{max-width:720px;margin:0 auto}
+.hide{display:none!important}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none;touch-action:manipulation}
+
+/* ── cards ── */
+.card{background:linear-gradient(160deg,var(--bg-elevated) 0%,var(--bg-surface) 80%,rgba(5,6,14,.8) 100%);
+  border:1px solid var(--border);border-radius:var(--radius-xl);padding:26px 22px 22px;margin-bottom:16px;position:relative}
+.card.gold{border-color:var(--border-gold);box-shadow:0 0 30px rgba(245,200,66,.12)}
+.logo{display:flex;align-items:center;gap:10px;margin:2px 2px 14px;font-weight:700;letter-spacing:.4px;color:var(--gold-1);font-size:15px}
+.logo i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;
+  background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold-2) 55%,var(--gold-3));color:#241500;font-size:15px;box-shadow:0 0 16px var(--gold-glow)}
+.logo small{margin-left:auto;font-weight:500;color:var(--text-muted);font-size:12px}
+h1{font-size:21px;line-height:1.5;font-weight:700}
+.sub{color:var(--text-secondary);font-size:14px;line-height:1.7;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{padding:6px 12px;border-radius:var(--radius-pill);font-size:13px;background:var(--gold-glow-lg);border:1px solid var(--border-gold);color:var(--gold-1)}
+.chip.b{background:var(--blue-dim);border-color:rgba(116,185,255,.3);color:var(--blue)}
+.chip.r{background:var(--red-dim);border-color:var(--red-border);color:var(--red)}
+.chip.g{background:var(--green-dim);border-color:var(--green-border);color:var(--green)}
+.big{font-family:var(--font-en);font-weight:700;font-size:46px;letter-spacing:1px;color:var(--gold-1);text-align:center;margin:18px 0 4px}
+.center{text-align:center}
+.pulse{animation:pl 1.6s ease-in-out infinite}
+@keyframes pl{50%{opacity:.45}}
+.emoji{font-size:44px;text-align:center;margin-bottom:8px}
+
+/* ── buttons ── */
+.btn{display:block;width:100%;padding:15px 18px;border-radius:var(--radius-md);font-size:16px;font-weight:700;
+  background:linear-gradient(135deg,var(--gold-1),var(--gold-2));color:#241500;box-shadow:0 6px 20px rgba(244,168,50,.25);
+  transition:transform .2s var(--ease-spring),opacity .2s}
+.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.45}
+.btn.ghost{background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--border);box-shadow:none}
+.btn.red{background:linear-gradient(135deg,#ff6b87,var(--red));color:#fff;box-shadow:0 6px 20px rgba(255,77,109,.25)}
+.btn.sm{padding:10px 14px;font-size:14px;width:auto;display:inline-block}
+.row{display:flex;gap:10px}.row>*{flex:1}
+
+/* ── admin bar ── */
+.admin{border:1px dashed var(--border-gold);border-radius:var(--radius-lg);padding:12px;margin-bottom:14px;background:var(--gold-glow-lg)}
+.admin b{font-size:13px;color:var(--gold-1);display:block;margin-bottom:8px}
+
+/* ── exam top bar ── */
+.top{position:sticky;top:0;z-index:20;margin:-12px -14px 14px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;
+  background:rgba(2,3,8,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.top .line{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+.timer{font-family:var(--font-en);font-weight:700;font-size:18px;padding:6px 14px;border-radius:var(--radius-pill);
+  background:var(--gold-glow-lg);border:1px solid var(--border-gold);color:var(--gold-1);min-width:92px;text-align:center}
+.timer.low{background:var(--red-dim);border-color:var(--red-border);color:var(--red);animation:pl 1s infinite}
+.top .cnt{font-size:13px;color:var(--text-secondary);flex:1}
+.top .cnt b{color:var(--gold-1)}
+.bar{height:4px;background:rgba(255,255,255,.06);border-radius:4px;margin-top:9px;overflow:hidden;max-width:720px;margin-left:auto;margin-right:auto}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-3),var(--gold-1));transition:width .3s}
+
+/* ── question + options (portal style) ── */
+.qno{font-size:13px;color:var(--text-muted);margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qno .chip{padding:3px 10px;font-size:12px}
+.q-text{font-size:18px;line-height:1.85;font-weight:500;margin-bottom:18px;word-break:break-word}
+.options-list{display:flex;flex-direction:column;gap:10px}
+.option-label{display:flex;align-items:center;gap:14px;padding:15px 18px;background:rgba(2,3,8,.85);
+  border:1.5px solid var(--border);border-radius:var(--radius-md);font-size:16px;line-height:1.65;position:relative;overflow:hidden;
+  transition:background .25s,border-color .25s,transform .2s var(--ease-spring),box-shadow .25s;user-select:none;text-align:left;width:100%}
+.option-label:active{transform:scale(.985)}
+.option-circle{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-en);font-weight:700;font-size:14px;
+  border:1.5px solid var(--border-gold);color:var(--gold-1);background:var(--gold-glow-lg)}
+.option-label .t{flex:1;word-break:break-word}
+.option-label.sel{background:var(--gold-glow);border-color:var(--border-hover);box-shadow:0 0 0 1px var(--border-hover),0 6px 20px rgba(245,200,66,.12)}
+.option-label.sel .option-circle{background:linear-gradient(135deg,var(--gold-1),var(--gold-2));color:#241500;border-color:transparent}
+.option-label.right{background:var(--green-dim);border-color:var(--green-border)}
+.option-label.right .option-circle{background:var(--green);color:#012a14;border-color:transparent}
+.option-label.wrong{background:var(--red-dim);border-color:var(--red-border)}
+.option-label.wrong .option-circle{background:var(--red);color:#fff;border-color:transparent}
+.dist{position:absolute;left:0;top:0;bottom:0;background:rgba(116,185,255,.10);z-index:0;transition:width .5s}
+.option-label>*:not(.dist){position:relative;z-index:1}
+.pct{font-family:var(--font-en);font-size:12px;color:var(--text-secondary);white-space:nowrap}
+.expl{margin-top:16px;padding:16px 18px;background:rgba(30,58,100,.45);border:1px solid rgba(96,165,250,.30);border-radius:12px;
+  font-size:15px;line-height:1.85;color:#c8dcfe;word-break:break-word}
+.expl .l{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--blue);margin-bottom:4px;font-family:var(--font-en)}
+.who{margin-top:10px}
+.who summary{font-size:13px;color:var(--text-secondary);padding:8px 2px;list-style:none;cursor:pointer}
+.who summary::-webkit-details-marker{display:none}
+.who .ln{font-size:13px;line-height:1.8;color:var(--text-secondary);padding:2px 2px}
+.who .ln b{color:var(--gold-1);font-family:var(--font-en);margin-right:6px}
+.who .ln.ok b{color:var(--green)}
+
+/* ── bottom nav ── */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 10px);
+  background:rgba(2,3,8,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--border)}
+.dock .in{display:flex;gap:10px;max-width:720px;margin:0 auto}
+.dock .btn{padding:13px 10px;font-size:15px}
+.dock .grid-btn{flex:0 0 58px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);font-size:20px}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
+.sheet .p{width:100%;max-height:78vh;overflow:auto;background:var(--bg-surface);border-top:1px solid var(--border-gold);
+  border-radius:var(--radius-xl) var(--radius-xl) 0 0;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 20px)}
+.sheet h3{font-size:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
+.dot{height:42px;border-radius:12px;display:grid;place-items:center;font-family:var(--font-en);font-weight:600;font-size:14px;
+  background:var(--bg-elevated);border:1px solid var(--border);color:var(--text-secondary)}
+.dot.a{background:var(--gold-glow);border-color:var(--border-gold);color:var(--gold-1)}
+.dot.cur{outline:2px solid var(--gold-1);outline-offset:1px}
+.dot.ok{background:var(--green-dim);border-color:var(--green-border);color:var(--green)}
+.dot.no{background:var(--red-dim);border-color:var(--red-border);color:var(--red)}
+.dot.sk{background:var(--blue-dim);border-color:rgba(116,185,255,.3);color:var(--blue)}
+
+/* ── result ── */
+.score{font-family:var(--font-en);font-weight:700;font-size:54px;text-align:center;color:var(--gold-1);line-height:1.1;margin-top:6px}
+.score small{font-size:20px;color:var(--text-muted);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.stat{text-align:center;background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 4px}
+.stat b{display:block;font-family:var(--font-en);font-size:20px}.stat span{font-size:11px;color:var(--text-secondary)}
+.stat.g b{color:var(--green)}.stat.r b{color:var(--red)}.stat.b b{color:var(--blue)}.stat.y b{color:var(--gold-1)}
+.tabs{display:flex;gap:6px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-pill);padding:5px;margin-bottom:14px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:10}
+.tabs button{flex:1;padding:9px 4px;border-radius:var(--radius-pill);font-size:13px;font-weight:600;color:var(--text-secondary)}
+.tabs button.on{background:linear-gradient(135deg,var(--gold-1),var(--gold-2));color:#241500}
+.lb{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--bg-surface);margin-bottom:8px}
+.lb.me{border-color:var(--border-hover);background:var(--gold-glow-lg)}
+.lb .rk{width:34px;text-align:center;font-family:var(--font-en);font-weight:700;color:var(--text-secondary);font-size:15px}
+.lb .nm{flex:1;min-width:0}.lb .nm b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .nm span{font-size:12px;color:var(--text-secondary)}
+.lb .sc{font-family:var(--font-en);font-weight:700;color:var(--gold-1);font-size:17px}
+.filters{display:flex;gap:8px;margin-bottom:12px;overflow:auto}
+.filters button{padding:7px 14px;border-radius:var(--radius-pill);font-size:13px;background:var(--bg-surface);border:1px solid var(--border);color:var(--text-secondary);white-space:nowrap}
+.filters button.on{background:var(--gold-glow);border-color:var(--border-hover);color:var(--gold-1)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);z-index:60;background:var(--bg-hover);
+  border:1px solid var(--border-gold);padding:10px 18px;border-radius:var(--radius-pill);font-size:14px;max-width:88vw;text-align:center}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:20px}
+.modal .box{background:var(--bg-surface);border:1px solid var(--border-gold);border-radius:var(--radius-xl);padding:24px 20px;width:100%;max-width:380px}
+.modal h3{font-size:18px;margin-bottom:8px}.modal p{color:var(--text-secondary);font-size:14px;line-height:1.7;margin-bottom:18px}
+.katex{font-size:1.06em}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--gold-glow);border-top-color:var(--gold-1);margin:30px auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo"><i>⚡</i> JERVIS LIVE EXAM <small id="who"></small></div>
+  <div id="admin" class="admin hide"></div>
+  <div id="app"><div class="spin"></div></div>
+</div>
+<div id="dock" class="dock hide"></div>
+<div id="overlay"></div>
+
+<script>
+/* ════════════════ কনফিগ — শুধু এই লাইনটা বদলাও ════════════════
+   lxaSetup('exam') Run করলে log/alert-এ যে /exec URL আসে সেটা এখানে বসাও */
+const API = 'PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE';
+/* ═══════════════════════════════════════════════════════════ */
+
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#020308'); tg.setBackgroundColor('#020308'); } catch (e) {} }
+const INIT = tg ? tg.initData : '';
+const $ = id => document.getElementById(id);
+const LET = ['A', 'B', 'C', 'D', 'E', 'F'];
+const BN = '০১২৩৪৫৬৭৮৯';
+const bn = n => String(n).replace(/\d/g, d => BN[d]);
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const S = { st: 'none', offset: 0, me: null, qs: null, ans: [], idx: 0, final: false, endTs: 0, examId: '', res: null, tab: 'rank', filt: 'all', timer: null, poll: null, saveT: null, dirty: false, admin: false };
+
+/* ── API ── */
+async function call(action, extra) {
+  const u = new URL(API);
+  u.searchParams.set('api', 'live'); u.searchParams.set('action', action); u.searchParams.set('init', INIT);
+  for (const k in (extra || {})) u.searchParams.set(k, extra[k]);
+  const r = await fetch(u.toString(), { redirect: 'follow' });
+  const j = await r.json();
+  if (j && j.now) S.offset = j.now - Math.floor(Date.now() / 1000);
+  if (!j.ok) throw new Error(j.err || 'ERR');
+  return j;
+}
+const nowS = () => Math.floor(Date.now() / 1000) + S.offset;
+const ERR = {
+  NO_AUTH: 'Telegram-এর ভেতর থেকে খুলুন (বটের বাটনে চাপুন)।', BAD_AUTH: 'পরিচয় যাচাই হয়নি — অ্যাপ বন্ধ করে আবার খুলুন।',
+  AUTH_EXPIRED: 'সেশন পুরনো — অ্যাপ বন্ধ করে আবার খুলুন।', NOT_RUNNING: 'পরীক্ষা এখন চলছে না।', ENDED: 'পরীক্ষার সময় শেষ।',
+  ALREADY_FINAL: 'তুমি আগেই জমা দিয়েছ।', FORBIDDEN: 'শুধু অ্যাডমিন।', BUSY: 'একটু পরে আবার চাপো।', NOT_READY: 'কোনো প্রস্তুত পরীক্ষা নেই।'
+};
+const errText = e => ERR[e && e.message] || ('সমস্যা: ' + ((e && e.message) || e));
+
+function toast(t, ms) {
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el);
+  setTimeout(() => el.remove(), ms || 2200);
+}
+function buzz(k) { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(k || 'light'); } catch (e) {} }
+
+/* ── math + text cleanup ── */
+function typeset(el) {
+  if (!el) return;
+  if (typeof window.renderMathInElement === 'function') {
+    try { renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }, { left: '\\(', right: '\\)', display: false }], throwOnError: false, strict: false }); } catch (e) {}
+  } else setTimeout(() => typeset(el), 200);
+}
+function splitQ(raw) {
+  let q = String(raw || '').trim(), freq = '';
+  q = q.replace(/^(?:Q\s*)?[\d০-৯]+[.)।\]:\s]+\s*/i, '');
+  q = q.replace(/\s*\[\s*Frequency\s*:\s*([★☆]+)\s*\]\s*/i, (m, s) => { freq = s; return ' '; }).trim();
+  return { q, freq };
+}
+
+/* ═════════ views ═════════ */
+function setView(html, dock) {
+  $('app').innerHTML = html;
+  const d = $('dock');
+  if (dock) { d.innerHTML = dock; d.classList.remove('hide'); } else { d.innerHTML = ''; d.classList.add('hide'); }
+  typeset($('app'));
+}
+function metaChips(s) {
+  return '<div class="chips"><span class="chip">❓ ' + bn(s.n) + 'টি MCQ</span><span class="chip b">⏱ ' + bn(s.dur) + ' মিনিট</span>' +
+    '<span class="chip r">➖ ' + (s.neg ? bn(s.neg) + ' প্রতি ভুলে' : 'নেগেটিভ নেই') + '</span></div>';
+}
+
+function viewNone() {
+  setView('<div class="card"><div class="emoji">🕊</div><h1 class="center">এখন কোনো পরীক্ষা নেই</h1><p class="sub center">নতুন Live Exam ঘোষণা হলে এখানে দেখা যাবে। এই পাতা নিজে নিজেই আপডেট হয়।</p></div>');
+}
+
+function viewReady(s) {
+  const left = s.startTs ? s.startTs - nowS() : 0;
+  setView('<div class="card gold"><div class="emoji">📅</div><h1 class="center">' + esc(s.title) + '</h1>' + metaChips(s) +
+    '<div class="big" id="cd">' + (left > 0 ? fmt(left) : '') + '</div>' +
+    '<p class="sub center ' + (left > 0 ? '' : 'pulse') + '" id="cdl">' + (left > 0 ? 'শুরু হতে বাকি' : 'অ্যাডমিন শুরু করলেই পরীক্ষা খুলে যাবে…') + '</p></div>' +
+    '<div class="card"><p class="sub">✅ শুরুর আগেই নেটওয়ার্ক ঠিক আছে কিনা দেখে নাও।<br>📝 প্রশ্ন একটা একটা করে আসবে, উত্তর নিজে নিজে সেভ হবে।<br>⚠️ জমা দেওয়ার পর আর বদলানো যাবে না।</p></div>');
+}
+
+function viewWait(s) {
+  setView('<div class="card gold"><div class="emoji">✅</div><h1 class="center">উত্তর জমা হয়েছে</h1><p class="sub center">পরীক্ষার সময় শেষ হলে ফল আর সবার উত্তর এখানেই আসবে।</p>' +
+    '<div class="big" id="cd">' + fmt(Math.max(0, S.endTs - nowS())) + '</div><p class="sub center">পরীক্ষা শেষ হতে বাকি</p></div>');
+}
+
+function fmt(sec) {
+  sec = Math.max(0, sec | 0);
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  const p = n => (n < 10 ? '0' : '') + n;
+  return (h ? h + ':' : '') + p(m) + ':' + p(s);
+}
+
+/* ═════════ exam ═════════ */
+function answeredCount() { return S.ans.filter(x => x >= 0).length; }
+function ansStr() { return S.ans.map(x => x >= 0 ? String(x) : 'x').join(''); }
+
+function viewExam() {
+  const q = S.qs[S.idx], n = S.qs.length, sp = splitQ(q.q), cur = S.ans[S.idx];
+  const left = Math.max(0, S.endTs - nowS());
+  const opts = (q.o || []).map((o, i) =>
+    '<button class="option-label' + (cur === i ? ' sel' : '') + '" data-i="' + i + '"><span class="option-circle">' + LET[i] + '</span><span class="t">' + esc(o) + '</span></button>').join('');
+  setView(
+    '<div class="top"><div class="line"><div class="timer' + (left <= 60 ? ' low' : '') + '" id="tm">' + fmt(left) + '</div>' +
+    '<div class="cnt">উত্তর <b>' + bn(answeredCount()) + '</b>/' + bn(n) + '</div><button class="btn sm" id="fin">জমা দিন</button></div>' +
+    '<div class="bar"><i style="width:' + (answeredCount() / n * 100) + '%"></i></div></div>' +
+    '<div class="card"><div class="qno"><span>প্রশ্ন ' + bn(S.idx + 1) + ' / ' + bn(n) + '</span>' +
+    (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + (sp.freq ? '<span class="chip">' + esc(sp.freq) + '</span>' : '') + '</div>' +
+    '<div class="q-text">' + esc(sp.q) + '</div><div class="options-list" id="ol">' + opts + '</div></div>',
+    '<div class="in"><button class="btn ghost" id="pv"' + (S.idx === 0 ? ' disabled' : '') + '>← আগের</button>' +
+    '<button class="grid-btn" id="gr">▦</button>' +
+    '<button class="btn" id="nx">' + (S.idx === n - 1 ? 'শেষ ✓' : 'পরের →') + '</button></div>');
+  $('ol').onclick = e => {
+    const b = e.target.closest('.option-label'); if (!b) return;
+    const i = +b.dataset.i;
+    S.ans[S.idx] = (S.ans[S.idx] === i) ? -1 : i;      // আবার চাপলে উত্তর মুছে যায়
+    S.dirty = true; buzz(); queueSave(); viewExam();
+  };
+  $('pv').onclick = () => { if (S.idx > 0) { S.idx--; viewExam(); window.scrollTo(0, 0); } };
+  $('nx').onclick = () => { if (S.idx < n - 1) { S.idx++; viewExam(); window.scrollTo(0, 0); } else confirmSubmit(); };
+  $('gr').onclick = openNav;
+  $('fin').onclick = confirmSubmit;
+}
+
+function openNav() {
+  const n = S.qs.length;
+  let d = '';
+  for (let i = 0; i < n; i++) d += '<div class="dot' + (S.ans[i] >= 0 ? ' a' : '') + (i === S.idx ? ' cur' : '') + '" data-i="' + i + '">' + bn(i + 1) + '</div>';
+  $('overlay').innerHTML = '<div class="sheet" id="sh"><div class="p"><h3><span>প্রশ্ন তালিকা</span><span class="chip">' + bn(answeredCount()) + '/' + bn(n) + '</span></h3><div class="dots" id="dts">' + d + '</div></div></div>';
+  $('sh').onclick = e => { if (e.target.id === 'sh') $('overlay').innerHTML = ''; };
+  $('dts').onclick = e => { const x = e.target.closest('.dot'); if (!x) return; S.idx = +x.dataset.i; $('overlay').innerHTML = ''; viewExam(); window.scrollTo(0, 0); };
+}
+
+function confirmSubmit() {
+  const n = S.qs.length, a = answeredCount(), left = n - a;
+  $('overlay').innerHTML = '<div class="modal"><div class="box"><h3>উত্তর জমা দেবে?</h3><p>' + bn(a) + 'টির উত্তর দিয়েছ' +
+    (left ? ', <b style="color:var(--red)">' + bn(left) + 'টি বাকি</b>' : '') + '। জমা দেওয়ার পর বদলানো যাবে না।</p>' +
+    '<div class="row"><button class="btn ghost" id="mc">ফিরে যাই</button><button class="btn" id="mo">জমা দিন</button></div></div></div>';
+  $('mc').onclick = () => { $('overlay').innerHTML = ''; };
+  $('mo').onclick = () => { $('overlay').innerHTML = ''; doSubmit(); };
+}
+
+function queueSave() { clearTimeout(S.saveT); S.saveT = setTimeout(saveNow, 1500); persist(); }
+async function saveNow() {
+  clearTimeout(S.saveT);
+  if (!S.dirty || S.final || !S.qs) return;
+  S.dirty = false;
+  try { await call('save', { a: ansStr() }); } catch (e) { S.dirty = true; if (/ENDED|NOT_RUNNING/.test(e.message)) return; }
+}
+function persist() { try { localStorage.setItem('lx_' + S.examId, ansStr()); } catch (e) {} }
+
+async function doSubmit() {
+  if (S.final) return;
+  setView('<div class="spin"></div><p class="sub center">জমা হচ্ছে…</p>');
+  try {
+    await call('submit', { a: ansStr() });
+    S.final = true; persist(); buzz('medium');
+    viewWait(S); tick();
+  } catch (e) {
+    if (/ALREADY_FINAL/.test(e.message)) { S.final = true; viewWait(S); return; }
+    if (/ENDED|NOT_RUNNING/.test(e.message)) { S.final = true; viewWait(S); tick(); return; }
+    toast(errText(e), 3500);
+    if (S.qs) viewExam();
+  }
+}
+
+async function enterExam(s) {
+  S.endTs = s.endTs; S.examId = s.id;
+  setView('<div class="spin"></div><p class="sub center">প্রশ্ন আনা হচ্ছে…</p>');
+  try {
+    const j = await call('questions');
+    S.qs = j.qs; S.endTs = j.endTs; S.final = !!j.f;
+    S.ans = S.qs.map((_, i) => (j.a && j.a[i] !== undefined && j.a[i] !== 'x') ? +j.a[i] : -1);
+    try {                                   // ফোনে আটকে থাকা বেশি উত্তর থাকলে সেটাই নাও
+      const loc = localStorage.getItem('lx_' + S.examId);
+      if (loc && !S.final && loc.length === S.qs.length) {
+        const la = loc.split('').map(c => c === 'x' ? -1 : +c);
+        if (la.filter(x => x >= 0).length > answeredCount()) { S.ans = la; S.dirty = true; queueSave(); }
+      }
+    } catch (e) {}
+    if (S.final) return viewWait(S);
+    S.idx = 0; try { tg && tg.enableClosingConfirmation(); } catch (e) {}
+    viewExam();
+  } catch (e) {
+    setView('<div class="card"><div class="emoji">⚠️</div><h1 class="center">প্রশ্ন আনা যায়নি</h1><p class="sub center">' + esc(errText(e)) + '</p></div>');
+    S.st = 'retry';
+  }
+}
+
+/* ═════════ result ═════════ */
+async function enterResult() {
+  try { tg && tg.disableClosingConfirmation(); } catch (e) {}
+  if (!S.res) {
+    setView('<div class="spin"></div><p class="sub center">ফল তৈরি হচ্ছে…</p>');
+    try { S.res = await call('result'); }
+    catch (e) { setView('<div class="card"><div class="emoji">⏳</div><h1 class="center">ফল এখনও আসেনি</h1><p class="sub center">' + esc(errText(e)) + '</p></div>'); S.st = 'retry'; return; }
+  }
+  viewResult();
+}
+
+function myRow() { const r = S.res; for (let i = 0; i < r.rows.length; i++) if (r.rows[i].h === r.my) return { row: r.rows[i], rank: i + 1 }; return null; }
+
+function viewResult() {
+  const r = S.res, m = myRow(), n = r.n;
+  let head;
+  if (m) {
+    const sk = n - m.row.c - m.row.w;
+    head = '<div class="card gold"><h1 class="center" style="font-size:17px;color:var(--text-secondary)">' + esc(r.title) + '</h1>' +
+      '<div class="score">' + bn(+m.row.sc.toFixed(2)) + '<small> / ' + bn(n) + '</small></div>' +
+      '<p class="sub center">র‍্যাঙ্ক <b style="color:var(--gold-1)">' + bn(m.rank) + '</b> / ' + bn(r.parts) + ' জন</p>' +
+      '<div class="stats"><div class="stat g"><b>' + bn(m.row.c) + '</b><span>সঠিক</span></div><div class="stat r"><b>' + bn(m.row.w) + '</b><span>ভুল</span></div>' +
+      '<div class="stat b"><b>' + bn(sk) + '</b><span>স্কিপ</span></div><div class="stat y"><b>' + bn(r.parts) + '</b><span>অংশগ্রহণ</span></div></div></div>';
+  } else {
+    head = '<div class="card gold"><div class="emoji">📊</div><h1 class="center">' + esc(r.title) + '</h1><p class="sub center">এই পরীক্ষায় তোমার উত্তর জমা পড়েনি। নিচে সবার ফল ও সঠিক উত্তর দেখতে পারো।</p>' +
+      '<div class="chips" style="justify-content:center"><span class="chip">👥 ' + bn(r.parts) + ' জন</span><span class="chip b">❓ ' + bn(n) + 'টি</span></div></div>';
+  }
+  const tabs = '<div class="tabs"><button data-t="rank" class="' + (S.tab === 'rank' ? 'on' : '') + '">🏆 র‍্যাঙ্ক</button><button data-t="rev" class="' + (S.tab === 'rev' ? 'on' : '') + '">📖 বিশ্লেষণ</button></div>';
+  setView(head + tabs + '<div id="tb">' + (S.tab === 'rank' ? tabRank() : tabReview()) + '</div>');
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; viewResult(); });
+  wireReview();
+}
+
+function tabRank() {
+  const r = S.res, med = ['🥇', '🥈', '🥉'], lim = S.showAll ? r.rows.length : Math.min(30, r.rows.length);
+  let h = '';
+  for (let i = 0; i < lim; i++) {
+    const x = r.rows[i], me = x.h === r.my;
+    h += '<div class="lb' + (me ? ' me' : '') + '"><div class="rk">' + (med[i] || bn(i + 1)) + '</div><div class="nm"><b>' + esc(x.n) + (me ? ' (তুমি)' : '') + '</b><span>✅ ' + bn(x.c) + ' · ❌ ' + bn(x.w) + ' · ⏭ ' + bn(r.n - x.c - x.w) + '</span></div><div class="sc">' + bn(+x.sc.toFixed(2)) + '</div></div>';
+  }
+  if (!r.rows.length) h = '<p class="sub center">কেউ অংশ নেয়নি।</p>';
+  if (lim < r.rows.length) h += '<button class="btn ghost" id="more">সবাইকে দেখুন (' + bn(r.rows.length) + ')</button>';
+  return h;
+}
+
+function tabReview() {
+  const r = S.res, m = myRow(), mine = m ? m.row.a : (S.ans.length ? ansStr() : '');
+  let h = '<div class="filters"><button data-f="all" class="' + (S.filt === 'all' ? 'on' : '') + '">সব</button><button data-f="no" class="' + (S.filt === 'no' ? 'on' : '') + '">ভুল</button><button data-f="sk" class="' + (S.filt === 'sk' ? 'on' : '') + '">স্কিপ</button><button data-f="ok" class="' + (S.filt === 'ok' ? 'on' : '') + '">সঠিক</button></div>';
+  let shown = 0;
+  r.qs.forEach((q, i) => {
+    const ch = mine && mine[i] !== undefined && mine[i] !== 'x' ? +mine[i] : -1;
+    const st = ch < 0 ? 'sk' : (ch === q.ans ? 'ok' : 'no');
+    if (S.filt !== 'all' && S.filt !== st) return;
+    shown++;
+    const dist = (r.dist && r.dist[i]) || [], tot = dist.reduce((a, b) => a + b, 0) || 1, sp = splitQ(q.q);
+    const opts = (q.o || []).map((o, k) => {
+      const cls = k === q.ans ? ' right' : (k === ch ? ' wrong' : ''), pc = Math.round((dist[k] || 0) / tot * 100);
+      return '<div class="option-label' + cls + '"><div class="dist" style="width:' + pc + '%"></div><span class="option-circle">' + LET[k] + '</span><span class="t">' + esc(o) + '</span><span class="pct">' + bn(dist[k] || 0) + ' · ' + bn(pc) + '%</span></div>';
+    }).join('');
+    h += '<div class="card" style="padding:22px 18px"><div class="qno"><span>প্রশ্ন ' + bn(i + 1) + '</span><span class="chip ' + (st === 'ok' ? 'g' : st === 'no' ? 'r' : 'b') + '">' + (st === 'ok' ? '✅ সঠিক' : st === 'no' ? '❌ ভুল' : '⏭ স্কিপ') + '</span>' +
+      (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + '</div><div class="q-text" style="font-size:16.5px">' + esc(sp.q) + '</div><div class="options-list">' + opts + '</div>' +
+      (q.why ? '<div class="expl"><span class="l">Explanation</span>' + esc(String(q.why).replace(/^💡\s*/, '')) + '</div>' : '') +
+      '<details class="who" data-q="' + i + '"><summary>👥 কে কোন অপশন নিল ▾</summary><div class="wb"></div></details></div>';
+  });
+  if (!shown) h += '<p class="sub center">এই ফিল্টারে কিছু নেই।</p>';
+  return h;
+}
+
+function wireReview() {
+  const mo = $('more'); if (mo) mo.onclick = () => { S.showAll = true; viewResult(); };
+  document.querySelectorAll('.filters button').forEach(b => b.onclick = () => { S.filt = b.dataset.f; viewResult(); });
+  document.querySelectorAll('details.who').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open || d.dataset.done) return; d.dataset.done = 1;
+    const i = +d.dataset.q, q = S.res.qs[i], by = {};
+    S.res.rows.forEach(x => { const c = x.a[i]; if (c !== undefined && c !== 'x') (by[c] = by[c] || []).push(x.n); });
+    let h = '';
+    (q.o || []).forEach((_, k) => { const l = by[k] || []; h += '<div class="ln' + (k === q.ans ? ' ok' : '') + '"><b>' + LET[k] + '</b>' + (l.length ? esc(l.join(', ')) : '—') + '</div>'; });
+    d.querySelector('.wb').innerHTML = h;
+  }));
+  typeset($('app'));
+}
+
+/* ═════════ admin bar ═════════ */
+function renderAdmin(s) {
+  const a = $('admin');
+  if (!S.admin || (s.st !== 'ready' && s.st !== 'running')) { a.classList.add('hide'); a.innerHTML = ''; return; }
+  a.classList.remove('hide');
+  a.innerHTML = '<b>🎛 অ্যাডমিন কন্ট্রোল</b><div class="row">' +
+    (s.st === 'ready' ? '<button class="btn sm" id="a-go">▶️ এখনই শুরু</button>' : '') +
+    (s.st === 'running' ? '<button class="btn sm red" id="a-end">⏹ শেষ করুন</button>' : '') + '</div>';
+  const go = $('a-go'), en = $('a-end');
+  if (go) go.onclick = async () => { go.disabled = true; try { await call('admin', { cmd: 'start' }); toast('▶️ শুরু হয়েছে'); } catch (e) { toast(errText(e), 3500); } tick(); };
+  if (en) en.onclick = () => {
+    $('overlay').innerHTML = '<div class="modal"><div class="box"><h3>পরীক্ষা শেষ করবে?</h3><p>সবার উত্তর এখনই গোনা হবে, ফল প্রকাশ হয়ে যাবে।</p><div class="row"><button class="btn ghost" id="e-c">না</button><button class="btn red" id="e-o">হ্যাঁ, শেষ</button></div></div></div>';
+    $('e-c').onclick = () => { $('overlay').innerHTML = ''; };
+    $('e-o').onclick = async () => { $('overlay').innerHTML = ''; try { await call('admin', { cmd: 'end' }); toast('⏹ শেষ হচ্ছে…'); } catch (e) { toast(errText(e), 3500); } tick(); };
+  };
+}
+
+/* ═════════ main loop ═════════ */
+let busy = false;
+async function tick() {
+  if (busy) return; busy = true;
+  try {
+    const s = await call('state');
+    S.admin = !!s.admin; S.me = s.name; $('who').textContent = s.name || '';
+    renderAdmin(s);
+    const prev = S.st; S.st = s.st;
+    if (s.st === 'none') { if (prev !== 'none') viewNone(); }
+    else if (s.st === 'ready') { if (prev !== 'ready' || S.examId !== s.id) { S.examId = s.id; S.res = null; S.qs = null; S.final = false; viewReady(s); } S.ready = s; }
+    else if (s.st === 'running') {
+      S.endTs = s.endTs;
+      if (prev !== 'running' || S.examId !== s.id) { S.res = null; await enterExam(s); S.st = (S.st === 'retry') ? 'retry' : 'running'; }
+    } else if (s.st === 'done') {
+      if (!S.res || S.res.title !== s.title) { S.res = null; if (S.qs && !S.final) { try { await call('submit', { a: ansStr() }); } catch (e) {} S.final = true; } await enterResult(); }
+    }
+  } catch (e) {
+    if (!S.qs && !S.res) setView('<div class="card"><div class="emoji">⚠️</div><h1 class="center">সংযোগ হয়নি</h1><p class="sub center">' + esc(errText(e)) + '</p></div>');
+    if (/NO_AUTH|BAD_AUTH|AUTH_EXPIRED/.test(e.message)) { clearInterval(S.poll); busy = false; return; }
+  }
+  busy = false;
+}
+
+/* ১ সেকেন্ডের ঘড়ি: কাউন্টডাউন / পরীক্ষার টাইমার */
+setInterval(() => {
+  if (S.st === 'ready' && S.ready && S.ready.startTs) {
+    const left = S.ready.startTs - nowS(), cd = $('cd'), cl = $('cdl');
+    if (cd) cd.textContent = left > 0 ? fmt(left) : '';
+    if (cl && left <= 0) { cl.textContent = 'শুরু হচ্ছে…'; cl.classList.add('pulse'); }
+  } else if (S.st === 'running') {
+    const left = S.endTs - nowS(), tm = $('tm'), cd = $('cd');
+    if (tm) { tm.textContent = fmt(left); tm.classList.toggle('low', left <= 60); }
+    if (cd) cd.textContent = fmt(left);
+    if (left <= 0 && S.qs && !S.final && !S.autoSent) { S.autoSent = true; doSubmit(); }
+  }
+}, 1000);
+
+/* state poll — পরীক্ষা চলার সময় একটু ধীরে, যাতে সার্ভারে চাপ কম */
+function schedule() {
+  const gap = (S.st === 'running' ? 9000 : (S.st === 'done' && S.res ? 20000 : 4000)) + Math.random() * 1500;
+  S.poll = setTimeout(async () => { await tick(); schedule(); }, gap);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); else tick(); });
+window.addEventListener('pagehide', saveNow);
+
+if (!API || API.indexOf('PASTE_') === 0) {
+  setView('<div class="card"><div class="emoji">🛠</div><h1 class="center">API URL বসানো হয়নি</h1><p class="sub center">live.html-এর শুরুর দিকে <code>API</code> ধ্রুবকে Apps Script-এর /exec URL বসাও।</p></div>');
+} else {
+  tick().then(schedule);
+}
+</script>
+</body>
+</html>
