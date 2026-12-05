@@ -640,13 +640,13 @@ function pill(label, on, attr, dis) { return '<button class="pill' + (on ? ' on'
 function pxViewWeak() {
   PXRE = pxViewWeak;
   const w = PX.meta.weak, sizes = PX.meta.sizes || [10, 15, 20];
-  if (!w) { setView(pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🎯</div><h1 class="center">Weak-Spot Test</h1><p class="sub center">'+T('তোমার Weaklist এখন খালি। MCQ-তে ভুল করলে প্রশ্ন নিজে এখানে জমবে; রাতের প্র্যাকটিসে 📌 চাপলেও জমে।','Your Weaklist is empty. Questions you get wrong in MCQs will collect here; tapping 📌 in night practice also adds them.')+'</p>' + pxDashBtn() + '</div>'); pxDashWire(); return; }
+  if (!w) { setView(pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🎯</div><h1 class="center">Weak-Spot Test</h1><p class="sub center">'+T('তোমার Weaklist এখন খালি। MCQ-তে ভুল করলে প্রশ্ন নিজে এখানে জমবে; রাতের প্র্যাকটিসে 📌 চাপলেও জমে।','Your Weaklist is empty. Questions you get wrong in MCQs will collect here; tapping 📌 in night practice also adds them.')+'</p>' + '</div>'); pxDashWire(); return; }
   if (sizes.indexOf(PX.weakN) < 0) PX.weakN = sizes[0];
   setView(pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🎯</div><h1 class="center">Weak-Spot Test</h1>' +
     '<p class="sub center">'+T('তোমার Weaklist-এ ','Your Weaklist has ')+'<b style="color:var(--gold-1)">' + bn(w) + '</b>'+T('টি প্রশ্ন আছে।',' questions.')+'' + (PX.meta.due ? ''+T(' এর মধ্যে ',' Of these, ')+'<b style="color:var(--gold-1)">' + bn(PX.meta.due) + '</b>'+T('টির রিভিউর সময় হয়েছে — আগে সেগুলোই আসবে।',' are due for review — they come first.')+'' : ''+T(' আজ কোনোটাই due নয়, তবে চাইলে অনুশীলন করতে পারো।',' None are due today, but you can still practice if you like.')+'') + ''+T(' ফল শুধু তুমি দেখবে।',' Only you can see the result.')+'</p>' +
     '<div class="pxh">'+T('কয়টি প্রশ্ন?','How many questions?')+'</div><div>' + sizes.map(n => pill(bn(n) + ''+T('টি','')+'', PX.weakN === n, 'data-n="' + n + '"')).join('') + '</div>' +
     '<p class="sub" style="margin-top:6px">⏱ ' + bn(Math.ceil(Math.min(PX.weakN, w) * 0.6)) + ''+T(' মিনিট · ➖ ০.২৫ প্রতি ভুলে',' min · ➖ 0.25 per wrong')+'' + (w < PX.weakN ? ''+T(' · মাত্র ',' · only ')+'' + bn(w) + ''+T('টি আছে',' available')+'' : '') + '</p>' +
-    '<button class="btn" id="px-go" style="margin-top:14px">'+T('▶️ শুরু করো','▶️ Start')+'</button>' + pxDashBtn() + '</div>');
+    '<button class="btn" id="px-go" style="margin-top:14px">'+T('▶️ শুরু করো','▶️ Start')+'</button>' + '</div>');
   document.querySelectorAll('.pill[data-n]').forEach(b => b.onclick = () => { PX.weakN = +b.dataset.n; pxViewWeak(); });
   $('px-go').onclick = () => pxBegin('weak'); pxDashWire();
 }
@@ -1055,7 +1055,7 @@ function pxViewSubj() {
         '<button class="btn" id="px-go" style="margin-top:14px">'+T('▶️ শুরু করো','▶️ Start')+'</button>';
     } else h += pxWarn(avail) + pxNoGo();
   } else h += '<button class="btn" disabled style="margin-top:16px">'+T('আগে একটা বিষয় বাছো','Pick a subject first')+'</button>';
-  setView(h + pxDashBtn() + '</div>'); pxDashWire(); pxModeWire();
+  setView(h + '</div>'); pxDashWire(); pxModeWire();
   document.querySelectorAll('.pill[data-ss]').forEach(b => b.onclick = () => { sel.s2 = PX._ss[+b.dataset.ss]; pxViewSubj(); });
   document.querySelectorAll('.pill[data-n2]').forEach(b => b.onclick = () => { sel.n2 = +b.dataset.n2; pxViewSubj(); });
   const go = $('px-go'); if (go) go.onclick = () => pxBegin('subj');
@@ -1068,7 +1068,7 @@ function pxViewTrap() {
   if (sizes.indexOf(sel.n3) < 0) sel.n3 = sizes[0];
   let h = pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🪤</div><h1 class="center">Trap & Confusion</h1><p class="sub center">'+T('প্রতিদিনের Trap List থেকে বানানো MCQ — যেখানে ভুল হওয়ার সম্ভাবনা বেশি। ফল শুধু তুমি দেখবে।','MCQs built from the daily Trap lists — the places where mistakes are most likely. Only you will see the result.')+'</p>' + pxModeTabs();
   if (!tr.n) {
-    setView(h + '<p class="sub center" style="margin-top:14px">'+T('Trap MCQ এখনও জমেনি — প্রতিদিন নতুন জমছে, একটু পরে আবার দেখো।','No Trap MCQs yet — new ones are added every day, check back soon.')+'</p>' + pxDashBtn() + '</div>');
+    setView(h + '<p class="sub center" style="margin-top:14px">'+T('Trap MCQ এখনও জমেনি — প্রতিদিন নতুন জমছে, একটু পরে আবার দেখো।','No Trap MCQs yet — new ones are added every day, check back soon.')+'</p>' + '</div>');
     pxDashWire(); pxModeWire(); return;
   }
   const avail = sel.ts ? tr.subs[sel.ts] : tr.n, okT = avail >= pxMin(), szT = pxSizes(sizes, avail);
@@ -1079,7 +1079,7 @@ function pxViewTrap() {
     '<p class="sub" style="margin-top:6px">⏱ ' + bn(Math.ceil(sel.n3 * 0.6)) + T(' মিনিট · ➖ ০.২৫ প্রতি ভুলে',' min · ➖ 0.25 per wrong') + '</p>' +
     '<button class="btn" id="px-go" style="margin-top:14px">'+T('▶️ শুরু করো','▶️ Start')+'</button>';
   else h += pxWarn(avail) + pxNoGo();
-  setView(h + pxDashBtn() + '</div>'); pxDashWire(); pxModeWire();
+  setView(h + '</div>'); pxDashWire(); pxModeWire();
   document.querySelectorAll('.pill[data-ta]').forEach(b => b.onclick = () => { sel.ts = ''; pxViewTrap(); });
   document.querySelectorAll('.pill[data-ti]').forEach(b => b.onclick = () => { sel.ts = PX._ts[+b.dataset.ti]; pxViewTrap(); });
   document.querySelectorAll('.pill[data-n3]').forEach(b => b.onclick = () => { sel.n3 = +b.dataset.n3; pxViewTrap(); });
@@ -1112,7 +1112,7 @@ function pxViewDay() {
     }
     PX._subs = subs;
   } else h += '<button class="btn" disabled style="margin-top:16px">'+T('আগে একটা দিন বাছো','Pick a day first')+'</button>';
-  setView(h + pxDashBtn() + '</div>'); pxDashWire(); pxModeWire();
+  setView(h + '</div>'); pxDashWire(); pxModeWire();
   document.querySelectorAll('.pill[data-k]').forEach(b => b.onclick = () => { PX.sel.k = +b.dataset.k; PX.sel.subj = ''; pxViewDay(); });
   document.querySelectorAll('.pill[data-s]').forEach(b => b.onclick = () => { PX.sel.subj = ''; pxViewDay(); });
   document.querySelectorAll('.pill[data-si]').forEach(b => b.onclick = () => { PX.sel.subj = PX._subs[+b.dataset.si]; pxViewDay(); });
