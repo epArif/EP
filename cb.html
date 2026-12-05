@@ -307,7 +307,29 @@ button.tile:active { background: var(--surface2); }
 @keyframes pop { 0% { opacity: 0; transform: translateY(-10px) scale(.97); background: var(--surface2); } 60% { background: var(--surface2); } 100% { opacity: 1; transform: none; } }
 
 
+/* ---- selected date highlight + shortcut box ---- */
+.day-head { transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
+.day-head[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,.16), var(--shadow); }
+@supports (color: color-mix(in srgb, red 10%, blue)) {
+  .day-head[aria-expanded="true"] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), var(--shadow); }
+}
+.day-head[aria-expanded="true"] + .card.list { border-color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.ai-tools .chip { display: inline-flex; align-items: center; gap: 7px; }
+.ai-tools .chip svg { flex: none; }
+.sc-box { display: flex; flex-direction: column; gap: 8px; background: var(--surface2); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; }
+.sc-box input { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; -webkit-user-select: text; user-select: text; }
+.sc-box .note { padding: 0; color: var(--fg); font-family: var(--font-bn); }
+.sc-ok { color: var(--accent); font-weight: 600; font-family: var(--font-bn); }
+.scl-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.scl-main { flex: 1; min-width: 0; }
+.scl-k { font-size: 12px; color: var(--muted); }
+.scl-t { font-family: var(--font-bn); overflow-wrap: anywhere; }
 /* ---- date-wise collapsible groups ---- */
+.hist-btn { display: inline-grid; place-items: center; min-width: 36px; }
+.daygrp .day-head[aria-expanded="true"] { border: 2px solid var(--accent); background: linear-gradient(0deg, rgba(99,102,241,.2), rgba(99,102,241,.2)), var(--surface); box-shadow: 0 0 0 4px rgba(99,102,241,.3), var(--shadow); }
+.day-head[aria-expanded="true"] .dh-chev { background: var(--accent); color: #fff; }
+.day-head[aria-expanded="true"] .dh-date { color: var(--accent); font-weight: 800; }
+.daygrp .day-head[aria-expanded="true"] + .card.list { border: 2px solid var(--accent); }
 .daygrp { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
 .day-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 11px 14px; box-shadow: var(--shadow); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
 .day-head:active { background: var(--surface2); }
@@ -551,6 +573,24 @@ body { background: var(--bgimg), var(--bg); }
 .sheet-actions .again { flex: 1.3 1 0; font-size: 14px; }
 .sheet-actions .save { flex: 1 1 0; }
 @media (max-width: 380px) { .sheet-actions button { font-size: 14px; } .sheet-actions .again { font-size: 13px; } }
+#ai-keys { display: flex; flex-direction: column; gap: 8px; }
+.ai-key-row { display: flex; gap: 8px; align-items: center; }
+.field .ai-key-row input[type="radio"] { width: 20px; height: 20px; flex: none; padding: 0; }
+.field .ai-key-row .ai-key { flex: 1; }
+#ai-msg { white-space: pre-line; }
+#ai-add[hidden] { display: none; }
+.ai-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.ai-tools[hidden], #f-ai[hidden] { display: none; }
+.field textarea, .qa-row input:not([type="checkbox"]), .qa-row select { font: inherit; color: var(--fg); background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 11px; width: 100%; min-width: 0; font-size: 16px; }
+#qa-rows { display: flex; flex-direction: column; gap: 10px; }
+.qa-row { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: 14px; padding: 10px; flex: none; }
+.qa-line { display: flex; gap: 8px; align-items: center; }
+.qa-line input[type="checkbox"] { width: 20px; height: 20px; flex: none; }
+.qa-line select[data-f="type"] { width: 90px; flex: none; }
+.qa-warn { font-size: 12px; color: var(--warn); font-family: var(--font-bn); }
+.ad-out { white-space: pre-wrap; font-family: var(--font-bn); font-size: 14px; line-height: 1.6; }
+.ad-out:empty { display: none; }
+#ad-fix { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-family: var(--font-bn); }
 </style>
 
 <div id="scroller">
@@ -558,6 +598,7 @@ body { background: var(--bgimg), var(--bg); }
   <div class="top">
     <h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 11.5 19 5M13 5h6v6" stroke="var(--out)"/><path d="M11.5 12.5 5 19M5 13v6h6" stroke="var(--in)"/></svg></span><span>হিসাব খাতা</span></h1>
     <div class="top-actions">
+      <button type="button" class="chip-btn hist-btn" data-act="last-cost" aria-label="শেষ খরচের তারিখে যাও" title="শেষ খরচ"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
       <button class="chip-btn" data-act="settings" id="btn-set" aria-label="Settings">⚙</button>
     </div>
   </div>
@@ -591,9 +632,10 @@ body { background: var(--bgimg), var(--bg); }
       <div class="daily" id="daily" hidden></div>
       <div class="daily" id="closebox" hidden></div>
     </section>
+
     <section class="card savebox" id="savebox" aria-label="Monthly savings"></section>
     <section class="card insight" id="insight" aria-label="Summary" hidden></section>
-
+    <div class="ai-tools" id="ai-tools" hidden><button type="button" class="chip add" data-ai="qa"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></svg><span>এক লাইনে যোগ</span></button><button type="button" class="chip add" data-ai="advice"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l1.6 4.4L15 10l-4.4 1.6L9 16l-1.6-4.4L3 10l4.4-1.6z"/><path d="M18 3v4M16 5h4M18 15v6M15 18h6"/></svg><span>পরামর্শ</span></button></div>
     <div class="section-head">
       <h2>এই মাসের বাজেট</h2>
       <span class="hd-actions">
@@ -618,6 +660,8 @@ body { background: var(--bgimg), var(--bg); }
       </div>
     </div>
     <div id="entries"></div>
+
+    
   </div>
 
   <div class="view" id="view-sav" hidden>
@@ -671,6 +715,14 @@ body { background: var(--bgimg), var(--bg); }
       <label for="f-note">Description</label>
       <input id="f-note" type="text" maxlength="120" placeholder="যেমন: বাজার, রিকশা ভাড়া…">
       <div class="chips" id="f-recent" aria-label="Recent descriptions"></div>
+      <button type="button" class="chip add" id="f-ai" data-ai="entry" style="align-self:flex-start" hidden></button>
+      <button type="button" class="chip add" id="f-sc-add" style="align-self:flex-start" hidden>＋ এই লেখা মনে রাখো</button>
+      <div class="note sc-ok" id="f-sc-ok" hidden></div>
+      <div class="sc-box" id="f-sc-wrap" hidden>
+        <div class="note" id="f-sc-q"></div>
+        <input id="f-sc" type="text" maxlength="120" autocomplete="off" placeholder="যেমন: ভ্যান ভাড়া (চাইলে আরও বিস্তারিত)">
+        <button type="button" class="chip" id="f-sc-skip" style="align-self:flex-start">লাগবে না</button>
+      </div>
     </div>
     <div class="field">
       <label for="f-date">Date</label>
@@ -690,6 +742,15 @@ body { background: var(--bgimg), var(--bg); }
 </div>
 
 <div class="scrim hist" id="scrim-hist" hidden><div class="hist-card" role="dialog" aria-modal="true"><div class="hist-head"><div><h3 id="hist-title"></h3><div class="hist-sub" id="hist-sub"></div></div><button type="button" class="hist-x" data-act="close" aria-label="Close">×</button></div><div class="hist-list" id="hist-list"></div><div class="hist-foot"><button type="button" class="hist-add" id="hist-add" data-act="hist-add">＋ নতুন খরচ</button></div></div></div>
+
+<div class="scrim" id="scrim-scl" hidden>
+  <div class="sheet" role="dialog" aria-label="Shortcuts">
+    <h3>সেভ করা শর্টকাট</h3>
+    <div class="note">ছোট লেখা লিখলে পুরো বিবরণ নিজে বসে যায়। ভুল হলে × চাপলে মুছে যাবে, পরেরবার আবার জিজ্ঞেস করবে।</div>
+    <div id="scl-list"></div>
+    <div class="sheet-actions"><button type="button" class="cancel" data-act="close" style="flex:1">Close</button></div>
+  </div>
+</div>
 
 <div class="scrim" id="scrim-plan" hidden>
   <form class="sheet" id="plan-form" novalidate>
@@ -739,7 +800,10 @@ body { background: var(--bgimg), var(--bg); }
         <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
       </div>
     </div>
+    <button type="button" class="set-row" data-ai="set" id="btn-ai" hidden><span>AI সহকারী (Gemini)</span><span class="muted" id="ai-st"></span></button>
     <button type="button" class="set-row" data-act="customize"><span>কাস্টমাইজ: খাত, বাটন, কার্ড</span><span class="muted">›</span></button>
+    <button type="button" class="set-row" data-act="sc-list"><span>সেভ করা শর্টকাট</span><span class="muted">›</span></button>
+    <button type="button" class="set-row" data-act="geo-toggle"><span>খরচের সাথে লোকেশন সেভ (📍)</span><span class="muted" id="geo-st"></span></button>
     <button type="button" class="set-row" data-act="copy-sum"><span>এই পিরিয়ডের সামারি কপি করো</span><span class="muted">⧉</span></button>
     <button type="button" class="set-row" data-act="pin" id="btn-pin" hidden><span id="pin-lbl">PIN লক চালু করো</span><span class="muted">›</span></button>
     <button type="button" class="set-row" data-act="lock-time" id="btn-lockt" hidden><span id="lockt-lbl">Auto-lock</span><span class="muted" id="lockt-val"></span></button>
@@ -919,6 +983,40 @@ body { background: var(--bgimg), var(--bg); }
   </form>
 </div>
 
+<div class="scrim" id="scrim-qa" hidden>
+  <div class="sheet" role="dialog" aria-label="Quick add">
+    <h3 id="qa-title"></h3><div class="note" id="qa-help"></div>
+    <div class="field"><textarea id="qa-text" rows="3" maxlength="1500" placeholder="lunch 100, van 10, bus 60"></textarea></div>
+    <div class="ai-tools"><button type="button" class="chip add" id="qa-ai" data-ai="read"></button><button type="button" class="chip" id="qa-local" data-ai="local"></button></div>
+    <div class="err" id="qa-err" role="alert"></div><div id="qa-rows"></div><div class="pe-sum" id="qa-sum"></div>
+    <div class="sheet-actions"><button type="button" class="cancel" data-act="close">Cancel</button><button type="button" class="save" id="qa-save" data-ai="save" hidden></button></div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-ad" hidden>
+  <div class="sheet" role="dialog" aria-label="AI advice">
+    <h3 id="ad-title"></h3><div class="note" id="ad-note"></div>
+    <button type="button" class="chip add" id="ad-review" data-ai="review" style="align-self:flex-start"></button>
+    <div class="field"><textarea id="ad-q" rows="2" maxlength="400"></textarea></div>
+    <button type="button" class="chip" id="ad-go" data-ai="ask" style="align-self:flex-start"></button>
+    <div id="ad-out" class="ad-out keep" aria-live="polite"></div>
+    <button type="button" class="chip" id="ad-sort" data-ai="sort" style="align-self:flex-start;white-space:normal;text-align:left"></button>
+    <div id="ad-fix"></div>
+    <div class="sheet-actions"><button type="button" class="cancel" data-act="close" style="flex:1">Close</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-ai" hidden>
+  <form class="sheet" id="ai-form" novalidate autocomplete="off">
+    <h3>AI সহকারী (Gemini)</h3><div class="note" id="ai-info"></div>
+    <div class="field"><span class="lbl">Gemini API key (সর্বোচ্চ ৫টা, গোল চিহ্ন দেওয়াটা ব্যবহার হবে)</span><div id="ai-keys"></div><button type="button" class="chip add" id="ai-add" data-ai="key-add" style="align-self:flex-start"></button></div>
+    <div class="field"><label for="ai-model">Model (খালি রাখলে অটো latest)</label><input id="ai-model" type="text" placeholder="অটো (gemini-flash-latest)" autocapitalize="off"></div>
+    <label class="check"><input type="checkbox" id="ai-notes"><span>পরামর্শের সময় এন্ট্রির বিবরণও পাঠাও</span></label>
+    <div class="note" id="ai-msg" role="status"></div>
+    <div class="sheet-actions"><button type="button" class="cancel" data-act="close">Close</button><button type="button" class="again" data-ai="off">সব key মুছো</button><button type="submit" class="save">Save ও Test</button></div>
+  </form>
+</div>
+
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -951,7 +1049,7 @@ body { background: var(--bgimg), var(--bg); }
   var tomb = lsGet('cb-tomb') || {}, syncCfg = lsGet('cb-sync'), syncTimer = null, syncBusy = false, syncAgain = false, localMode = false, syncErr = '';
   var entries = [], savings = [];
   var filter = 'all', query = '', confirmId = null;
-  var openDays = {};
+  var openDays = {}, closedDays = {};
   var tab = 'book', sfilter = 'all', squery = '';
   var mode = 'in', editId = null, selCat = '', recents = [], catTouched = true, lrn = {};
   var viewStart = null, db = null, dl = null;
@@ -1004,7 +1102,6 @@ body { background: var(--bgimg), var(--bg); }
   function saveEntry(e, list) {
     var sav = list === 'sav';
     e.u = Date.now();
-    if (e.date) openDays[(sav ? 's:' : 'b:') + e.date] = 1;
     if (db) return db.collection(sav ? 'savings' : 'entries').doc(e.id).set(e);
     if (sav) { savings = savings.filter(function (x) { return x.id !== e.id; }).concat([e]); lsSet('cb-savings', savings); }
     else { entries = entries.filter(function (x) { return x.id !== e.id; }).concat([e]); lsSet('cb-entries', entries); }
@@ -1115,7 +1212,8 @@ body { background: var(--bgimg), var(--bg); }
       : '<button class="x" data-act="del" data-id="' + esc(e.id) + '" aria-label="Delete entry">×</button>';
     var fresh = !seen[e.id] && (sav ? seenInit.s : seenInit.e);
     var title = sav ? (e.note || (e.type === 'in' ? 'Savings In' : 'Savings Out')) : (e.note || cn(c));
-    var sub = !sav && e.note ? '<div class="entry-sub">' + esc(cn(c)) + '</div>' : '';
+    var pin = e.loc && e.loc.length === 2 ? ' <a data-act="map" href="https://www.google.com/maps?q=' + esc(e.loc[0]) + ',' + esc(e.loc[1]) + '" target="_blank" rel="noopener" aria-label="Map" style="text-decoration:none">📍</a>' : '';
+    var sub = !sav && e.note ? '<div class="entry-sub">' + esc(cn(c)) + pin + '</div>' : (pin ? '<div class="entry-sub">' + pin + '</div>' : '');
     return '<div class="entry' + (fresh ? ' fresh' : '') + '"><div class="dot ' + e.type + '" aria-hidden="true">' + (e.type === 'in' ? '↙' : '↗') + '</div>' +
       '<div class="entry-main" role="button" tabindex="0" data-act="edit" data-list="' + (sav ? 'sav' : '') + '" data-id="' + esc(e.id) + '" aria-label="Edit entry"><div class="entry-title' + (e.note ? ' keep' : '') + '">' + esc(title) + '</div>' + sub + '</div>' +
       '<div class="entry-amt num ' + e.type + '">' + (e.type === 'in' ? '+' : '−') + fmt(e.amount) + '</div>' + ctrl + '</div>';
@@ -1131,7 +1229,7 @@ body { background: var(--bgimg), var(--bg); }
       g.list.push(e);
       if (e.type === 'in') g.tin += e.amount; else g.tout += e.amount;
     });
-    return groups.map(function (g) {
+    return groups.map(function (g, gi) {
       var key = (sav ? 's:' : 'b:') + g.date;
       var open = !!openDays[key] || !!forceOpen || g.list.some(function (e) { return e.id === confirmId; });
       var tot = '';
@@ -1450,6 +1548,47 @@ body { background: var(--bgimg), var(--bg); }
     return best && bs >= 1.5 && bs > second * 1.15 && bs >= total * 0.55 ? best.id : null;
   }
   function showCatHint(on) { var h = $('f-cat-hint'); if (!h) return; h.hidden = !on; if (on) h.textContent = T('✨ নোট দেখে বুঝেছে', '✨ Auto-picked'); }
+  /* ---------- shortcuts: type a short note once, give the full detail once, and it expands by itself next time ---------- */
+  var scArm = '', scUsed = '', curLoc = null;
+  function scBare(n) { return String(n || '').replace(/[\d০-৯][\d০-৯.,]*/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function scKey(n) {
+    var w = String(n || '').toLowerCase().replace(/[\d০-৯]+/g, ' ').replace(/[^\p{L}\p{M}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean).join(' ');
+    return w ? mode + '|' + nz(w) : '';
+  }
+  function scShort(n) { var b = scBare(n), w = b.split(' ').filter(Boolean); return w.length >= 1 && w.length <= 3 && b.length <= 24; }
+  function scIsValue(n) { var o = prefs.sc || {}; return Object.keys(o).some(function (k) { return o[k].t === n; }); }
+  function scStore(k, text) {
+    prefs.sc = prefs.sc || {};
+    prefs.sc[k] = { t: text, c: selCat, a: Date.now() };
+    var ks = Object.keys(prefs.sc);
+    if (ks.length > 300) { ks.sort(function (x, y) { return (prefs.sc[x].a || 0) - (prefs.sc[y].a || 0); }); ks.slice(0, ks.length - 300).forEach(function (x) { delete prefs.sc[x]; }); }
+    savePrefs();
+  }
+  function scApply() {
+    if (tab === 'sav' || $('scrim-entry').hidden) return false;
+    var n = $('f-note').value.trim(), k = scKey(n), s = k && prefs.sc && prefs.sc[k];
+    if (!s || !s.t || s.t === n) return false;
+    var m = n.match(/[\d০-৯][\d০-৯.,]*/), a = $('f-amount');
+    if (m && !a.value.trim()) { a.value = normNum(m[0].replace(/[.,]+$/, '')); a.dispatchEvent(new Event('input', { bubbles: true })); }
+    $('f-note').value = s.t.slice(0, 120); scUsed = k;
+    if (!catTouched && !editId && s.c && curCatList().some(function (c) { return c.id === s.c; })) { selCat = s.c; renderCatChips(curCatList()); showCatHint(true); }
+    var ok = $('f-sc-ok'); ok.textContent = T('✨ শর্টকাট থেকে পুরো বিবরণ বসেছে', '✨ Filled from your shortcut'); ok.hidden = false;
+    return true;
+  }
+  function geoGrab() {
+    curLoc = null;
+    if (!prefs.geo || tab === 'sav' || editId || !navigator.geolocation) return;
+    try { navigator.geolocation.getCurrentPosition(function (p) { curLoc = [p.coords.latitude, p.coords.longitude]; }, function () {}, { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }); } catch (e) {}
+  }
+  function geoSt() { var s = $('geo-st'); if (s) s.textContent = prefs.geo ? T('চালু', 'On') : T('বন্ধ', 'Off'); }
+  function scList() {
+    var o = prefs.sc || {}, ks = Object.keys(o).sort(function (x, y) { return (o[y].a || 0) - (o[x].a || 0); });
+    $('scl-list').innerHTML = ks.length ? ks.map(function (k) {
+      var p = k.split('|');
+      return '<div class="scl-row"><div class="scl-main"><div class="scl-k">' + esc(p.slice(1).join('|')) + ' · ' + (p[0] === 'in' ? 'In' : 'Out') + '</div><div class="scl-t">' + (o[k].t ? esc(o[k].t) : T('(যেমন লেখা তেমনই থাকবে)', '(kept as typed)')) + '</div></div><button type="button" class="x" data-sck="' + esc(k) + '" aria-label="Delete">×</button></div>';
+    }).join('') : '<div class="note">' + T('এখনো কোনো শর্টকাট নেই।', 'No shortcuts yet.') + '</div>';
+  }
+
   function buildRecents() {
     var src = tab === 'sav' ? savings : entries, map = {};
     src.forEach(function (e) {
@@ -1478,10 +1617,12 @@ body { background: var(--bgimg), var(--bg); }
     renderQuickChips();
     $('f-amount').value = pre.amount != null ? pre.amount : '';
     $('f-note').value = pre.note || '';
+    scArm = ''; scUsed = ''; $('f-sc-wrap').hidden = true; $('f-sc-ok').hidden = true; $('f-sc-add').hidden = true; geoGrab();
     $('f-err').textContent = ''; $('f-prev').textContent = '';
     $('f-date').value = pre.date || (sav ? dstr(new Date()) : todayClamped());
     $('f-save').className = 'save ' + type;
     buildRecents();
+    aiState();
     $('scrim-entry').hidden = false;
     setTimeout(function () { var a = $('f-amount'); a.focus(); a.select(); }, 40);
   }
@@ -1525,7 +1666,7 @@ body { background: var(--bgimg), var(--bg); }
     }).join('') : '<div class="hist-empty">' + T('এই খাতে এখনো কোনো খরচ নেই', 'No spending in this category yet') + '</div>';
     $('hist-add').setAttribute('data-cat', c.id);
   }
-  function closeSheets() { backToCustom = false; $('scrim-hist').hidden = true; $('scrim-dl').hidden = true; $('scrim-custom').hidden = true; $('scrim-quick').hidden = true; $('scrim-cat').hidden = true; $('scrim-entry').hidden = true; $('scrim-plan').hidden = true; $('scrim-sync').hidden = true; $('scrim-gmail').hidden = true; $('scrim-reset').hidden = true; $('scrim-set').hidden = true; $('scrim-goal').hidden = true; $('scrim-send').hidden = true; }
+  function closeSheets() { aiRun++; aiBusy = false; ['scrim-qa', 'scrim-ad', 'scrim-ai'].forEach(function (i) { $(i).hidden = true; }); backToCustom = false; $('scrim-hist').hidden = true; $('scrim-dl').hidden = true; $('scrim-custom').hidden = true; $('scrim-quick').hidden = true; $('scrim-cat').hidden = true; $('scrim-entry').hidden = true; $('scrim-plan').hidden = true; $('scrim-sync').hidden = true; $('scrim-gmail').hidden = true; $('scrim-reset').hidden = true; $('scrim-set').hidden = true; $('scrim-goal').hidden = true; $('scrim-send').hidden = true; $('scrim-scl').hidden = true; }
   function newId() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
   function toast(msg, undo) {
@@ -1547,6 +1688,15 @@ body { background: var(--bgimg), var(--bg); }
     if (!(amt > 0)) { $('f-err').textContent = 'সঠিক টাকার অংক দাও।'; return; }
     if (!date) { $('f-err').textContent = 'তারিখ দাও।'; return; }
     if (!sav && (date < pr.s || date > pr.e)) { $('f-err').textContent = 'তারিখ এই পিরিয়ডের (' + longDate(pr.s) + ' – ' + longDate(pr.e) + ') মধ্যে দাও।'; return; }
+    if (!sav) {
+      scApply();
+      var n1 = $('f-note').value.trim(), k1 = scKey(n1);
+      if (k1 && scArm === k1 && !$('f-sc-wrap').hidden) {
+        var d1 = $('f-sc').value.trim().slice(0, 120);
+        if (d1 && d1 !== n1 && d1 !== scBare(n1)) { $('f-note').value = d1; scStore(k1, d1); scUsed = k1; }
+        scArm = ''; $('f-sc-wrap').hidden = true;
+      }
+    }
     if (!sav && mode === 'out') {
       var t0 = totals(), oe = editId ? entries.filter(function (x) { return x.id === editId; })[0] : null;
       var balNow = Math.round((t0.tin - t0.tout + (oe && oe.type === 'out' ? oe.amount : 0)) * 100) / 100, ovKey = amt + '|' + selCat + '|' + date;
@@ -1557,11 +1707,14 @@ body { background: var(--bgimg), var(--bg); }
     var pool = sav ? savings : entries, old = editId ? pool.filter(function (x) { return x.id === editId; })[0] : null;
     var rec = Object.assign({}, old || {}, { id: editId || newId(), type: mode, amount: a2, note: note, date: date, ts: old && old.ts ? old.ts : ts });
     if (!sav) rec.cat = selCat;
+    if (!sav && !old && prefs.geo && curLoc) rec.loc = [Math.round(curLoc[0] * 1e5) / 1e5, Math.round(curLoc[1] * 1e5) / 1e5];
+    if (!sav && old && old.note && note && old.note !== note && scShort(old.note) && !scIsValue(old.note)) { var lk = scKey(old.note); if (lk && !(prefs.sc && prefs.sc[lk]) && scBare(note).length > scBare(old.note).length) scStore(lk, note); }
     var pid = !old && ((!sav && mode === 'out' && selCat === 'save') || (sav && $('f-link').checked)) ? newId() : null;
     if (pid) rec.pair = pid;
     var lst = sav ? 'sav' : '';
     job = saveEntry(rec, lst);
     if (!sav && !editId && prefs[mode === 'in' ? 'lastIn' : 'lastOut'] !== selCat) { prefs[mode === 'in' ? 'lastIn' : 'lastOut'] = selCat; prefs.u = Date.now(); lsSet('cb-prefs', prefs); }
+    if (!sav && scUsed && prefs.sc && prefs.sc[scUsed] && prefs.sc[scUsed].c !== selCat) { prefs.sc[scUsed].c = selCat; prefs.u = Date.now(); lsSet('cb-prefs', prefs); }
     if (old) {
       msg = 'এন্ট্রি আপডেট হয়েছে';
       var ptOld = old.pair ? partnerOf(old) : null;
@@ -1588,7 +1741,7 @@ body { background: var(--bgimg), var(--bg); }
     job.then(function () {
       vib(); toast(msg, undo);
       if (again && !old) {
-        $('f-amount').value = ''; $('f-note').value = ''; $('f-err').textContent = ''; $('f-prev').textContent = ''; catTouched = false; showCatHint(false); lrn = buildLearn(mode);
+        $('f-amount').value = ''; $('f-note').value = ''; $('f-err').textContent = ''; $('f-prev').textContent = ''; catTouched = false; showCatHint(false); lrn = buildLearn(mode); scUsed = ''; $('f-sc-ok').hidden = true; $('f-sc-add').hidden = true; $('f-sc-wrap').hidden = true; scArm = ''; geoGrab();
         buildRecents(); $('f-amount').focus();
       } else closeSheets();
     }).catch(function () { $('f-err').textContent = 'সেভ হয়নি। আবার চেষ্টা করো।'; });
@@ -1632,7 +1785,7 @@ body { background: var(--bgimg), var(--bg); }
   $('scrim-cat').addEventListener('click', function (ev) { if (ev.target === $('scrim-cat')) closeCatSheet(); });
   $('scrim-quick').addEventListener('click', function (ev) { if (ev.target === $('scrim-quick')) closeQuick(); });
   $('scrim-custom').addEventListener('click', function (ev) { if (ev.target === $('scrim-custom')) closeSheets(); });
-  ['scrim-entry', 'scrim-plan', 'scrim-hist'].forEach(function (id) {
+  ['scrim-entry', 'scrim-plan', 'scrim-hist', 'scrim-ad', 'scrim-ai', 'scrim-scl'].forEach(function (id) {
     $(id).addEventListener('click', function (ev) { if (ev.target === $(id)) closeSheets(); });
   });
   document.addEventListener('keydown', function (ev) {
@@ -2572,16 +2725,40 @@ body { background: var(--bgimg), var(--bg); }
       dc(LINE); doc.setLineWidth(0.6); doc.line(M, 40, R, 40); y = 62;
     }
     function ensure(h) { if (y + h > 786) { doc.addPage(); running(); if (hdrFn) hdrFn(); } }
-    function sec(title, sub) {
+    function sec(title, sub, kind) {
       ensure(50); hdrFn = null; y += 6;
-      fc(INDIGO); doc.rect(M, y - 10, 3, 14, 'F'); fnt('bold', 12); tc(INK); doc.text(title, M + 10, y + 1);
+      fc(HEAD[kind || 'sum'][1]); doc.rect(M, y - 10, 3, 14, 'F'); fnt('bold', 12); tc(INK); doc.text(title, M + 10, y + 1);
       if (sub) { fnt('normal', 8.5); tc(GREY); doc.text(sub, R, y + 1, { align: 'right' }); }
       y += 18;
     }
-    function band(cols) {
-      fc(INK); doc.roundedRect(M, y - 12, R - M, 20, 4, 4, 'F'); fnt('bold', 8.5); doc.setTextColor(255, 255, 255);
-      cols.forEach(function (c) { doc.text(c[0], c[1], y + 1, c[2] ? { align: 'right' } : undefined); });
+    /* light head colour per kind of box: [background, text] */
+    var HEAD = { sum: [[230, 228, 252], [55, 48, 163]], bud: [[253, 240, 205], [133, 77, 14]], book: [[219, 234, 254], [30, 64, 175]], sav: [[204, 241, 236], [17, 94, 89]], cin: [[214, 243, 229], [6, 95, 70]], cout: [[253, 226, 226], [153, 27, 27]], net: [[219, 234, 254], [30, 64, 175]] };
+    function band(cols, kind) {
+      var h = HEAD[kind]; fc(h[0]); doc.roundedRect(M, y - 12, R - M, 20, 4, 4, 'F'); fnt('bold', 8.5);
+      cols.forEach(function (c) { tc(c[3] || h[1]); doc.text(c[0], c[1], y + 1, c[2] ? { align: 'right' } : undefined); });
       y += 20;
+    }
+    /* the PDF font has no Bangla, so Bangla descriptions are drawn by the browser and placed as small pictures */
+    function clean(s) { return String(s || '').replace(/[^\x20-\x7E\u0980-\u09FF\u200C\u200D\u0964]/g, '').replace(/\s+/g, ' ').trim(); }
+    var BNF = /[\u0980-\u09FF\u0964]/, cv = document.createElement('canvas'), cx = cv.getContext('2d');
+    function bfont(px) { return '400 ' + px + 'px "Hind Siliguri", "Noto Sans Bengali", sans-serif'; }
+    function wrap(s, wmax) {
+      if (!BNF.test(s)) return doc.splitTextToSize(s, wmax);
+      cx.font = bfont(100); var out = [], cur = '';
+      s.split(' ').forEach(function (w) {
+        var t = cur ? cur + ' ' + w : w;
+        if (cx.measureText(t).width * 0.098 <= wmax) { cur = t; return; }
+        if (cur) out.push(cur); cur = w;
+        while (cur.length > 1 && cx.measureText(cur).width * 0.098 > wmax) { var n = cur.length - 1; while (n > 1 && cx.measureText(cur.slice(0, n)).width * 0.098 > wmax) n--; out.push(cur.slice(0, n)); cur = cur.slice(n); }
+      });
+      if (cur) out.push(cur); return out;
+    }
+    function put(s, x, yy, col) {
+      if (!BNF.test(s)) { tc(col); doc.text(s, x, yy); return; }
+      var S = 4, size = 9.8; cx.font = bfont(size * S); var w = Math.ceil(cx.measureText(s).width) + 4;
+      cv.width = w; cv.height = Math.ceil(size * 1.6 * S);
+      cx.font = bfont(size * S); cx.fillStyle = 'rgb(' + col.join(',') + ')'; cx.textBaseline = 'alphabetic'; cx.fillText(s, 0, size * 1.15 * S);
+      doc.addImage(cv.toDataURL('image/png'), 'PNG', x, yy - size * 1.15, w / S, cv.height / S, undefined, 'FAST');
     }
     function zebra(i, h) { if (i % 2 === 0) { fc(ZEB); doc.rect(M, y - 12, R - M, h || 19, 'F'); } }
 
@@ -2598,8 +2775,9 @@ body { background: var(--bgimg), var(--bg); }
     [['CASH IN', money(t.tin), GREEN, 'Total received'], ['CASH OUT', money(t.tout), RED, 'Total spent and saved'],
      ['NET BALANCE', (bal < 0 ? '-' : '') + money(Math.abs(bal)), bal < 0 ? RED : GREEN, bal < 0 ? 'Overspent' : bal === 0 ? 'Balanced' : 'In hand']].forEach(function (c, i) {
       var x = M + i * (cw + 12);
-      fc(ZEB); doc.roundedRect(x, y, cw, 62, 7, 7, 'F'); fc(c[2]); doc.roundedRect(x, y + 12, 3.5, 38, 1.5, 1.5, 'F');
-      fnt('bold', 8); tc(GREY); doc.text(c[0], x + 15, y + 20);
+      var h = HEAD[['cin', 'cout', 'net'][i]];
+      fc(ZEB); doc.roundedRect(x, y, cw, 62, 7, 7, 'F'); fc(h[0]); doc.roundedRect(x, y, cw, 24, 7, 7, 'F'); doc.rect(x, y + 14, cw, 10, 'F');
+      fnt('bold', 8.5); tc(h[1]); doc.text(c[0], x + 15, y + 16);
       fnt('bold', 14); tc(c[2]); doc.text(c[1], x + 15, y + 40);
       fnt('normal', 8.5); tc(GREY); doc.text(c[3], x + 15, y + 54);
     });
@@ -2620,8 +2798,9 @@ body { background: var(--bgimg), var(--bg); }
     var ov = [['Cash in', '', t.tin, '+', GREEN], ['Moved to savings', grp.sav.n.join(', '), grp.sav.v, '-', RED],
       ['Fixed costs', grp.fix.n.join(', '), grp.fix.v, '-', RED], ['Day-to-day spending', grp['var'].n.join(', '), grp['var'].v, '-', RED],
       ['Unbudgeted / one-off', grp.exc.n.join(', '), grp.exc.v, '-', RED]].filter(function (r) { return r[2] > 0 || r[0] === 'Cash in'; });
-    ensure(ov.length * 24 + 58);
-    var bh = ov.length * 24 + 46; fc(ZEB); doc.roundedRect(M, y - 6, R - M, bh, 7, 7, 'F'); y += 12;
+    ensure(ov.length * 24 + 84);
+    y += 6; band([['WHAT', M + 14], ['MADE UP OF', M + 150], ['AMOUNT', R - 14, 1]], 'sum');
+    var bh = ov.length * 24 + 46; fc(ZEB); doc.roundedRect(M, y - 8, R - M, bh, 7, 7, 'F'); y += 12;
     ov.forEach(function (r) {
       fnt('normal', 10); tc(INK); doc.text(r[0], M + 14, y);
       if (r[1]) { fnt('normal', 8.5); tc(GREY); doc.text(fit(r[1], 230), M + 150, y); }
@@ -2632,9 +2811,9 @@ body { background: var(--bgimg), var(--bg); }
     tc(bal < 0 ? RED : GREEN); doc.text((bal < 0 ? '-' : '') + fp(Math.abs(bal)), R - 14, y + 4, { align: 'right' }); y += 40;
 
     /* ---- budget table ---- */
-    sec('Budget vs spent', 'amounts in BDT');
+    sec('Budget vs spent', 'amounts in BDT', 'bud');
     var bcols = [['CATEGORY', M + 10], ['HOW COUNTED', M + 150], ['BUDGET', 318, 1], ['SPENT', 384, 1], ['LEFT', 450, 1], ['USED', R - 8, 1]];
-    hdrFn = function () { band(bcols); }; ensure(60); hdrFn();
+    hdrFn = function () { band(bcols, 'bud'); }; ensure(60); hdrFn();
     var KD = { fix: ['Fixed', INDIGO], 'var': ['Daily', [14, 116, 144]], exc: ['Unbudgeted', AMBER], sav: ['Savings', GREY] }, bi = 0, totB = 0, totS = 0;
     cats.forEach(function (c) {
       var sp = t.spent[c.id] || 0, bud = c.amt > 0 ? c.amt : 0;
@@ -2673,7 +2852,7 @@ body { background: var(--bgimg), var(--bg); }
       var IN = 392, OUT = 466, BAL = R - 8, CX = M + 62, NX = withCat ? M + 138 : M + 62, NW = 346 - NX, run = 0, last = '', tin = 0, tout = 0;
       hdrFn = function () {
         var cols = [['DATE', M + 12]]; if (withCat) cols.push(['CATEGORY', CX]);
-        cols.push(['DESCRIPTION', NX], [inL, IN, 1], [outL, OUT, 1], ['BALANCE', BAL, 1]); band(cols); last = '';
+        cols.push(['DESCRIPTION', NX], [inL, IN, 1, HEAD.cin[1]], [outL, OUT, 1, HEAD.cout[1]], ['BALANCE', BAL, 1]); band(cols, withCat ? 'book' : 'sav'); last = '';
       };
       ensure(60); hdrFn();
       if (!list.length) { fnt('normal', 10); tc(GREY); doc.text(noEmpty, M + 12, y); y += 20; hdrFn = null; return; }
@@ -2682,10 +2861,11 @@ body { background: var(--bgimg), var(--bg); }
       groups.forEach(function (g, gi) {
         var dIn = 0, dOut = 0;
         g.rows.forEach(function (e, ri) {
-          var isIn = e.type === 'in', note = ascii(e.note), cat = '', txt = note, all, lines, h, tail;
+          var isIn = e.type === 'in', note = clean(e.note), cat = '', txt = note, all, lines, h, tail, miss = false;
           if (withCat) cat = lab(catName(e.type, e.cat)).replace(/\s*\(not in plan\)/i, ''); else txt = note || 'Savings';
-          fnt('normal', 9.5); all = txt ? doc.splitTextToSize(txt, NW) : ['-'];
-          lines = all.slice(0, 2); if (all.length > 2) lines[1] = fit(lines[1] + '...', NW);
+          if (withCat && vague(e.note)) { miss = true; vagueN++; txt = (note ? note + '  ' : '') + '(add description)'; }
+          fnt('normal', 9.5); all = txt ? wrap(txt, NW) : ['-'];
+          lines = all.slice(0, 2); if (all.length > 2) lines[1] = BNF.test(lines[1]) ? lines[1].slice(0, -2) + '...' : fit(lines[1] + '...', NW);
           h = 19 + (lines.length - 1) * 10;
           tail = ri === g.rows.length - 1 ? (g.rows.length > 1 ? 16 : 0) + (gi === groups.length - 1 ? 40 : 0) : 0;   /* keep the Total with the last rows */
           ensure(h + tail);
@@ -2694,7 +2874,7 @@ body { background: var(--bgimg), var(--bg); }
           fc(isIn ? GREEN : RED); doc.rect(M, y - 12, 3, h, 'F');
           if (g.date !== last) { fnt('bold', 9); tc(INK); doc.text(shortD(g.date), M + 12, y); last = g.date; }
           if (withCat) { fnt('bold', 8.5); tc([84, 86, 150]); doc.text(fit(cat, 72), CX, y); }
-          fnt('normal', 9.5); tc(txt ? INK : GREY); lines.forEach(function (ln, li) { doc.text(ln, NX, y + li * 10); });
+          fnt('normal', 9.5); lines.forEach(function (ln, li) { put(ln, NX, y + li * 10, miss ? AMBER : txt ? INK : GREY); });
           fnt('bold', 9.5);
           if (isIn) { tc(GREEN); doc.text('+' + fp(e.amount), IN, y, { align: 'right' }); } else { tc(RED); doc.text('-' + fp(e.amount), OUT, y, { align: 'right' }); }
           fnt('normal', 9.5); tc(run < 0 ? RED : INK); doc.text((run < 0 ? '-' : '') + fp(Math.abs(run)), BAL, y, { align: 'right' });
@@ -2713,13 +2893,15 @@ body { background: var(--bgimg), var(--bg); }
       tc(tin ? GREEN : GREY); doc.text(tin ? '+' + fp(tin) : '-', IN, y + 3, { align: 'right' }); tc(tout ? RED : GREY); doc.text(tout ? '-' + fp(tout) : '-', OUT, y + 3, { align: 'right' });
       tc(run < 0 ? RED : GREEN); doc.text((run < 0 ? '-' : '') + fp(Math.abs(run)), BAL, y + 3, { align: 'right' }); y += 26; hdrFn = null;
     }
-    ensure(150); sec('Cash book', 'green = cash in, red = cash out');
+    ensure(150); sec('Cash book', 'green = cash in, red = cash out', 'book');
+    var vagueN = 0;
     ledger(pdfSort(curEntries()), 'CASH IN', 'CASH OUT', 'No entries yet.', true);
+    if (vagueN) { ensure(18); y -= 8; fnt('normal', 8.5); tc(AMBER); doc.text(vagueN + (vagueN > 1 ? ' entries need' : ' entry needs') + ' a clearer description (marked "add description").', M, y); y += 18; }
 
     /* ---- savings ---- */
     if (withSav) {
       var sin = 0, sout = 0; savings.forEach(function (e) { if (e.type === 'in') sin += e.amount; else sout += e.amount; });
-      ensure(120); sec('Savings', 'saved balance ' + money(sin - sout));
+      ensure(120); sec('Savings', 'saved balance ' + money(sin - sout), 'sav');
       ledger(pdfSort(savings).map(function (e) { return Object.assign({}, e, { _sav: 1 }); }), 'SAVED', 'TAKEN OUT', 'No savings entries yet.');
     }
   }
@@ -2730,6 +2912,73 @@ body { background: var(--bgimg), var(--bg); }
     var g = guessCat(this.value);
     if (g) { if (g !== selCat) { selCat = g; renderCatChips(curCatList()); } showCatHint(true); } else showCatHint(false);
   });
+  function scChip() {
+    var n = $('f-note').value.trim(), k = scKey(n);
+    $('f-sc-add').hidden = !(k && tab !== 'sav' && !editId && scArm !== k && scShort(n) && !(prefs.sc && prefs.sc[k]) && !scIsValue(n) && !entries.some(function (x) { return x.note === n; }));
+  }
+  $('f-note').addEventListener('input', function () {
+    $('f-sc-ok').hidden = true;
+    if (scArm && scKey(this.value) !== scArm) { scArm = ''; $('f-sc-wrap').hidden = true; }
+    scChip();
+  });
+  $('f-note').addEventListener('blur', function () { scApply(); scChip(); });
+  geoSt();
+  $('f-sc-add').addEventListener('click', function () {
+    var n = $('f-note').value.trim(); scArm = scKey(n); if (!scArm) return;
+    $('f-sc').value = scBare(n); $('f-sc-add').hidden = true;
+    $('f-sc-q').textContent = T('পুরো লেখাটা লেখো, তারপর সাধারণ Save চাপো। পরের বার শুধু “' + scBare(n) + '” লিখলেই এটা বসবে।', 'Write the full text, then tap Save as usual. Next time typing “' + scBare(n) + '” fills it in.');
+    $('f-sc-wrap').hidden = false; var i = $('f-sc'); i.focus(); i.select();
+  });
+  $('f-sc-skip').addEventListener('click', function () { scArm = ''; $('f-sc-wrap').hidden = true; scChip(); });
+  document.addEventListener('click', function (ev) {
+    var d = ev.target.closest('[data-sck]');
+    if (d) { var k = d.getAttribute('data-sck'); if (prefs.sc && prefs.sc[k]) { delete prefs.sc[k]; savePrefs(); } scList(); return; }
+    if (ev.target.closest('[data-act="geo-toggle"]')) {
+      prefs.geo = !prefs.geo; savePrefs(); geoSt();
+      if (prefs.geo) { if (!navigator.geolocation) { prefs.geo = false; savePrefs(); geoSt(); toast(T('এই ডিভাইসে লোকেশন পাওয়া যায় না', 'Location is not available here')); } else { try { navigator.geolocation.getCurrentPosition(function () { toast(T('এখন থেকে খরচের সাথে জায়গা সেভ হবে', 'Location will be saved with new expenses')); }, function () { prefs.geo = false; savePrefs(); geoSt(); toast(T('লোকেশনের অনুমতি দেওয়া হয়নি', 'Location permission was not given')); }, { timeout: 10000 }); } catch (e) {} } }
+      return;
+    }
+    if (ev.target.closest('[data-act="sc-list"]')) { $('scrim-set').hidden = true; scList(); $('scrim-scl').hidden = false; }
+  });
+
+  /* open a date -> bring its header up near the top so the entries are fully in view */
+  function revealDay(key) {
+    requestAnimationFrame(function () {
+      var sc = $('scroller'), hs = document.querySelectorAll('.day-head'), h = null, i;
+      for (i = 0; i < hs.length; i++) if (hs[i].getAttribute('data-key') === key) { h = hs[i]; break; }
+      if (!sc || !h) return;
+      var off = h.getBoundingClientRect().top - sc.getBoundingClientRect().top, d = off - 64;
+      if (d < 0 && off >= 8) return;
+      if (Math.abs(d) < 4) return;
+      /* near the end of the page there is nothing left to scroll, so add just enough room below */
+      var short = d - (sc.scrollHeight - sc.clientHeight - sc.scrollTop);
+      if (short > 0) { var box = $(key.charAt(0) === 's' ? 'sentries' : 'entries'); box.style.paddingBottom = Math.ceil(short + (parseFloat(box.style.paddingBottom) || 0)) + 'px'; }
+      try { sc.scrollTo({ top: sc.scrollTop + d, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { sc.scrollTop += d; }
+    });
+  }
+  function onlyDay(key) { Object.keys(openDays).forEach(function (k) { if (k.charAt(0) === key.charAt(0) && k !== key) delete openDays[k]; }); }
+  /* keep the tapped date where it was while the other one closes, so the scroll starts without a jump */
+  function holdDay(key, y0) {
+    var sc = $('scroller'), h = [].filter.call(document.querySelectorAll('.day-head'), function (x) { return x.getAttribute('data-key') === key; })[0];
+    if (!h) return;
+    var diff = h.getBoundingClientRect().top - y0, short = diff - (sc.scrollHeight - sc.clientHeight - sc.scrollTop);
+    if (short > 0) $(key.charAt(0) === 's' ? 'sentries' : 'entries').style.paddingBottom = Math.ceil(short) + 'px';
+    sc.scrollTop += diff;
+  }
+  function clearLift() { $('entries').style.paddingBottom = ''; $('sentries').style.paddingBottom = ''; }
+  /* history icon: open the latest date that has a cost and bring it into view */
+  function goLastCost() {
+    var sav = tab === 'sav', last = '';
+    (sav ? savings : entries).forEach(function (e) { if (e.type === 'out' && e.date > last) last = e.date; });
+    if (!last) { toast(T('এখনো কোনো খরচ যোগ করা হয়নি', 'No cost added yet')); return; }
+    var attr = sav ? 'data-sfilter' : 'data-filter';
+    if (sav) { sfilter = 'all'; squery = ''; $('sq').value = ''; }
+    else { filter = 'all'; query = ''; $('q').value = ''; viewStart = dstr(cycleStart(parseDate(last))); }
+    document.querySelectorAll('[' + attr + ']').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute(attr) === 'all' ? 'true' : 'false'); });
+    var key = (sav ? 's:' : 'b:') + last;
+    confirmId = null; onlyDay(key); openDays[key] = 1; delete closedDays[key];
+    clearLift(); render(); revealDay(key);
+  }
   function findEntry(id, list) { return (list === 'sav' ? savings : entries).filter(function (x) { return x.id === id; })[0]; }
 
   document.addEventListener('click', function (ev) {
@@ -2794,7 +3043,8 @@ body { background: var(--bgimg), var(--bg); }
       var id0 = a.getAttribute('data-id'), l0 = a.getAttribute('data-list'), e0 = findEntry(id0, l0);
       if (e0) { $('scrim-hist').hidden = true; } if (e0) openEntry(e0.type, e0.cat, { id: e0.id, amount: e0.amount, note: e0.note, date: e0.date });
     }
-    else if (act === 'toggle-day') { var dk = a.getAttribute('data-key'); if (openDays[dk]) delete openDays[dk]; else openDays[dk] = 1; render(); }
+    else if (act === 'toggle-day') { var dk = a.getAttribute('data-key'), wasOpen = a.getAttribute('aria-expanded') === 'true'; if (wasOpen) { delete openDays[dk]; closedDays[dk] = 1; } else { openDays[dk] = 1; delete closedDays[dk]; } if (!wasOpen) onlyDay(dk); var y0 = a.getBoundingClientRect().top; clearLift(); render(); holdDay(dk, y0); if (!wasOpen) revealDay(dk); }
+    else if (act === 'last-cost') goLastCost();
     else if (act === 'edit-plan') openPlan(a.getAttribute('data-focus') === 'salary');
     else if (act === 'pe-add') {
       var row = document.createElement('div'); row.innerHTML = peRow('c' + Date.now().toString(36), '', 0);
@@ -2860,6 +3110,284 @@ body { background: var(--bgimg), var(--bg); }
   $('q').addEventListener('input', function (ev) { query = ev.target.value; render(); });
   $('sq').addEventListener('input', function (ev) { squery = ev.target.value; render(); });
 
+  /* ---------- AI helper (Gemini): optional. Money maths stays in this app; AI only reads text and explains ---------- */
+  /* '-latest' names are moved to new releases by Google, so no code change is needed; the numbered ones are only a safety net */
+  var AI_MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'], aiUsed = '';
+  var aiCfg = lsGet('cb-ai') || {}, aiRows = [], aiFix = [], aiBusy = false, aiRun = 0;
+  function aiOn() { return aiKeys().length > 0; }
+  function aiKeys() { return Array.isArray(aiCfg.keys) ? aiCfg.keys.filter(Boolean) : (aiCfg.key ? [aiCfg.key] : []); }
+  /* the chosen key is used; another saved key steps in only if that one is rejected (deleted, mistyped), not when a limit is reached */
+  function aiCall(system, user, json) {
+    var ks = aiKeys(), at = aiCfg.use > 0 && aiCfg.use < ks.length ? aiCfg.use : 0;
+    var order = ks.slice(at).concat(ks.slice(0, at));
+    function tryKey(i) { return aiCallKey(order[i], system, user, json).catch(function (e) { if (e && e.badKey && i + 1 < order.length) return tryKey(i + 1); throw e; }); }
+    return tryKey(0);
+  }
+  function aiState() {
+    var s = $('ai-st'); if (s) s.textContent = aiOn() ? '✓ ' + T('চালু', 'On') : T('বন্ধ', 'Off');
+    var b = $('f-ai'); if (b) { b.hidden = !(localMode && aiOn() && tab !== 'sav'); b.textContent = T('✨ AI দিয়ে বিবরণ ও খাত ঠিক করো', '✨ Tidy description and category with AI'); }
+  }
+  function aiCallKey(key, system, user, json) {
+    if (!key) return Promise.reject({ msg: T('আগে Settings → AI সহকারী তে Gemini key দাও।', 'Add your Gemini key in Settings → AI helper first.') });
+    if (!navigator.onLine) return Promise.reject({ msg: T('AI-এর জন্য ইন্টারনেট লাগে।', 'AI needs internet.') });
+    var list = (aiCfg.model ? [aiCfg.model] : []).concat(AI_MODELS).filter(function (m, i, a) { return a.indexOf(m) === i; });
+    function go(i) {
+      var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
+      var body = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }] };
+      if (json) body.generationConfig = { responseMimeType: 'application/json' };
+      return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(list[i]) + ':generateContent',
+        { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) {
+          if (r.status === 202) throw { msg: T('অফলাইন।', 'Offline.') };
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            clearTimeout(tm);
+            if ([404, 429, 500, 503].indexOf(r.status) >= 0 && i + 1 < list.length) return go(i + 1);   /* gone, over limit or busy: try the next model */
+            if (!r.ok) {
+              var em = (d.error && d.error.message) || '';
+              if (r.status === 429) throw { msg: T('ফ্রি লিমিট শেষ, কিছুক্ষণ পরে চেষ্টা করো।', 'Free limit reached, try again later.') };
+              if (r.status === 401 || r.status === 403 || /api key/i.test(em)) throw { badKey: true, msg: T('API key ঠিক নেই।', 'The API key was rejected.') };
+              throw { msg: 'Gemini ' + r.status + (em ? ': ' + em.slice(0, 140) : '') };
+            }
+            var c = d.candidates && d.candidates[0], parts = (c && c.content && c.content.parts) || [];
+            var txt = parts.filter(function (p) { return !p.thought && p.text; }).map(function (p) { return p.text; }).join('').trim();
+            if (!txt) throw { msg: T('AI কোনো উত্তর দেয়নি।', 'AI returned nothing.') };
+            aiUsed = d.modelVersion || list[i];
+            if (!json) return txt;
+            try { return JSON.parse(txt.replace(/^```(json)?|```$/g, '').trim()); } catch (x) { throw { msg: T('AI-এর উত্তর পড়া যায়নি, আবার চেষ্টা করো।', 'Could not read the AI reply, try again.') }; }
+          });
+        })
+        .catch(function (e) { clearTimeout(tm); if (e && e.msg) throw e; throw { msg: T('Gemini-তে পৌঁছানো যায়নি।', 'Could not reach Gemini.') }; });
+    }
+    return go(0);
+  }
+  function aiCatList(type) { return (type === 'in' ? inCats() : allOutCats()).map(function (c) { return { id: c.id, name: c.bn + ' / ' + c.en }; }); }
+  function aiHasCat(type, id) { return aiCatList(type).some(function (c) { return c.id === id; }); }
+  function localGuess(type, note) {
+    var m0 = mode, l0 = lrn; mode = type; lrn = buildLearn(type);
+    var g = guessCat(note); mode = m0; lrn = l0;
+    return g || (type === 'in' ? (aiHasCat('in', 'other_in') ? 'other_in' : inCats()[0].id) : 'other');
+  }
+  function r2(n) { return Math.round(n * 100) / 100; }
+  function vague(note) { var s = String(note || '').trim(); return s.length < 2 || !/[\p{L}]/u.test(s); }
+
+  /* offline reader: "lunch 100, van 10" -> rows. One number per part. */
+  function parseLocal(text) {
+    var s = String(text).replace(/[০-৯]/g, function (d) { return '০১২৩৪৫৬৭৮৯'.indexOf(d); }).replace(/(\d),(?=\d{2,3}\b)/g, '$1');
+    return s.split(/[\n,;।]+/).map(function (p) { return p.trim(); }).filter(Boolean).map(function (p) {
+      var m = p.match(/\d+(?:\.\d+)?(?:\s*[+*]\s*\d+(?:\.\d+)?)*/g), amt = 0, note = p;
+      if (m) { var last = m[m.length - 1], v = num(last); amt = isFinite(v) ? r2(v) : 0; var k = p.lastIndexOf(last); note = p.slice(0, k) + p.slice(k + last.length); }
+      note = note.replace(/৳|\b(tk|taka|bdt)\b|টাকা/gi, ' ').replace(/\s+/g, ' ').replace(/^[\s:=\-]+|[\s:=\-]+$/g, '');
+      var type = /(salary|স্যালারি|বেতন|\bpelam\b|পেলাম|\bincome\b|আয়)/i.test(note) ? 'in' : 'out';
+      return { type: type, amount: amt, note: note.slice(0, 120), cat: localGuess(type, note), date: todayClamped(), on: true };
+    });
+  }
+  function numsIn(text) {
+    var s = String(text).replace(/[০-৯]/g, function (d) { return '০১২৩৪৫৬৭৮৯'.indexOf(d); }).replace(/(\d),(?=\d{2,3}\b)/g, '$1');
+    return (s.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  }
+  function aiParse(text) {
+    var pr = P();
+    var sys = 'You convert a Bangladeshi user\'s money notes (Bangla, Banglish or English) into entries. Reply with JSON only: {"entries":[{"type":"in"|"out","amount":number,"note":string,"cat":string,"date":"YYYY-MM-DD"}]}. ' +
+      'Rules: never invent an entry or an amount. note = short clear description in the same language and script style the user wrote; do not add facts the user did not write. cat = one id from the list matching type. ' +
+      'If unsure use "other" for out and "other_in" for in. Today is ' + dstr(new Date()) + '; default date is ' + todayClamped() + '; dates must be between ' + pr.s + ' and ' + pr.e + '. ' +
+      'Out categories: ' + JSON.stringify(aiCatList('out')) + ' In categories: ' + JSON.stringify(aiCatList('in'));
+    return aiCall(sys, text, true).then(function (res) {
+      var list = Array.isArray(res) ? res : (res && res.entries) || [], seen = numsIn(text);
+      return list.slice(0, 40).map(function (x) {
+        var type = x.type === 'in' ? 'in' : 'out', amt = r2(Number(x.amount) || 0), note = String(x.note || '').slice(0, 120);
+        var date = /^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.date >= pr.s && x.date <= pr.e ? x.date : todayClamped();
+        return { type: type, amount: amt, note: note, cat: aiHasCat(type, x.cat) ? x.cat : localGuess(type, note), date: date, on: true, check: seen.indexOf(amt) < 0 };
+      });
+    });
+  }
+
+  function aiOptions(type, sel) { return aiCatList(type).map(function (c) { var o = catName(type, c.id); return '<option value="' + esc(c.id) + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(cn(o)) + '</option>'; }).join(''); }
+  function drawRows() {
+    $('qa-rows').innerHTML = aiRows.map(function (r, i) {
+      return '<div class="qa-row" data-i="' + i + '"><div class="qa-line"><input type="checkbox" data-f="on"' + (r.on ? ' checked' : '') + ' aria-label="add"><select data-f="type"><option value="out"' + (r.type === 'out' ? ' selected' : '') + '>Out</option><option value="in"' + (r.type === 'in' ? ' selected' : '') + '>In</option></select><input data-f="amount" inputmode="decimal" class="num" value="' + (r.amount || '') + '" placeholder="৳"></div>' +
+        '<input data-f="note" maxlength="120" value="' + esc(r.note) + '" placeholder="' + esc(T('বিবরণ', 'Description')) + '"><div class="qa-line"><select data-f="cat">' + aiOptions(r.type, r.cat) + '</select><input data-f="date" type="date" value="' + esc(r.date) + '"></div>' +
+        (r.check ? '<div class="qa-warn">' + esc(T('এই অংকটা তোমার লেখায় হুবহু নেই, মিলিয়ে দেখো।', 'This amount is not in your text as written, please check.')) + '</div>' : '') +
+        (vague(r.note) ? '<div class="qa-warn">' + esc(T('বিবরণ লিখলে পরে বুঝতে সুবিধা হবে।', 'Add a description so you remember it later.')) + '</div>' : '') + '</div>';
+    }).join('');
+    qaSum();
+  }
+  function qaSum() {
+    var i = 0, o = 0, n = 0; aiRows.forEach(function (r) { if (!r.on) return; n++; if (r.type === 'in') i += r.amount; else o += r.amount; });
+    var t = totals(), bal = t.tin - t.tout + i - o;
+    $('qa-sum').innerHTML = n ? 'In <b class="num">' + fmt(r2(i)) + '</b> · Out <b class="num">' + fmt(r2(o)) + '</b> · ' + esc(T('সেভের পর ব্যালেন্স', 'Balance after')) + ' <b class="num" style="color:var(--' + (bal < 0 ? 'out' : 'in') + ')">' + signed(r2(bal)) + '</b>' : '';
+    $('qa-save').hidden = !aiRows.length; $('qa-save').textContent = T('সেভ করো', 'Save') + ' (' + n + ')';
+  }
+  function openQa() {
+    closeSheets(); if (tab !== 'book') switchTab('book');
+    aiRun++; aiBusy = false; aiRows = []; $('qa-text').value = ''; $('qa-err').textContent = ''; $('qa-title').textContent = T('এক লাইনে অনেক এন্ট্রি', 'Many entries in one line');
+    $('qa-help').textContent = T('যেমন: lunch 100, van 10, bus 60। কীবোর্ডের মাইক দিয়ে বলেও লিখতে পারো। সেভের আগে সব মিলিয়ে নিতে পারবে।', 'Example: lunch 100, van 10, bus 60. You can also dictate with your keyboard mic. You review everything before saving.');
+    $('qa-ai').textContent = T('✨ AI দিয়ে পড়ো', '✨ Read with AI'); $('qa-ai').hidden = !aiOn(); $('qa-local').textContent = T('অফলাইনে পড়ো', 'Read offline');
+    drawRows(); $('scrim-qa').hidden = false; setTimeout(function () { $('qa-text').focus(); }, 40);
+  }
+  function qaRead(useAi) {
+    var text = $('qa-text').value.trim(); if (!text) { $('qa-err').textContent = T('আগে কিছু লেখো।', 'Write something first.'); return; }
+    if (!useAi) { aiRows = parseLocal(text); $('qa-err').textContent = ''; drawRows(); return; }
+    if (aiBusy) return; aiBusy = true; var run = ++aiRun; $('qa-err').textContent = T('AI পড়ছে…', 'AI is reading…');
+    aiParse(text).then(function (rows) { if (run !== aiRun) return; aiBusy = false; aiRows = rows; $('qa-err').textContent = rows.length ? '' : T('কোনো এন্ট্রি পাওয়া যায়নি।', 'No entries found.'); drawRows(); })
+      .catch(function (e) { if (run !== aiRun) return; aiBusy = false; aiRows = parseLocal(text); drawRows(); $('qa-err').textContent = (e.msg || 'AI error') + ' ' + T('অফলাইনে পড়ে দেখানো হলো।', 'Showing the offline reading.'); });
+  }
+  function qaSave() {
+    var pr = P(), sel = aiRows.filter(function (r) { return r.on; });
+    if (!sel.length) return;
+    for (var k = 0; k < sel.length; k++) {
+      if (!(sel[k].amount > 0)) { $('qa-err').textContent = T('প্রতিটি বাছাই করা লাইনে টাকার অংক দাও।', 'Every selected line needs an amount.'); return; }
+      if (!(sel[k].date >= pr.s && sel[k].date <= pr.e)) { $('qa-err').textContent = T('তারিখ এই পিরিয়ডের মধ্যে দাও।', 'Dates must be inside this period.'); return; }
+    }
+    var added = [], job = Promise.resolve(), base = Date.now(); $('qa-save').hidden = true;
+    sel.forEach(function (r, i) {
+      var rec = { id: newId(), type: r.type, amount: r2(r.amount), note: r.note.trim(), date: r.date, ts: base + i, cat: r.cat }, sb = null;
+      if (r.type === 'out' && r.cat === 'save') { rec.pair = newId(); sb = { id: newId(), type: 'in', amount: rec.amount, note: rec.note, date: rec.date, ts: rec.ts, pair: rec.pair }; }
+      added.push({ id: rec.id, list: '' }); job = job.then(function () { return saveEntry(rec, ''); });
+      if (sb) job = job.then(function () { return saveEntry(sb, 'sav'); });
+    });
+    job.then(function () { aiRows = []; closeSheets(); vib(); toast(sel.length + T('টা এন্ট্রি যোগ হয়েছে', ' entries added'), function () { added.forEach(function (a) { removeEntry(a.id, a.list); }); }); })
+      .catch(function () { $('qa-save').hidden = false; $('qa-err').textContent = T('সেভ হয়নি।', 'Not saved.'); });
+  }
+
+  function aiEntry() {
+    var note = $('f-note').value.trim(), b = $('f-ai'), m = mode;
+    if (vague(note)) { $('f-err').textContent = T('আগে অল্প করে বিবরণ লেখো, AI অনুমানে কিছু বানাবে না।', 'Type a few words first; AI will not make up a description.'); return; }
+    var run = ++aiRun; b.disabled = true; $('f-err').textContent = '';
+    aiCall('Tidy one money-entry description from a Bangladeshi user and choose its category. Reply JSON only: {"note":string,"cat":string}. Keep the same language and script style, fix spelling, make it short and clear, never add facts. cat must be an id from: ' + JSON.stringify(aiCatList(m)), note, true)
+      .then(function (r) {
+        if (run !== aiRun || $('scrim-entry').hidden || $('f-note').value.trim() !== note) return;
+        var oc = selCat, nn = String((r && r.note) || '').trim().slice(0, 120);
+        if (nn) $('f-note').value = nn;
+        if (r && aiHasCat(m, r.cat)) { selCat = r.cat; catTouched = true; renderCatChips(curCatList()); }
+        toast(T('AI ঠিক করেছে', 'Updated by AI'), function () { $('f-note').value = note; selCat = oc; renderCatChips(curCatList()); });
+      })
+      .catch(function (e) { $('f-err').textContent = e.msg || 'AI error'; })
+      .then(function () { b.disabled = false; });
+  }
+
+  /* advice: every number is worked out here; AI gets totals, and descriptions only if allowed */
+  function aiFacts() {
+    var pr = P(), t = totals(), PLN = PL(), today = dstr(new Date()), prevS = shiftStart(pr.s, -1), prevE = dstr(cycleEnd(parseDate(prevS)));
+    var left = today > pr.e ? 0 : Math.round((parseDate(pr.e) - parseDate(today < pr.s ? pr.s : today)) / 864e5) + 1;
+    var prev = {}; entries.forEach(function (e) { if (e.type === 'out' && e.date >= prevS && e.date <= prevE) { var n = catName('out', e.cat).en; prev[n] = r2((prev[n] || 0) + e.amount); } });
+    var cats = allOutCats().map(function (c) { var sp = r2(t.spent[c.id] || 0); return { category: c.en || c.bn, budget: c.amt || 0, spent: sp, left: c.amt ? r2(c.amt - sp) : null, lastPeriodSpent: prev[catName('out', c.id).en] || 0 }; });
+    var f = { period: pr.s + ' to ' + pr.e, today: today, daysLeftIncludingToday: left, salary: PLN.salary, cashIn: r2(t.tin), cashOut: r2(t.tout), balance: r2(t.tin - t.tout), categories: cats };
+    var rem = cats.filter(function (c) { return c.left > 0 && c.category !== 'Savings'; }).reduce(function (a, c) { return a + c.left; }, 0);
+    f.unspentBudgetTotal = r2(rem); f.balanceMinusUnspentBudget = r2(f.balance - rem);
+    if (aiCfg.notes) f.entries = sortAsc(curEntries()).slice(-120).map(function (e) { return { date: e.date, type: e.type, category: catName(e.type, e.cat).en, amount: e.amount, note: e.note }; });
+    return f;
+  }
+  function aiAsk(q) {
+    if (aiBusy) return; aiBusy = true; var run = ++aiRun, out = $('ad-out'); out.textContent = T('AI ভাবছে…', 'AI is thinking…');
+    var sys = 'You are a careful personal budget helper for a user in Bangladesh. Reply in ' + (LG() === 'en' ? 'simple English' : 'simple Bangla') + ', plain text, no markdown tables, at most 180 words. Currency is taka. ' +
+      'Use only the figures in the data; they are already calculated by the app. If something is not in the data, say you do not know. Give at most 3 concrete actions for the remaining days. Fixed items such as rent or money given to family are not daily spending.';
+    aiCall(sys, 'Data: ' + JSON.stringify(aiFacts()) + '\nQuestion: ' + (q || 'Review this period: what is going wrong, what is fine, and what should I do for the remaining days?'), false)
+      .then(function (txt) { if (run !== aiRun) return; out.textContent = txt.replace(/\*\*/g, ''); })
+      .catch(function (e) { if (run !== aiRun) return; out.textContent = e.msg || 'AI error'; })
+      .then(function () { if (run === aiRun) aiBusy = false; });
+  }
+  function aiSort() {
+    var list = curEntries().filter(function (e) { return e.type === 'out' && !isPlanCat(e.cat) && e.cat !== 'save' && !vague(e.note); }).slice(0, 60);
+    if (!list.length) { $('ad-fix').textContent = T('সাজানোর মতো "অন্যান্য" খরচ নেই।', 'No “Other” entries to sort.'); return; }
+    if (aiBusy) return; aiBusy = true; var run = ++aiRun; $('ad-fix').textContent = T('AI দেখছে…', 'AI is checking…');
+    aiCall('Choose a category for each expense. Reply JSON only: {"items":[{"i":number,"cat":string}]}. Use "other" unless a category clearly fits; loans are not food, travel or emergency. Categories: ' + JSON.stringify(aiCatList('out').filter(function (c) { return c.id !== 'save'; })),
+      JSON.stringify(list.map(function (e, i) { return { i: i, note: e.note }; })), true)
+      .then(function (r) {
+        if (run !== aiRun) return;
+        aiFix = ((r && r.items) || []).map(function (x) { var e = list[x.i]; return e && x.cat !== 'other' && x.cat !== 'save' && aiHasCat('out', x.cat) ? { id: e.id, cat: x.cat, e: e } : null; }).filter(Boolean);
+        $('ad-fix').innerHTML = aiFix.length ? aiFix.map(function (f, i) { return '<label class="check"><input type="checkbox" data-fix="' + i + '" checked><span>' + esc(f.e.note) + ' · ' + fmt(f.e.amount) + ' → <b>' + esc(cn(catName('out', f.cat))) + '</b></span></label>'; }).join('') + '<button type="button" class="chip add" data-ai="apply">' + esc(T('বাছাই করা বদল করো', 'Apply selected')) + '</button>' : esc(T('কোনো খাত বদলানোর দরকার নেই।', 'Nothing needs to move.'));
+      })
+      .catch(function (e) { if (run === aiRun) $('ad-fix').textContent = e.msg || 'AI error'; })
+      .then(function () { if (run === aiRun) aiBusy = false; });
+  }
+  function aiApply() {
+    var olds = [], job = Promise.resolve();
+    document.querySelectorAll('#ad-fix [data-fix]').forEach(function (c) {
+      if (!c.checked) return; var f = aiFix[Number(c.getAttribute('data-fix'))], e = f && findEntry(f.id, ''); if (!e) return;
+      olds.push(Object.assign({}, e)); var n = Object.assign({}, e, { cat: f.cat }); job = job.then(function () { return saveEntry(n, ''); });
+    });
+    job.then(function () { closeSheets(); if (olds.length) toast(olds.length + T('টা খাত বদলেছে', ' entries moved'), function () { olds.forEach(function (o) { saveEntry(o, ''); }); }); });
+  }
+  function openAdvice() {
+    closeSheets(); aiRun++; aiBusy = false;
+    $('ad-title').textContent = T('✨ পরামর্শ ও প্রশ্ন', '✨ Advice and questions');
+    $('ad-note').textContent = T('Gemini-তে যাবে: খাতের নাম, মোট হিসাব, তোমার প্রশ্ন', 'Sent to Gemini: category names, totals, your question') + (aiCfg.notes ? T(' আর এন্ট্রির বিবরণ।', ' and entry descriptions.') : T('। এন্ট্রির বিবরণ যাবে না।', '. Entry descriptions are not sent.'));
+    $('ad-q').value = ''; $('ad-q').placeholder = T('যেমন: বাকি দিনে খাওয়ায় দিনে কত খরচ করতে পারি?', 'e.g. How much can I spend on food per day?');
+    $('ad-out').textContent = ''; $('ad-fix').textContent = '';
+    $('ad-go').textContent = T('উত্তর দাও', 'Answer'); $('ad-review').textContent = T('এই মাস বিশ্লেষণ করো', 'Review this period'); $('ad-sort').textContent = T('“অন্যান্য” খরচের খাত সাজাও (ওই বিবরণগুলো যাবে)', 'Sort “Other” entries (sends their descriptions)');
+    $('scrim-ad').hidden = false;
+  }
+  function openAiSet() {
+    closeSheets();
+    drawKeys(aiKeys(), aiCfg.use || 0); $('ai-model').value = aiCfg.model || ''; $('ai-notes').checked = !!aiCfg.notes; $('ai-msg').textContent = '';
+    $('ai-info').textContent = T('Key শুধু এই ডিভাইসে থাকবে, Backup বা Sync-এ যাবে না। ফ্রি key-তে পাঠানো লেখা Google পণ্য উন্নত করতে ব্যবহার করে এবং মানুষ রিভিউয়ার পড়তে পারে, তাই গোপন বা ব্যক্তিগত তথ্য লিখো না। Key বানাও: aistudio.google.com/apikey', 'The key stays on this device and is not part of Backup or Sync. On a free key Google uses what you send to improve its products and human reviewers may read it, so avoid private details. Get a key at aistudio.google.com/apikey');
+    $('scrim-ai').hidden = false;
+  }
+  function keyRows() {
+    return Array.prototype.map.call(document.querySelectorAll('#ai-keys .ai-key-row'), function (r) { return { key: r.querySelector('.ai-key').value.trim(), on: r.querySelector('[type="radio"]').checked }; });
+  }
+  function drawKeys(keys, use) {
+    if (!keys.length) keys = [''];
+    if (!(use >= 0 && use < keys.length)) use = 0;
+    $('ai-keys').innerHTML = keys.map(function (k, i) {
+      return '<div class="ai-key-row"><input type="radio" name="ai-use"' + (i === use ? ' checked' : '') + ' aria-label="' + esc(T('এই key ব্যবহার করো', 'Use this key') + ' ' + (i + 1)) + '"><input type="password" class="ai-key" autocomplete="off" value="' + esc(k) + '" placeholder="Key ' + (i + 1) + '" aria-label="Key ' + (i + 1) + '"><button type="button" class="x" data-ai="key-del" data-i="' + i + '" aria-label="' + esc(T('key সরাও', 'Remove key')) + '">×</button></div>';
+    }).join('');
+    $('ai-add').hidden = keys.length >= 5; $('ai-add').textContent = T('＋ আরেকটা key', '＋ Add another key');
+  }
+  function keyEdit(del) {
+    var rows = keyRows(), use = 0;
+    if (del == null) rows.push({ key: '', on: false }); else rows.splice(del, 1);
+    rows.forEach(function (r, i) { if (r.on) use = i; });
+    drawKeys(rows.map(function (r) { return r.key; }), use);
+  }
+  function aiSaveCfg() {
+    var rows = keyRows().filter(function (r) { return r.key; }), use = 0;
+    rows.forEach(function (r, i) { if (r.on) use = i; });
+    aiCfg = { keys: rows.map(function (r) { return r.key; }), use: use, model: $('ai-model').value.trim(), notes: $('ai-notes').checked };
+    lsSet('cb-ai', aiCfg); aiState();
+  }
+  $('ai-form').addEventListener('submit', function (ev) {
+    ev.preventDefault(); aiSaveCfg(); drawKeys(aiKeys(), aiCfg.use);
+    var ks = aiKeys(), out = [], run = ++aiRun;
+    if (!ks.length) { $('ai-msg').textContent = T('Key দাও।', 'Enter a key.'); return; }
+    $('ai-msg').textContent = T('পরীক্ষা হচ্ছে…', 'Testing…');
+    ks.reduce(function (job, k, i) {
+      return job.then(function () {
+        return aiCallKey(k, 'Reply with the single word OK.', 'ping', false)
+          .then(function () { out.push('Key ' + (i + 1) + ': ✓ ' + aiUsed); }, function (e) { out.push('Key ' + (i + 1) + ': ✗ ' + (e.msg || 'error')); })
+          .then(function () { if (run === aiRun) $('ai-msg').textContent = out.join('\n'); });
+      });
+    }, Promise.resolve());
+  });
+  $('qa-rows').addEventListener('input', qaEdit); $('qa-rows').addEventListener('change', qaEdit);
+  function qaEdit(ev) {
+    var f = ev.target.getAttribute('data-f'), row = ev.target.closest('.qa-row'); if (!f || !row) return;
+    var r = aiRows[Number(row.getAttribute('data-i'))]; if (!r) return;
+    if (f === 'on') r.on = ev.target.checked;
+    else if (f === 'amount') { var v = num(ev.target.value); r.amount = v > 0 ? r2(v) : 0; r.check = false; }
+    else if (f === 'type') { if (r.type !== ev.target.value) { r.type = ev.target.value; r.cat = localGuess(r.type, r.note); row.querySelector('[data-f="cat"]').innerHTML = aiOptions(r.type, r.cat); } }
+    else r[f] = ev.target.value;
+    qaSum();
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest('[data-ai]'); if (!a) return;
+    var k = a.getAttribute('data-ai');
+    if (k === 'set') openAiSet();
+    else if (k === 'qa') openQa();
+    else if (k === 'advice') { if (aiOn()) openAdvice(); else { openAiSet(); toast(T('আগে Gemini key দাও', 'Add a Gemini key first')); } }
+    else if (k === 'read') qaRead(true);
+    else if (k === 'local') qaRead(false);
+    else if (k === 'save') qaSave();
+    else if (k === 'entry') aiEntry();
+    else if (k === 'ask') { var q = $('ad-q').value.trim(); if (q) aiAsk(q); }
+    else if (k === 'review') aiAsk('');
+    else if (k === 'sort') aiSort();
+    else if (k === 'apply') aiApply();
+    else if (k === 'key-add') keyEdit(null);
+    else if (k === 'key-del') keyEdit(Number(a.getAttribute('data-i')));
+    else if (k === 'off') { aiCfg = {}; try { localStorage.removeItem('cb-ai'); } catch (x) {} aiState(); closeSheets(); toast(T('AI বন্ধ, key মুছে গেছে', 'AI off, key removed')); }
+  });
+
   /* ---------- boot ---------- */
   var cached = lsGet('cb-plan'); if (cached && Array.isArray(cached.items) && typeof cached.salary === 'number') plan = cached;
   render();
@@ -2887,7 +3415,7 @@ body { background: var(--bgimg), var(--bg); }
   if (!window.claude || !window.claude.use) {
     var th = lsGet('cb-theme'); if (th) applyTheme(th);
     if (lsGet('cb-pin')) showLock('unlock', 'PIN দাও', false);
-    goLocal(); $('btn-bak').hidden = false; $('btn-res').hidden = false; $('btn-gmail').hidden = false; $('btn-reset').hidden = false; gmState(); $('btn-pin').hidden = false; $('set-theme').hidden = false;
+    goLocal(); $('btn-ai').hidden = false; $('ai-tools').hidden = false; aiState(); $('btn-bak').hidden = false; $('btn-res').hidden = false; $('btn-gmail').hidden = false; $('btn-reset').hidden = false; gmState(); $('btn-pin').hidden = false; $('set-theme').hidden = false;
     if (!lsGet('cb-plan') && !lsGet('cb-onboarded') && !entries.length && !savings.length && !syncCfg) $('scrim-first').hidden = false;
     $('res-file').addEventListener('change', function (ev) {
       var f = ev.target.files && ev.target.files[0]; if (!f) return;
@@ -3005,7 +3533,7 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
 
   var EXACT = {
     'খাতের নাম (বাংলা)': 'Category name (Bangla)', 'এটা সেভিংসের খাত। মুছলে শুধু মাসিক সেভিংসের প্ল্যান বন্ধ হবে, আগের সেভিংস এন্ট্রি থাকবে। ': 'This is the Savings category. Deleting it only stops the monthly savings plan; earlier savings entries stay. ',
-    'হিসাব খাতা': 'Cash Book', 'সেটিংস': 'Settings', 'বাতিল': 'Cancel', 'বন্ধ': 'Off', '✓ চালু': '✓ On',
+    '⚡ এক লাইনে যোগ': '⚡ Quick add', '✨ পরামর্শ': '✨ Advice', 'এক লাইনে যোগ': 'Quick add', 'পরামর্শ': 'Advice', 'AI সহকারী (Gemini)': 'AI helper (Gemini)', 'অটো (gemini-flash-latest)': 'Auto (gemini-flash-latest)', 'Model (খালি রাখলে অটো latest)': 'Model (blank = auto latest)', 'পরামর্শের সময় এন্ট্রির বিবরণও পাঠাও': 'Also send entry descriptions for advice', 'সব key মুছো': 'Remove all keys', 'Gemini API key (সর্বোচ্চ ৫টা, গোল চিহ্ন দেওয়াটা ব্যবহার হবে)': 'Gemini API keys (up to 5, the selected one is used)', 'Save ও Test': 'Save & test', 'হিসাব খাতা': 'Cash Book', 'সেটিংস': 'Settings', 'বাতিল': 'Cancel', 'বন্ধ': 'Off', '✓ চালু': '✓ On',
     'আজ': 'Today', 'গতকাল': 'Yesterday', 'খালি': 'Empty', 'শুরু করো': 'Get started',
     'এই মাসের বাজেট': 'This month’s budget', 'লেনদেন': 'Transactions', 'সেভিংস লেনদেন': 'Savings transactions',
     'নতুন খাত': 'New category', 'খাত এডিট': 'Edit category', 'বাজেট এডিট': 'Edit budget',
