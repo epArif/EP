@@ -170,6 +170,11 @@ h1{font-size:21px;line-height:1.5;font-weight:700}
 .pill.on{background:var(--gold-glow);border-color:var(--border-hover);color:var(--gold-1)}
 .pill[disabled]{opacity:.4}
 .pxh{font-size:13px;color:var(--text-secondary);margin:16px 0 8px}
+.pxtools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pxtools .btn{width:100%;display:block;margin:0;padding:12px 8px;font-size:13.5px;line-height:1.4}
+.pxtools .btn:last-child:nth-child(odd){grid-column:1/-1}
+.option-label,.pill{transition:background .15s,border-color .15s,transform .15s}
+@media (prefers-reduced-motion:reduce){.pulse,.timer.low,.spin{animation:none}.btn,.option-label{transition:none}}
 </style>
 </head>
 <body>
@@ -325,7 +330,7 @@ function viewExam() {
     const b = e.target.closest('.option-label'); if (!b) return;
     const i = +b.dataset.i;
     S.ans[S.idx] = (S.ans[S.idx] === i) ? -1 : i;      // আবার চাপলে উত্তর মুছে যায়
-    S.dirty = true; buzz(); queueSave(); viewExam();
+    S.dirty = true; buzz(); queueSave(); tapPaint(S.ans, S.idx, n);
   };
   $('pv').onclick = () => { if (S.idx > 0) { S.idx--; viewExam(); window.scrollTo(0, 0); } };
   $('nx').onclick = () => { if (S.idx < n - 1) { S.idx++; viewExam(); window.scrollTo(0, 0); } else confirmSubmit(); };
@@ -333,6 +338,11 @@ function viewExam() {
   $('fin').onclick = confirmSubmit;
 }
 
+function tapPaint(ans, idx, n) {          // অপশন চাপলে শুধু হাইলাইট, গণনা ও বার বদলায়
+  document.querySelectorAll('#app .options-list .option-label').forEach((b, i) => b.classList.toggle('sel', ans[idx] === i));
+  const a = ans.filter(x => x >= 0).length, c = document.querySelector('#app .top .cnt b'), f = document.querySelector('#app .top .bar>i');
+  if (c) c.textContent = bn(a); if (f) f.style.width = (a / n * 100) + '%';
+}
 function openNav() {
   const n = S.qs.length;
   let d = '';
@@ -570,14 +580,16 @@ function redraw() {
     else if (S.st === 'none') viewNone();
   } catch (e) {}
 }
+const langSet = () => { try { return !!localStorage.getItem('lx_lang'); } catch (e) { return false; } };
 function setLang(l) {
   if (l === LANG) return;
   LANG = l; try { localStorage.setItem('lx_lang', l); } catch (e) {}
   syncLang(); redraw();
+  call('pxlang', { lg: l }).catch(() => {});     // বটের মেসেজও এই ভাষায় যাবে
 }
 $('lg-bn').onclick = () => setLang('bn'); $('lg-en').onclick = () => setLang('en'); syncLang();
 
-/* ═════════ v10.14 — ব্যক্তিগত পরীক্ষা: 🎯 Weakest + 📝 আমার পরীক্ষা (ফল শুধু নিজে দেখবে) ═════════ */
+/* ═════════ v10.14 — ব্যক্তিগত পরীক্ষা: 🎯 Weak-Spot + 📝 আমার পরীক্ষা (ফল শুধু নিজে দেখবে) ═════════ */
 let PXRE = null;
 const PX = { tab: 'live', meta: null, sel: { k: null, subj: '', n: 10 }, weakN: 10, ex: null, ans: [], idx: 0, endTs: 0, t: null, fin: false, auto: false, inW: [], filt: 'all', note: '' };
 
@@ -588,8 +600,8 @@ function pxInit() {
   if (/^ch_[A-Z][A-Z0-9]{5}$/.test(sp)) { PXON = true; PX.tab = 'me'; const l1 = document.querySelector('.logo span'); if (l1) l1.innerHTML = '⚔️ CHALLENGE'; pxChOpen(sp.slice(3)); return; }
   if (sp === 'dash') { PXON = true; PX.tab = 'me'; const l2 = document.querySelector('.logo span'); if (l2) l2.innerHTML = '📊 DASHBOARD'; pxDash(); return; }
   if (sp === 'me' || sp === 'weak') {
-    PX.tab = sp; PXON = true;
-    const lg = document.querySelector('.logo span'); if (lg) lg.innerHTML = sp === 'weak' ? '🎯 WEAKEST EXAM' : '🧪 SELF TEST';
+    PX.tab = sp; PXON = true; document.title = sp === 'weak' ? 'Weak-Spot Test' : 'Self Test';
+    const lg = document.querySelector('.logo span'); if (lg) lg.innerHTML = sp === 'weak' ? '🎯 WEAK-SPOT TEST' : '🧪 SELF TEST';
     pxMenu();
   }
 }
@@ -604,7 +616,14 @@ function pxErrCard(e) { setView('<div class="card"><div class="emoji">⚠️</di
 async function pxMenu() {
   PXRE = pxMenu;
   setView('<div class="spin"></div>');
-  try { if (!PX.meta) PX.meta = await call('pxmeta'); } catch (e) { return pxErrCard(e); }
+  try {
+    if (!PX.meta) {
+      PX.meta = await call('pxmeta', langSet() ? { lg: LANG } : {});
+      if (!langSet() && PX.meta.lg === 'en' && LANG !== 'en') {      // অন্য ডিভাইসে বেছে নেওয়া ভাষা
+        LANG = 'en'; try { localStorage.setItem('lx_lang', 'en'); } catch (e) {} syncLang();
+      }
+    }
+  } catch (e) { return pxErrCard(e); }
   if (PX.tab === 'weak') pxViewWeak(); else pxViewDay();
 }
 
@@ -613,9 +632,9 @@ function pill(label, on, attr, dis) { return '<button class="pill' + (on ? ' on'
 function pxViewWeak() {
   PXRE = pxViewWeak;
   const w = PX.meta.weak, sizes = PX.meta.sizes || [10, 15, 20];
-  if (!w) { setView(pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🎯</div><h1 class="center">Weakest Exam</h1><p class="sub center">'+T('তোমার Weaklist এখন খালি। MCQ-তে ভুল করলে প্রশ্ন নিজে এখানে জমবে; রাতের প্র্যাকটিসে 📌 চাপলেও জমে।','Your Weaklist is empty. Questions you get wrong in MCQs will collect here; tapping 📌 in night practice also adds them.')+'</p>' + pxDashBtn() + '</div>'); pxDashWire(); return; }
+  if (!w) { setView(pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🎯</div><h1 class="center">Weak-Spot Test</h1><p class="sub center">'+T('তোমার Weaklist এখন খালি। MCQ-তে ভুল করলে প্রশ্ন নিজে এখানে জমবে; রাতের প্র্যাকটিসে 📌 চাপলেও জমে।','Your Weaklist is empty. Questions you get wrong in MCQs will collect here; tapping 📌 in night practice also adds them.')+'</p>' + pxDashBtn() + '</div>'); pxDashWire(); return; }
   if (sizes.indexOf(PX.weakN) < 0) PX.weakN = sizes[0];
-  setView(pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🎯</div><h1 class="center">Weakest Exam</h1>' +
+  setView(pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🎯</div><h1 class="center">Weak-Spot Test</h1>' +
     '<p class="sub center">'+T('তোমার Weaklist-এ ','Your Weaklist has ')+'<b style="color:var(--gold-1)">' + bn(w) + '</b>'+T('টি প্রশ্ন আছে।',' questions.')+'' + (PX.meta.due ? ''+T(' এর মধ্যে ',' Of these, ')+'<b style="color:var(--gold-1)">' + bn(PX.meta.due) + '</b>'+T('টির রিভিউর সময় হয়েছে — আগে সেগুলোই আসবে।',' are due for review — they come first.')+'' : ''+T(' আজ কোনোটাই due নয়, তবে চাইলে অনুশীলন করতে পারো।',' None are due today, but you can still practice if you like.')+'') + ''+T(' ফল শুধু তুমি দেখবে।',' Only you can see the result.')+'</p>' +
     '<div class="pxh">'+T('কয়টি প্রশ্ন?','How many questions?')+'</div><div>' + sizes.map(n => pill(bn(n) + ''+T('টি','')+'', PX.weakN === n, 'data-n="' + n + '"')).join('') + '</div>' +
     '<p class="sub" style="margin-top:6px">⏱ ' + bn(Math.ceil(Math.min(PX.weakN, w) * 0.6)) + ''+T(' মিনিট · ➖ ০.২৫ প্রতি ভুলে',' min · ➖ 0.25 per wrong')+'' + (w < PX.weakN ? ''+T(' · মাত্র ',' · only ')+'' + bn(w) + ''+T('টি আছে',' available')+'' : '') + '</p>' +
@@ -710,7 +729,7 @@ function pxExam() {
     '<div class="q-text">' + esc(sp.q) + '</div><div class="options-list" id="pol">' + opts + '</div></div>',
     '<div class="in"><button class="btn ghost" id="ppv"' + (PX.idx === 0 ? ' disabled' : '') + '>'+T('← আগের','← Prev')+'</button><button class="grid-btn" id="pgr">▦</button>' +
     '<button class="btn" id="pnx">' + (PX.idx === n - 1 ? ''+T('শেষ ✓','Finish ✓')+'' : ''+T('পরের →','Next →')+'') + '</button></div>');
-  $('pol').onclick = e => { const b = e.target.closest('.option-label'); if (!b) return; const i = +b.dataset.i; PX.ans[PX.idx] = (PX.ans[PX.idx] === i) ? -1 : i; buzz(); pxExam(); };
+  $('pol').onclick = e => { const b = e.target.closest('.option-label'); if (!b) return; const i = +b.dataset.i; PX.ans[PX.idx] = (PX.ans[PX.idx] === i) ? -1 : i; buzz(); tapPaint(PX.ans, PX.idx, n); };
   $('ppv').onclick = () => { if (PX.idx > 0) { PX.idx--; pxExam(); window.scrollTo(0, 0); } };
   $('pnx').onclick = () => { if (PX.idx < n - 1) { PX.idx++; pxExam(); window.scrollTo(0, 0); } else pxConfirm(); };
   $('pgr').onclick = pxNav;
@@ -791,12 +810,12 @@ function pxChips() {
   if (m.due) h += '<span class="chip r">'+T('⏰ আজ ','⏰ Today ')+'' + bn(m.due) + ''+T('টি due',' due')+'</span>';
   return h ? '<div class="chips" style="justify-content:center;margin-bottom:6px">' + h + '</div>' : '';
 }
-const remLabel = () => (PX.meta && PX.meta.rem === 0) ? ''+T('🔕 রিমাইন্ডার বন্ধ — চালু করো','🔕 Reminders off — turn on')+'' : ''+T('🔔 রিমাইন্ডার চালু — বন্ধ করো','🔔 Reminders on — turn off')+'';
+const remLabel = () => (PX.meta && PX.meta.rem === 0) ? T('🔕 রিমাইন্ডার: বন্ধ','🔕 Reminders: Off') : T('🔔 রিমাইন্ডার: চালু','🔔 Reminders: On');
 function pxDashBtn() {
-  return '<button class="btn ghost sm" id="px-dash" style="margin-top:10px">'+T('📊 আমার Dashboard','📊 My Dashboard')+'</button>' +
-    '<button class="btn ghost sm" id="px-rem" style="margin-top:10px">' + remLabel() + '</button>' +
-    '<button class="btn ghost sm" id="px-lb" style="margin-top:10px">'+T('🏆 সাপ্তাহিক লিডারবোর্ড','🏆 Weekly leaderboard')+'</button>' +
-    (PX.meta && PX.meta.adm ? '<button class="btn ghost sm" id="px-adm" style="margin-top:10px">'+T('👑 সবার Self Test','👑 Everyone’s Self Tests')+'</button>' : '');
+  return '<div class="pxtools"><button class="btn ghost sm" id="px-dash">'+T('📊 আমার Dashboard','📊 My Dashboard')+'</button>' +
+    '<button class="btn ghost sm" id="px-rem">' + remLabel() + '</button>' +
+    '<button class="btn ghost sm" id="px-lb">'+T('🏆 সাপ্তাহিক লিডারবোর্ড','🏆 Weekly leaderboard')+'</button>' +
+    (PX.meta && PX.meta.adm ? '<button class="btn ghost sm" id="px-adm">'+T('👑 সবার Self Test','👑 Everyone’s Self Tests')+'</button>' : '') + '</div>';
 }
 function pxRemWire() {
   const r = $('px-rem'); if (!r) return;
@@ -867,7 +886,7 @@ function liveNote() {
   let h = ''; if (S.lnote) h += '<p class="sub center" style="margin-top:12px">' + esc(S.lnote) + '</p>';
   return h + slowLine(S.mytm);
 }
-const lnoteOf = r => r.added ? '📌 ' + bn(r.added) + ''+T('টি ভুল প্রশ্ন নিজে Weaklist-এ গেছে (মোট ',' wrong questions were added to your Weaklist (total ')+'' + bn(r.weak) + ''+T('টি) — Weakest Exam-এ আসবে',') — they will show up in Weakest Exam')+'' : (r.wrong === 0 ? ''+T('🎉 কোনো ভুল নেই!','🎉 No mistakes!')+'' : '');
+const lnoteOf = r => r.added ? '📌 ' + bn(r.added) + ''+T('টি ভুল প্রশ্ন নিজে Weaklist-এ গেছে (মোট ',' wrong questions were added to your Weaklist (total ')+'' + bn(r.weak) + ''+T('টি) — Weak-Spot Test-এ আসবে',') — they will show up in Weak-Spot Test')+'' : (r.wrong === 0 ? ''+T('🎉 কোনো ভুল নেই!','🎉 No mistakes!')+'' : '');
 async function liveCredit() {      // Live Exam-এর ভুল নিজে Weaklist-এ + প্রশ্নপ্রতি সময়
   if (S.credited) return; S.credited = true;
   try {
