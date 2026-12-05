@@ -279,7 +279,7 @@ const mkERR = () => ({
   WEAK_EMPTY: ''+T('Weaklist খালি — আগে কিছু MCQ করো, ভুলগুলো নিজে জমবে।','Weaklist is empty — do some MCQs first, your mistakes will collect here.')+'', NO_Q: ''+T('এই দিন/বিষয়ে প্রশ্ন নেই।','No questions for this day/subject.')+'', BAD_DAY: ''+T('দিনটা ঠিক নয়।','Invalid day.')+'',
   AI_KEY: ''+T('Gemini key কাজ করছে না — ঠিক আছে কিনা দেখো, বা নতুন key বানাও।','Your Gemini key was rejected — check it or create a new one.')+'', AI_QUOTA: ''+T('তোমার key-র limit এখন শেষ — কিছুক্ষণ পরে আবার চেষ্টা করো।','Your key hit its limit — try again in a while.')+'',
   AI_NET: ''+T('Google-এ পৌঁছানো যায়নি — নেট দেখে আবার চেষ্টা করো।','Could not reach Google — check your connection and try again.')+'', AI_PARSE: ''+T('AI-র উত্তর পড়া যায়নি — আবার চাপো।','Could not read the AI reply — press again.')+'',
-  AI_FEW: ''+T('যাচাই-পাস করা প্রশ্ন যথেষ্ট আসেনি — আবার চাপো।','Not enough valid questions came back — press again.')+'',
+  AI_FEW: ''+T('যাচাই-পাস করা প্রশ্ন যথেষ্ট আসেনি — আবার চাপো।','Not enough valid questions came back — press again.')+'', AI_BUSY: ''+T('Google-এর সার্ভার এখন ব্যস্ত — কিছুক্ষণ পরে আবার চাপো।','Google’s servers are busy — try again in a moment.')+'',
   FEW_Q: ''+T('এই ফিল্টারে প্রশ্ন কম — পরীক্ষা দিতে কমপক্ষে ১০টি লাগে।','Too few questions here — at least 10 are needed.')+'',
   EXPIRED: ''+T('এই পরীক্ষার সেশন মেয়াদোত্তীর্ণ (৬ ঘণ্টা পার)।','This exam session has expired (6 hours passed).')+'', BAD_DATA: ''+T('ডেটা ঠিক নেই।','Invalid data.')+'', CH_GONE: ''+T('এই চ্যালেঞ্জের মেয়াদ শেষ (৭ দিন)।','This challenge has expired (7 days).')+'', CH_FULL: ''+T('চ্যালেঞ্জে আর জায়গা নেই।','This challenge is full.')+'', NOT_DONE: ''+T('ফল এখনও আসেনি।','The result is not ready yet.')+''
 });
@@ -543,7 +543,7 @@ async function enterResult(s) {
   if (!S.res) {
     const id = s && s.id;
     if (id && (S.res = lxrGet(id)) && S.res.title !== s.title) S.res = null;
-    if (S.res) { viewResult(); liveCredit(); return; }
+    if (S.res) { S.res = lxTrim(S.res); viewResult(); liveCredit(); return; }
     setView('<div class="spin"></div><p class="sub center">'+T('ফল তৈরি হচ্ছে…','Preparing results…')+'</p>');
     try {
       let r = null; if (PRE) { const p = PRE; PRE = null; r = await p; }
@@ -554,7 +554,15 @@ async function enterResult(s) {
   viewResult(); liveCredit();
 }
 
-function myRow() { const r = S.res; for (let i = 0; i < r.rows.length; i++) if (r.rows[i].h === r.my) return { row: r.rows[i], rank: i + 1 }; return null; }
+function myRow() { const r = S.res; if (!r.rows) return r.mine ? { row: r.mine, rank: r.mine.rank } : null; for (let i = 0; i < r.rows.length; i++) if (r.rows[i].h === r.my) return { row: r.rows[i], rank: i + 1 }; return null; }
+/* 🔒 সার্ভার non-admin-কে r.rows পাঠায় না (শুধু r.top = টপ-৩ নাম, r.mine = নিজের সারি)। আগের ভার্সনে ফোনে সেভ হওয়া পূর্ণ ফল থেকেও এখানে ছেঁটে ফেলা হয়। */
+function lxTrim(r) {
+  if (!r || !r.rows || S.admin) return r;
+  let mine = null;
+  for (let i = 0; i < r.rows.length; i++) if (r.rows[i].h === r.my) { const x = r.rows[i]; mine = { rank: i + 1, n: x.n, c: x.c, w: x.w, s: x.s, sc: x.sc, a: x.a }; break; }
+  r.top = r.rows.slice(0, 3).map(x => ({ h: x.h, n: x.n })); r.mine = mine; delete r.rows;
+  return r;
+}
 
 function viewResult() {
   const r = S.res, m = myRow(), n = r.n;
@@ -577,7 +585,14 @@ function viewResult() {
 }
 
 function tabRank() {
-  const r = S.res, med = ['🥇', '🥈', '🥉'], lim = S.showAll ? r.rows.length : Math.min(30, r.rows.length);
+  const r = S.res, med = ['🥇', '🥈', '🥉'];
+  if (!r.rows) {        // 🔒 সাধারণ ইউজার: শুধু ১ম-২য়-৩য় নাম (পয়েন্ট নেই); নিজের স্কোর ওপরের কার্ডে
+    const top = r.top || []; let g = '';
+    top.forEach((x, i) => { const me = x.h === r.my; g += '<div class="lb' + (me ? ' me' : '') + '"><div class="rk">' + med[i] + '</div><div class="nm"><b>' + esc(x.n) + (me ? ''+T(' (তুমি)',' (you)')+'' : '') + '</b></div></div>'; });
+    if (!top.length) g = '<p class="sub center">'+T('কেউ অংশ নেয়নি।','Nobody took part.')+'</p>';
+    return g + '<p class="sub center" style="margin-top:10px">'+T('🔒 সবার পয়েন্ট শুধু অ্যাডমিন দেখতে পারেন।','🔒 Everyone’s points are visible to the admin only.')+'</p>';
+  }
+  const lim = S.showAll ? r.rows.length : Math.min(30, r.rows.length);
   let h = '';
   for (let i = 0; i < lim; i++) {
     const x = r.rows[i], me = x.h === r.my;
@@ -605,7 +620,7 @@ function tabReview() {
     h += '<div class="card" style="padding:22px 18px"><div class="qno"><span>'+T('প্রশ্ন ','Question ')+'' + bn(i + 1) + '</span><span class="chip ' + (st === 'ok' ? 'g' : st === 'no' ? 'r' : 'b') + '">' + (st === 'ok' ? ''+T('✅ সঠিক','✅ Correct')+'' : st === 'no' ? ''+T('❌ ভুল','❌ Wrong')+'' : ''+T('⏭ স্কিপ','⏭ Skipped')+'') + '</span>' +
       (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + (S.mytm && S.mytm[i] ? '<span class="chip">⏱ ' + bn(S.mytm[i]) + ''+T('স','s')+'</span>' : '') + '</div><div class="q-text" style="font-size:16.5px">' + esc(sp.q) + '</div><div class="options-list">' + opts + '</div>' +
       (q.why ? '<div class="expl"><span class="l">Explanation</span>' + esc(String(q.why).replace(/^💡\s*/, '')) + '</div>' : '') +
-      '<details class="who" data-q="' + i + '"><summary>'+T('👥 কে কোন অপশন নিল ▾','👥 Who picked which option ▾')+'</summary><div class="wb"></div></details></div>';
+      (r.rows ? '<details class="who" data-q="' + i + '"><summary>'+T('👥 কে কোন অপশন নিল ▾','👥 Who picked which option ▾')+'</summary><div class="wb"></div></details>' : '') + '</div>';
   });
   if (!shown) h += '<p class="sub center">'+T('এই ফিল্টারে কিছু নেই।','Nothing in this filter.')+'</p>';
   return h;
@@ -626,14 +641,24 @@ function wireReview() {
 }
 
 /* ═════════ admin bar ═════════ */
+async function adminBoard() {          // 👑 চলমান পরীক্ষার পূর্ণ স্কোরবোর্ড (পয়েন্টসহ) — সার্ভার আবার অ্যাডমিন যাচাই করে
+  let d; try { d = await call('adminboard'); } catch (e) { toast(errText(e), 3500); return; }
+  const med = ['🥇', '🥈', '🥉'];
+  const rows = d.rows.map((x, i) => '<div class="lb"><div class="rk">' + (med[i] || bn(i + 1)) + '</div><div class="nm"><b>' + esc(x.n) + '</b><span>✅ ' + bn(x.c) + ' · ❌ ' + bn(x.w) + ' · ⏭ ' + bn(x.s) + (d.st === 'running' && !x.f ? ' · ⏳' : '') + '</span></div><div class="sc">' + bn(+x.sc.toFixed(2)) + '</div></div>').join('') || '<p class="sub center">'+T('এখনও কেউ উত্তর দেয়নি।','Nobody has answered yet.')+'</p>';
+  $('overlay').innerHTML = '<div class="modal"><div class="box" style="max-height:85vh;overflow:auto"><h3>👑 ' + esc(d.title) + '</h3><p>' + bn(d.parts) + ''+T(' জন · শুধু অ্যাডমিন দেখছ',' people · admin only')+'</p>' + rows +
+    '<div class="row" style="margin-top:10px"><button class="btn ghost" id="bd-x">'+T('বন্ধ','Close')+'</button><button class="btn" id="bd-r">'+T('🔄 রিফ্রেশ','🔄 Refresh')+'</button></div></div></div>';
+  $('bd-x').onclick = () => { $('overlay').innerHTML = ''; };
+  $('bd-r').onclick = adminBoard;
+}
 function renderAdmin(s) {
   const a = $('admin');
   if (!S.admin || (s.st !== 'ready' && s.st !== 'running')) { a.classList.add('hide'); a.innerHTML = ''; return; }
   a.classList.remove('hide');
   a.innerHTML = '<b>'+T('🎛 অ্যাডমিন কন্ট্রোল','🎛 Admin controls')+'</b><div class="row">' +
     (s.st === 'ready' ? '<button class="btn sm" id="a-go">'+T('▶️ এখনই শুরু','▶️ Start now')+'</button>' : '') +
-    (s.st === 'running' ? '<button class="btn sm red" id="a-end">'+T('⏹ শেষ করুন','⏹ End exam')+'</button>' : '') + '</div>';
-  const go = $('a-go'), en = $('a-end');
+    (s.st === 'running' ? '<button class="btn sm ghost" id="a-bd">'+T('📊 লাইভ স্কোর','📊 Live scores')+'</button><button class="btn sm red" id="a-end">'+T('⏹ শেষ করুন','⏹ End exam')+'</button>' : '') + '</div>';
+  const go = $('a-go'), en = $('a-end'), bd = $('a-bd');
+  if (bd) bd.onclick = adminBoard;
   if (go) go.onclick = async () => { go.disabled = true; try { await call('admin', { cmd: 'start' }); toast(''+T('▶️ শুরু হয়েছে','▶️ Started')+''); } catch (e) { toast(errText(e), 3500); } tick(); };
   if (en) en.onclick = () => {
     $('overlay').innerHTML = '<div class="modal"><div class="box"><h3>'+T('পরীক্ষা শেষ করবে?','End the exam?')+'</h3><p>'+T('সবার উত্তর এখনই গোনা হবে, ফল প্রকাশ হয়ে যাবে।','Everyone’s answers will be counted now and the results published.')+'</p><div class="row"><button class="btn ghost" id="e-c">'+T('না','No')+'</button><button class="btn red" id="e-o">'+T('হ্যাঁ, শেষ','Yes, end')+'</button></div></div></div>';
@@ -805,8 +830,7 @@ const pxSmall = (n) => n < pxMin() ? '⚠️ ' : '';
 /* ═════════ v10.20 — 🤖 AI দিয়ে প্রশ্ন বানাও ═════════
    ইউজারের নিজের Gemini key (শুধু এই ডিভাইসের localStorage-এ); প্রশ্ন সরাসরি Google থেকে আসে — তোমার সার্ভার/Sheet/Weaklist ছোঁয় না।
    prompt-এর নিয়ম বটের makePrompt থেকে (REAL EXAM STYLE, দ্বিভাষিক গণিত, ফাঁদ-অপশন, accuracy) আর ফিল্টার lbPool_/parseMCQ-এর মতো। */
-const AI_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];     // শেষ ভরসা (fallback) — সাধারণত নিচের aiModelList নিজেই সর্বশেষ model বেছে নেয়
-const AI_ALIAS = ['gemini-flash-latest', 'gemini-flash-lite-latest'];  // Google-এর নিজস্ব "সবসময় সর্বশেষ" alias
+const AI_CHAIN = ['gemini-3.1-pro-preview', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];   // বটের MODELS: PRO → FLASH → LITE (key-র যেটা চলে সেটাই)
 const AI_SUBJ = {
   math:  { name: 'গণিত', math: 1, lang: 'mathbi', hint: 'শতকরা, অনুপাত, লাভ-ক্ষতি, সময়-কাজ, গতি-দূরত্ব, গড়, সরল/চক্রবৃদ্ধি সুদ ইত্যাদি (R.S. Aggarwal + BIBM ধাঁচ)' },
   reas:  { name: 'মানসিক দক্ষতা', math: 1, lang: 'mathbi', hint: 'সংখ্যা/অক্ষর ধারা, কোডিং-ডিকোডিং, রক্তসম্পর্ক, দিক-নির্ণয়, র‍্যাঙ্কিং, ঘড়ি-ক্যালেন্ডার — সব অঙ্ক/যুক্তিভিত্তিক' },
@@ -821,7 +845,7 @@ const AI_SUBJ = {
   ict:   { name: 'কম্পিউটার ও ICT', lang: 'bn', gk: 1, hint: 'কম্পিউটারের মৌলিক ধারণা, হার্ডওয়্যার-সফটওয়্যার, ইন্টারনেট, নেটওয়ার্ক, নিরাপত্তা, সংখ্যা পদ্ধতি' }
 };
 const AI_SIZES = [10, 15, 20];
-const AI_SIZES_ADM = [10, 15, 20, 30, 40, 50];     // 👑 শুধু অ্যাডমিন
+const AI_SIZES_ADM = [10, 15, 20, 30, 40, 50, 75, 100];     // 👑 শুধু অ্যাডমিন
 const isAdm = () => { try { return !!((PX && PX.meta && PX.meta.adm) || (S && S.admin)); } catch (e) { return false; } };
 const aiSizes = () => isAdm() ? AI_SIZES_ADM : AI_SIZES;
 const AI_DIFF = { e: 'সবগুলো Easy', m: 'সবগুলো Medium', h: 'সবগুলো Hard (৩+ ধাপ বা ফাঁদ, তবুও আসল পরীক্ষার সীমার ভেতরে)' };
@@ -888,70 +912,86 @@ function aiPrompt(sj, topic, n, prev, diff) {
 }
 
 
-/* 🔄 সর্বশেষ Gemini model নিজে খুঁজে নেয়: ইউজারের key দিয়ে Google-এর models list চায়, stable flash আর flash-lite-এর মধ্যে সবচেয়ে নতুন version বাছে,
-   ২৪ ঘণ্টা মনে রাখে। না পেলে -latest alias, তারপর হার্ডকোড করা নাম। কোনোটা 404 দিলে aiCall পরেরটায় যায়। */
-function aiPickModels(names) {
-  const rank = { f: [], l: [] };
-  names.forEach(n => {
-    n = String(n).replace(/^models\//, '');
-    const m = n.match(/^gemini-(\d+(?:\.\d+)?)-flash(-lite)?(-preview)?$/);    // exp, tts, image, live, তারিখ-সংখ্যা দেওয়া নাম বাদ
-    if (!m) return;
-    (m[2] ? rank.l : rank.f).push({ n, v: parseFloat(m[1]), pre: m[3] ? 0 : 1 });  // একই version-এ stable > preview
-  });
-  const best = a => a.sort((x, y) => y.v - x.v || y.pre - x.pre).map(x => x.n);
-  return best(rank.f).slice(0, 2).concat(best(rank.l).slice(0, 1));
+/* 🤖 v10.22 — বটের callGemini()-এর হুবহু রূপ: key ঘুরিয়ে (round-robin) × প্রতি key-তে model chain (3.1 Pro → 3.6 Flash → 3.5 Flash-Lite)।
+   Error নিয়ম বটের মতোই: 503 = ban নয়, পরের model · 429 = ঐ key×model ban · 401/403/ভুল key = পুরো key ban · অন্য 400/404/error = ঐ model ban ·
+   খালি বা পড়া-না-যাওয়া উত্তর = পরের model/key। অ্যাপে সব ban ১৫ সেকেন্ড পরে নিজে reset হয় (বটে মধ্যরাত/১ ঘণ্টা/১০ মিনিট)।
+   সব key×model fail হলে ১৫s অপেক্ষা → ban reset → আবার, সর্বোচ্চ ৩ pass (বটের 3-pass লুপের মতো)। */
+const AI_BAN_MS = 15000, AI_BAN = {};
+let AI_BT = 0;
+const aiSleep = ms => new Promise(r => setTimeout(r, ms));
+function aiBanReset() { Object.keys(AI_BAN).forEach(k => delete AI_BAN[k]); }
+function aiBan(key, model) {                           // model না দিলে পুরো key
+  AI_BAN[key + '|' + (model || '*')] = Date.now() + AI_BAN_MS;
+  clearTimeout(AI_BT); AI_BT = setTimeout(aiBanReset, AI_BAN_MS + 100);      // শেষ fail-এর ১৫s পর সব ban সাফ
 }
-async function aiModelList(key) {
-  let found = [];
+function aiBanned(key, model) {
+  const id = key + '|' + (model || '*'), u = AI_BAN[id];
+  if (!u) return false;
+  if (Date.now() >= u) { delete AI_BAN[id]; return false; }
+  return true;
+}
+function aiGenCfg(model, maxTokens, math) {            // বটের buildGenConfig: PRO ও LITE = medium/low · FLASH = high/low
+  const lv = model === AI_CHAIN[1] ? (math ? 'high' : 'low') : (math ? 'medium' : 'low');
+  return { temperature: 0.4, maxOutputTokens: maxTokens, responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: lv } };
+}
+async function aiFetch(key, model, prompt, cfg) {
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 150000);
   try {
-    const c = JSON.parse(localStorage.getItem('gm_models') || 'null');
-    if (c && c.k === key.slice(-6) && Date.now() - c.t < 864e5 && Array.isArray(c.m)) found = c.m;
-  } catch (e) {}
-  if (!found.length) {
-    try {
-      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', { headers: { 'x-goog-api-key': key }, signal: ac.signal });
-      clearTimeout(to);
-      if (r.ok) {
-        const j = await r.json();
-        found = aiPickModels((j.models || []).filter(m => (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0).map(m => m.name));
-        if (found.length) try { localStorage.setItem('gm_models', JSON.stringify({ k: key.slice(-6), t: Date.now(), m: found })); } catch (e) {}
-      }
-    } catch (e) {}
-  }
-  const all = found.concat(AI_ALIAS, AI_MODELS);
-  return all.filter((m, i) => all.indexOf(m) === i);
-}
-
-async function aiCall(key, prompt, math) {
-  let last = new Error('AI_NET');
-  for (const model of await aiModelList(key)) {
-    for (const think of [true, false]) {
-      const gc = { temperature: 0.4, maxOutputTokens: 16000, responseMimeType: 'application/json' };
-      if (think) gc.thinkingConfig = { thinkingLevel: math ? 'high' : 'low' };       // বটের buildGenConfig-এর মতো
-      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 150000);
-      let r, j;
-      try {
-        r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: gc }), signal: ac.signal });
-        j = await r.json();
-      } catch (e) { clearTimeout(to); last = new Error('AI_NET'); break; }
-      clearTimeout(to);
-      if (r.ok) {
-        const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
-        const txt = parts.map(x => x.text || '').join('');
-        if (txt.trim()) return txt;
-        last = new Error('AI_PARSE'); continue;
-      }
-      const msg = String((j && j.error && j.error.message) || ''), st = r.status;
-      if (st === 429) throw new Error('AI_QUOTA');
-      if (st === 401 || st === 403 || (st === 400 && /api key|API_KEY/i.test(msg))) throw new Error('AI_KEY');
-      if (st === 404) { last = new Error('Gemini model ' + model + ' পাওয়া যায়নি'); break; }      // পরের model
-      last = new Error('Gemini ' + st + ': ' + msg.slice(0, 120));                                  // বাকি 400 → thinking ছাড়া আবার
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: cfg }), signal: ac.signal });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    const er = j && j.error;
+    if (r.ok && !er) {
+      const parts = ((((j.candidates || [])[0]) || {}).content || {}).parts || [];
+      return { ok: 1, text: parts.filter(x => !x.thought).map(x => x.text || '').join('') };
     }
+    return { code: (er && er.code) || r.status, msg: String((er && er.message) || '') };
+  } catch (e) { return { net: 1 }; }
+  finally { clearTimeout(to); }
+}
+async function aiCallAny(prompt, math, numQ, check) {
+  const ks = aiKeys(); if (!ks.length) throw new Error('AI_KEY');
+  const maxTokens = Math.min(65536, Math.max(12000, (numQ || 10) * 2000 + 6000));      // বটের হিসাব
+  let start = 0; try { start = (parseInt(localStorage.getItem('gm_idx') || '0') || 0) % ks.length; } catch (e) {}
+  let sawBusy = false, sawQuota = false, sawParse = false, sawNet = false, sawKey = false, sawOther = '';
+  for (let pass = 0; pass < 3; pass++) {
+    let soft = false, tried = 0;                        // soft = ১৫s পরে সেরে যেতে পারে এমন fail
+    for (let a = 0; a < ks.length; a++) {
+      const ki = (start + a) % ks.length, key = ks[ki];
+      if (aiBanned(key)) continue;
+      for (const model of AI_CHAIN) {
+        if (aiBanned(key, model)) continue;
+        tried++;
+        let res = await aiFetch(key, model, prompt, aiGenCfg(model, maxTokens, math));
+        if (res.code === 400 && !/api.?key|invalid key/i.test(res.msg))       // bad param → thinking/JSON-mode ছাড়া একবার
+          res = await aiFetch(key, model, prompt, { temperature: 0.4, maxOutputTokens: maxTokens });
+        if (res.net) { sawNet = true; soft = true; await aiSleep(500); continue; }
+        if (res.ok) {
+          try { localStorage.setItem('gm_idx', String((ki + 1) % ks.length)); } catch (e) {}
+          try { if (!String(res.text).trim()) throw 0; if (check) check(res.text); }
+          catch (e) { sawParse = true; soft = true; continue; }                // ০টা প্রশ্ন = soft-fail, পরের model/key
+          return res.text;
+        }
+        const c = res.code, m = res.msg;
+        if (c === 503) { sawBusy = true; soft = true; continue; }              // overload — ban নয়
+        if (c === 429) { sawQuota = true; soft = true; aiBan(key, model); continue; }
+        if (c === 401 || c === 403 || (c === 400 && /api.?key|invalid key/i.test(m))) { sawKey = true; aiBan(key); break; }   // পুরো key
+        aiBan(key, model); sawOther = 'Gemini ' + c + ': ' + m.slice(0, 120);
+        if (c >= 500 || c === 408) soft = true;
+      }
+    }
+    if (!tried) soft = true;                            // সবই ban-এ ছিল → অপেক্ষা করে reset
+    if (!soft) break;                                   // শুধু স্থায়ী সমস্যা — অপেক্ষায় লাভ নেই
+    if (pass < 2) { await aiSleep(15000); aiBanReset(); }
   }
-  throw last;
+  aiBanReset();
+  if (sawBusy) throw new Error('AI_BUSY');
+  if (sawParse) throw new Error('AI_PARSE');
+  if (sawQuota) throw new Error('AI_QUOTA');
+  if (sawNet) throw new Error('AI_NET');
+  if (sawKey && !sawOther) throw new Error('AI_KEY');
+  throw new Error(sawOther || 'AI_NET');
 }
 
 function aiParse(raw) {
@@ -1017,13 +1057,6 @@ async function aiPoolPush(subj, topic, items) {      // পেছনে চু�
 const lsG=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}, lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const aiKeys=()=>{let k=lsG('gm_keys',[]);const o=aiKey();if(o&&k.indexOf(o)<0){k.push(o);lsS('gm_keys',k)}return k};
 const aiKeysSet=k=>{lsS('gm_keys',k);try{localStorage.removeItem('gm_key')}catch(e){}};
-const AI_COOL={};let AI_RR=0;
-async function aiCallAny(prompt,math){            // key ঘুরিয়ে ব্যবহার; limit/ভুল key হলে পরেরটা
-  const ks=aiKeys();if(!ks.length)throw new Error('AI_KEY');let last=new Error('AI_NET');
-  for(let i=0;i<ks.length;i++){const k=ks[(AI_RR+i)%ks.length];if((AI_COOL[k]||0)>Date.now())continue;
-    try{const r=await aiCall(k,prompt,math);AI_RR=(AI_RR+i+1)%ks.length;return r}
-    catch(e){last=e;if(e.message==='AI_QUOTA')AI_COOL[k]=Date.now()+60000;else if(e.message==='AI_KEY')AI_COOL[k]=Date.now()+36e5;else throw e}}
-  throw last;}
 const aiJobs=()=>lsG('ai_jobs',[]), aiReady=()=>lsG('ai_ready',[]);
 function aiRefresh(){if(PXON&&PX.sel&&PX.sel.mode==='ai'&&$('ai-root')&&!PX.ex)pxViewAi()}
 function aiEnqueue(s,tp,n,d,mx){const g=mx?Math.ceil(n/2):n,j={id:'j'+Date.now().toString(36),s,t:tp,n:g,N:n,d:d||'',mx:mx?1:0,st:'run'};lsS('ai_jobs',aiJobs().concat(j));aiRun(j);aiRefresh()}
@@ -1036,7 +1069,7 @@ async function aiRun(j){                          // view-এর ওপর ন�
     let got=[];
     const maxAt=j.n>20?Math.ceil(j.n/12)+3:3;
     for(let at=0;at<maxAt&&got.length<j.n;at++){const need=j.n-got.length,ask=Math.min(j.n>20?15:99,need+Math.max(2,Math.ceil(need*.3)));
-      got=got.concat(aiClean(aiParse(await aiCallAny(aiPrompt(sj,j.t,ask,prev.concat(got.map(x=>x.q)),j.d),!!sj.math)),sj,got,prev))}
+      got=got.concat(aiClean(aiParse(await aiCallAny(aiPrompt(sj,j.t,ask,prev.concat(got.map(x=>x.q)),j.d),!!sj.math,ask,t=>{if(!aiParse(t).length)throw 0})),sj,got,prev))}
     got=got.slice(0,j.n);if(got.length<pxMin())throw new Error('AI_FEW');
     lsS('ai_ready',[{id:j.id,s:j.s,t:j.t,qs:got,pk:j.mx?Math.max(0,(j.N||j.n)-got.length):0,ts:Date.now()}].concat(aiReady()).slice(0,12));
     lsS('ai_jobs',aiJobs().filter(x=>x.id!==j.id));
@@ -1232,7 +1265,7 @@ function pxViewAi() {
     (oth ? '<input class="aiin" id="ai-t" maxlength="60" style="margin-top:8px" placeholder="' + T('টপিকের নাম লেখো', 'Type the topic') + '" value="' + esc(sel.aiT || '') + '">' : '') +
     '<div class="row" style="margin-top:8px;align-items:center"><select class="aiin" id="ai-n" style="flex:none;width:90px">' + aiSizes().map(n => op(n, bn(n) + T('টি', ' Qs'), sel.aiN === n)).join('') + '</select>' +
     (ks.length ? '<button class="btn" id="ai-go">' + T('➕ বানাও (পেছনে চলবে)', '➕ Generate (runs in background)') + '</button>' : '<button class="btn" id="ai-set2">' + T(pxI('gear')+' আগে key যোগ করো', pxI('gear')+' Add a key first') + '</button>') + '</div>' +
-    (isAdm() ? '<div class="row" style="margin-top:8px"><select class="aiin" id="ai-mx">' + op('0', T('🆕 শুধু নতুন', '🆕 New only'), !sel.aiMx) + op('1', T('📦 জমা + 🆕 নতুন (৫০:৫০)', '📦 Saved + 🆕 New (50:50)'), !!sel.aiMx) + '</select><select class="aiin" id="ai-d">' + op('', T('লেভেল: মিশ্র', 'Level: mixed'), !sel.aiD) + op('e', 'Easy', sel.aiD === 'e') + op('m', 'Medium', sel.aiD === 'm') + op('h', 'Hard', sel.aiD === 'h') + '</select></div><p class="sub" style="font-size:12px;margin:6px 0 0">👑 ' + T('অ্যাডমিন: ৫০টি পর্যন্ত · জমা প্রশ্নের সাথে মিশিয়ে, repeat ছাড়া', 'Admin: up to 50 · mixed with saved questions, no repeats') + '</p><button class="btn ghost sm" id="ai-wk" style="margin-top:8px">' + T('🎯 দুর্বল টপিক থেকে বানাও', '🎯 Generate from weak topics') + '</button>' : '') +
+    (isAdm() ? '<div class="row" style="margin-top:8px"><select class="aiin" id="ai-mx">' + op('0', T('🆕 শুধু নতুন', '🆕 New only'), !sel.aiMx) + op('1', T('📦 জমা + 🆕 নতুন (৫০:৫০)', '📦 Saved + 🆕 New (50:50)'), !!sel.aiMx) + '</select><select class="aiin" id="ai-d">' + op('', T('লেভেল: মিশ্র', 'Level: mixed'), !sel.aiD) + op('e', 'Easy', sel.aiD === 'e') + op('m', 'Medium', sel.aiD === 'm') + op('h', 'Hard', sel.aiD === 'h') + '</select></div><p class="sub" style="font-size:12px;margin:6px 0 0">👑 ' + T('অ্যাডমিন: ১০০টি পর্যন্ত · জমা প্রশ্নের সাথে মিশিয়ে, repeat ছাড়া', 'Admin: up to 100 · mixed with saved questions, no repeats') + '</p><button class="btn ghost sm" id="ai-wk" style="margin-top:8px">' + T('🎯 দুর্বল টপিক থেকে বানাও', '🎯 Generate from weak topics') + '</button>' : '') +
     '</div>';
   if (jb.length || rd.length) h += '<div class="card" style="padding:12px 16px">' +
     jb.map(j => '<div class="row" style="align-items:center;padding:6px 0"><span class="sub" style="flex:3;margin:0">' + (j.st === 'err' ? '⚠️' : '<span class="pulse">⏳</span>') + ' ' + esc(AI_SUBJ[j.s].name + (j.t ? ' · ' + j.t : '')) + ' · ' + bn(j.N || j.n) + (j.mx ? ' (📦+🆕)' : '') + (j.st === 'err' ? '<br><small>' + esc(j.msg || '') + '</small>' : '') + '</span><button class="btn ghost sm" style="flex:none" data-jr="' + j.id + '">' + (j.st === 'err' ? '↻' : '✕') + '</button></div>').join('') +
@@ -1257,6 +1290,59 @@ function pxViewAi() {
 /* ⚙️ স্থায়ী সেটিংস — হেডারে সব পাতায়; বর্তমান পাতা বদলায় না (modal) */
 const stBusy = () => (PX.ex && !PX.fin) || S.st === 'running';
 function stClose() { const e = $('stp'); if (e) e.remove(); }
+/* 👑 v10.22 — অ্যাডমিন-শুধু টুলস। সার্ভার আবার অ্যাডমিন যাচাই করে; বাকিরা আগের বেসিক নিয়মেই থাকে। */
+const admOpts = () => lsG('adm_opts', {});
+const admSave = o => lsS('adm_opts', o);
+function admXP(mode) {                        // pxstart-এ অ্যাডমিনের অতিরিক্ত প্যারামিটার
+  if (!isAdm()) return {};
+  const o = admOpts(), x = {};
+  if (o.n >= 3 && o.n <= 300) x.an = o.n;                                  // প্রশ্ন সংখ্যা
+  if (o.t > 0) x.at = o.t;                                                 // মিনিট/প্রশ্ন
+  if (typeof o.g === 'number') x.ang = o.g;                                // নেগেটিভ মার্কিং
+  if ((mode === 'week' || mode === 'month') && o.d > 0) x.ad = o.d;        // সপ্তাহ/মাসে নিজের দিন-সীমা
+  return x;
+}
+function admSummary(x) {
+  const a = [];
+  if (x.an) a.push(bn(x.an) + T(' প্রশ্ন', ' Qs'));
+  if (x.at) a.push(bn(x.at) + T(' মি/প্রশ্ন', ' min/Q'));
+  if (x.ang != null) a.push(x.ang ? '−' + bn(x.ang) : T('নেগেটিভ নেই', 'no negative'));
+  if (x.ad) a.push(bn(x.ad) + T(' দিন', ' days'));
+  return a.join(' · ');
+}
+function admPanel() {
+  const o = admOpts(), pub = !!(PX.meta && PX.meta.wm && PX.meta.wm.pub);
+  const sel = (id, v, arr) => '<select class="aiin" id="' + id + '">' + arr.map(a => '<option value="' + a[0] + '"' + (String(v) === String(a[0]) ? ' selected' : '') + '>' + a[1] + '</option>').join('') + '</select>';
+  return '<div class="pxh">👑 ' + T('অ্যাডমিন টুলস', 'Admin tools') + '</div>' +
+    '<div class="row" style="align-items:center;padding:3px 0"><span class="sub" style="margin:0;flex:3">' + T('সাপ্তাহিক/মাসিক পরীক্ষা', 'Weekly/Monthly exam') + ': <b>' + (pub ? T('সবার জন্য চালু', 'On for everyone') : T('শুধু অ্যাডমিন', 'Admin only')) + '</b></span><button class="btn ghost sm" id="ad-wm" style="flex:none">' + (pub ? T('🔒 বন্ধ করো', '🔒 Turn off') : T('✅ সবার জন্য চালু', '✅ Turn on')) + '</button></div>' +
+    '<p class="sub" style="font-size:12px;margin:2px 0 8px">' + T('তুমি on/off যা-ই থাক সবসময় দিন/বিষয়/Trap/সপ্তাহ/মাস সব পরীক্ষা দিতে পারো; on/off শুধু বাকিদের জন্য। বটে /wmexam on|off-ও আগের মতো চলে।', 'Whatever on/off is, you can always take day/subject/trap/weekly/monthly exams; on/off only affects everyone else. /wmexam on|off in the bot still works.') + '</p>' +
+    '<input class="aiin" id="ad-n" type="number" inputmode="numeric" min="3" max="300" placeholder="' + T('প্রশ্ন সংখ্যা (খালি = সাধারণ, ৩–৩০০)', 'Questions (blank = normal, 3–300)') + '" value="' + (o.n || '') + '">' +
+    '<div class="row" style="margin-top:6px">' + sel('ad-t', o.t || '', [['', T('সময়: সাধারণ', 'Time: normal')]].concat([0.3, 0.5, 0.8, 1, 1.5, 2].map(v => [v, bn(v) + T(' মি/প্রশ্ন', ' min/Q')]))) +
+    sel('ad-g', typeof o.g === 'number' ? o.g : '', [['', T('নেগেটিভ: সাধারণ', 'Negative: normal')], [0, T('নেগেটিভ নেই', 'No negative')], [0.25, '−' + bn(0.25)], [0.5, '−' + bn(0.5)], [1, '−' + bn(1)]]) + '</div>' +
+    '<div class="row" style="margin-top:6px">' + sel('ad-d', o.d || '', [['', T('সপ্তাহ/মাস: সাধারণ', 'Week/Month: normal')]].concat([3, 10, 14, 21, 45, 60, 90].map(v => [v, T('শেষ ', 'Last ') + bn(v) + T(' দিন', ' days')]))) +
+    '<button class="btn ghost sm" id="ad-rs" style="flex:none">' + T('↺ রিসেট', '↺ Reset') + '</button></div>' +
+    '<p class="sub" style="font-size:12px;margin:6px 0 0">' + T('এই সেটিং তোমার সব পরীক্ষায় চলবে। AI-তে ১০০টি পর্যন্ত, জমা প্রশ্ন মেশানো আর লেভেল বাছাইও শুধু তোমার।', 'These apply to all your exams. AI up to 100, saved-question mixing and level pick are yours only.') + '</p>';
+}
+function admWire(re) {
+  const w = $('ad-wm'); if (!w) return;
+  w.onclick = async () => {
+    w.disabled = true;
+    try {
+      const pub = !!(PX.meta && PX.meta.wm && PX.meta.wm.pub), r = await call('pxwm', { on: pub ? '0' : '1' });
+      if (PX.meta && PX.meta.wm) PX.meta.wm.pub = r.pub;
+      toast(r.pub ? T('✅ সবার জন্য চালু', '✅ On for everyone') : T('🔒 এখন শুধু অ্যাডমিন', '🔒 Admin only now'), 2500);
+    } catch (e) { toast(errText(e), 3000); }
+    re();
+  };
+  const sv = () => {
+    const o = {}, n = parseInt($('ad-n').value), t = parseFloat($('ad-t').value), g = $('ad-g').value, d = parseInt($('ad-d').value);
+    if (n >= 3 && n <= 300) o.n = n; if (t > 0) o.t = t; if (g !== '') o.g = Number(g); if (d > 0) o.d = d;
+    admSave(o);
+  };
+  ['ad-n', 'ad-t', 'ad-g', 'ad-d'].forEach(id => { $(id).onchange = sv; });
+  $('ad-n').oninput = sv;
+  $('ad-rs').onclick = () => { admSave({}); re(); };
+}
 async function openSettings() {
   stClose();
   const bx = document.createElement('div'); bx.id = 'stp';
@@ -1270,11 +1356,12 @@ async function openSettings() {
     '<input class="aiin" id="ai-k" type="password" autocomplete="off" style="margin-top:8px" placeholder="' + T('নতুন key paste করো', 'Paste a new key') + '">' +
     '<div class="row" style="margin-top:6px"><button class="btn sm" id="ai-add">' + T('➕ যোগ', '➕ Add') + '</button><button class="btn ghost sm" id="ai-help">' + T('key কোথায় পাব?', 'Get a key') + '</button></div>' +
     '<p class="sub" style="font-size:12px;margin-top:6px">' + T('Key শুধু এই ফোনে থাকে। একাধিক দিলে limit শেষ হলে পরেরটা নিজে চলবে।', 'Keys stay on this phone. With several, the next one is used when one hits its limit.') + '</p>' +
-    (PX.meta ? '<div class="pxh">' + T('অন্যান্য', 'Other') + '</div>' + (busy ? '<div class="pxtools"><button class="btn ghost sm" id="px-rem">' + remLabel() + '</button></div><p class="sub" style="font-size:12px">' + T('পরীক্ষা চলছে — বাকি অপশন পরীক্ষার পর।', 'Exam in progress — other options after it.') + '</p>' : pxDashBtn()) : '') + '</div>';
+    (isAdm() && PX.meta ? admPanel() : '') + (PX.meta ? '<div class="pxh">' + T('অন্যান্য', 'Other') + '</div>' + (busy ? '<div class="pxtools"><button class="btn ghost sm" id="px-rem">' + remLabel() + '</button></div><p class="sub" style="font-size:12px">' + T('পরীক্ষা চলছে — বাকি অপশন পরীক্ষার পর।', 'Exam in progress — other options after it.') + '</p>' : pxDashBtn()) : '') + '</div>';
   const re = () => { const y = bx.firstChild.scrollTop; openSettings(); };
   $('st-x').onclick = stClose;
   bx.querySelectorAll('[data-kd]').forEach(b => b.onclick = () => { const L = aiKeys(); L.splice(+b.dataset.kd, 1); aiKeysSet(L); re(); aiRefresh(); });
   $('ai-add').onclick = () => { const k = ($('ai-k').value || '').trim(); if (!/^\S{20,}$/.test(k)) return toast(T('Key ঠিক মনে হচ্ছে না', 'That does not look like a key'), 2500); const L = aiKeys(); if (L.indexOf(k) < 0) L.push(k); aiKeysSet(L); re(); aiRefresh(); };
+  admWire(re);
   $('ai-help').onclick = () => { const u = 'https://aistudio.google.com/apikey'; try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } };
   if (PX.meta) {
     pxDashWire();
@@ -1406,7 +1493,9 @@ function pxViewDay() {
 async function pxBegin(mode) {
   setView('<div class="spin"></div><p class="sub center">'+T('প্রশ্ন সাজানো হচ্ছে…','Preparing questions…')+'</p>');
   try {
-    const ex = mode === 'week' || mode === 'month' ? await call('pxstart', { mode: mode, subj: PX.sel[mode].subj, n: PX.sel[mode].n }) : mode === 'weak' ? await call('pxstart', { mode: 'weak', n: PX.weakN }) : mode === 'trap' ? await call('pxstart', { mode: 'trap', subj: PX.sel.ts || '', n: PX.sel.n3 }) : mode === 'subj' ? await call('pxstart', { mode: 'subj', subj: PX.sel.s2, n: PX.sel.n2 }) : await call('pxstart', { mode: 'day', k: PX.sel.k, subj: PX.sel.subj, n: PX.sel.n });
+    const cs = a => call('pxstart', Object.assign(a, admXP(mode)));
+    const ex = mode === 'week' || mode === 'month' ? await cs({ mode: mode, subj: PX.sel[mode].subj, n: PX.sel[mode].n }) : mode === 'weak' ? await cs({ mode: 'weak', n: PX.weakN }) : mode === 'trap' ? await cs({ mode: 'trap', subj: PX.sel.ts || '', n: PX.sel.n3 }) : mode === 'subj' ? await cs({ mode: 'subj', subj: PX.sel.s2, n: PX.sel.n2 }) : await cs({ mode: 'day', k: PX.sel.k, subj: PX.sel.subj, n: PX.sel.n });
+    { const xs = admXP(mode), sm = admSummary(xs); if (sm) toast('👑 ' + sm, 3000); }
     PX.ex = ex; PX.ans = ex.qs.map(() => -1); PX.idx = 0; PX.fin = false; PX.auto = false; PX.filt = 'all'; PX.note = ''; PX.nr = null; PX.streak = 0; PX.board = null; PX.tm = ex.qs.map(() => 0); PX.t0 = Date.now(); PX.cur = 0;
     PX.endTs = nowS() + ex.dur * 60;
     try { tg && tg.enableClosingConfirmation(); } catch (e) {}
@@ -1683,7 +1772,7 @@ if (!API || API.indexOf('PASTE_') === 0) {
   if (!PXON) {
     let c = null;                                    // আগের ফল ফোনে থাকলে সাথে সাথে দেখাও, পেছনে সার্ভার যাচাই করবে
     try { const k = Object.keys(localStorage).find(x => x.indexOf('lxr_') === 0); if (k) c = { id: k.slice(4), r: JSON.parse(localStorage.getItem(k)) }; } catch (e) {}
-    if (c && c.r && c.r.rows) { S.res = c.r; S.examId = c.id; S.st = 'done'; viewResult(); liveCredit(); }
+    if (c && c.r && c.r.mine !== undefined && !c.r.rows) { S.res = c.r; S.examId = c.id; S.st = 'done'; viewResult(); liveCredit(); }
     else PRE = call('result').catch(() => null);
   }
   tick().then(schedule);
