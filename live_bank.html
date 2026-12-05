@@ -6,12 +6,9 @@
 <meta name="format-detection" content="telephone=no">
 <title>Jervis Live Exam</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
   --bg-deep:#020308;--bg-mid:#060810;--bg-surface:#0a0e1a;--bg-elevated:#101628;--bg-hover:#161e34;
@@ -22,10 +19,14 @@
   --text-primary:#e8eaf2;--text-secondary:#9aa3b8;--text-muted:#545d75;
   --border:rgba(255,255,255,.06);--border-gold:rgba(245,200,66,.25);--border-hover:rgba(245,200,66,.5);
   --radius-sm:8px;--radius-md:14px;--radius-lg:20px;--radius-xl:28px;--radius-pill:999px;
-  --font-bn:'Noto Sans Bengali',sans-serif;--font-en:'Inter',sans-serif;
+  --font-bn:'Noto Sans Bengali','Bangla Sangam MN','Kohinoor Bangla',sans-serif;--font-en:'Inter',-apple-system,'Segoe UI',sans-serif;
   --ease-spring:cubic-bezier(.175,.885,.32,1.275);--ease-smooth:cubic-bezier(.4,0,.2,1);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html[lang=en] body{font-family:var(--font-en),var(--font-bn)}
+.langsw{margin-left:10px;display:inline-flex;border:1px solid var(--border-gold);border-radius:999px;overflow:hidden;flex:none}
+.langsw button{padding:4px 10px;font-size:12px;font-weight:700;line-height:1.4;color:var(--text-secondary);font-family:var(--font-en)}
+.langsw button.on{background:linear-gradient(135deg,var(--gold-1),var(--gold-2));color:#241500}
 html,body{background:var(--bg-deep);color:var(--text-primary);font-family:var(--font-bn);min-height:100%;
   -webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{background:radial-gradient(1200px 600px at 50% -10%,rgba(255,209,102,.07),transparent 60%),var(--bg-deep);
@@ -173,7 +174,7 @@ h1{font-size:21px;line-height:1.5;font-weight:700}
 </head>
 <body>
 <div class="wrap">
-  <div class="logo"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#04202e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></i> <span><em class="lv">LIVE</em> EXAM</span> <small id="who"></small></div>
+  <div class="logo"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#04202e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></i> <span><em class="lv">LIVE</em> EXAM</span> <small id="who"></small><span class="langsw"><button id="lg-bn">বাং</button><button id="lg-en">EN</button></span></div>
   <div id="admin" class="admin hide"></div>
   <div id="app"><div class="spin"></div></div>
 </div>
@@ -187,12 +188,16 @@ const API = 'https://script.google.com/macros/s/AKfycbzwNoWlyTTLNV682F3Yv21vkmkK
 /* ═══════════════════════════════════════════════════════════ */
 
 const tg = window.Telegram && Telegram.WebApp;
-if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#020308'); tg.setBackgroundColor('#020308'); } catch (e) {} }
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#020308'); tg.setBackgroundColor('#020308'); } catch (e) {}
+  try { tg.setBottomBarColor('#020308'); } catch (e) {} }
 const INIT = tg ? tg.initData : '';
+let LANG = 'bn'; try { LANG = localStorage.getItem('lx_lang') === 'en' ? 'en' : 'bn'; } catch (e) {}
+document.documentElement.lang = LANG;
+const T = (b, e) => LANG === 'en' ? e : b;
 const $ = id => document.getElementById(id);
 const LET = ['A', 'B', 'C', 'D', 'E', 'F'];
 const BN = '০১২৩৪৫৬৭৮৯';
-const bn = n => String(n).replace(/\d/g, d => BN[d]);
+const bn = n => LANG === 'en' ? String(n) : String(n).replace(/\d/g, d => BN[d]);
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 var PXON = false;   // true = ব্যক্তিগত পরীক্ষার ট্যাবে আছি (লাইভ polling থেমে থাকে)
@@ -203,21 +208,27 @@ async function call(action, extra) {
   const u = new URL(API);
   u.searchParams.set('api', 'live'); u.searchParams.set('action', action); u.searchParams.set('init', INIT);
   for (const k in (extra || {})) u.searchParams.set(k, extra[k]);
-  const r = await fetch(u.toString(), { redirect: 'follow' });
-  const j = await r.json();
-  if (j && j.now) S.offset = j.now - Math.floor(Date.now() / 1000);
+  let j, last;
+  for (let t = 0; t < 2 && !j; t++) {          // নেটওয়ার্ক/cold-start আটকালে ১২ সেকেন্ড পর আবার চেষ্টা
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), t ? 25000 : 12000);
+    try { const r = await fetch(u.toString(), { redirect: 'follow', signal: ac.signal }); j = await r.json(); }
+    catch (e) { last = e; }
+    clearTimeout(to);
+  }
+  if (!j) throw last || new Error('NET');
+  if (j.now) S.offset = j.now - Math.floor(Date.now() / 1000);
   if (!j.ok) throw new Error(j.err || 'ERR');
   return j;
 }
 const nowS = () => Math.floor(Date.now() / 1000) + S.offset;
-const ERR = {
-  NO_AUTH: 'Telegram-এর ভেতর থেকে খুলুন (বটের বাটনে চাপুন)।', BAD_AUTH: 'পরিচয় যাচাই হয়নি — অ্যাপ বন্ধ করে আবার খুলুন।',
-  AUTH_EXPIRED: 'সেশন পুরনো — অ্যাপ বন্ধ করে আবার খুলুন।', NOT_RUNNING: 'পরীক্ষা এখন চলছে না।', ENDED: 'পরীক্ষার সময় শেষ।',
-  ALREADY_FINAL: 'তুমি আগেই জমা দিয়েছ।', FORBIDDEN: 'শুধু অ্যাডমিন।', BUSY: 'একটু পরে আবার চাপো।', NOT_READY: 'কোনো প্রস্তুত পরীক্ষা নেই।',
-  WEAK_EMPTY: 'Weaklist খালি — আগে কিছু MCQ করো, ভুলগুলো নিজে জমবে।', NO_Q: 'এই দিন/বিষয়ে প্রশ্ন নেই।', BAD_DAY: 'দিনটা ঠিক নয়।',
-  EXPIRED: 'এই পরীক্ষার সেশন মেয়াদোত্তীর্ণ (৬ ঘণ্টা পার)।', BAD_DATA: 'ডেটা ঠিক নেই।', CH_GONE: 'এই চ্যালেঞ্জের মেয়াদ শেষ (৭ দিন)।', CH_FULL: 'চ্যালেঞ্জে আর জায়গা নেই।', NOT_DONE: 'ফল এখনও আসেনি।'
-};
-const errText = e => ERR[e && e.message] || ('সমস্যা: ' + ((e && e.message) || e));
+const mkERR = () => ({
+  NO_AUTH: ''+T('Telegram-এর ভেতর থেকে খুলুন (বটের বাটনে চাপুন)।','Open this from inside Telegram (tap the bot button).')+'', BAD_AUTH: ''+T('পরিচয় যাচাই হয়নি — অ্যাপ বন্ধ করে আবার খুলুন।','Could not verify your identity — close the app and open it again.')+'',
+  AUTH_EXPIRED: ''+T('সেশন পুরনো — অ্যাপ বন্ধ করে আবার খুলুন।','Session expired — close the app and open it again.')+'', NOT_RUNNING: ''+T('পরীক্ষা এখন চলছে না।','The exam is not running right now.')+'', ENDED: ''+T('পরীক্ষার সময় শেষ।','The exam time is over.')+'',
+  ALREADY_FINAL: ''+T('তুমি আগেই জমা দিয়েছ।','You have already submitted.')+'', FORBIDDEN: ''+T('শুধু অ্যাডমিন।','Admins only.')+'', BUSY: ''+T('একটু পরে আবার চাপো।','Please try again in a moment.')+'', NOT_READY: ''+T('কোনো প্রস্তুত পরীক্ষা নেই।','No exam is ready.')+'',
+  WEAK_EMPTY: ''+T('Weaklist খালি — আগে কিছু MCQ করো, ভুলগুলো নিজে জমবে।','Weaklist is empty — do some MCQs first, your mistakes will collect here.')+'', NO_Q: ''+T('এই দিন/বিষয়ে প্রশ্ন নেই।','No questions for this day/subject.')+'', BAD_DAY: ''+T('দিনটা ঠিক নয়।','Invalid day.')+'',
+  EXPIRED: ''+T('এই পরীক্ষার সেশন মেয়াদোত্তীর্ণ (৬ ঘণ্টা পার)।','This exam session has expired (6 hours passed).')+'', BAD_DATA: ''+T('ডেটা ঠিক নেই।','Invalid data.')+'', CH_GONE: ''+T('এই চ্যালেঞ্জের মেয়াদ শেষ (৭ দিন)।','This challenge has expired (7 days).')+'', CH_FULL: ''+T('চ্যালেঞ্জে আর জায়গা নেই।','This challenge is full.')+'', NOT_DONE: ''+T('ফল এখনও আসেনি।','The result is not ready yet.')+''
+});
+const errText = e => mkERR()[e && e.message] || (''+T('সমস্যা: ','Error: ')+'' + ((e && e.message) || e));
 
 function toast(t, ms) {
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el);
@@ -230,11 +241,22 @@ function tmMark(o) { const t = Date.now(); if (o.tm && o.tm[o.cur] !== undefined
 const tmStr = o => o.tm.map(x => Math.min(999, x)).join(',');
 
 /* ── math + text cleanup ── */
+let KXP = null;
+function loadKatex() {                      // KaTeX শুধু তখনই আসবে যখন লেখায় $ বা \( আছে
+  if (KXP) return KXP;
+  return KXP = new Promise(res => {
+    const B = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/';
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = B + 'katex.min.css'; document.head.appendChild(l);
+    const add = (src, ok) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = res; document.head.appendChild(s); };
+    add(B + 'katex.min.js', () => add(B + 'contrib/auto-render.min.js', res));
+  });
+}
 function typeset(el) {
-  if (!el) return;
-  if (typeof window.renderMathInElement === 'function') {
+  if (!el || !/\$|\\\(/.test(el.textContent)) return;
+  loadKatex().then(() => {
+    if (typeof window.renderMathInElement !== 'function') return;
     try { renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }, { left: '\\(', right: '\\)', display: false }], throwOnError: false, strict: false }); } catch (e) {}
-  } else setTimeout(() => typeset(el), 200);
+  });
 }
 function splitQ(raw) {
   let q = String(raw || '').trim(), freq = '';
@@ -251,25 +273,25 @@ function setView(html, dock) {
   typeset($('app'));
 }
 function metaChips(s) {
-  return '<div class="chips"><span class="chip">❓ ' + bn(s.n) + 'টি MCQ</span><span class="chip b">⏱ ' + bn(s.dur) + ' মিনিট</span>' +
-    '<span class="chip r">➖ ' + (s.neg ? bn(s.neg) + ' প্রতি ভুলে' : 'নেগেটিভ নেই') + '</span></div>';
+  return '<div class="chips"><span class="chip">❓ ' + bn(s.n) + ''+T('টি MCQ',' MCQs')+'</span><span class="chip b">⏱ ' + bn(s.dur) + ''+T(' মিনিট',' min')+'</span>' +
+    '<span class="chip r">➖ ' + (s.neg ? bn(s.neg) + ''+T(' প্রতি ভুলে',' per wrong')+'' : ''+T('নেগেটিভ নেই','No negative marking')+'') + '</span></div>';
 }
 
 function viewNone() {
-  setView('<div class="card"><div class="emoji">🕊</div><h1 class="center">এখন কোনো পরীক্ষা নেই</h1><p class="sub center">নতুন Live Exam ঘোষণা হলে এখানে দেখা যাবে। এই পাতা নিজে নিজেই আপডেট হয়।</p></div>');
+  setView('<div class="card"><div class="emoji">🕊</div><h1 class="center">'+T('এখন কোনো পরীক্ষা নেই','No exam right now')+'</h1><p class="sub center">'+T('নতুন Live Exam ঘোষণা হলে এখানে দেখা যাবে। এই পাতা নিজে নিজেই আপডেট হয়।','When a new Live Exam is announced it will appear here. This page updates itself.')+'</p></div>');
 }
 
 function viewReady(s) {
   const left = s.startTs ? s.startTs - nowS() : 0;
   setView('<div class="card gold"><div class="emoji">📅</div><h1 class="center">' + esc(s.title) + '</h1>' + metaChips(s) +
     '<div class="big" id="cd">' + (left > 0 ? fmt(left) : '') + '</div>' +
-    '<p class="sub center ' + (left > 0 ? '' : 'pulse') + '" id="cdl">' + (left > 0 ? 'শুরু হতে বাকি' : 'অ্যাডমিন শুরু করলেই পরীক্ষা খুলে যাবে…') + '</p></div>' +
-    '<div class="card"><p class="sub">✅ শুরুর আগেই নেটওয়ার্ক ঠিক আছে কিনা দেখে নাও।<br>📝 প্রশ্ন একটা একটা করে আসবে, উত্তর নিজে নিজে সেভ হবে।<br>⚠️ জমা দেওয়ার পর আর বদলানো যাবে না।</p></div>');
+    '<p class="sub center ' + (left > 0 ? '' : 'pulse') + '" id="cdl">' + (left > 0 ? ''+T('শুরু হতে বাকি','Starts in')+'' : ''+T('অ্যাডমিন শুরু করলেই পরীক্ষা খুলে যাবে…','The exam opens as soon as the admin starts it…')+'') + '</p></div>' +
+    '<div class="card"><p class="sub">'+T('✅ শুরুর আগেই নেটওয়ার্ক ঠিক আছে কিনা দেখে নাও।','✅ Check your network before it starts.')+'<br>'+T('📝 প্রশ্ন একটা একটা করে আসবে, উত্তর নিজে নিজে সেভ হবে।','📝 Questions come one by one; answers save automatically.')+'<br>'+T('⚠️ জমা দেওয়ার পর আর বদলানো যাবে না।','⚠️ You cannot change answers after submitting.')+'</p></div>');
 }
 
 function viewWait(s) {
-  setView('<div class="card gold"><div class="emoji">✅</div><h1 class="center">উত্তর জমা হয়েছে</h1><p class="sub center">পরীক্ষার সময় শেষ হলে ফল আর সবার উত্তর এখানেই আসবে।</p>' +
-    '<div class="big" id="cd">' + fmt(Math.max(0, S.endTs - nowS())) + '</div><p class="sub center">পরীক্ষা শেষ হতে বাকি</p></div>');
+  setView('<div class="card gold"><div class="emoji">✅</div><h1 class="center">'+T('উত্তর জমা হয়েছে','Answers submitted')+'</h1><p class="sub center">'+T('পরীক্ষার সময় শেষ হলে ফল আর সবার উত্তর এখানেই আসবে।','Results and everyone’s answers will appear here once the exam time is over.')+'</p>' +
+    '<div class="big" id="cd">' + fmt(Math.max(0, S.endTs - nowS())) + '</div><p class="sub center">'+T('পরীক্ষা শেষ হতে বাকি','Time left until the exam ends')+'</p></div>');
 }
 
 function fmt(sec) {
@@ -291,14 +313,14 @@ function viewExam() {
     '<button class="option-label' + (cur === i ? ' sel' : '') + '" data-i="' + i + '"><span class="option-circle">' + LET[i] + '</span><span class="t">' + esc(o) + '</span></button>').join('');
   setView(
     '<div class="top"><div class="line"><div class="timer' + (left <= 60 ? ' low' : '') + '" id="tm">' + fmt(left) + '</div>' +
-    '<div class="cnt">উত্তর <b>' + bn(answeredCount()) + '</b>/' + bn(n) + '</div><button class="btn sm" id="fin">জমা দিন</button></div>' +
+    '<div class="cnt">'+T('উত্তর ','Answered ')+'<b>' + bn(answeredCount()) + '</b>/' + bn(n) + '</div><button class="btn sm" id="fin">'+T('জমা দিন','Submit')+'</button></div>' +
     '<div class="bar"><i style="width:' + (answeredCount() / n * 100) + '%"></i></div></div>' +
-    '<div class="card"><div class="qno"><span>প্রশ্ন ' + bn(S.idx + 1) + ' / ' + bn(n) + '</span>' +
+    '<div class="card"><div class="qno"><span>'+T('প্রশ্ন ','Question ')+'' + bn(S.idx + 1) + ' / ' + bn(n) + '</span>' +
     (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + (sp.freq ? '<span class="chip">' + esc(sp.freq) + '</span>' : '') + '</div>' +
     '<div class="q-text">' + esc(sp.q) + '</div><div class="options-list" id="ol">' + opts + '</div></div>',
-    '<div class="in"><button class="btn ghost" id="pv"' + (S.idx === 0 ? ' disabled' : '') + '>← আগের</button>' +
+    '<div class="in"><button class="btn ghost" id="pv"' + (S.idx === 0 ? ' disabled' : '') + '>'+T('← আগের','← Prev')+'</button>' +
     '<button class="grid-btn" id="gr">▦</button>' +
-    '<button class="btn" id="nx">' + (S.idx === n - 1 ? 'শেষ ✓' : 'পরের →') + '</button></div>');
+    '<button class="btn" id="nx">' + (S.idx === n - 1 ? ''+T('শেষ ✓','Finish ✓')+'' : ''+T('পরের →','Next →')+'') + '</button></div>');
   $('ol').onclick = e => {
     const b = e.target.closest('.option-label'); if (!b) return;
     const i = +b.dataset.i;
@@ -315,16 +337,16 @@ function openNav() {
   const n = S.qs.length;
   let d = '';
   for (let i = 0; i < n; i++) d += '<div class="dot' + (S.ans[i] >= 0 ? ' a' : '') + (i === S.idx ? ' cur' : '') + '" data-i="' + i + '">' + bn(i + 1) + '</div>';
-  $('overlay').innerHTML = '<div class="sheet" id="sh"><div class="p"><h3><span>প্রশ্ন তালিকা</span><span class="chip">' + bn(answeredCount()) + '/' + bn(n) + '</span></h3><div class="dots" id="dts">' + d + '</div></div></div>';
+  $('overlay').innerHTML = '<div class="sheet" id="sh"><div class="p"><h3><span>'+T('প্রশ্ন তালিকা','Questions')+'</span><span class="chip">' + bn(answeredCount()) + '/' + bn(n) + '</span></h3><div class="dots" id="dts">' + d + '</div></div></div>';
   $('sh').onclick = e => { if (e.target.id === 'sh') $('overlay').innerHTML = ''; };
   $('dts').onclick = e => { const x = e.target.closest('.dot'); if (!x) return; S.idx = +x.dataset.i; $('overlay').innerHTML = ''; viewExam(); window.scrollTo(0, 0); };
 }
 
 function confirmSubmit() {
   const n = S.qs.length, a = answeredCount(), left = n - a;
-  $('overlay').innerHTML = '<div class="modal"><div class="box"><h3>উত্তর জমা দেবে?</h3><p>' + bn(a) + 'টির উত্তর দিয়েছ' +
-    (left ? ', <b style="color:var(--red)">' + bn(left) + 'টি বাকি</b>' : '') + '। জমা দেওয়ার পর বদলানো যাবে না।</p>' +
-    '<div class="row"><button class="btn ghost" id="mc">ফিরে যাই</button><button class="btn" id="mo">জমা দিন</button></div></div></div>';
+  $('overlay').innerHTML = '<div class="modal"><div class="box"><h3>'+T('উত্তর জমা দেবে?','Submit answers?')+'</h3><p>' + bn(a) + ''+T('টির উত্তর দিয়েছ',' answered')+'' +
+    (left ? ', <b style="color:var(--red)">' + bn(left) + ''+T('টি বাকি',' left')+'</b>' : '') + ''+T('। জমা দেওয়ার পর বদলানো যাবে না।','. You cannot change them after submitting.')+'</p>' +
+    '<div class="row"><button class="btn ghost" id="mc">'+T('ফিরে যাই','Go back')+'</button><button class="btn" id="mo">'+T('জমা দিন','Submit')+'</button></div></div></div>';
   $('mc').onclick = () => { $('overlay').innerHTML = ''; };
   $('mo').onclick = () => { $('overlay').innerHTML = ''; doSubmit(); };
 }
@@ -340,7 +362,7 @@ function persist() { try { localStorage.setItem('lx_' + S.examId, ansStr()); } c
 
 async function doSubmit() {
   if (S.final) return;
-  setView('<div class="spin"></div><p class="sub center">জমা হচ্ছে…</p>');
+  setView('<div class="spin"></div><p class="sub center">'+T('জমা হচ্ছে…','Submitting…')+'</p>');
   try {
     tmMark(S);
     await call('submit', { a: ansStr(), tm: S.tm ? tmStr(S) : '' });
@@ -356,7 +378,7 @@ async function doSubmit() {
 
 async function enterExam(s) {
   S.endTs = s.endTs; S.examId = s.id;
-  setView('<div class="spin"></div><p class="sub center">প্রশ্ন আনা হচ্ছে…</p>');
+  setView('<div class="spin"></div><p class="sub center">'+T('প্রশ্ন আনা হচ্ছে…','Loading questions…')+'</p>');
   try {
     const j = await call('questions');
     S.qs = j.qs; S.endTs = j.endTs; S.final = !!j.f;
@@ -372,18 +394,29 @@ async function enterExam(s) {
     S.idx = 0; S.tm = S.qs.map(() => 0); S.t0 = Date.now(); S.cur = 0; try { tg && tg.enableClosingConfirmation(); } catch (e) {}
     viewExam();
   } catch (e) {
-    setView('<div class="card"><div class="emoji">⚠️</div><h1 class="center">প্রশ্ন আনা যায়নি</h1><p class="sub center">' + esc(errText(e)) + '</p></div>');
+    setView('<div class="card"><div class="emoji">⚠️</div><h1 class="center">'+T('প্রশ্ন আনা যায়নি','Could not load questions')+'</h1><p class="sub center">' + esc(errText(e)) + '</p></div>');
     S.st = 'retry';
   }
 }
 
 /* ═════════ result ═════════ */
-async function enterResult() {
+const lxrGet = id => { try { const s = localStorage.getItem('lxr_' + id); return s ? JSON.parse(s) : null; } catch (e) { return null; } };
+function lxrPut(id, res) {
+  try { Object.keys(localStorage).forEach(k => { if (k.indexOf('lxr_') === 0) localStorage.removeItem(k); }); localStorage.setItem('lxr_' + id, JSON.stringify(res)); } catch (e) {}
+}
+let PRE = null;     // বুটের সময়ই 'result' আগাম চেয়ে রাখা (পরীক্ষা না শেষ হলে সার্ভার সাথে সাথে NOT_DONE দেয়, খরচ নেই)
+async function enterResult(s) {
   try { tg && tg.disableClosingConfirmation(); } catch (e) {}
   if (!S.res) {
-    setView('<div class="spin"></div><p class="sub center">ফল তৈরি হচ্ছে…</p>');
-    try { S.res = await call('result'); }
-    catch (e) { setView('<div class="card"><div class="emoji">⏳</div><h1 class="center">ফল এখনও আসেনি</h1><p class="sub center">' + esc(errText(e)) + '</p></div>'); S.st = 'retry'; return; }
+    const id = s && s.id;
+    if (id && (S.res = lxrGet(id)) && S.res.title !== s.title) S.res = null;
+    if (S.res) { viewResult(); liveCredit(); return; }
+    setView('<div class="spin"></div><p class="sub center">'+T('ফল তৈরি হচ্ছে…','Preparing results…')+'</p>');
+    try {
+      let r = null; if (PRE) { const p = PRE; PRE = null; r = await p; }
+      S.res = r || await call('result'); if (id) lxrPut(id, S.res);
+    }
+    catch (e) { setView('<div class="card"><div class="emoji">⏳</div><h1 class="center">'+T('ফল এখনও আসেনি','Result not ready yet')+'</h1><p class="sub center">' + esc(errText(e)) + '</p></div>'); S.st = 'retry'; return; }
   }
   viewResult(); liveCredit();
 }
@@ -397,14 +430,14 @@ function viewResult() {
     const sk = n - m.row.c - m.row.w;
     head = '<div class="card gold"><h1 class="center" style="font-size:17px;color:var(--text-secondary)">' + esc(r.title) + '</h1>' +
       '<div class="score">' + bn(+m.row.sc.toFixed(2)) + '<small> / ' + bn(n) + '</small></div>' +
-      '<p class="sub center">র‍্যাঙ্ক <b style="color:var(--gold-1)">' + bn(m.rank) + '</b> / ' + bn(r.parts) + ' জন</p>' +
-      '<div class="stats"><div class="stat g"><b>' + bn(m.row.c) + '</b><span>সঠিক</span></div><div class="stat r"><b>' + bn(m.row.w) + '</b><span>ভুল</span></div>' +
-      '<div class="stat b"><b>' + bn(sk) + '</b><span>স্কিপ</span></div><div class="stat y"><b>' + bn(r.parts) + '</b><span>অংশগ্রহণ</span></div></div>' + liveNote() + '</div>';
+      '<p class="sub center">'+T('র‍্যাঙ্ক ','Rank ')+'<b style="color:var(--gold-1)">' + bn(m.rank) + '</b> / ' + bn(r.parts) + ''+T(' জন',' people')+'</p>' +
+      '<div class="stats"><div class="stat g"><b>' + bn(m.row.c) + '</b><span>'+T('সঠিক','Correct')+'</span></div><div class="stat r"><b>' + bn(m.row.w) + '</b><span>'+T('ভুল','Wrong')+'</span></div>' +
+      '<div class="stat b"><b>' + bn(sk) + '</b><span>'+T('স্কিপ','Skipped')+'</span></div><div class="stat y"><b>' + bn(r.parts) + '</b><span>'+T('অংশগ্রহণ','Participants')+'</span></div></div>' + liveNote() + '</div>';
   } else {
-    head = '<div class="card gold"><div class="emoji">📊</div><h1 class="center">' + esc(r.title) + '</h1><p class="sub center">এই পরীক্ষায় তোমার উত্তর জমা পড়েনি। নিচে সবার ফল ও সঠিক উত্তর দেখতে পারো।</p>' +
-      '<div class="chips" style="justify-content:center"><span class="chip">👥 ' + bn(r.parts) + ' জন</span><span class="chip b">❓ ' + bn(n) + 'টি</span></div></div>';
+    head = '<div class="card gold"><div class="emoji">📊</div><h1 class="center">' + esc(r.title) + '</h1><p class="sub center">'+T('এই পরীক্ষায় তোমার উত্তর জমা পড়েনি। নিচে সবার ফল ও সঠিক উত্তর দেখতে পারো।','Your answers were not submitted for this exam. You can see everyone’s results and the correct answers below.')+'</p>' +
+      '<div class="chips" style="justify-content:center"><span class="chip">👥 ' + bn(r.parts) + ''+T(' জন',' people')+'</span><span class="chip b">❓ ' + bn(n) + ''+T('টি','')+'</span></div></div>';
   }
-  const tabs = '<div class="tabs"><button data-t="rank" class="' + (S.tab === 'rank' ? 'on' : '') + '">🏆 র‍্যাঙ্ক</button><button data-t="rev" class="' + (S.tab === 'rev' ? 'on' : '') + '">📖 বিশ্লেষণ</button></div>';
+  const tabs = '<div class="tabs"><button data-t="rank" class="' + (S.tab === 'rank' ? 'on' : '') + '">'+T('🏆 র‍্যাঙ্ক','🏆 Rank')+'</button><button data-t="rev" class="' + (S.tab === 'rev' ? 'on' : '') + '">'+T('📖 বিশ্লেষণ','📖 Review')+'</button></div>';
   setView(head + tabs + '<div id="tb">' + (S.tab === 'rank' ? tabRank() : tabReview()) + '</div>');
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; viewResult(); });
   wireReview();
@@ -415,16 +448,16 @@ function tabRank() {
   let h = '';
   for (let i = 0; i < lim; i++) {
     const x = r.rows[i], me = x.h === r.my;
-    h += '<div class="lb' + (me ? ' me' : '') + '"><div class="rk">' + (med[i] || bn(i + 1)) + '</div><div class="nm"><b>' + esc(x.n) + (me ? ' (তুমি)' : '') + '</b><span>✅ ' + bn(x.c) + ' · ❌ ' + bn(x.w) + ' · ⏭ ' + bn(r.n - x.c - x.w) + '</span></div><div class="sc">' + bn(+x.sc.toFixed(2)) + '</div></div>';
+    h += '<div class="lb' + (me ? ' me' : '') + '"><div class="rk">' + (med[i] || bn(i + 1)) + '</div><div class="nm"><b>' + esc(x.n) + (me ? ''+T(' (তুমি)',' (you)')+'' : '') + '</b><span>✅ ' + bn(x.c) + ' · ❌ ' + bn(x.w) + ' · ⏭ ' + bn(r.n - x.c - x.w) + '</span></div><div class="sc">' + bn(+x.sc.toFixed(2)) + '</div></div>';
   }
-  if (!r.rows.length) h = '<p class="sub center">কেউ অংশ নেয়নি।</p>';
-  if (lim < r.rows.length) h += '<button class="btn ghost" id="more">সবাইকে দেখুন (' + bn(r.rows.length) + ')</button>';
+  if (!r.rows.length) h = '<p class="sub center">'+T('কেউ অংশ নেয়নি।','Nobody took part.')+'</p>';
+  if (lim < r.rows.length) h += '<button class="btn ghost" id="more">'+T('সবাইকে দেখুন (','Show everyone (')+'' + bn(r.rows.length) + ')</button>';
   return h;
 }
 
 function tabReview() {
   const r = S.res, m = myRow(), mine = m ? m.row.a : (S.ans.length ? ansStr() : '');
-  let h = '<div class="filters"><button data-f="all" class="' + (S.filt === 'all' ? 'on' : '') + '">সব</button><button data-f="no" class="' + (S.filt === 'no' ? 'on' : '') + '">ভুল</button><button data-f="sk" class="' + (S.filt === 'sk' ? 'on' : '') + '">স্কিপ</button><button data-f="ok" class="' + (S.filt === 'ok' ? 'on' : '') + '">সঠিক</button></div>';
+  let h = '<div class="filters"><button data-f="all" class="' + (S.filt === 'all' ? 'on' : '') + '">'+T('সব','All')+'</button><button data-f="no" class="' + (S.filt === 'no' ? 'on' : '') + '">'+T('ভুল','Wrong')+'</button><button data-f="sk" class="' + (S.filt === 'sk' ? 'on' : '') + '">'+T('স্কিপ','Skipped')+'</button><button data-f="ok" class="' + (S.filt === 'ok' ? 'on' : '') + '">'+T('সঠিক','Correct')+'</button></div>';
   let shown = 0;
   r.qs.forEach((q, i) => {
     const ch = mine && mine[i] !== undefined && mine[i] !== 'x' ? +mine[i] : -1;
@@ -436,12 +469,12 @@ function tabReview() {
       const cls = k === q.ans ? ' right' : (k === ch ? ' wrong' : ''), pc = Math.round((dist[k] || 0) / tot * 100);
       return '<div class="option-label' + cls + '"><div class="dist" style="width:' + pc + '%"></div><span class="option-circle">' + LET[k] + '</span><span class="t">' + esc(o) + '</span><span class="pct">' + bn(dist[k] || 0) + ' · ' + bn(pc) + '%</span></div>';
     }).join('');
-    h += '<div class="card" style="padding:22px 18px"><div class="qno"><span>প্রশ্ন ' + bn(i + 1) + '</span><span class="chip ' + (st === 'ok' ? 'g' : st === 'no' ? 'r' : 'b') + '">' + (st === 'ok' ? '✅ সঠিক' : st === 'no' ? '❌ ভুল' : '⏭ স্কিপ') + '</span>' +
-      (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + (S.mytm && S.mytm[i] ? '<span class="chip">⏱ ' + bn(S.mytm[i]) + 'স</span>' : '') + '</div><div class="q-text" style="font-size:16.5px">' + esc(sp.q) + '</div><div class="options-list">' + opts + '</div>' +
+    h += '<div class="card" style="padding:22px 18px"><div class="qno"><span>'+T('প্রশ্ন ','Question ')+'' + bn(i + 1) + '</span><span class="chip ' + (st === 'ok' ? 'g' : st === 'no' ? 'r' : 'b') + '">' + (st === 'ok' ? ''+T('✅ সঠিক','✅ Correct')+'' : st === 'no' ? ''+T('❌ ভুল','❌ Wrong')+'' : ''+T('⏭ স্কিপ','⏭ Skipped')+'') + '</span>' +
+      (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + (S.mytm && S.mytm[i] ? '<span class="chip">⏱ ' + bn(S.mytm[i]) + ''+T('স','s')+'</span>' : '') + '</div><div class="q-text" style="font-size:16.5px">' + esc(sp.q) + '</div><div class="options-list">' + opts + '</div>' +
       (q.why ? '<div class="expl"><span class="l">Explanation</span>' + esc(String(q.why).replace(/^💡\s*/, '')) + '</div>' : '') +
-      '<details class="who" data-q="' + i + '"><summary>👥 কে কোন অপশন নিল ▾</summary><div class="wb"></div></details></div>';
+      '<details class="who" data-q="' + i + '"><summary>'+T('👥 কে কোন অপশন নিল ▾','👥 Who picked which option ▾')+'</summary><div class="wb"></div></details></div>';
   });
-  if (!shown) h += '<p class="sub center">এই ফিল্টারে কিছু নেই।</p>';
+  if (!shown) h += '<p class="sub center">'+T('এই ফিল্টারে কিছু নেই।','Nothing in this filter.')+'</p>';
   return h;
 }
 
@@ -464,15 +497,15 @@ function renderAdmin(s) {
   const a = $('admin');
   if (!S.admin || (s.st !== 'ready' && s.st !== 'running')) { a.classList.add('hide'); a.innerHTML = ''; return; }
   a.classList.remove('hide');
-  a.innerHTML = '<b>🎛 অ্যাডমিন কন্ট্রোল</b><div class="row">' +
-    (s.st === 'ready' ? '<button class="btn sm" id="a-go">▶️ এখনই শুরু</button>' : '') +
-    (s.st === 'running' ? '<button class="btn sm red" id="a-end">⏹ শেষ করুন</button>' : '') + '</div>';
+  a.innerHTML = '<b>'+T('🎛 অ্যাডমিন কন্ট্রোল','🎛 Admin controls')+'</b><div class="row">' +
+    (s.st === 'ready' ? '<button class="btn sm" id="a-go">'+T('▶️ এখনই শুরু','▶️ Start now')+'</button>' : '') +
+    (s.st === 'running' ? '<button class="btn sm red" id="a-end">'+T('⏹ শেষ করুন','⏹ End exam')+'</button>' : '') + '</div>';
   const go = $('a-go'), en = $('a-end');
-  if (go) go.onclick = async () => { go.disabled = true; try { await call('admin', { cmd: 'start' }); toast('▶️ শুরু হয়েছে'); } catch (e) { toast(errText(e), 3500); } tick(); };
+  if (go) go.onclick = async () => { go.disabled = true; try { await call('admin', { cmd: 'start' }); toast(''+T('▶️ শুরু হয়েছে','▶️ Started')+''); } catch (e) { toast(errText(e), 3500); } tick(); };
   if (en) en.onclick = () => {
-    $('overlay').innerHTML = '<div class="modal"><div class="box"><h3>পরীক্ষা শেষ করবে?</h3><p>সবার উত্তর এখনই গোনা হবে, ফল প্রকাশ হয়ে যাবে।</p><div class="row"><button class="btn ghost" id="e-c">না</button><button class="btn red" id="e-o">হ্যাঁ, শেষ</button></div></div></div>';
+    $('overlay').innerHTML = '<div class="modal"><div class="box"><h3>'+T('পরীক্ষা শেষ করবে?','End the exam?')+'</h3><p>'+T('সবার উত্তর এখনই গোনা হবে, ফল প্রকাশ হয়ে যাবে।','Everyone’s answers will be counted now and the results published.')+'</p><div class="row"><button class="btn ghost" id="e-c">'+T('না','No')+'</button><button class="btn red" id="e-o">'+T('হ্যাঁ, শেষ','Yes, end')+'</button></div></div></div>';
     $('e-c').onclick = () => { $('overlay').innerHTML = ''; };
-    $('e-o').onclick = async () => { $('overlay').innerHTML = ''; try { await call('admin', { cmd: 'end' }); toast('⏹ শেষ হচ্ছে…'); } catch (e) { toast(errText(e), 3500); } tick(); };
+    $('e-o').onclick = async () => { $('overlay').innerHTML = ''; try { await call('admin', { cmd: 'end' }); toast(''+T('⏹ শেষ হচ্ছে…','⏹ Ending…')+''); } catch (e) { toast(errText(e), 3500); } tick(); };
   };
 }
 
@@ -484,7 +517,7 @@ async function tick() {
   try {
     const s = await call('state');
     S.admin = !!s.admin; S.me = s.name; $('who').textContent = s.name || '';
-    renderAdmin(s);
+    S.ls = s; renderAdmin(s);
     const prev = S.st; S.st = s.st;
     if (s.st === 'none') { if (prev !== 'none') viewNone(); }
     else if (s.st === 'ready') { if (prev !== 'ready' || S.examId !== s.id) { S.examId = s.id; S.res = null; S.qs = null; S.final = false; viewReady(s); } S.ready = s; }
@@ -492,10 +525,10 @@ async function tick() {
       S.endTs = s.endTs;
       if (prev !== 'running' || S.examId !== s.id) { S.res = null; await enterExam(s); S.st = (S.st === 'retry') ? 'retry' : 'running'; }
     } else if (s.st === 'done') {
-      if (!S.res || S.res.title !== s.title) { S.res = null; if (S.qs && !S.final) { try { await call('submit', { a: ansStr(), tm: S.tm ? tmStr(S) : '' }); } catch (e) {} S.final = true; } await enterResult(); }
+      if (!S.res || S.res.title !== s.title) { S.res = null; if (S.qs && !S.final) { try { await call('submit', { a: ansStr(), tm: S.tm ? tmStr(S) : '' }); } catch (e) {} S.final = true; } await enterResult(s); }
     }
   } catch (e) {
-    if (!S.qs && !S.res) setView('<div class="card"><div class="emoji">⚠️</div><h1 class="center">সংযোগ হয়নি</h1><p class="sub center">' + esc(errText(e)) + '</p></div>');
+    if (!S.qs && !S.res) setView('<div class="card"><div class="emoji">⚠️</div><h1 class="center">'+T('সংযোগ হয়নি','Could not connect')+'</h1><p class="sub center">' + esc(errText(e)) + '</p></div>');
     if (/NO_AUTH|BAD_AUTH|AUTH_EXPIRED/.test(e.message)) { clearInterval(S.poll); busy = false; return; }
   }
   busy = false;
@@ -507,7 +540,7 @@ setInterval(() => {
   if (S.st === 'ready' && S.ready && S.ready.startTs) {
     const left = S.ready.startTs - nowS(), cd = $('cd'), cl = $('cdl');
     if (cd) cd.textContent = left > 0 ? fmt(left) : '';
-    if (cl && left <= 0) { cl.textContent = 'শুরু হচ্ছে…'; cl.classList.add('pulse'); }
+    if (cl && left <= 0) { cl.textContent = ''+T('শুরু হচ্ছে…','Starting…')+''; cl.classList.add('pulse'); }
   } else if (S.st === 'running') {
     const left = S.endTs - nowS(), tm = $('tm'), cd = $('cd');
     if (tm) { tm.textContent = fmt(left); tm.classList.toggle('low', left <= 60); }
@@ -524,7 +557,28 @@ function schedule() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); else tick(); });
 window.addEventListener('pagehide', saveNow);
 
+function syncLang() { $('lg-bn').classList.toggle('on', LANG === 'bn'); $('lg-en').classList.toggle('on', LANG === 'en'); document.documentElement.lang = LANG; }
+function redraw() {
+  $('overlay').innerHTML = '';
+  try {
+    if (PXON) { if (PX.nr) PX.note = pxNote(PX.nr); if (PXRE) PXRE(); return; }
+    if (S.lr) S.lnote = lnoteOf(S.lr);
+    if (S.ls) renderAdmin(S.ls);
+    if (S.st === 'ready' && S.ready) viewReady(S.ready);
+    else if (S.st === 'running') { if (S.qs) { if (S.final) viewWait(S); else viewExam(); } }
+    else if (S.st === 'done' && S.res) viewResult();
+    else if (S.st === 'none') viewNone();
+  } catch (e) {}
+}
+function setLang(l) {
+  if (l === LANG) return;
+  LANG = l; try { localStorage.setItem('lx_lang', l); } catch (e) {}
+  syncLang(); redraw();
+}
+$('lg-bn').onclick = () => setLang('bn'); $('lg-en').onclick = () => setLang('en'); syncLang();
+
 /* ═════════ v10.14 — ব্যক্তিগত পরীক্ষা: 🎯 Weakest + 📝 আমার পরীক্ষা (ফল শুধু নিজে দেখবে) ═════════ */
+let PXRE = null;
 const PX = { tab: 'live', meta: null, sel: { k: null, subj: '', n: 10 }, weakN: 10, ex: null, ans: [], idx: 0, endTs: 0, t: null, fin: false, auto: false, inW: [], filt: 'all', note: '' };
 
 function pxTabs() {}   // ট্যাব বাদ — topic-এর বাটন থেকেই সরাসরি খোলে
@@ -545,9 +599,10 @@ function pxGo(k) {
   if (k === 'live') { PXON = false; S.st = 'x'; setView('<div class="spin"></div>'); tick(); return; }
   PXON = true; pxMenu();
 }
-function pxErrCard(e) { setView('<div class="card"><div class="emoji">⚠️</div><h1 class="center">হয়নি</h1><p class="sub center">' + esc(errText(e)) + '</p></div>'); }
+function pxErrCard(e) { setView('<div class="card"><div class="emoji">⚠️</div><h1 class="center">'+T('হয়নি','Failed')+'</h1><p class="sub center">' + esc(errText(e)) + '</p></div>'); }
 
 async function pxMenu() {
+  PXRE = pxMenu;
   setView('<div class="spin"></div>');
   try { if (!PX.meta) PX.meta = await call('pxmeta'); } catch (e) { return pxErrCard(e); }
   if (PX.tab === 'weak') pxViewWeak(); else pxViewDay();
@@ -556,37 +611,65 @@ async function pxMenu() {
 function pill(label, on, attr, dis) { return '<button class="pill' + (on ? ' on' : '') + '" ' + attr + (dis ? ' disabled' : '') + '>' + label + '</button>'; }
 
 function pxViewWeak() {
+  PXRE = pxViewWeak;
   const w = PX.meta.weak, sizes = PX.meta.sizes || [10, 15, 20];
-  if (!w) { setView(pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🎯</div><h1 class="center">Weakest Exam</h1><p class="sub center">তোমার Weaklist এখন খালি। MCQ-তে ভুল করলে প্রশ্ন নিজে এখানে জমবে; রাতের প্র্যাকটিসে 📌 চাপলেও জমে।</p>' + pxDashBtn() + '</div>'); pxDashWire(); return; }
+  if (!w) { setView(pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🎯</div><h1 class="center">Weakest Exam</h1><p class="sub center">'+T('তোমার Weaklist এখন খালি। MCQ-তে ভুল করলে প্রশ্ন নিজে এখানে জমবে; রাতের প্র্যাকটিসে 📌 চাপলেও জমে।','Your Weaklist is empty. Questions you get wrong in MCQs will collect here; tapping 📌 in night practice also adds them.')+'</p>' + pxDashBtn() + '</div>'); pxDashWire(); return; }
   if (sizes.indexOf(PX.weakN) < 0) PX.weakN = sizes[0];
   setView(pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🎯</div><h1 class="center">Weakest Exam</h1>' +
-    '<p class="sub center">তোমার Weaklist-এ <b style="color:var(--gold-1)">' + bn(w) + '</b>টি প্রশ্ন আছে।' + (PX.meta.due ? ' এর মধ্যে <b style="color:var(--gold-1)">' + bn(PX.meta.due) + '</b>টির রিভিউর সময় হয়েছে — আগে সেগুলোই আসবে।' : ' আজ কোনোটাই due নয়, তবে চাইলে অনুশীলন করতে পারো।') + ' ফল শুধু তুমি দেখবে।</p>' +
-    '<div class="pxh">কয়টি প্রশ্ন?</div><div>' + sizes.map(n => pill(bn(n) + 'টি', PX.weakN === n, 'data-n="' + n + '"')).join('') + '</div>' +
-    '<p class="sub" style="margin-top:6px">⏱ ' + bn(Math.ceil(Math.min(PX.weakN, w) * 0.6)) + ' মিনিট · ➖ ০.২৫ প্রতি ভুলে' + (w < PX.weakN ? ' · মাত্র ' + bn(w) + 'টি আছে' : '') + '</p>' +
-    '<button class="btn" id="px-go" style="margin-top:14px">▶️ শুরু করো</button>' + pxDashBtn() + '</div>');
+    '<p class="sub center">'+T('তোমার Weaklist-এ ','Your Weaklist has ')+'<b style="color:var(--gold-1)">' + bn(w) + '</b>'+T('টি প্রশ্ন আছে।',' questions.')+'' + (PX.meta.due ? ''+T(' এর মধ্যে ',' Of these, ')+'<b style="color:var(--gold-1)">' + bn(PX.meta.due) + '</b>'+T('টির রিভিউর সময় হয়েছে — আগে সেগুলোই আসবে।',' are due for review — they come first.')+'' : ''+T(' আজ কোনোটাই due নয়, তবে চাইলে অনুশীলন করতে পারো।',' None are due today, but you can still practice if you like.')+'') + ''+T(' ফল শুধু তুমি দেখবে।',' Only you can see the result.')+'</p>' +
+    '<div class="pxh">'+T('কয়টি প্রশ্ন?','How many questions?')+'</div><div>' + sizes.map(n => pill(bn(n) + ''+T('টি','')+'', PX.weakN === n, 'data-n="' + n + '"')).join('') + '</div>' +
+    '<p class="sub" style="margin-top:6px">⏱ ' + bn(Math.ceil(Math.min(PX.weakN, w) * 0.6)) + ''+T(' মিনিট · ➖ ০.২৫ প্রতি ভুলে',' min · ➖ 0.25 per wrong')+'' + (w < PX.weakN ? ''+T(' · মাত্র ',' · only ')+'' + bn(w) + ''+T('টি আছে',' available')+'' : '') + '</p>' +
+    '<button class="btn" id="px-go" style="margin-top:14px">'+T('▶️ শুরু করো','▶️ Start')+'</button>' + pxDashBtn() + '</div>');
   document.querySelectorAll('.pill[data-n]').forEach(b => b.onclick = () => { PX.weakN = +b.dataset.n; pxViewWeak(); });
   $('px-go').onclick = () => pxBegin('weak'); pxDashWire();
 }
 
-function pxDayLabel(d) { return (d.k === 0 ? 'আজ' : d.k === 1 ? 'গতকাল' : d.d.slice(0, 5)) + ' · ' + bn(d.n); }
+function pxModeTabs() {
+  const m = PX.sel.mode === 'subj' ? 'subj' : 'day';
+  return '<div class="tabs3"><button data-pm="day" class="' + (m === 'day' ? 'on' : '') + '">'+T('📅 দিন অনুযায়ী','📅 Day-wise')+'</button><button data-pm="subj" class="' + (m === 'subj' ? 'on' : '') + '">'+T('📚 বিষয় অনুযায়ী','📚 Subject-wise')+'</button></div>';
+}
+function pxModeWire() { document.querySelectorAll('.tabs3 button[data-pm]').forEach(b => b.onclick = () => { PX.sel.mode = b.dataset.pm; pxViewDay(); }); }
+function pxViewSubj() {
+  PXRE = pxViewDay;
+  const m = PX.meta, days = m.days || [], sizes = m.ssizes || [10, 20, 30, 50], sel = PX.sel, tot = {};
+  days.forEach(d => Object.keys(d.subs).forEach(s => { tot[s] = (tot[s] || 0) + d.subs[s]; }));
+  const subs = Object.keys(tot).sort((a, b) => tot[b] - tot[a]); PX._ss = subs;
+  if (sel.s2 && !tot[sel.s2]) sel.s2 = '';
+  if (sizes.indexOf(sel.n2) < 0) sel.n2 = sizes[0];
+  let h = pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">📚</div><h1 class="center">'+T('বিষয়ভিত্তিক পরীক্ষা','Subject-wise Exam')+'</h1><p class="sub center">'+T('একটা বিষয় বাছো — শেষ ১৪ দিনের সব MCQ থেকে প্রশ্ন আসবে। ফল শুধু তুমি দেখবে।','Pick a subject — questions come from all MCQs of the last 14 days. Only you will see the result.')+'</p>' + pxModeTabs() +
+    '<div class="pxh">'+T('১) বিষয়','1) Subject')+'</div><div>' + subs.map((s, i) => pill(esc(s.slice(0, 22)) + ' · ' + bn(tot[s]), sel.s2 === s, 'data-ss="' + i + '"')).join('') + '</div>';
+  if (sel.s2) {
+    const avail = tot[sel.s2];
+    h += '<div class="pxh">'+T('২) কয়টি প্রশ্ন?','2) How many questions?')+'</div><div>' + sizes.map(n => pill(bn(n), sel.n2 === n, 'data-n2="' + n + '"')).join('') + '</div>' +
+      '<p class="sub" style="margin-top:6px">⏱ ' + bn(Math.ceil(Math.min(sel.n2, avail) * 0.6)) + T(' মিনিট · ➖ ০.২৫ প্রতি ভুলে',' min · ➖ 0.25 per wrong') + (avail < sel.n2 ? T(' · মাত্র ',' · only ') + bn(avail) + T('টি আছে',' available') : '') + '</p>' +
+      '<button class="btn" id="px-go" style="margin-top:14px">'+T('▶️ শুরু করো','▶️ Start')+'</button>';
+  } else h += '<button class="btn" disabled style="margin-top:16px">'+T('আগে একটা বিষয় বাছো','Pick a subject first')+'</button>';
+  setView(h + pxDashBtn() + '</div>'); pxDashWire(); pxModeWire();
+  document.querySelectorAll('.pill[data-ss]').forEach(b => b.onclick = () => { sel.s2 = PX._ss[+b.dataset.ss]; pxViewSubj(); });
+  document.querySelectorAll('.pill[data-n2]').forEach(b => b.onclick = () => { sel.n2 = +b.dataset.n2; pxViewSubj(); });
+  const go = $('px-go'); if (go) go.onclick = () => pxBegin('subj');
+}
+function pxDayLabel(d) { return (d.k === 0 ? ''+T('আজ','Today')+'' : d.k === 1 ? ''+T('গতকাল','Yesterday')+'' : d.d.slice(0, 5)) + ' · ' + bn(d.n); }
 function pxViewDay() {
+  PXRE = pxViewDay;
   const m = PX.meta, days = m.days || [], sizes = m.sizes || [10, 15, 20], sel = PX.sel;
-  if (!days.length) { setView('<div class="card"><div class="emoji">📭</div><h1 class="center">কোনো MCQ নেই</h1><p class="sub center">শেষ ১৪ দিনে পাঠানো MCQ পাওয়া যায়নি।</p></div>'); return; }
+  if (!days.length) { setView('<div class="card"><div class="emoji">📭</div><h1 class="center">'+T('কোনো MCQ নেই','No MCQs')+'</h1><p class="sub center">'+T('শেষ ১৪ দিনে পাঠানো MCQ পাওয়া যায়নি।','No MCQs were sent in the last 14 days.')+'</p></div>'); return; }
+  if (sel.mode === 'subj') return pxViewSubj();
   const day = days.find(d => d.k === sel.k);
-  let h = pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🧪</div><h1 class="center">Self Test</h1><p class="sub center">দিন → বিষয় → প্রশ্নসংখ্যা বাছো। ফল শুধু তুমি দেখবে, গ্রুপে কিছু যাবে না।</p>' +
-    '<div class="pxh">১) কোন দিনের MCQ?</div><div>' + days.map(d => pill(pxDayLabel(d), sel.k === d.k, 'data-k="' + d.k + '"')).join('') + '</div>';
+  let h = pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🧪</div><h1 class="center">Self Test</h1><p class="sub center">'+T('দিন → বিষয় → প্রশ্নসংখ্যা বাছো। ফল শুধু তুমি দেখবে, গ্রুপে কিছু যাবে না।','Pick day → subject → number of questions. Only you will see the result; nothing goes to the group.')+'</p>' +
+    pxModeTabs() + '<div class="pxh">'+T('১) কোন দিনের MCQ?','1) Which day’s MCQs?')+'</div><div>' + days.map(d => pill(pxDayLabel(d), sel.k === d.k, 'data-k="' + d.k + '"')).join('') + '</div>';
   if (day) {
     const subs = Object.keys(day.subs).sort((a, b) => day.subs[b] - day.subs[a]);
-    h += '<div class="pxh">২) বিষয়</div><div>' + pill('🗂 সব বিষয় · ' + bn(day.n), !sel.subj, 'data-s=""') +
+    h += '<div class="pxh">'+T('২) বিষয়','2) Subject')+'</div><div>' + pill(''+T('🗂 সব বিষয় · ','🗂 All subjects · ')+'' + bn(day.n), !sel.subj, 'data-s=""') +
       subs.map((s, i) => pill(esc(s.slice(0, 22)) + ' · ' + bn(day.subs[s]), sel.subj === s, 'data-si="' + i + '"')).join('') + '</div>';
     const avail = sel.subj ? (day.subs[sel.subj] || 0) : day.n;
     if (sizes.indexOf(sel.n) < 0) sel.n = sizes[0];
-    h += '<div class="pxh">৩) কয়টি প্রশ্ন?</div><div>' + sizes.map(n => pill(bn(n) + 'টি', sel.n === n, 'data-n="' + n + '"')).join('') + '</div>' +
-      '<p class="sub" style="margin-top:6px">⏱ ' + bn(Math.ceil(Math.min(sel.n, avail) * 0.6)) + ' মিনিট · ➖ ০.২৫ প্রতি ভুলে' + (avail < sel.n ? ' · এই ফিল্টারে আছে মাত্র ' + bn(avail) + 'টি' : '') + '</p>';
-    h += '<button class="btn" id="px-go" style="margin-top:14px">▶️ শুরু করো</button>';
+    h += '<div class="pxh">'+T('৩) কয়টি প্রশ্ন?','3) How many questions?')+'</div><div>' + sizes.map(n => pill(bn(n) + ''+T('টি','')+'', sel.n === n, 'data-n="' + n + '"')).join('') + '</div>' +
+      '<p class="sub" style="margin-top:6px">⏱ ' + bn(Math.ceil(Math.min(sel.n, avail) * 0.6)) + ''+T(' মিনিট · ➖ ০.২৫ প্রতি ভুলে',' min · ➖ 0.25 per wrong')+'' + (avail < sel.n ? ''+T(' · এই ফিল্টারে আছে মাত্র ',' · only ')+'' + bn(avail) + ''+T('টি','')+'' : '') + '</p>';
+    h += '<button class="btn" id="px-go" style="margin-top:14px">'+T('▶️ শুরু করো','▶️ Start')+'</button>';
     PX._subs = subs;
-  } else h += '<button class="btn" disabled style="margin-top:16px">আগে একটা দিন বাছো</button>';
-  setView(h + pxDashBtn() + '</div>'); pxDashWire();
+  } else h += '<button class="btn" disabled style="margin-top:16px">'+T('আগে একটা দিন বাছো','Pick a day first')+'</button>';
+  setView(h + pxDashBtn() + '</div>'); pxDashWire(); pxModeWire();
   document.querySelectorAll('.pill[data-k]').forEach(b => b.onclick = () => { PX.sel.k = +b.dataset.k; PX.sel.subj = ''; pxViewDay(); });
   document.querySelectorAll('.pill[data-s]').forEach(b => b.onclick = () => { PX.sel.subj = ''; pxViewDay(); });
   document.querySelectorAll('.pill[data-si]').forEach(b => b.onclick = () => { PX.sel.subj = PX._subs[+b.dataset.si]; pxViewDay(); });
@@ -595,10 +678,10 @@ function pxViewDay() {
 }
 
 async function pxBegin(mode) {
-  setView('<div class="spin"></div><p class="sub center">প্রশ্ন সাজানো হচ্ছে…</p>');
+  setView('<div class="spin"></div><p class="sub center">'+T('প্রশ্ন সাজানো হচ্ছে…','Preparing questions…')+'</p>');
   try {
-    const ex = mode === 'weak' ? await call('pxstart', { mode: 'weak', n: PX.weakN }) : await call('pxstart', { mode: 'day', k: PX.sel.k, subj: PX.sel.subj, n: PX.sel.n });
-    PX.ex = ex; PX.ans = ex.qs.map(() => -1); PX.idx = 0; PX.fin = false; PX.auto = false; PX.filt = 'all'; PX.note = ''; PX.streak = 0; PX.board = null; PX.tm = ex.qs.map(() => 0); PX.t0 = Date.now(); PX.cur = 0;
+    const ex = mode === 'weak' ? await call('pxstart', { mode: 'weak', n: PX.weakN }) : mode === 'subj' ? await call('pxstart', { mode: 'subj', subj: PX.sel.s2, n: PX.sel.n2 }) : await call('pxstart', { mode: 'day', k: PX.sel.k, subj: PX.sel.subj, n: PX.sel.n });
+    PX.ex = ex; PX.ans = ex.qs.map(() => -1); PX.idx = 0; PX.fin = false; PX.auto = false; PX.filt = 'all'; PX.note = ''; PX.nr = null; PX.streak = 0; PX.board = null; PX.tm = ex.qs.map(() => 0); PX.t0 = Date.now(); PX.cur = 0;
     PX.endTs = nowS() + ex.dur * 60;
     try { tg && tg.enableClosingConfirmation(); } catch (e) {}
     clearInterval(PX.t); PX.t = setInterval(pxTick, 1000);
@@ -615,17 +698,18 @@ function pxTick() {
 }
 
 function pxExam() {
+  PXRE = pxExam;
   tmMark(PX);
   const ex = PX.ex, n = ex.qs.length, q = ex.qs[PX.idx], sp = splitQ(q.q), cur = PX.ans[PX.idx], left = Math.max(0, PX.endTs - nowS());
   const opts = (q.o || []).map((o, i) => '<button class="option-label' + (cur === i ? ' sel' : '') + '" data-i="' + i + '"><span class="option-circle">' + LET[i] + '</span><span class="t">' + esc(o) + '</span></button>').join('');
   setView(
     '<div class="top"><div class="line"><div class="timer' + (left <= 60 ? ' low' : '') + '" id="ptm">' + fmt(left) + '</div>' +
-    '<div class="cnt">উত্তর <b>' + bn(pxAnswered()) + '</b>/' + bn(n) + '</div><button class="btn sm" id="pfin">জমা দিন</button></div>' +
+    '<div class="cnt">'+T('উত্তর ','Answered ')+'<b>' + bn(pxAnswered()) + '</b>/' + bn(n) + '</div><button class="btn sm" id="pfin">'+T('জমা দিন','Submit')+'</button></div>' +
     '<div class="bar"><i style="width:' + (pxAnswered() / n * 100) + '%"></i></div></div>' +
-    '<div class="card"><div class="qno"><span>প্রশ্ন ' + bn(PX.idx + 1) + ' / ' + bn(n) + '</span>' + (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + '</div>' +
+    '<div class="card"><div class="qno"><span>'+T('প্রশ্ন ','Question ')+'' + bn(PX.idx + 1) + ' / ' + bn(n) + '</span>' + (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + '</div>' +
     '<div class="q-text">' + esc(sp.q) + '</div><div class="options-list" id="pol">' + opts + '</div></div>',
-    '<div class="in"><button class="btn ghost" id="ppv"' + (PX.idx === 0 ? ' disabled' : '') + '>← আগের</button><button class="grid-btn" id="pgr">▦</button>' +
-    '<button class="btn" id="pnx">' + (PX.idx === n - 1 ? 'শেষ ✓' : 'পরের →') + '</button></div>');
+    '<div class="in"><button class="btn ghost" id="ppv"' + (PX.idx === 0 ? ' disabled' : '') + '>'+T('← আগের','← Prev')+'</button><button class="grid-btn" id="pgr">▦</button>' +
+    '<button class="btn" id="pnx">' + (PX.idx === n - 1 ? ''+T('শেষ ✓','Finish ✓')+'' : ''+T('পরের →','Next →')+'') + '</button></div>');
   $('pol').onclick = e => { const b = e.target.closest('.option-label'); if (!b) return; const i = +b.dataset.i; PX.ans[PX.idx] = (PX.ans[PX.idx] === i) ? -1 : i; buzz(); pxExam(); };
   $('ppv').onclick = () => { if (PX.idx > 0) { PX.idx--; pxExam(); window.scrollTo(0, 0); } };
   $('pnx').onclick = () => { if (PX.idx < n - 1) { PX.idx++; pxExam(); window.scrollTo(0, 0); } else pxConfirm(); };
@@ -634,13 +718,13 @@ function pxExam() {
 }
 function pxNav() {
   const d = PX.ans.map((a, i) => '<button class="dot' + (a >= 0 ? ' a' : '') + (i === PX.idx ? ' cur' : '') + '" data-i="' + i + '">' + bn(i + 1) + '</button>').join('');
-  $('overlay').innerHTML = '<div class="sheet" id="psh"><div class="p"><h3><span>প্রশ্ন তালিকা</span><span class="chip">' + bn(pxAnswered()) + '/' + bn(PX.ans.length) + '</span></h3><div class="dots" id="pdt">' + d + '</div></div></div>';
+  $('overlay').innerHTML = '<div class="sheet" id="psh"><div class="p"><h3><span>'+T('প্রশ্ন তালিকা','Questions')+'</span><span class="chip">' + bn(pxAnswered()) + '/' + bn(PX.ans.length) + '</span></h3><div class="dots" id="pdt">' + d + '</div></div></div>';
   $('psh').onclick = e => { if (e.target.id === 'psh') $('overlay').innerHTML = ''; };
   $('pdt').onclick = e => { const b = e.target.closest('.dot'); if (!b) return; PX.idx = +b.dataset.i; $('overlay').innerHTML = ''; pxExam(); };
 }
 function pxConfirm() {
   const un = PX.ans.length - pxAnswered();
-  $('overlay').innerHTML = '<div class="modal"><div class="box"><h3>জমা দেবে?</h3><p>' + (un ? bn(un) + 'টি প্রশ্নের উত্তর দাওনি। ' : '') + 'জমা দিলে আর বদলানো যাবে না।</p><div class="row"><button class="btn ghost" id="pc">ফিরে যাই</button><button class="btn" id="po">জমা দিন</button></div></div></div>';
+  $('overlay').innerHTML = '<div class="modal"><div class="box"><h3>'+T('জমা দেবে?','Submit?')+'</h3><p>' + (un ? bn(un) + ''+T('টি প্রশ্নের উত্তর দাওনি। ',' questions unanswered. ')+'' : '') + ''+T('জমা দিলে আর বদলানো যাবে না।','You cannot change answers after submitting.')+'</p><div class="row"><button class="btn ghost" id="pc">'+T('ফিরে যাই','Go back')+'</button><button class="btn" id="po">'+T('জমা দিন','Submit')+'</button></div></div></div>';
   $('pc').onclick = () => { $('overlay').innerHTML = ''; };
   $('po').onclick = () => { $('overlay').innerHTML = ''; pxFinish(); };
 }
@@ -652,27 +736,28 @@ async function pxFinish() {
   const a = PX.ans.map(x => x >= 0 ? String(x) : 'x').join('');
   tmMark(PX); PX.took = Math.max(1, Math.round((PX.ex.dur * 60 - Math.max(0, PX.endTs - nowS())) / 60));
   PX.inW = PX.ex.qs.map((q, i) => PX.ans[i] >= 0 ? PX.ans[i] !== q.a : PX.ex.mode === 'weak');    // ভুলগুলো নিজে weaklist-এ যায়
-  PX.note = '⏳ Weaklist মেলানো হচ্ছে…'; pxResult();
+  PX.note = ''+T('⏳ Weaklist মেলানো হচ্ছে…','⏳ Syncing Weaklist…')+''; pxResult();
   try {
     const r = PX.ex.mode === 'ch' ? await call('pxchsub', { c: PX.ex.ch, a }) : await call('pxdone', { id: PX.ex.id, a });
     if (PX.meta) PX.meta.weak = r.weak;
-    PX.note = pxNote(r); PX.streak = r.streak || 0; PX.best = r.best || 0; PX.board = r.board || null;
-  } catch (e) { PX.note = '⚠️ Weaklist মেলানো যায়নি: ' + errText(e); }
+    PX.nr = r; PX.note = pxNote(r); PX.streak = r.streak || 0; PX.best = r.best || 0; PX.board = r.board || null;
+  } catch (e) { PX.note = ''+T('⚠️ Weaklist মেলানো যায়নি: ','⚠️ Could not sync Weaklist: ')+'' + errText(e); }
   if (!PX.ex || !PX.fin) return;
   const el = $('pxnote'); if (el) el.textContent = PX.note; pxExtra();
 }
 
 function pxResult() {
+  PXRE = () => { pxResult(); pxExtra(); };
   const ex = PX.ex, n = ex.qs.length; let c = 0, w = 0;
   ex.qs.forEach((q, i) => { if (PX.ans[i] >= 0) { if (PX.ans[i] === q.a) c++; else w++; } });
   const sc = c - w * (ex.neg || 0), sk = n - c - w;
   const head = '<div class="card gold"><h1 class="center" style="font-size:17px;color:var(--text-secondary)">' + esc(ex.title) + '</h1>' +
     '<div class="score">' + bn(+sc.toFixed(2)) + '<small> / ' + bn(n) + '</small></div>' +
-    '<p class="sub center">⏱ ' + bn(PX.took) + ' মিনিটে · ব্যক্তিগত ফল (শুধু তুমি দেখছ)</p>' +
-    '<div class="stats"><div class="stat g"><b>' + bn(c) + '</b><span>সঠিক</span></div><div class="stat r"><b>' + bn(w) + '</b><span>ভুল</span></div><div class="stat b"><b>' + bn(sk) + '</b><span>স্কিপ</span></div></div>' +
+    '<p class="sub center">⏱ ' + bn(PX.took) + ''+T(' মিনিটে · ব্যক্তিগত ফল (শুধু তুমি দেখছ)',' min · private result (only you can see this)')+'</p>' +
+    '<div class="stats"><div class="stat g"><b>' + bn(c) + '</b><span>'+T('সঠিক','Correct')+'</span></div><div class="stat r"><b>' + bn(w) + '</b><span>'+T('ভুল','Wrong')+'</span></div><div class="stat b"><b>' + bn(sk) + '</b><span>'+T('স্কিপ','Skipped')+'</span></div></div>' +
     '<p class="sub center" id="pxnote" style="margin-top:12px">' + esc(PX.note) + '</p><div id="pxextra"></div>' + pxTimeLine() +
-    '<div class="row" style="margin-top:14px"><button class="btn" id="pr-again">' + (ex.mode === 'ch' ? '🧪 নিজের Self Test' : '🔁 আবার (নতুন প্রশ্ন)') + '</button><button class="btn ghost" id="pr-menu">☰ মেনু</button></div>' + (ex.mode !== 'ch' ? '<button class="btn ghost" id="pr-ch" style="margin-top:10px">⚔️ বন্ধুকে চ্যালেঞ্জ দাও</button>' : '') + '</div>';
-  const F = [['all', 'সব'], ['no', 'ভুল'], ['sk', 'স্কিপ'], ['ok', 'সঠিক']];
+    '<div class="row" style="margin-top:14px"><button class="btn" id="pr-again">' + (ex.mode === 'ch' ? ''+T('🧪 নিজের Self Test','🧪 Your Self Test')+'' : ''+T('🔁 আবার (নতুন প্রশ্ন)','🔁 Again (new questions)')+'') + '</button><button class="btn ghost" id="pr-menu">'+T('☰ মেনু','☰ Menu')+'</button></div>' + (ex.mode !== 'ch' ? '<button class="btn ghost" id="pr-ch" style="margin-top:10px">'+T('⚔️ বন্ধুকে চ্যালেঞ্জ দাও','⚔️ Challenge a friend')+'</button>' : '') + '</div>';
+  const F = [['all', ''+T('সব','All')+''], ['no', ''+T('ভুল','Wrong')+''], ['sk', ''+T('স্কিপ','Skipped')+''], ['ok', ''+T('সঠিক','Correct')+'']];
   let h = '<div class="filters">' + F.map(f => '<button data-f="' + f[0] + '" class="' + (PX.filt === f[0] ? 'on' : '') + '">' + f[1] + '</button>').join('') + '</div>', shown = 0;
   ex.qs.forEach((q, i) => {
     const ch = PX.ans[i], st = ch < 0 ? 'sk' : (ch === q.a ? 'ok' : 'no');
@@ -680,12 +765,12 @@ function pxResult() {
     shown++;
     const sp = splitQ(q.q);
     const opts = (q.o || []).map((o, k) => '<div class="option-label' + (k === q.a ? ' right' : (k === ch ? ' wrong' : '')) + '"><span class="option-circle">' + LET[k] + '</span><span class="t">' + esc(o) + '</span></div>').join('');
-    h += '<div class="card" style="padding:22px 18px"><div class="qno"><span>প্রশ্ন ' + bn(i + 1) + '</span><span class="chip ' + (st === 'ok' ? 'g' : st === 'no' ? 'r' : 'b') + '">' + (st === 'ok' ? '✅ সঠিক' : st === 'no' ? '❌ ভুল' : '⏭ স্কিপ') + '</span>' +
-      (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + (PX.tm && PX.tm[i] ? '<span class="chip">⏱ ' + bn(PX.tm[i]) + 'স</span>' : '') + '</div><div class="q-text" style="font-size:16.5px">' + esc(sp.q) + '</div><div class="options-list">' + opts + '</div>' +
+    h += '<div class="card" style="padding:22px 18px"><div class="qno"><span>'+T('প্রশ্ন ','Question ')+'' + bn(i + 1) + '</span><span class="chip ' + (st === 'ok' ? 'g' : st === 'no' ? 'r' : 'b') + '">' + (st === 'ok' ? ''+T('✅ সঠিক','✅ Correct')+'' : st === 'no' ? ''+T('❌ ভুল','❌ Wrong')+'' : ''+T('⏭ স্কিপ','⏭ Skipped')+'') + '</span>' +
+      (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + (PX.tm && PX.tm[i] ? '<span class="chip">⏱ ' + bn(PX.tm[i]) + ''+T('স','s')+'</span>' : '') + '</div><div class="q-text" style="font-size:16.5px">' + esc(sp.q) + '</div><div class="options-list">' + opts + '</div>' +
       (q.w ? '<div class="expl"><span class="l">Explanation</span>' + esc(String(q.w).replace(/^💡\s*/, '')) + '</div>' : '') +
-      (ex.mode === 'ch' ? '<button hidden data-x="' + i + '">' : '<button class="btn ghost sm" style="margin-top:12px" data-w="' + i + '">') + (PX.inW[i] ? '🗑 Weaklist থেকে সরান' : '📌 Weaklist-এ রাখুন') + '</button></div>';
+      (ex.mode === 'ch' ? '<button hidden data-x="' + i + '">' : '<button class="btn ghost sm" style="margin-top:12px" data-w="' + i + '">') + (PX.inW[i] ? ''+T('🗑 Weaklist থেকে সরান','🗑 Remove from Weaklist')+'' : ''+T('📌 Weaklist-এ রাখুন','📌 Keep in Weaklist')+'') + '</button></div>';
   });
-  if (!shown) h += '<p class="sub center">এই ফিল্টারে কিছু নেই।</p>';
+  if (!shown) h += '<p class="sub center">'+T('এই ফিল্টারে কিছু নেই।','Nothing in this filter.')+'</p>';
   setView(head + h);
   $('pr-again').onclick = () => { if (ex.mode === 'ch') { PX.ex = null; PX.meta = null; pxMenu(); } else pxBegin(ex.mode); };
   const cb = $('pr-ch'); if (cb) cb.onclick = pxChMake; pxExtra();
@@ -693,25 +778,25 @@ function pxResult() {
   document.querySelectorAll('.filters button').forEach(b => b.onclick = () => { PX.filt = b.dataset.f; pxResult(); });
   document.querySelectorAll('button[data-w]').forEach(b => b.onclick = async () => {
     const i = +b.dataset.w, on = !PX.inW[i]; b.disabled = true;
-    try { const r = await call('pxtoggle', { id: ex.id, i: i, on: on ? 1 : 0 }); PX.inW[i] = on; if (PX.meta) PX.meta.weak = r.weak; toast(on ? '📌 Weaklist-এ রাখা হলো' : '🗑 সরানো হলো'); }
+    try { const r = await call('pxtoggle', { id: ex.id, i: i, on: on ? 1 : 0 }); PX.inW[i] = on; if (PX.meta) PX.meta.weak = r.weak; toast(on ? ''+T('📌 Weaklist-এ রাখা হলো','📌 Kept in Weaklist')+'' : ''+T('🗑 সরানো হলো','🗑 Removed')+''); }
     catch (e) { toast(errText(e), 3000); }
-    b.disabled = false; b.textContent = PX.inW[i] ? '🗑 Weaklist থেকে সরান' : '📌 Weaklist-এ রাখুন';
+    b.disabled = false; b.textContent = PX.inW[i] ? ''+T('🗑 Weaklist থেকে সরান','🗑 Remove from Weaklist')+'' : ''+T('📌 Weaklist-এ রাখুন','📌 Keep in Weaklist')+'';
   });
 }
 
 /* ═════════ v10.15 — streak · dashboard · challenge · সময় · রিমাইন্ডার ═════════ */
 function pxChips() {
   const m = PX.meta || {}; let h = '';
-  if (m.streak) h += '<span class="chip">🔥 ' + bn(m.streak) + ' দিনের streak' + (m.today ? ' ✅' : '') + '</span>';
-  if (m.due) h += '<span class="chip r">⏰ আজ ' + bn(m.due) + 'টি due</span>';
+  if (m.streak) h += '<span class="chip">🔥 ' + bn(m.streak) + ''+T(' দিনের streak','-day streak')+'' + (m.today ? ' ✅' : '') + '</span>';
+  if (m.due) h += '<span class="chip r">'+T('⏰ আজ ','⏰ Today ')+'' + bn(m.due) + ''+T('টি due',' due')+'</span>';
   return h ? '<div class="chips" style="justify-content:center;margin-bottom:6px">' + h + '</div>' : '';
 }
-const remLabel = () => (PX.meta && PX.meta.rem === 0) ? '🔕 রিমাইন্ডার বন্ধ — চালু করো' : '🔔 রিমাইন্ডার চালু — বন্ধ করো';
+const remLabel = () => (PX.meta && PX.meta.rem === 0) ? ''+T('🔕 রিমাইন্ডার বন্ধ — চালু করো','🔕 Reminders off — turn on')+'' : ''+T('🔔 রিমাইন্ডার চালু — বন্ধ করো','🔔 Reminders on — turn off')+'';
 function pxDashBtn() {
-  return '<button class="btn ghost sm" id="px-dash" style="margin-top:10px">📊 আমার Dashboard</button>' +
+  return '<button class="btn ghost sm" id="px-dash" style="margin-top:10px">'+T('📊 আমার Dashboard','📊 My Dashboard')+'</button>' +
     '<button class="btn ghost sm" id="px-rem" style="margin-top:10px">' + remLabel() + '</button>' +
-    '<button class="btn ghost sm" id="px-lb" style="margin-top:10px">🏆 সাপ্তাহিক লিডারবোর্ড</button>' +
-    (PX.meta && PX.meta.adm ? '<button class="btn ghost sm" id="px-adm" style="margin-top:10px">👑 সবার Self Test</button>' : '');
+    '<button class="btn ghost sm" id="px-lb" style="margin-top:10px">'+T('🏆 সাপ্তাহিক লিডারবোর্ড','🏆 Weekly leaderboard')+'</button>' +
+    (PX.meta && PX.meta.adm ? '<button class="btn ghost sm" id="px-adm" style="margin-top:10px">'+T('👑 সবার Self Test','👑 Everyone’s Self Tests')+'</button>' : '');
 }
 function pxRemWire() {
   const r = $('px-rem'); if (!r) return;
@@ -719,7 +804,7 @@ function pxRemWire() {
     const on = PX.meta.rem === 0 ? 1 : 0; r.disabled = true;
     try {
       const x = await call('pxremind', { on: on }); PX.meta.rem = x.rem; PX.meta.need = x.need; r.textContent = remLabel();
-      toast(on ? '🔔 রিমাইন্ডার চালু' : '🔕 রিমাইন্ডার বন্ধ', 2500);
+      toast(on ? ''+T('🔔 রিমাইন্ডার চালু','🔔 Reminders on')+'' : ''+T('🔕 রিমাইন্ডার বন্ধ','🔕 Reminders off')+'', 2500);
       if (on && x.need && PX.meta.bot) { try { tg.openTelegramLink(PX.meta.bot); } catch (e) { window.open(PX.meta.bot, '_blank'); } }   // inbox-এ Start না চাপলে বট পাঠাতে পারে না
     } catch (e) { toast(errText(e), 3500); }
     r.disabled = false;
@@ -728,35 +813,36 @@ function pxRemWire() {
 function pxDashWire() { pxBannerWire(); pxRemWire(); const lb = $('px-lb'); if (lb) lb.onclick = () => pxLb(); const b = $('px-dash'); if (b) b.onclick = pxDash; const a = $('px-adm'); if (a) a.onclick = pxAdmin; }
 
 async function pxDash() {
+  PXRE = () => pxDash();
   setView('<div class="spin"></div>');
   let d; try { d = await call('pxdash'); } catch (e) { return pxErrCard(e); }
   const subs = (d.subs || []).filter(x => x[1] > 0).map(x => ({ k: x[0], a: x[1], p: Math.round(x[2] / x[1] * 100) })).sort((x, y) => x.p - y.p);
-  const bar = x => '<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>' + esc(x.k) + '</span><b>' + bn(x.p) + '% · ' + bn(x.a) + 'টি</b></div>' +
+  const bar = x => '<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>' + esc(x.k) + '</span><b>' + bn(x.p) + '% · ' + bn(x.a) + ''+T('টি','')+'</b></div>' +
     '<div style="height:8px;border-radius:4px;background:rgba(127,127,127,.25);margin-top:5px"><div style="height:8px;border-radius:4px;width:' + x.p + '%;background:' + (x.p >= 75 ? '#2fb344' : x.p >= 50 ? '#f59f00' : '#e03131') + '"></div></div></div>';
   const wk = subs.filter(x => x.a >= 3 && x.p < 70).slice(0, 3);
-  setView('<div class="card gold"><div class="emoji">📊</div><h1 class="center">আমার Dashboard</h1>' +
-    '<div class="stats"><div class="stat y"><b>' + bn(d.streak) + '</b><span>🔥 streak</span></div><div class="stat b"><b>' + bn(d.best) + '</b><span>সেরা streak</span></div>' +
-    '<div class="stat r"><b>' + bn(d.weak) + '</b><span>Weaklist</span></div><div class="stat g"><b>' + bn(d.due) + '</b><span>আজ due</span></div></div>' +
-    (wk.length ? '<p class="sub" style="margin-top:12px">⚠️ <b>দুর্বল:</b> ' + wk.map(x => esc(x.k) + ' ' + bn(x.p) + '%').join(' · ') + '</p>' : '') +
-    (subs.length ? '<div class="pxh">বিষয়ভিত্তিক সঠিকের হার (Self Test + Live Exam)</div>' + subs.map(bar).join('') : '<p class="sub center" style="margin-top:12px">এখনও ডেটা নেই — কয়েকটা Self Test বা Live Exam দিলেই বিষয়ভিত্তিক হিসাব আসবে।</p>') +
-    (d.g ? '<p class="sub center">গ্রুপ Night Practice: ' + bn(d.g[1]) + '/' + bn(d.g[0]) + ' সঠিক</p>' : '') +
-    '<button class="btn ghost" id="pd-back" style="margin-top:12px">← ফিরে যাও</button></div>');
+  setView('<div class="card gold"><div class="emoji">📊</div><h1 class="center">'+T('আমার Dashboard','My Dashboard')+'</h1>' +
+    '<div class="stats"><div class="stat y"><b>' + bn(d.streak) + '</b><span>🔥 streak</span></div><div class="stat b"><b>' + bn(d.best) + '</b><span>'+T('সেরা streak','Best streak')+'</span></div>' +
+    '<div class="stat r"><b>' + bn(d.weak) + '</b><span>Weaklist</span></div><div class="stat g"><b>' + bn(d.due) + '</b><span>'+T('আজ due','Due today')+'</span></div></div>' +
+    (wk.length ? '<p class="sub" style="margin-top:12px">⚠️ <b>'+T('দুর্বল:','Weak:')+'</b> ' + wk.map(x => esc(x.k) + ' ' + bn(x.p) + '%').join(' · ') + '</p>' : '') +
+    (subs.length ? '<div class="pxh">'+T('বিষয়ভিত্তিক সঠিকের হার (Self Test + Live Exam)','Accuracy by subject (Self Test + Live Exam)')+'</div>' + subs.map(bar).join('') : '<p class="sub center" style="margin-top:12px">'+T('এখনও ডেটা নেই — কয়েকটা Self Test বা Live Exam দিলেই বিষয়ভিত্তিক হিসাব আসবে।','No data yet — take a few Self Tests or Live Exams and subject-wise stats will appear.')+'</p>') +
+    (d.g ? '<p class="sub center">'+T('গ্রুপ Night Practice: ','Group Night Practice: ')+'' + bn(d.g[1]) + '/' + bn(d.g[0]) + ''+T(' সঠিক',' correct')+'</p>' : '') +
+    '<button class="btn ghost" id="pd-back" style="margin-top:12px">'+T('← ফিরে যাও','← Back')+'</button></div>');
   $('pd-back').onclick = () => { PX.meta = null; pxMenu(); };
 }
 
 function pxNote(r) {
-  if (!r.synced) return '⚠️ Weaklist মেলানো যায়নি (সেশন পুরনো)';
+  if (!r.synced) return ''+T('⚠️ Weaklist মেলানো যায়নি (সেশন পুরনো)','⚠️ Could not sync Weaklist (session expired)')+'';
   const p = [];
-  if (r.added) p.push('📌 ' + bn(r.added) + 'টি ভুল Weaklist-এ গেছে');
-  if (r.done) p.push('🎓 ' + bn(r.done) + 'টি আয়ত্তে এসেছে — list থেকে বাদ');
-  if (r.up) p.push('⬆️ ' + bn(r.up) + 'টি পরের ধাপে (১→৩→৭ দিন)');
-  if (r.reset) p.push('🔁 ' + bn(r.reset) + 'টি আবার ভুল — কাল ফিরবে');
-  p.push('মোট Weaklist ' + bn(r.weak) + 'টি');
+  if (r.added) p.push('📌 ' + bn(r.added) + ''+T('টি ভুল Weaklist-এ গেছে',' wrong added to Weaklist')+'');
+  if (r.done) p.push('🎓 ' + bn(r.done) + ''+T('টি আয়ত্তে এসেছে — list থেকে বাদ',' mastered — removed from list')+'');
+  if (r.up) p.push('⬆️ ' + bn(r.up) + ''+T('টি পরের ধাপে (১→৩→৭ দিন)',' moved to the next step (1→3→7 days)')+'');
+  if (r.reset) p.push('🔁 ' + bn(r.reset) + ''+T('টি আবার ভুল — কাল ফিরবে',' wrong again — back tomorrow')+'');
+  p.push(''+T('মোট Weaklist ','Total Weaklist ')+'' + bn(r.weak) + ''+T('টি','')+'');
   return p.join(' · ');
 }
 function pxExtra() {
   const el = $('pxextra'); if (!el) return; let h = '';
-  if (PX.streak) h += '<p class="sub center">🔥 <b>' + bn(PX.streak) + '</b> দিনের streak' + (PX.best ? ' · সেরা ' + bn(PX.best) : '') + '</p>';
+  if (PX.streak) h += '<p class="sub center">🔥 <b>' + bn(PX.streak) + '</b>'+T(' দিনের streak','-day streak')+'' + (PX.best ? ''+T(' · সেরা ',' · best ')+'' + bn(PX.best) : '') + '</p>';
   if (PX.board) h += chBoardHtml(PX.board);
   el.innerHTML = h;
 }
@@ -764,8 +850,8 @@ function pxBanner() {        // প্রথমবার: বটের inbox-এ
   const m = PX.meta || {}; if (!m.need || !m.bot) return '';
   let hid = 0; try { hid = +localStorage.getItem('rm_hide') || 0; } catch (e) {}
   if (Date.now() - hid < 864e5) return '';
-  return '<div class="card" style="border:1px solid var(--gold-1)"><p class="sub" style="margin:0 0 10px"><b>🔔 রোজ রাতে রিমাইন্ডার পেতে চাও?</b><br>বটের ইনবক্সে গিয়ে একবার <b>Start</b> চাপো — তাহলে রাতে বট নিজে মনে করিয়ে দেবে আজ কোন Weaklist-এর প্রশ্ন রিভিউ করতে হবে।</p>' +
-    '<div class="row"><button class="btn sm" id="rm-go">📩 ইনবক্সে যাও</button><button class="btn ghost sm" id="rm-x">পরে</button></div></div>';
+  return '<div class="card" style="border:1px solid var(--gold-1)"><p class="sub" style="margin:0 0 10px"><b>'+T('🔔 রোজ রাতে রিমাইন্ডার পেতে চাও?','🔔 Want a reminder every night?')+'</b><br>'+T('বটের ইনবক্সে গিয়ে একবার ','Go to the bot’s inbox and press ')+'<b>Start</b>'+T(' চাপো — তাহলে রাতে বট নিজে মনে করিয়ে দেবে আজ কোন Weaklist-এর প্রশ্ন রিভিউ করতে হবে।',' once — then the bot will remind you at night which Weaklist questions to review today.')+'</p>' +
+    '<div class="row"><button class="btn sm" id="rm-go">'+T('📩 ইনবক্সে যাও','📩 Go to inbox')+'</button><button class="btn ghost sm" id="rm-x">'+T('পরে','Later')+'</button></div></div>';
 }
 function pxBannerWire() {
   const g = $('rm-go'); if (g) g.onclick = () => { try { tg.openTelegramLink(PX.meta.bot); } catch (e) { window.open(PX.meta.bot, '_blank'); } };
@@ -774,37 +860,39 @@ function pxBannerWire() {
 function slowLine(t) {
   if (!t || !t.length) return '';
   const tot = t.reduce((a, b) => a + b, 0); let mi = 0; t.forEach((x, i) => { if (x > t[mi]) mi = i; });
-  return t[mi] > 0 ? '<p class="sub center">⏱ গড় ' + bn(Math.round(tot / t.length)) + ' সে./প্রশ্ন · 🐢 সবচেয়ে বেশি সময়: প্রশ্ন ' + bn(mi + 1) + ' (' + bn(t[mi]) + ' সে.)</p>' : '';
+  return t[mi] > 0 ? '<p class="sub center">'+T('⏱ গড় ','⏱ Avg ')+'' + bn(Math.round(tot / t.length)) + ''+T(' সে./প্রশ্ন · 🐢 সবচেয়ে বেশি সময়: প্রশ্ন ',' s/question · 🐢 Slowest: question ')+'' + bn(mi + 1) + ' (' + bn(t[mi]) + ''+T(' সে.)',' s)')+'</p>' : '';
 }
 function pxTimeLine() { return slowLine(PX.tm); }
 function liveNote() {
   let h = ''; if (S.lnote) h += '<p class="sub center" style="margin-top:12px">' + esc(S.lnote) + '</p>';
   return h + slowLine(S.mytm);
 }
+const lnoteOf = r => r.added ? '📌 ' + bn(r.added) + ''+T('টি ভুল প্রশ্ন নিজে Weaklist-এ গেছে (মোট ',' wrong questions were added to your Weaklist (total ')+'' + bn(r.weak) + ''+T('টি) — Weakest Exam-এ আসবে',') — they will show up in Weakest Exam')+'' : (r.wrong === 0 ? ''+T('🎉 কোনো ভুল নেই!','🎉 No mistakes!')+'' : '');
 async function liveCredit() {      // Live Exam-এর ভুল নিজে Weaklist-এ + প্রশ্নপ্রতি সময়
   if (S.credited) return; S.credited = true;
   try {
     const r = await call('livecredit'); if (!r.has) return;
     if (r.tm) S.mytm = String(r.tm).split(',').map(Number);
-    S.lnote = r.added ? '📌 ' + bn(r.added) + 'টি ভুল প্রশ্ন নিজে Weaklist-এ গেছে (মোট ' + bn(r.weak) + 'টি) — Weakest Exam-এ আসবে' : (r.wrong === 0 ? '🎉 কোনো ভুল নেই!' : '');
+    S.lr = r; S.lnote = lnoteOf(r);
     if (S.res && !PXON) viewResult();
   } catch (e) {}
 }
 
 function chBoardHtml(b) {
   if (!b || !b.length) return ''; const med = ['🥇', '🥈', '🥉'];
-  return '<div class="pxh">⚔️ স্কোরবোর্ড</div>' + b.map((x, i) => '<div class="lb' + (x.me ? ' me' : '') + '"><div class="rk">' + (med[i] || bn(i + 1)) + '</div><div class="nm"><b>' + esc(x.n) + (x.me ? ' (তুমি)' : '') + '</b><span>✅ ' + bn(x.c) + ' · ❌ ' + bn(x.w) + '</span></div><div class="sc">' + bn(+x.s.toFixed(2)) + '</div></div>').join('');
+  return '<div class="pxh">'+T('⚔️ স্কোরবোর্ড','⚔️ Scoreboard')+'</div>' + b.map((x, i) => '<div class="lb' + (x.me ? ' me' : '') + '"><div class="rk">' + (med[i] || bn(i + 1)) + '</div><div class="nm"><b>' + esc(x.n) + (x.me ? ''+T(' (তুমি)',' (you)')+'' : '') + '</b><span>✅ ' + bn(x.c) + ' · ❌ ' + bn(x.w) + '</span></div><div class="sc">' + bn(+x.s.toFixed(2)) + '</div></div>').join('');
 }
 async function pxChOpen(code) {
+  PXRE = () => pxChOpen(code);
   setView('<div class="spin"></div>');
   let c; try { c = await call('pxchget', { c: code }); } catch (e) { return pxErrCard(e); }
-  setView('<div class="card gold"><div class="emoji">⚔️</div><h1 class="center">চ্যালেঞ্জ</h1><p class="sub center"><b>' + esc(c.by) + '</b> তোমাকে ' + bn(c.n) + 'টি প্রশ্নের চ্যালেঞ্জ দিয়েছে। একই প্রশ্ন, তুমি আলাদাভাবে দাও — শেষে স্কোর মেলানো হবে।</p>' + chBoardHtml(c.board) +
-    (c.mine ? '<p class="sub center">তুমি আগেই দিয়েছ ✅</p>' : '<button class="btn" id="ch-go" style="margin-top:14px">▶️ শুরু করো</button>') + '</div>');
+  setView('<div class="card gold"><div class="emoji">⚔️</div><h1 class="center">'+T('চ্যালেঞ্জ','Challenge')+'</h1><p class="sub center"><b>' + esc(c.by) + '</b>'+T(' তোমাকে ',' gave you a ')+'' + bn(c.n) + ''+T('টি প্রশ্নের চ্যালেঞ্জ দিয়েছে। একই প্রশ্ন, তুমি আলাদাভাবে দাও — শেষে স্কোর মেলানো হবে।','-question challenge. Same questions — take it separately and the scores will be compared at the end.')+'</p>' + chBoardHtml(c.board) +
+    (c.mine ? '<p class="sub center">'+T('তুমি আগেই দিয়েছ ✅','You have already taken it ✅')+'</p>' : '<button class="btn" id="ch-go" style="margin-top:14px">'+T('▶️ শুরু করো','▶️ Start')+'</button>') + '</div>');
   if (!c.mine) $('ch-go').onclick = () => pxChBegin(code, c);
 }
 function pxChBegin(code, c) {
-  const ex = { id: 'CH' + code, mode: 'ch', title: '⚔️ ' + c.by + '-এর চ্যালেঞ্জ', n: c.qs.length, dur: c.dur, neg: c.neg, qs: c.qs, ch: code };
-  PX.ex = ex; PX.ans = ex.qs.map(() => -1); PX.idx = 0; PX.fin = false; PX.auto = false; PX.filt = 'all'; PX.note = ''; PX.streak = 0; PX.board = null; PX.tm = ex.qs.map(() => 0); PX.t0 = Date.now(); PX.cur = 0;
+  const ex = { id: 'CH' + code, mode: 'ch', title: '⚔️ ' + c.by + ''+T('-এর চ্যালেঞ্জ','’s challenge')+'', n: c.qs.length, dur: c.dur, neg: c.neg, qs: c.qs, ch: code };
+  PX.ex = ex; PX.ans = ex.qs.map(() => -1); PX.idx = 0; PX.fin = false; PX.auto = false; PX.filt = 'all'; PX.note = ''; PX.nr = null; PX.streak = 0; PX.board = null; PX.tm = ex.qs.map(() => 0); PX.t0 = Date.now(); PX.cur = 0;
   PX.endTs = nowS() + ex.dur * 60;
   try { tg && tg.enableClosingConfirmation(); } catch (e) {}
   clearInterval(PX.t); PX.t = setInterval(pxTick, 1000); pxExam();
@@ -815,7 +903,7 @@ async function pxChMake() {
     const a = PX.ans.map(x => x >= 0 ? String(x) : 'x').join(''); let c = 0, w = 0;
     PX.ex.qs.forEach((q, i) => { if (PX.ans[i] >= 0) { if (PX.ans[i] === q.a) c++; else w++; } });
     const r = await call('pxchnew', { id: PX.ex.id, a: a, title: PX.ex.title });
-    const txt = '⚔️ আমি ' + PX.ex.qs.length + 'টি প্রশ্নে ' + +(c - w * (PX.ex.neg || 0)).toFixed(2) + ' পেয়েছি — আমাকে হারাতে পারবে?';
+    const txt = ''+T('⚔️ আমি ','⚔️ In ')+'' + PX.ex.qs.length + ''+T('টি প্রশ্নে ',' questions I scored ')+'' + +(c - w * (PX.ex.neg || 0)).toFixed(2) + ''+T(' পেয়েছি — আমাকে হারাতে পারবে?',' — can you beat me?')+'';
     const url = 'https://t.me/share/url?url=' + encodeURIComponent(r.link) + '&text=' + encodeURIComponent(txt);
     try { tg.openTelegramLink(url); } catch (e) { window.open(url, '_blank'); }
   } catch (e) { toast(errText(e), 3500); }
@@ -824,36 +912,44 @@ async function pxChMake() {
 
 
 async function pxLb(join) {
+  PXRE = () => pxLb();
   setView('<div class="spin"></div>');
   let d; try { d = await call('pxlb', join === undefined ? {} : { join: join }); } catch (e) { return pxErrCard(e); }
   const med = ['🥇', '🥈', '🥉'];
-  const rows = d.rows.map((x, i) => '<div class="lb' + (x.me ? ' me' : '') + '"><div class="rk">' + (med[i] || bn(i + 1)) + '</div><div class="nm"><b>' + esc(x.n) + (x.me ? ' (তুমি)' : '') + '</b><span>' + bn(x.a) + 'টি প্রশ্ন</span></div><div class="sc">' + bn(x.s) + '</div></div>').join('');
-  setView('<div class="card gold"><div class="emoji">🏆</div><h1 class="center">সাপ্তাহিক লিডারবোর্ড</h1><p class="sub center">শুধু যারা নিজে অংশ নিয়েছে তাদের নাম ও এই সপ্তাহের Self Test স্কোর। প্রতি শনিবার নতুন করে শুরু।</p>' +
-    (rows || '<p class="sub center">এখনও কেউ নেই — প্রথম হও!</p>') +
-    (d.on && d.me ? '<p class="sub center">তোমার অবস্থান: <b>' + bn(d.me.rank) + '</b> / ' + bn(d.tot) + '</p>' : '') +
-    (d.on && !d.me ? '<p class="sub center">এই সপ্তাহে একটা Self Test দিলেই তোমার নাম উঠবে।</p>' : '') +
-    '<button class="btn' + (d.on ? ' ghost' : '') + '" id="lb-t" style="margin-top:12px">' + (d.on ? '🚪 লিডারবোর্ড থেকে সরো' : '🏆 আমি অংশ নিতে চাই') + '</button><button class="btn ghost" id="lb-back" style="margin-top:10px">← ফিরে যাও</button></div>');
+  const rows = d.rows.map((x, i) => '<div class="lb' + (x.me ? ' me' : '') + '"><div class="rk">' + (med[i] || bn(i + 1)) + '</div><div class="nm"><b>' + esc(x.n) + (x.me ? ''+T(' (তুমি)',' (you)')+'' : '') + '</b><span>' + bn(x.a) + ''+T('টি প্রশ্ন',' questions')+'</span></div><div class="sc">' + bn(x.s) + '</div></div>').join('');
+  setView('<div class="card gold"><div class="emoji">🏆</div><h1 class="center">'+T('সাপ্তাহিক লিডারবোর্ড','Weekly leaderboard')+'</h1><p class="sub center">'+T('শুধু যারা নিজে অংশ নিয়েছে তাদের নাম ও এই সপ্তাহের Self Test স্কোর। প্রতি শনিবার নতুন করে শুরু।','Only people who took part themselves: their names and this week’s Self Test scores. Restarts every Saturday.')+'</p>' +
+    (rows || '<p class="sub center">'+T('এখনও কেউ নেই — প্রথম হও!','Nobody yet — be the first!')+'</p>') +
+    (d.on && d.me ? '<p class="sub center">'+T('তোমার অবস্থান: ','Your position: ')+'<b>' + bn(d.me.rank) + '</b> / ' + bn(d.tot) + '</p>' : '') +
+    (d.on && !d.me ? '<p class="sub center">'+T('এই সপ্তাহে একটা Self Test দিলেই তোমার নাম উঠবে।','Take one Self Test this week and your name will appear.')+'</p>' : '') +
+    '<button class="btn' + (d.on ? ' ghost' : '') + '" id="lb-t" style="margin-top:12px">' + (d.on ? ''+T('🚪 লিডারবোর্ড থেকে সরো','🚪 Leave the leaderboard')+'' : ''+T('🏆 আমি অংশ নিতে চাই','🏆 I want to join')+'') + '</button><button class="btn ghost" id="lb-back" style="margin-top:10px">'+T('← ফিরে যাও','← Back')+'</button></div>');
   $('lb-t').onclick = () => pxLb(d.on ? '0' : '1');
   $('lb-back').onclick = () => { PX.meta = null; pxMenu(); };
 }
-async function pxAdmin() {      // 👑 শুধু অ্যাডমিন (সার্ভার আবার যাচাই করে)
+async function pxAdmin() {
+  PXRE = () => pxAdmin();      // 👑 শুধু অ্যাডমিন (সার্ভার আবার যাচাই করে)
   setView('<div class="spin"></div>');
   let d; try { d = await call('pxadmin'); } catch (e) { return pxErrCard(e); }
-  const ago = ts => { if (!ts) return '—'; const m = Math.max(1, Math.round((Date.now() - ts) / 60000)); return m < 60 ? bn(m) + ' মিনিট আগে' : m < 1440 ? bn(Math.round(m / 60)) + ' ঘণ্টা আগে' : bn(Math.round(m / 1440)) + ' দিন আগে'; };
+  const ago = ts => { if (!ts) return '—'; const m = Math.max(1, Math.round((Date.now() - ts) / 60000)); return m < 60 ? bn(m) + ''+T(' মিনিট আগে',' min ago')+'' : m < 1440 ? bn(Math.round(m / 60)) + ''+T(' ঘণ্টা আগে',' h ago')+'' : bn(Math.round(m / 1440)) + ''+T(' দিন আগে',' d ago')+''; };
   const MODE = { me: '🧪', weak: '🎯', ch: '⚔️' };
-  const topHtml = (d.top && d.top.length) ? '<div class="pxh">🧭 গ্রুপের দুর্বল টপিক (ক্লাসে আগে পড়াও)</div>' + d.top.map(x => '<p class="sub" style="margin:4px 0"><b>' + esc(x[0]) + '</b> — ' + bn(x[2]) + '% সঠিক · ' + bn(x[1]) + 'টি উত্তর · ' + bn(x[3]) + ' জন</p>').join('') : '';
+  const topHtml = (d.top && d.top.length) ? '<div class="pxh">'+T('🧭 গ্রুপের দুর্বল টপিক (ক্লাসে আগে পড়াও)','🧭 Group’s weak topics (teach these first)')+'</div>' + d.top.map(x => '<p class="sub" style="margin:4px 0"><b>' + esc(x[0]) + '</b> — ' + bn(x[2]) + ''+T('% সঠিক · ','% correct · ')+'' + bn(x[1]) + ''+T('টি উত্তর · ',' answers · ')+'' + bn(x[3]) + ''+T(' জন',' people')+'</p>').join('') : '';
   const rows = d.rows.map(r => '<div class="card" style="padding:16px"><div class="qno"><span><b>' + esc(r.n) + '</b></span><span class="chip">🔥 ' + bn(r.st) + '</span><span class="chip r">📌 ' + bn(r.w) + '</span></div>' +
-    '<p class="sub" style="margin:6px 0">✅ ' + bn(r.c) + ' · ❌ ' + bn(r.a - r.c) + ' · মোট ' + bn(r.a) + 'টি · শেষ: ' + ago(r.t) + '</p>' +
-    r.lg.slice().reverse().map(l => '<p class="sub" style="margin:2px 0">' + (MODE[l[1]] || '🧪') + ' ' + bn(l[2]) + '/' + bn(l[4]) + ' সঠিক · ' + ago(l[0]) + '</p>').join('') +
+    '<p class="sub" style="margin:6px 0">✅ ' + bn(r.c) + ' · ❌ ' + bn(r.a - r.c) + ''+T(' · মোট ',' · total ')+'' + bn(r.a) + ''+T('টি · শেষ: ',' · last: ')+'' + ago(r.t) + '</p>' +
+    r.lg.slice().reverse().map(l => '<p class="sub" style="margin:2px 0">' + (MODE[l[1]] || '🧪') + ' ' + bn(l[2]) + '/' + bn(l[4]) + ''+T(' সঠিক · ',' correct · ')+'' + ago(l[0]) + '</p>').join('') +
     (r.ws.length ? '<p class="sub" style="margin:4px 0">⚠️ ' + r.ws.map(x => esc(x[0]) + ' ' + bn(x[1]) + '%').join(' · ') + '</p>' : '') + '</div>').join('');
-  setView('<div class="card gold"><div class="emoji">👑</div><h1 class="center">সবার Self Test</h1><p class="sub center">' + bn(d.rows.length) + ' জন · শুধু তুমি (অ্যাডমিন) দেখছ</p>' + topHtml + '<button class="btn ghost" id="pa-back">← ফিরে যাও</button></div>' + (rows || '<p class="sub center">এখনও কেউ দেয়নি।</p>'));
+  setView('<div class="card gold"><div class="emoji">👑</div><h1 class="center">'+T('সবার Self Test','Everyone’s Self Tests')+'</h1><p class="sub center">' + bn(d.rows.length) + ''+T(' জন · শুধু তুমি (অ্যাডমিন) দেখছ',' people · only you (admin) can see this')+'</p>' + topHtml + '<button class="btn ghost" id="pa-back">'+T('← ফিরে যাও','← Back')+'</button></div>' + (rows || '<p class="sub center">'+T('এখনও কেউ দেয়নি।','Nobody has taken one yet.')+'</p>'));
   $('pa-back').onclick = () => { PX.meta = null; pxMenu(); };
 }
 
 if (!API || API.indexOf('PASTE_') === 0) {
-  setView('<div class="card"><div class="emoji">🛠</div><h1 class="center">API URL বসানো হয়নি</h1><p class="sub center">live.html-এর শুরুর দিকে <code>API</code> ধ্রুবকে Apps Script-এর /exec URL বসাও।</p></div>');
+  setView('<div class="card"><div class="emoji">🛠</div><h1 class="center">'+T('API URL বসানো হয়নি','API URL not set')+'</h1><p class="sub center">'+T('live.html-এর শুরুর দিকে ','Near the top of live.html, in the ')+'<code>API</code>'+T(' ধ্রুবকে Apps Script-এর /exec URL বসাও।',' constant, paste the Apps Script /exec URL.')+'</p></div>');
 } else {
   pxInit();
+  if (!PXON) {
+    let c = null;                                    // আগের ফল ফোনে থাকলে সাথে সাথে দেখাও, পেছনে সার্ভার যাচাই করবে
+    try { const k = Object.keys(localStorage).find(x => x.indexOf('lxr_') === 0); if (k) c = { id: k.slice(4), r: JSON.parse(localStorage.getItem(k)) }; } catch (e) {}
+    if (c && c.r && c.r.rows) { S.res = c.r; S.examId = c.id; S.st = 'done'; viewResult(); liveCredit(); }
+    else PRE = call('result').catch(() => null);
+  }
   tick().then(schedule);
 }
 </script>
