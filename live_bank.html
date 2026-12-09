@@ -753,23 +753,34 @@ async function adminBoard() {          // 👑 চলমান পরীক্�
   $('bd-x').onclick = () => { $('overlay').innerHTML = ''; };
   $('bd-r').onclick = adminBoard;
 }
-function renderAdmin(s) {
+const STL = { none: ['🕊', 'কোনো পরীক্ষা নেই', 'No exam'], ready: ['🟡', 'পরীক্ষা প্রস্তুত — শুরুর অপেক্ষায়', 'Exam ready — not started'], running: ['🔴', 'পরীক্ষা চলছে', 'Exam running'], done: ['✅', 'শেষ — ফল প্রকাশিত', 'Finished — results out'] };
+function admLiveHtml() {          // 🔴 Live Exam কন্ট্রোল (অ্যাডমিন প্যানেলের ভেতরে)
+  const s = S.ls || {}, st = s.st || 'none', m = STL[st] || STL.none;
+  return '<div class="pxh">🔴 ' + T('Live Exam', 'Live Exam') + '</div><div class="card" style="padding:12px;margin:0"><p class="sub" style="margin:0 0 10px"><b>' + m[0] + ' ' + T(m[1], m[2]) + '</b></p><div class="row" style="flex-wrap:wrap">' +
+    (st === 'ready' ? '<button class="btn sm" id="a-go">' + T('▶️ এখনই শুরু', '▶️ Start now') + '</button>' : '') +
+    (st === 'running' ? '<button class="btn sm ghost" id="a-bd">' + T('📊 লাইভ স্কোর', '📊 Live scores') + '</button><button class="btn sm red" id="a-end">' + T('⏹ শেষ করুন', '⏹ End exam') + '</button>' : '') +
+    (st !== 'running' ? '<button class="btn sm' + (st === 'ready' ? ' ghost' : '') + '" id="a-new">' + T('🏛 নতুন পরীক্ষা বানাও', '🏛 Build new exam') + '</button>' : '') + '</div>' +
+    '<p class="sub" style="font-size:12px;margin:8px 0 0">' + T('নতুন পরীক্ষা বানানোর সময় “কখন শুরু” থেকে ⚡ এখনই শুরু বাছলে বানানোর সাথে সাথেই চালু হবে।', 'In the builder pick “⚡ Start now” under “When to start” to launch it right after building.') + '</p></div>';
+}
+function admLiveWire() {
+  const go = $('a-go'), en = $('a-end'), bd = $('a-bd'), nw = $('a-new');
+  if (nw) nw.onclick = () => lbxOpen();
+  if (bd) bd.onclick = () => { stClose(); adminBoard(); };
+  if (go) go.onclick = async () => { go.disabled = true; try { await call('admin', { cmd: 'start' }); toast('' + T('▶️ শুরু হয়েছে', '▶️ Started')); } catch (e) { toast(errText(e), 3500); } stClose(); tick(); };
+  if (en) en.onclick = () => {
+    stClose();
+    $('overlay').innerHTML = '<div class="modal"><div class="box"><h3>' + T('পরীক্ষা শেষ করবে?', 'End the exam?') + '</h3><p>' + T('সবার উত্তর এখনই গোনা হবে, ফল প্রকাশ হয়ে যাবে।', 'Everyone’s answers will be counted now and the results published.') + '</p><div class="row"><button class="btn ghost" id="e-c">' + T('না', 'No') + '</button><button class="btn red" id="e-o">' + T('হ্যাঁ, শেষ', 'Yes, end') + '</button></div></div></div>';
+    $('e-c').onclick = () => { $('overlay').innerHTML = ''; };
+    $('e-o').onclick = async () => { $('overlay').innerHTML = ''; try { await call('admin', { cmd: 'end' }); toast('' + T('⏹ শেষ হচ্ছে…', '⏹ Ending…')); } catch (e) { toast(errText(e), 3500); } tick(); };
+  };
+}
+function renderAdmin(s) {         // মূল পাতায় এখন শুধু একটা বাটন — সব কন্ট্রোল ⚙️ সেটিংস → 👑 অ্যাডমিন ট্যাবে
   const a = $('admin');
   if (!S.admin) { a.classList.add('hide'); a.innerHTML = ''; return; }
   a.classList.remove('hide');
-  a.innerHTML = '<b>'+T('🎛 অ্যাডমিন কন্ট্রোল','🎛 Admin controls')+'</b><div class="row">' +
-    (s.st === 'ready' ? '<button class="btn sm" id="a-go">'+T('▶️ এখনই শুরু','▶️ Start now')+'</button>' : '') +
-    (s.st === 'running' ? '<button class="btn sm ghost" id="a-bd">'+T('📊 লাইভ স্কোর','📊 Live scores')+'</button><button class="btn sm red" id="a-end">'+T('⏹ শেষ করুন','⏹ End exam')+'</button>' : '') +
-    (s.st !== 'running' ? '<button class="btn sm ghost" id="a-new">'+T('🏛 নতুন পরীক্ষা বানাও','🏛 Build new exam')+'</button>' : '') + '</div>';
-  const go = $('a-go'), en = $('a-end'), bd = $('a-bd'), nw = $('a-new');
-  if (nw) nw.onclick = () => lbxOpen();
-  if (bd) bd.onclick = adminBoard;
-  if (go) go.onclick = async () => { go.disabled = true; try { await call('admin', { cmd: 'start' }); toast(''+T('▶️ শুরু হয়েছে','▶️ Started')+''); } catch (e) { toast(errText(e), 3500); } tick(); };
-  if (en) en.onclick = () => {
-    $('overlay').innerHTML = '<div class="modal"><div class="box"><h3>'+T('পরীক্ষা শেষ করবে?','End the exam?')+'</h3><p>'+T('সবার উত্তর এখনই গোনা হবে, ফল প্রকাশ হয়ে যাবে।','Everyone’s answers will be counted now and the results published.')+'</p><div class="row"><button class="btn ghost" id="e-c">'+T('না','No')+'</button><button class="btn red" id="e-o">'+T('হ্যাঁ, শেষ','Yes, end')+'</button></div></div></div>';
-    $('e-c').onclick = () => { $('overlay').innerHTML = ''; };
-    $('e-o').onclick = async () => { $('overlay').innerHTML = ''; try { await call('admin', { cmd: 'end' }); toast(''+T('⏹ শেষ হচ্ছে…','⏹ Ending…')+''); } catch (e) { toast(errText(e), 3500); } tick(); };
-  };
+  const m = STL[s.st] || STL.none;
+  a.innerHTML = '<div class="row" style="align-items:center"><span class="sub" style="margin:0;flex:3">👑 ' + m[0] + ' ' + T(m[1], m[2]) + '</span><button class="btn sm" id="a-open" style="flex:none">' + T('🎛 অ্যাডমিন প্যানেল', '🎛 Admin panel') + '</button></div>';
+  $('a-open').onclick = () => openSettings('adm');
 }
 
 /* ═════════ v10.25 — 🏛 অ্যাপ থেকে Live Exam বানানো (শুধু অ্যাডমিন; সার্ভার আবার যাচাই করে) ═════════ */
@@ -1533,18 +1544,21 @@ function admSummary(x) {
 function admPanel() {
   const o = admOpts(), pub = !!(PX.meta && PX.meta.wm && PX.meta.wm.pub);
   const sel = (id, v, arr) => '<select class="aiin" id="' + id + '">' + arr.map(a => '<option value="' + a[0] + '"' + (String(v) === String(a[0]) ? ' selected' : '') + '>' + a[1] + '</option>').join('') + '</select>';
-  return '<div class="pxh">👑 ' + T('অ্যাডমিন টুলস', 'Admin tools') + '</div>' +
-    '<div class="row" style="align-items:center;padding:3px 0"><span class="sub" style="margin:0;flex:3">' + T('সাপ্তাহিক/মাসিক পরীক্ষা', 'Weekly/Monthly exam') + ': <b>' + (pub ? T('সবার জন্য চালু', 'On for everyone') : T('শুধু অ্যাডমিন', 'Admin only')) + '</b></span><button class="btn ghost sm" id="ad-wm" style="flex:none">' + (pub ? T('🔒 বন্ধ করো', '🔒 Turn off') : T('✅ সবার জন্য চালু', '✅ Turn on')) + '</button></div>' +
-    '<p class="sub" style="font-size:12px;margin:2px 0 8px">' + T('তুমি on/off যা-ই থাক সবসময় দিন/বিষয়/Trap/সপ্তাহ/মাস সব পরীক্ষা দিতে পারো; on/off শুধু বাকিদের জন্য। বটে /wmexam on|off-ও আগের মতো চলে।', 'Whatever on/off is, you can always take day/subject/trap/weekly/monthly exams; on/off only affects everyone else. /wmexam on|off in the bot still works.') + '</p>' +
+  const hp = t => '<p class="sub" style="font-size:12px;margin:6px 0 0">' + t + '</p>';
+  return admLiveHtml() +
+    '<div class="pxh" style="margin-top:18px">👥 ' + T('সবার জন্য', 'For everyone') + '</div><div class="card" style="padding:12px;margin:0">' +
+    '<div class="row" style="align-items:center"><span class="sub" style="margin:0;flex:3">' + T('সাপ্তাহিক/মাসিক পরীক্ষা', 'Weekly/Monthly exam') + ': <b>' + (pub ? T('সবার জন্য চালু', 'On for everyone') : T('শুধু অ্যাডমিন', 'Admin only')) + '</b></span><button class="btn ghost sm" id="ad-wm" style="flex:none">' + (pub ? T('🔒 বন্ধ করো', '🔒 Turn off') : T('✅ চালু করো', '✅ Turn on')) + '</button></div>' +
+    hp(T('এটা শুধু বাকিদের জন্য; তুমি সবসময় সব পরীক্ষা দিতে পারো।', 'This only affects others; you can always take every exam.')) + '</div>' +
+    '<div class="pxh" style="margin-top:18px">🧪 ' + T('শুধু আমার নিজের Self Test-এর জন্য', 'Only for my own Self Tests') + '</div><div class="card" style="padding:12px;margin:0">' +
     '<input class="aiin" id="ad-n" type="number" inputmode="numeric" min="3" max="300" placeholder="' + T('প্রশ্ন সংখ্যা (খালি = সাধারণ, ৩–৩০০)', 'Questions (blank = normal, 3–300)') + '" value="' + (o.n || '') + '">' +
     '<div class="row" style="margin-top:6px">' + sel('ad-t', o.t || '', [['', T('সময়: সাধারণ', 'Time: normal')]].concat([0.3, 0.5, 0.8, 1, 1.5, 2].map(v => [v, bn(v) + T(' মি/প্রশ্ন', ' min/Q')]))) +
     sel('ad-g', typeof o.g === 'number' ? o.g : '', [['', T('নেগেটিভ: সাধারণ', 'Negative: normal')], [0, T('নেগেটিভ নেই', 'No negative')], [0.25, '−' + bn(0.25)], [0.5, '−' + bn(0.5)], [1, '−' + bn(1)]]) + '</div>' +
     '<div class="row" style="margin-top:6px">' + sel('ad-d', o.d || '', [['', T('সপ্তাহ/মাস: সাধারণ', 'Week/Month: normal')]].concat([3, 10, 14, 21, 45, 60, 90].map(v => [v, T('শেষ ', 'Last ') + bn(v) + T(' দিন', ' days')]))) +
     '<button class="btn ghost sm" id="ad-rs" style="flex:none">' + T('↺ রিসেট', '↺ Reset') + '</button></div>' +
-    '<p class="sub" style="font-size:12px;margin:6px 0 0">' + T('এই সেটিং তোমার সব পরীক্ষায় চলবে। AI-তে ১০০টি পর্যন্ত, জমা প্রশ্ন মেশানো আর লেভেল বাছাইও শুধু তোমার।', 'These apply to all your exams. AI up to 100, saved-question mixing and level pick are yours only.') + '</p>' +
-    '<div class="pxh" style="margin-top:14px">🏛 ' + T('Live Exam বানাও', 'Build a Live Exam') + '</div><button class="btn sm" id="ad-lb" style="width:100%">' + T('🏛 নতুন Live Exam বানাও', '🏛 New Live Exam') + '</button><p class="sub" style="font-size:12px;margin:6px 0 0">' + T('বিষয় (একাধিক), প্রশ্ন-সংখ্যা, কতক্ষণ খোলা থাকবে — অ্যাপ থেকেই। বটে /liveapp দিলেও এখানে আসবে।', 'Pick subjects, question count and how long it stays open — right here. /liveapp in the bot opens this too.') + '</p>' +
-    '<div class="pxh" style="margin-top:14px">📄 ' + T('সাপ্তাহিক PDF (যেকোনো সপ্তাহ)', 'Weekly PDF (any week)') + '</div><div id="ad-pdf"><p class="sub">' + T('লোড হচ্ছে…', 'Loading…') + '</p></div>' +
-    '<p class="sub" style="font-size:12px;margin:6px 0 0">' + T('PDF তোমার DM-এ আসবে (বটকে আগে /start দেওয়া থাকতে হবে)। Theory = Trap + Memory Kit + Confusing Pair + বিশেষ সেশন।', 'The PDF arrives in your DM (send /start to the bot first). Theory = Trap + Memory Kit + Confusing Pair + special sessions.') + '</p>';
+    hp(T('এগুলো Live Exam-এ কাজ করে না — শুধু তোমার Self Test-এ। AI-তে ১০০টি পর্যন্ত, জমা প্রশ্ন মেশানো আর লেভেল বাছাইও শুধু তোমার।', 'These do not affect Live Exams — only your Self Tests. AI up to 100, saved-question mixing and level pick are yours only.')) + '</div>' +
+    '<div class="pxh" style="margin-top:18px">📄 ' + T('সাপ্তাহিক PDF (যেকোনো সপ্তাহ)', 'Weekly PDF (any week)') + '</div><div id="ad-pdf"><p class="sub">' + T('লোড হচ্ছে…', 'Loading…') + '</p></div>' +
+    hp(T('PDF তোমার DM-এ আসবে (বটকে আগে /start দেওয়া থাকতে হবে)।', 'The PDF arrives in your DM (send /start to the bot first).')) +
+    '<div class="pxh" style="margin-top:18px">📊 ' + T('রিপোর্ট', 'Reports') + '</div><button class="btn ghost sm" id="px-adm" style="width:100%">' + T(pxI('crown') + ' সবার Self Test + 🚩 AI প্রশ্ন যাচাই', pxI('crown') + ' Everyone’s Self Tests + 🚩 AI review') + '</button>';
 }
 async function admPdfLoad() {
   let d; try { d = await call('pdfweeks'); } catch (e) { const b0 = $('ad-pdf'); if (b0) b0.innerHTML = '<p class="sub">' + esc(errText(e)) + '</p>'; return; }
@@ -1593,33 +1607,38 @@ function admWire(re) {
   const lbb = $('ad-lb'); if (lbb) lbb.onclick = () => { stClose(); lbxOpen(); };
   admPdfLoad();
 }
-async function openSettings() {
+let STAB = 'gen';
+async function openSettings(tab) {
+  if (tab === 'adm' || tab === 'gen') STAB = tab;
   stClose();
   const bx = document.createElement('div'); bx.id = 'stp';
   bx.style.cssText = 'position:fixed;inset:0;z-index:55;background:rgba(2,3,8,.82);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 56px) 14px 40px';
   document.body.appendChild(bx); bx.onclick = e => { if (e.target === bx) stClose(); };
   if (!PX.meta) { try { PX.meta = await call('pxmeta', langSet() ? { lg: LANG } : {}); } catch (e) {} }
-  const ks = aiKeys(), busy = stBusy();
+  const ks = aiKeys(), busy = stBusy(), adm = isAdm() && !!PX.meta; if (!adm) STAB = 'gen';
   bx.innerHTML = '<div class="card gold" style="width:100%;max-width:520px;padding:16px;margin:0"><div class="row" style="align-items:center;margin-bottom:8px"><b>' + pxI('gear') + ' ' + T('সেটিংস', 'Settings') + '</b><button class="btn ghost sm" id="st-x" style="flex:none">✕</button></div>' +
+    (adm ? '<div class="tabs3" style="margin-top:6px"><button data-stab="gen" class="' + (STAB === 'gen' ? 'on' : '') + '">' + T('⚙️ সাধারণ', '⚙️ General') + '</button><button data-stab="adm" class="' + (STAB === 'adm' ? 'on' : '') + '">' + T('👑 অ্যাডমিন', '👑 Admin') + '</button></div>' : '') +
+    (STAB === 'adm' && adm ? admPanel() :
     '<div class="pxh">🔑 Gemini keys · ' + bn(ks.length) + '</div>' +
     (ks.map((k, i) => '<div class="row" style="align-items:center;padding:3px 0"><span class="sub" style="margin:0;flex:3">…' + esc(k.slice(-4)) + '</span><button class="btn ghost sm" style="flex:none" data-kd="' + i + '">✕</button></div>').join('') || '<p class="sub" style="margin:0">' + T('কোনো key নেই', 'No keys yet') + '</p>') +
     '<input class="aiin" id="ai-k" type="password" autocomplete="off" style="margin-top:8px" placeholder="' + T('নতুন key paste করো', 'Paste a new key') + '">' +
     '<div class="row" style="margin-top:6px"><button class="btn sm" id="ai-add">' + T('➕ যোগ', '➕ Add') + '</button><button class="btn ghost sm" id="ai-help">' + T('key কোথায় পাব?', 'Get a key') + '</button></div>' +
     '<p class="sub" style="font-size:12px;margin-top:6px">' + T('Key শুধু এই ফোনে থাকে। একাধিক দিলে limit শেষ হলে পরেরটা নিজে চলবে।', 'Keys stay on this phone. With several, the next one is used when one hits its limit.') + '</p>' +
-    (isAdm() && PX.meta ? admPanel() : '') + (PX.meta ? '<div class="pxh">' + T('অন্যান্য', 'Other') + '</div>' + (busy ? '<div class="pxtools"><button class="btn ghost sm" id="px-rem">' + remLabel() + '</button></div><p class="sub" style="font-size:12px">' + T('পরীক্ষা চলছে — বাকি অপশন পরীক্ষার পর।', 'Exam in progress — other options after it.') + '</p>' : pxDashBtn()) : '') + '</div>';
+    (PX.meta ? '<div class="pxh">' + T('অন্যান্য', 'Other') + '</div>' + (busy ? '<div class="pxtools"><button class="btn ghost sm" id="px-rem">' + remLabel() + '</button></div><p class="sub" style="font-size:12px">' + T('পরীক্ষা চলছে — বাকি অপশন পরীক্ষার পর।', 'Exam in progress — other options after it.') + '</p>' : pxDashBtn().replace(/<button class="btn ghost sm" id="px-adm">.*?<\/button>/, '')) : '')) + '</div>';
+  bx.querySelectorAll('[data-stab]').forEach(b => b.onclick = () => openSettings(b.dataset.stab));
   const re = () => { const y = bx.firstChild.scrollTop; openSettings(); };
   $('st-x').onclick = stClose;
   bx.querySelectorAll('[data-kd]').forEach(b => b.onclick = () => { const L = aiKeys(); L.splice(+b.dataset.kd, 1); aiKeysSet(L); re(); aiRefresh(); });
-  $('ai-add').onclick = () => { const k = ($('ai-k').value || '').trim(); if (!/^\S{20,}$/.test(k)) return toast(T('Key ঠিক মনে হচ্ছে না', 'That does not look like a key'), 2500); const L = aiKeys(); if (L.indexOf(k) < 0) L.push(k); aiKeysSet(L); re(); aiRefresh(); };
-  admWire(re);
-  $('ai-help').onclick = () => { const u = 'https://aistudio.google.com/apikey'; try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } };
+  const addB = $('ai-add'); if (addB) addB.onclick = () => { const k = ($('ai-k').value || '').trim(); if (!/^\S{20,}$/.test(k)) return toast(T('Key ঠিক মনে হচ্ছে না', 'That does not look like a key'), 2500); const L = aiKeys(); if (L.indexOf(k) < 0) L.push(k); aiKeysSet(L); re(); aiRefresh(); };
+  if (STAB === 'adm') { admWire(re); admLiveWire(); }
+  const hlp = $('ai-help'); if (hlp) hlp.onclick = () => { const u = 'https://aistudio.google.com/apikey'; try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } };
   if (PX.meta) {
     pxDashWire();
     const go = (id, fn) => { const b = $(id); if (b) b.onclick = () => { stClose(); PXON = true; fn(); }; };
     go('px-dash', pxDash); go('px-lb', () => pxLb()); go('px-adm', pxAdmin);
   }
 }
-const pxAiSet = openSettings;
+const pxAiSet = () => openSettings('gen');   // Gemini key দরকার হলে সাধারণ ট্যাব
 $('gear').onclick = openSettings;
 
 function pxModeTabs() { return ''; }      // মেনু এখন কার্ডের ভেতরে নয় — স্থির #pxnav-এ
