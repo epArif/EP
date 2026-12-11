@@ -370,7 +370,7 @@ async function call(action, extra) {
   }
   if (!j) throw last || new Error('NET');
   if (j.now) S.offset = j.now - Math.floor(Date.now() / 1000);
-  if (!j.ok) { const er = new Error(j.err || 'ERR'); er.dbg = j.dbg || ''; throw er; }
+  if (!j.ok) { const er = new Error(j.err || 'ERR'); er.dbg = j.dbg || ''; er.action = action; throw er; }
   return j;
 }
 const nowS = () => Math.floor(Date.now() / 1000) + S.offset;
@@ -391,7 +391,9 @@ const errText = e => { const m = String((e && e.message) || e || ''), k = mkERR(
   if (e && e.name === 'AbortError') return T('সময় বেশি লাগছে — একটু পরে আবার চেষ্টা করো।', 'Taking too long — try again shortly.');
   if (/Failed to fetch|NetworkError|NET|Load failed/i.test(m)) return T('নেট সংযোগে সমস্যা — আবার চেষ্টা করো।', 'Network problem — try again.');
   if (m === 'SERVER_ERR') return T('সার্ভারে একটা সমস্যা হয়েছে — আবার চেষ্টা করো।', 'A server problem happened — try again.') + (isAdm() && e.dbg ? ' [' + e.dbg + ']' : '');
-  if (/^[A-Z_]{3,20}$/.test(m)) return T('সমস্যা (' + m + ') — আবার চেষ্টা করো।', 'Problem (' + m + ') — try again.');
+  if (m === 'BAD_ACTION') return T('এই ফিচারটা সার্ভারে এখনও চালু হয়নি — অ্যাডমিনকে Apps Script-এ নতুন version Deploy করতে বলো।', 'This feature is not live on the server yet — ask the admin to deploy a new Apps Script version.') + (isAdm() && e && e.action ? ' [' + e.action + ']' : '');
+  if (m === 'ERR' || m === 'SERVER_ERR_') return T('সার্ভার ঠিকমতো সাড়া দেয়নি — একটু পরে আবার চেষ্টা করো।', 'The server did not respond properly — try again shortly.');
+  if (/^[A-Z_]{3,20}$/.test(m)) return T('কিছু একটা ঠিক হয়নি — আবার চেষ্টা করো।', 'Something went wrong — try again.') + (isAdm() ? ' [' + m + (e && e.action ? ' · ' + e.action : '') + ']' : '');
   return T('সার্ভারে সমস্যা হয়েছে — আবার চেষ্টা করো।', 'Server problem — please try again.'); };
 
 function toast(t, ms) {
