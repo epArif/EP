@@ -317,6 +317,7 @@ h1{font-size:21px;line-height:1.5;font-weight:700}
 .kdel{width:auto;height:32px;padding:0 11px;gap:5px;font-size:12px;font-weight:700;color:var(--red)}
 .kdel.sure{background:var(--red);border-color:var(--red);color:#fff}
 .xbtn.xl{width:auto;height:38px;padding:0 14px;gap:6px;border-radius:999px;font-size:13px;font-weight:700}
+.sdn{margin-top:10px;border-left:3px solid var(--gold-2);background:var(--gold-glow-lg);border-radius:10px;padding:10px 12px;font-size:14px}.tb{width:100%;border-collapse:collapse;font-size:13px}.tb td,.tb th{border:1px solid var(--border);padding:6px 7px;text-align:left;vertical-align:top}.tb th{color:var(--red)}
 </style>
 </head>
 <body>
@@ -350,7 +351,7 @@ const bn = n => LANG === 'en' ? String(n) : String(n).replace(/\d/g, d => BN[d])
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 let LBOPEN = false;   // ?startapp=build → অ্যাডমিন হলে builder খুলবে
-const LBX = { m: null, w: '', l: 'any', langs: {}, subs: [], sel: {}, avail: 0, n: 30, o: '0', t: '0', d: 0, g: '0.25', busy: false };
+const LBX = { m: null, w: '', l: 'any', langs: {}, subs: [], sel: {}, avail: 0, n: 30, o: '0', t: '0', d: 0, g: '0.25', busy: false, wk: {} };
 var PXON = false;   // true = ব্যক্তিগত পরীক্ষার ট্যাবে আছি (লাইভ polling থেমে থাকে)
 const S = { st: '', offset: 0, me: null, qs: null, ans: [], idx: 0, final: false, endTs: 0, examId: '', res: null, tab: 'rank', filt: 'all', timer: null, poll: null, saveT: null, dirty: false, admin: false };
 
@@ -360,7 +361,7 @@ async function call(action, extra) {
   u.searchParams.set('api', 'live'); u.searchParams.set('action', action); u.searchParams.set('init', INIT);
   for (const k in (extra || {})) u.searchParams.set(k, extra[k]);
   let j, last;
-  const HEAVY = action === 'adminpdf' || action === 'exportresult' || action === 'lxbbuild';   // v10.26: ভারী কাজ — লম্বা timeout, retry নয় (retry-তে 'busy' দেখাত)
+  const HEAVY = action === 'adminpdf' || action === 'exportresult' || action === 'lxbbuild' || action === 'wbmcq';   // v10.26: ভারী কাজ — লম্বা timeout, retry নয় (retry-তে 'busy' দেখাত)
   for (let t = 0; t < (HEAVY ? 1 : 2) && !j; t++) {          // নেটওয়ার্ক/cold-start আটকালে ২৫ সেকেন্ড পর আবার চেষ্টা
     const ac = new AbortController(), to = setTimeout(() => ac.abort(), HEAVY ? 170000 : 25000);
     try { const r = await fetch(u.toString(), { redirect: 'follow', signal: ac.signal }); j = await r.json(); }
@@ -385,7 +386,8 @@ const mkERR = () => ({
   FEW_Q: ''+T('এই ফিল্টারে প্রশ্ন কম — পরীক্ষা দিতে কমপক্ষে ১০টি লাগে।','Too few questions here — at least 10 are needed.')+'',
   EXPIRED: ''+T('এই পরীক্ষার সেশন মেয়াদোত্তীর্ণ (৬ ঘণ্টা পার)।','This exam session has expired (6 hours passed).')+'', BAD_DATA: ''+T('ডেটা ঠিক নেই।','Invalid data.')+'', CH_GONE: ''+T('এই চ্যালেঞ্জের মেয়াদ শেষ (৭ দিন)।','This challenge has expired (7 days).')+'', CH_FULL: ''+T('চ্যালেঞ্জে আর জায়গা নেই।','This challenge is full.')+'', NOT_DONE: ''+T('ফল এখনও আসেনি।','The result is not ready yet.')+''
 });
-const errText = e => { const m = String((e && e.message) || e || ''), k = mkERR()[m]; if (k) return k;
+const wbErr = () => ({ NOT_FOUND: ''+T('এই flag আর নেই (আগেই বন্ধ হয়েছে)।','This flag no longer exists.')+'', NO_ITEM: ''+T('শব্দটা Word Bank-এ পাওয়া যায়নি।','The word was not found in the Word Bank.')+'', NO_COL: ''+T('Sheet1-এ PDF_Items কলাম নেই।','Sheet1 has no PDF_Items column.')+'', NO_SHEET: ''+T('Sheet1 পাওয়া যায়নি।','Sheet1 not found.')+'' });
+const errText = e => { const m = String((e && e.message) || e || ''), k = mkERR()[m] || wbErr()[m]; if (k) return k;
   if (e && e.name === 'AbortError') return T('সময় বেশি লাগছে — একটু পরে আবার চেষ্টা করো।', 'Taking too long — try again shortly.');
   if (/Failed to fetch|NetworkError|NET|Load failed/i.test(m)) return T('নেট সংযোগে সমস্যা — আবার চেষ্টা করো।', 'Network problem — try again.');
   if (m === 'SERVER_ERR') return T('সার্ভারে একটা সমস্যা হয়েছে — আবার চেষ্টা করো।', 'A server problem happened — try again.') + (isAdm() && e.dbg ? ' [' + e.dbg + ']' : '');
@@ -862,6 +864,10 @@ function renderAdmin(s) {         // মূল পাতায় এখন শ�
   const m = STL[s.st] || STL.none;
   a.innerHTML = '<div class="row" style="align-items:center"><span class="sub" style="margin:0;flex:3">👑 ' + m[0] + ' ' + T(m[1], m[2]) + '</span><button class="btn sm" id="a-open" style="flex:none">' + T('🎛 অ্যাডমিন প্যানেল', '🎛 Admin panel') + '</button></div>';
   $('a-open').onclick = () => openSettings('adm');
+  a.insertAdjacentHTML('beforeend', '<button class="btn ghost sm" id="wb-open" style="margin-top:8px">📒 Word Bank</button>');
+  $('wb-open').onclick = () => wbOpen('read');
+  a.insertAdjacentHTML('beforeend', '<button class="btn ghost sm" id="sd-open" style="margin-top:8px">📅 Study Day + 🏦 Question Bank</button>');
+  $('sd-open').onclick = () => sdOpen();
 }
 
 /* ═════════ v10.25 — 🏛 অ্যাপ থেকে Live Exam বানানো (শুধু অ্যাডমিন; সার্ভার আবার যাচাই করে) ═════════ */
@@ -872,7 +878,7 @@ function lbxPool() { const nm = lbxSelNames(); return nm.length ? LBX.subs.filte
 function lbxDur() { return LBX.d > 0 ? LBX.d : Math.max(1, Math.ceil(LBX.n * 0.6)); }
 function lbxSum() {
   const el = $('lbx-sum'); if (!el) return;
-  const pool = lbxPool(), mx = Math.min(150, pool), nm = lbxSelNames(), dur = lbxDur(), o = LBX.o;
+  const pool = lbxPool() + (LBX.wb || 0), mx = Math.min(150, pool), nm = lbxSelNames(), dur = lbxDur(), o = LBX.o;
   const win = /^e/.test(o) ? ({ eT: T('আজ রাত ১২টা', 'tonight 12am'), e5: T('শুক্রবার রাত ১২টা', 'Fri 12am'), e6: T('শনিবার রাত ১২টা', 'Sat 12am') })[o] : (+o > 0 ? lbxMin(+o) : T('সবাই একসাথে', 'everyone together'));
   let warn = '';
   if (pool < 10) warn = T('⚠️ এই বাছাইয়ে ১০টির কম প্রশ্ন — আরও বিষয়/সময় বাছো', '⚠️ Fewer than 10 questions — pick more subjects/time');
@@ -909,6 +915,8 @@ function lbxDraw() {
     '<div class="pxh" style="margin-top:12px">④ ' + T('কয়টা প্রশ্ন', 'How many questions') + '</div>' +
     '<input class="aiin" id="lb-n" type="number" inputmode="numeric" min="10" max="150" value="' + LBX.n + '">' +
     '<div class="row" style="margin-top:6px;flex-wrap:wrap">' + [10, 20, 30, 50, 75, 100, 150].map(v => '<button class="btn ghost sm" data-qn="' + v + '" style="flex:none">' + bn(v) + '</button>').join('') + '</div>' +
+    '<div class="pxh" style="margin-top:12px">📒 Word Bank pool: <b id="lb-wbv">' + (LBX.wb || 0) + '</b></div><input type="range" id="lb-wb" min="0" max="' + LBX.n + '" value="' + (LBX.wb || 0) + '" style="width:100%">' +
+    '<label class="sub" style="display:block"><input type="checkbox" id="lb-ww"' + (LBX.ww ? ' checked' : '') + '> ' + T('শুধু এই সপ্তাহের item', 'This week only') + '</label><div id="lb-wk"></div>' +
     '<div class="pxh" style="margin-top:12px">⑤ ' + T('কতক্ষণ খোলা থাকবে', 'How long it stays open') + '</div><select class="aiin" id="lb-o">' + wins.map(w => opt(w[0], w[1], LBX.o)).join('') + '</select>' +
     '<p class="sub" style="font-size:12px;margin:4px 0 6px">' + T('এই সময়ের মধ্যে যে যখন Start চাপবে তখন থেকে তার নিজের সময় গোনা শুরু। শেষে সবার ফল একসাথে।', 'Whoever taps Start inside this period gets their own timer. Results publish together at the end.') + '</p>' +
     '<div class="row" style="align-items:center"><input class="aiin" id="lb-d" type="number" inputmode="numeric" min="1" max="600" placeholder="' + T('প্রত্যেকের সময় (মিনিট) — খালি = প্রশ্ন×০.৬', 'Per-person minutes — blank = Qs×0.6') + '" value="' + (LBX.d || '') + '" style="flex:3"><select class="aiin" id="lb-g" style="flex:2">' + [['0', T('নেগেটিভ নেই', 'No negative')], ['0.25', '−' + bn(0.25)], ['0.5', '−' + bn(0.5)], ['1', '−' + bn(1)]].map(w => opt(w[0], w[1], LBX.g)).join('') + '</select></div>' +
@@ -924,6 +932,10 @@ function lbxDraw() {
   $('lb-n').oninput = e => { LBX.n = parseInt(e.target.value) || 0; keep(); lbxSum(); };
   bx.querySelectorAll('[data-qn]').forEach(b => b.onclick = () => { LBX.n = Math.min(+b.dataset.qn, Math.max(10, lbxPool())); $('lb-n').value = LBX.n; keep(); lbxSum(); });
   $('lb-o').onchange = e => { LBX.o = e.target.value; keep(); lbxSum(); };
+  $('lb-wb').oninput = e => { LBX.wb = +e.target.value; $('lb-wbv').textContent = LBX.wb; lbxSum(); };
+  $('lb-ww').onchange = e => { LBX.ww = e.target.checked; };
+  $('lb-n').addEventListener('input', () => { $('lb-wb').max = LBX.n; LBX.wb = +$('lb-wb').value; $('lb-wbv').textContent = LBX.wb; });
+  lbxWkDraw();
   $('lb-d').oninput = e => { LBX.d = parseInt(e.target.value) || 0; keep(); lbxSum(); };
   $('lb-g').onchange = e => { LBX.g = e.target.value; keep(); };
   $('lb-t').onchange = e => { LBX.t = e.target.value; keep(); };
@@ -931,11 +943,25 @@ function lbxDraw() {
   $('lbx-go').onclick = () => lbxBuild(false);
   lbxSum();
 }
+function lbxWkDraw() {          // 📚 শুধু নির্দিষ্ট PDF (idiom / spelling / …) থেকে পরীক্ষা
+  const el = $('lb-wk'); if (!el) return;
+  const ks = (LBX.m && LBX.m.wbk) || [];
+  if (!ks.length) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="pxh" style="margin-top:10px">📚 ' + T('কোন PDF থেকে (কিছু না বাছলে সব PDF)', 'Which PDFs (none = all)') + '</div><div>' +
+    ks.map(k => pill(k.ic + ' ' + esc(k.name) + ' · ' + bn(k.n), !!LBX.wk[k.k], 'data-wk="' + k.k + '"')).join('') + '</div>' +
+    '<p class="sub" style="font-size:12px;margin:4px 0 0">' + T('PDF বাছলে Word Bank-এর সংখ্যা নিজে থেকে সব প্রশ্ন করে দেওয়া হয় (শুধু ওই PDF-এর পরীক্ষা)। চাইলে স্লাইডার কমাও।', 'Picking a PDF sets the Word Bank slider to all questions (PDF-only exam). Lower the slider to mix.') + '</p>';
+  el.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => {
+    const k = b.dataset.wk; if (LBX.wk[k]) delete LBX.wk[k]; else LBX.wk[k] = 1;
+    if (Object.keys(LBX.wk).length && !LBX.wb) { LBX.wb = LBX.n; const r = $('lb-wb'); if (r) { r.max = LBX.n; r.value = LBX.wb; } const v = $('lb-wbv'); if (v) v.textContent = LBX.wb; }
+    lbxWkDraw(); lbxSum();
+  });
+}
 async function lbxBuild(force) {
   if (LBX.busy) return;
   const x = { w: LBX.w, l: LBX.l, s: lbxSelNames().join('~'), n: LBX.n, o: LBX.o, t: LBX.t, g: LBX.g };
   if (LBX.d > 0) x.d = LBX.d;
   if (force) x.force = '1';
+  if (LBX.wb > 0) { x.wb = Math.min(LBX.wb, LBX.n); if (LBX.ww) x.ww = '1'; const wk = Object.keys(LBX.wk || {}); if (wk.length) x.wk = wk.join('~'); }
   LBX.busy = true; const go = $('lbx-go'); if (go) go.disabled = true;
   const st = $('lbx-st'); if (st) st.textContent = T('⏳ বানানো হচ্ছে… (১০–২০ সেকেন্ড লাগতে পারে)', '⏳ Building… (may take 10–20 s)');
   try {
@@ -972,7 +998,7 @@ async function lbxOpen() {
     LBX.l = sv.l || 'any'; LBX.n = 30; LBX.o = sv.o != null ? String(sv.o) : '0'; LBX.t = sv.t != null ? String(sv.t) : '0'; LBX.g = sv.g != null ? String(sv.g) : '0.25'; LBX.d = sv.d || 0;
     const codes = LBX.m.whens.map(w => w.c);
     LBX.w = codes.indexOf(sv.w) >= 0 ? sv.w : (LBX.m.whens[0] || {}).c || 'all';
-    LBX.langs = {}; LBX.subs = []; LBX.sel = {}; LBX.avail = 0; LBX.busy = false;
+    LBX.langs = {}; LBX.subs = []; LBX.sel = {}; LBX.avail = 0; LBX.busy = false; LBX.wk = {};
     lbxDraw(); lbxLoad(false);
   } catch (e) { const b = $('lbx-box'); if (b) b.innerHTML = '<p class="sub center">' + esc(errText(e)) + '</p>'; }
 }
@@ -1053,11 +1079,426 @@ let PXRE = null;
 const PX = { tab: 'live', meta: null, sel: { k: null, subj: '', n: 10 }, weakN: 10, ex: null, ans: [], idx: 0, endTs: 0, t: null, fin: false, auto: false, inW: [], filt: 'all', note: '' };
 
 function pxTabs() {}   // ট্যাব বাদ — topic-এর বাটন থেকেই সরাসরি খোলে
+/* ═════════ 📒 Word Bank + 🎯 Practice (শুধু অ্যাডমিন; সার্ভার যাচাই করে) ═════════ */
+const WB = { d: null, tab: 'read', key: '', from: 0, f: 'all', card: false, i: 0, flip: false, q: null, pend: [], busy: false };
+async function wbFlush() {
+  if (WB.busy || !WB.pend.length) return;
+  WB.busy = true; const b = WB.pend.slice(0, 40);
+  try { await call('wbsave', { b: b.join(',') }); WB.pend.splice(0, b.length); } catch (e) { toast('Save হয়নি, পরে আবার চেষ্টা হবে'); }
+  WB.busy = false;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) wbFlush(); });
+function wbMark(no, ok) {
+  const k = WB.key + '.' + no, p = WB.d.prog[k] || [0, 0, 0];
+  WB.d.prog[k] = [ok ? Math.min(3, p[0] + 1) : 1, Date.now(), p[2] + (ok ? 0 : 1)];
+  WB.pend.push(k + '.' + (ok ? 1 : 0)); buzz();
+  if (WB.pend.length >= 10) wbFlush();
+}
+async function wbOpen(tab, key, from) {
+  PXON = true; WB.tab = tab; setView('<div class="spin"></div>');
+  try { await wbFlush(); WB.d = await call('wbdata'); } catch (e) { pxErrCard(e); return; }
+  WB.key = WB.d.keys[key] ? key : (Object.keys(WB.d.keys)[0] || '');
+  WB.from = from ? Math.floor((from - 1) / 20) * 20 + 1 : 0; WB.i = 0; WB.q = null;
+  wbDraw();
+}
+function wbList() {                       // [no, word, meaning, age]
+  const k = WB.d.keys[WB.key]; if (!k) return [];
+  return Object.keys(k.items).map(n => [+n].concat(k.items[n]))
+    .filter(x => WB.f === 'all' || x[3] <= (WB.f === 'today' ? 0 : 6));
+}
+const wbRange = n => Math.floor((n - 1) / 20) * 20 + 1;
+function wbRank(no) {                     // 0 = due (দুর্বল আগে), 1 = নতুন, 2 = পরে
+  const p = WB.d.prog[WB.key + '.' + no]; if (!p) return [1, 0];
+  return [Date.now() - p[1] >= [0, 1, 3, 7][p[0]] * 864e5 - 36e5 ? 0 : 2, -p[2]];
+}
+function wbQuestions(list, all) {
+  const mix = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  return mix(list).sort((a, b) => { const x = wbRank(a[0]), y = wbRank(b[0]); return x[0] - y[0] || x[1] - y[1]; }).map(it => {
+    const rev = Math.random() < .5, a = rev ? 1 : 2, qv = it[rev ? 2 : 1], right = it[a];
+    const wrong = mix([...new Set(all.filter(x => x[rev ? 1 : 0] !== qv).map(x => x[rev ? 0 : 1]))].filter(v => v !== right)).slice(0, 3);
+    return qv && right && qv !== right && wrong.length === 3 ? { no: it[0], q: qv, a: right, o: mix(wrong.concat(right)) } : null;
+  }).filter(Boolean).slice(0, 20);
+}
+async function wbAi(rows) {
+  const key = WB.key, name = WB.d.keys[key].name;
+  const pick = rows.slice().sort((a, b) => { const x = wbRank(a[0]), y = wbRank(b[0]); return x[0] - y[0] || x[1] - y[1]; }).slice(0, 10);
+  const prompt = 'Bangladesh BCS/Bank exam MCQ. Category: ' + name + '. Write one question per item below. For idioms, bagdhara, proverbs, one word substitution and group verbs, use the item in a sentence-type question. ' +
+    'Use only the given meaning as the correct answer. 4 distinct options, exactly one correct. Return only JSON: [{"no":1,"q":"...","o":["","","",""],"a":0}]\n' +
+    JSON.stringify(pick.map(x => ({ no: x[0], word: x[1], meaning: x[2] })));
+  setView('<div class="spin"></div>');
+  try {
+    const list = aiParse(await aiCallAny(prompt, false, pick.length, aiParse))
+      .filter(q => q && q.q && Array.isArray(q.o) && new Set(q.o).size === 4 && q.o[q.a] !== undefined && pick.some(x => x[0] === +q.no))
+      .map(q => ({ no: +q.no, q: q.q, o: q.o, a: q.o[q.a] }));
+    if (!list.length) throw new Error('AI_PARSE');
+    if (WB.key === key) WB.q = { list: list, i: 0, score: 0, pick: null };
+  } catch (e) { toast(errText(e), 3500); }
+  if (PXON) wbDraw();
+}
+function wbDraw() {
+  if (WB_EXTRA.indexOf(WB.tab) >= 0) return wbExtra();
+  const keys = WB.d.keys, list = wbList(), ranges = [...new Set(list.map(x => wbRange(x[0])))].sort((a, b) => a - b);
+  if (!ranges.includes(WB.from)) WB.from = ranges[0] || 0;
+  const rows = list.filter(x => wbRange(x[0]) === WB.from);
+  let h = '<div class="card">' + wbTabPills() +
+    '<div>' + [['today', 'আজ'], ['week', 'এই সপ্তাহ'], ['all', 'সব পড়া']].map(f => pill(f[1], WB.f === f[0], 'data-f="' + f[0] + '"')).join('') + '</div>' +
+    '<div>' + Object.keys(keys).map(k => pill(esc(keys[k].name), WB.key === k, 'data-k="' + k + '"')).join('') + '</div>' +
+    '<div>' + ranges.map(r => pill(r + '-' + (r + 19), WB.from === r, 'data-r="' + r + '"')).join('') + '</div></div><div class="card">';
+  const btns = '<div class="row"><button class="btn ghost" data-m="0">🔁 Again</button><button class="btn" data-m="1">✅ Learned</button></div>';
+  if (!rows.length) h += '<p class="sub center">এই ফিল্টারে কিছু নেই।</p>';
+  else if (WB.tab === 'quiz') {
+    const Q = WB.q;
+    if (!Q) h += '<button class="btn" id="wb-go">▶️ শুরু করো (সর্বোচ্চ ২০ প্রশ্ন, দুর্বলগুলো আগে)</button><button class="btn ghost" style="margin-top:10px" id="wb-ai">🤖 AI questions (১০টা, উত্তর যাচাই করা নয়)</button><button class="btn ghost" style="margin-top:10px" id="wb-bb">🏦 BB AD level — রোজকার MCQ (আজকের শব্দ থেকে)</button>';
+    else if (Q.i >= Q.list.length) h += '<h1 class="center">' + Q.score + ' / ' + Q.list.length + '</h1><button class="btn" id="wb-go">আবার</button>';
+    else {
+      const q = Q.list[Q.i];
+      h += '<p class="sub">' + (Q.i + 1) + '/' + Q.list.length + '</p><h1>' + esc(q.q) + '</h1>' + q.o.map((o, n) => '<button class="btn ghost" style="margin-top:10px;' +
+        (Q.pick !== null && o === q.a ? 'border-color:#3ddc84' : Q.pick === n ? 'border-color:var(--red)' : '') + '" data-o="' + n + '">' + esc(o) + '</button>').join('') +
+        (Q.pick !== null ? (q.w ? '<p class="sub" style="margin-top:12px">💡 ' + esc(q.w) + '</p>' : '') + '<button class="btn" style="margin-top:14px" id="wb-next">পরেরটা</button>' : '');
+    }
+  } else if (WB.card) {
+    const x = rows[WB.i % rows.length];
+    h += pill('☰ তালিকা', false, 'data-c="1"') + '<div id="wb-flip" class="center" style="padding:36px 0"><p class="sub">' + x[0] + '</p><h1>' + esc(x[1]) + '</h1><p>' + (WB.flip ? esc(x[2]) + (x[4] ? '<br><span class="sub">' + esc(x[4]) + '</span>' : '') : 'অর্থ দেখতে চাপো') + '</p></div>' + btns;
+  } else h += pill('🃏 Flashcard', false, 'data-c="1"') + rows.sort((a, b) => a[0] - b[0]).map(x => '<p>' + x[0] + '. <b>' + esc(x[1]) + '</b> = ' + esc(x[2]) + (x[4] ? '<br><span class="sub" style="font-size:12px">' + esc(x[4]) + '</span>' : '') + '</p>').join('');
+  setView(h + '</div>');
+  const on = (sel, fn) => document.querySelectorAll('#app ' + sel).forEach(el => el.onclick = () => fn(el.dataset));
+  const reset = () => { WB.i = 0; WB.flip = false; WB.q = null; wbFlush(); wbDraw(); };
+  on('[data-tab]', d => { WB.tab = d.tab; reset(); });
+  on('[data-f]', d => { WB.f = d.f; reset(); });
+  on('[data-k]', d => { WB.key = d.k; WB.from = 0; reset(); });
+  on('[data-r]', d => { WB.from = +d.r; reset(); });
+  on('[data-c]', () => { WB.card = !WB.card; reset(); });
+  on('[data-x]', () => { wbFlush(); PXON = false; S.st = 'x'; setView('<div class="spin"></div>'); tick(); });
+  on('#wb-flip', () => { WB.flip = !WB.flip; wbDraw(); });
+  on('[data-m]', d => { wbMark(rows[WB.i % rows.length][0], d.m === '1'); WB.i++; WB.flip = false; wbDraw(); });
+  on('#wb-go', () => {
+    const all = Object.values(keys[WB.key].items), l = wbQuestions(rows, all);
+    if (!l.length) { toast('প্রশ্ন বানানোর মতো যথেষ্ট item নেই'); return; }
+    WB.q = { list: l, i: 0, score: 0, pick: null }; wbDraw();
+  });
+  on('[data-o]', d => {
+    const Q = WB.q, q = Q.list[Q.i]; if (Q.pick !== null) return;
+    Q.pick = +d.o; const ok = q.o[Q.pick] === q.a; if (ok) Q.score++; if (q.no) wbMark(q.no, ok); wbDraw();
+  });
+  on('#wb-ai', () => wbAi(rows));
+  on('#wb-bb', async () => {
+    setView('<div class="spin"></div><p class="sub center">🏦 MCQ আনা হচ্ছে… (প্রথমবার ২০–৪০ সেকেন্ড লাগতে পারে)</p>');
+    try {
+      const r = await call('wbmcq');
+      WB.q = { list: r.list.map(x => ({ no: 0, q: x.q, o: x.o, a: x.a, w: x.w })), i: 0, score: 0, pick: null };
+    } catch (e) { toast(errText(e), 3500); }
+    wbDraw();
+  });
+  on('#wb-next', () => { WB.q.i++; WB.q.pick = null; if (WB.q.i >= WB.q.list.length) wbFlush(); wbDraw(); });
+}
+
+/* ═════════ v10.28 — 🛠 Word Bank অ্যাডমিন টুলস: 📈 Coverage · ⚠️ Weak · 🚩 Flags · ⭐ Pick (সবই শুধু অ্যাডমিন; সার্ভার আবার যাচাই করে) ═════════ */
+const WB_EXTRA = ['cover', 'weak', 'flags', 'pick'];
+const WB_EN3 = { wm: 'English', syn: '≈ Synonym', ant: '↔ Antonym', idiom: 'English', spelling: 'উচ্চারণ', groupverb: 'Example' };   // তৃতীয় কলাম আছে এমন PDF
+const WB_X = { weak: null, who: 'g', flags: null, pick: {}, pq: '', busy: false };
+function wbTabPills() {
+  return [['read', '📒 Word Bank'], ['quiz', '🎯 Practice'], ['cover', '📈 Coverage'], ['weak', '⚠️ Weak'], ['flags', '🚩 Flags'], ['pick', '⭐ Pick']]
+    .map(t => pill(t[1], WB.tab === t[0], 'data-tab="' + t[0] + '"')).join('') + pill('✖', false, 'data-x="1"');
+}
+const wbPct = (a, b) => b > 0 ? Math.round(100 * a / b) : 0;
+const wbBar = (p, s, col) => '<div style="height:8px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;position:relative"><div style="position:absolute;inset:0 auto 0 0;width:' + p + '%;background:' + (col || 'var(--gold-2)') + ';opacity:.45"></div><div style="position:absolute;inset:0 auto 0 0;width:' + (s || 0) + '%;background:' + (col || 'var(--gold-1)') + '"></div></div>';
+
+async function wbExtra() {
+  const t = WB.tab, head = '<div class="card">' + wbTabPills() + '</div>';
+  const wire = () => {
+    document.querySelectorAll('#app [data-tab]').forEach(el => el.onclick = () => { WB.tab = el.dataset.tab; WB.i = 0; WB.flip = false; WB.q = null; wbFlush(); wbDraw(); });
+    document.querySelectorAll('#app [data-x]').forEach(el => el.onclick = () => { wbFlush(); PXON = false; S.st = 'x'; setView('<div class="spin"></div>'); tick(); });
+  };
+  if (t === 'cover') { setView(head + wbCoverHtml()); wire(); wbCoverWire(); return; }
+  if (t === 'pick') { setView(head + wbPickHtml()); wire(); wbPickWire(); return; }
+  setView(head + '<div class="card"><div class="spin"></div></div>'); wire();
+  try {
+    if (t === 'weak') { if (!WB_X.weak) WB_X.weak = await call('wbweak'); }
+    else WB_X.flags = await call('wbflags');
+  } catch (e) { if (WB.tab !== t) return; setView(head + '<div class="card"><p class="sub center">' + esc(errText(e)) + '</p></div>'); wire(); return; }
+  if (WB.tab !== t) return;
+  if (t === 'weak') { setView(head + wbWeakHtml()); wire(); wbWeakWire(); }
+  else { setView(head + wbFlagsHtml()); wire(); wbFlagsWire(); }
+}
+
+/* ───── 📈 Coverage (এ পর্যন্ত দেওয়া শব্দের মধ্যে তুমি কতটা পড়েছ) ───── */
+function wbCoverStats() {
+  return Object.keys(WB.d.keys).map(k => {
+    const items = WB.d.keys[k].items, nums = Object.keys(items).map(Number).sort((a, b) => a - b), blocks = {};
+    let seen = 0, solid = 0;
+    nums.forEach(n => {
+      const p = WB.d.prog[k + '.' + n], b = wbRange(n); blocks[b] = blocks[b] || { s: 0, mx: n }; blocks[b].mx = Math.max(blocks[b].mx, n);
+      if (p) { seen++; blocks[b].s++; if (p[0] >= 2) solid++; }
+    });
+    const left = Object.keys(blocks).map(Number).sort((a, b) => a - b).filter(b => blocks[b].s === 0).map(b => [b, blocks[b].mx]);
+    return { k: k, name: WB.d.keys[k].name, n: nums.length, seen: seen, solid: solid, left: left };
+  });
+}
+function wbCoverHtml() {
+  const st = wbCoverStats(), tn = st.reduce((a, x) => a + x.n, 0), ts = st.reduce((a, x) => a + x.seen, 0), tl = st.reduce((a, x) => a + x.solid, 0);
+  let h = '<div class="card"><p class="sub" style="margin:0">📈 ' + T('এ পর্যন্ত দেওয়া শব্দের মধ্যে', 'Of the words released so far') + '</p>' +
+    '<h1 style="margin:6px 0">' + bn(wbPct(ts, tn)) + '% <span class="sub" style="font-size:13px">' + T('পড়েছ', 'seen') + ' · ' + bn(ts) + '/' + bn(tn) + '</span></h1>' + wbBar(wbPct(ts, tn), wbPct(tl, tn)) +
+    '<p class="sub" style="margin:8px 0 0;font-size:12px">' + T('গাঢ় = ২+ বার ✅ (মুখস্থ ' + bn(tl) + 'টি) · হালকা = অন্তত একবার দেখেছ। শব্দ পড়া/Practice-এ ✅ বা 🔁 চাপলে গোনা হয়।', 'Solid = ✅ twice+ (' + tl + ' solid) · light = seen at least once. Counted when you mark ✅/🔁 or answer in Practice.') + '</p></div>';
+  st.forEach(x => {
+    const rg = x.left.slice(0, 6).map(r => pill(r[0] + '–' + r[1], false, 'data-go="' + x.k + ':' + r[0] + '"')).join('');
+    h += '<div class="card"><div class="row" style="align-items:center"><b style="flex:1">' + esc(x.name) + '</b><b>' + bn(wbPct(x.seen, x.n)) + '%</b></div>' + wbBar(wbPct(x.seen, x.n), wbPct(x.solid, x.n)) +
+      '<p class="sub" style="margin:6px 0 0;font-size:12px">' + bn(x.seen) + '/' + bn(x.n) + T(' দেখেছ · মুখস্থ ', ' seen · solid ') + bn(x.solid) + '</p>' +
+      (x.left.length ? '<p class="sub" style="margin:8px 0 2px;font-size:12px">' + T('একদম বাকি রেঞ্জ (চাপলে খুলবে):', 'Untouched ranges (tap to open):') + '</p><div>' + rg + (x.left.length > 6 ? '<span class="sub"> +' + bn(x.left.length - 6) + '</span>' : '') + '</div>' : '<p class="sub" style="margin:6px 0 0;color:#3ddc84">✅ ' + T('সব রেঞ্জেই হাত পড়েছে', 'Every range touched') + '</p>') + '</div>';
+  });
+  return h;
+}
+function wbCoverWire() {
+  document.querySelectorAll('#app [data-go]').forEach(el => el.onclick = () => {
+    const a = el.dataset.go.split(':'); WB.key = a[0]; WB.from = +a[1]; WB.tab = 'read'; WB.f = 'all'; WB.card = false; WB.i = 0; WB.q = null; wbDraw();
+  });
+}
+
+/* ───── ⚠️ Weak words (গ্রুপ মিলিয়ে / শুধু আমার) ───── */
+function wbWeakHtml() {
+  const d = WB_X.weak, g = WB_X.who === 'g', list = g ? d.g : d.me;
+  let h = '<div class="card">' + pill('👥 ' + T('গ্রুপ', 'Group'), g, 'data-ws="g"') + pill('👤 ' + T('আমি', 'Me'), !g, 'data-ws="me"') + '</div>';
+  if (g && d.by.length) h += '<div class="card"><p class="sub" style="margin:0 0 8px">📚 ' + T('PDF অনুযায়ী ভুলের হার (Word Exam + Recall)', 'Error rate per PDF (Word Exam + Recall)') + '</p>' +
+    d.by.map(b => '<div style="margin-bottom:8px"><div class="row" style="align-items:center"><span style="flex:1;font-size:14px">' + esc(b.name) + '</span><b style="color:var(--red)">' + bn(wbPct(b.wr, b.t)) + '%</b><span class="sub" style="margin:0 0 0 8px;flex:none">' + bn(b.wr) + '/' + bn(b.t) + '</span></div>' + wbBar(wbPct(b.wr, b.t), wbPct(b.wr, b.t), 'var(--red)') + '</div>').join('') + '</div>';
+  h += '<div class="card">' + (list.length ? list.map(x => {
+    const rate = g ? bn(wbPct(x.wr, x.t)) + '%' : '', cnt = g ? '❌ ' + bn(x.wr) + '/' + bn(x.t) : '❌ ' + bn(x.wr) + '×';
+    return '<div class="row" style="align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)"><div style="flex:1;min-width:0"><b>' + esc(x.w) + '</b> <span class="sub" style="margin:0;font-size:11px">' + esc(x.pdf) + ' · ' + bn(x.no) + '</span><br><span class="sub" style="margin:0">' + esc(x.bn) + (x.en ? ' · ' + esc(x.en) : '') + '</span></div>' +
+      '<div class="center" style="flex:none"><b style="color:var(--red)">' + cnt + '</b>' + (rate ? '<br><span class="sub" style="margin:0">' + rate + '</span>' : '') + '</div><button class="btn ghost sm" data-wp="' + x.k + '.' + x.no + '" style="flex:none" title="Pick-এ যোগ">⭐</button></div>';
+  }).join('') : '<p class="sub center">' + (g ? T('এখনও যথেষ্ট ডেটা নেই — Word Exam/Recall poll-এ উত্তর জমলে এখানে আসবে (প্রতি শব্দে ন্যূনতম ৩ উত্তর)।', 'Not enough data yet — it fills as people answer Word Exam/Recall polls (min 3 answers per word).') : T('তুমি এখনও কোনো শব্দে ❌ দাওনি।', 'No ❌ marks from you yet.')) + '</p>') + '</div>';
+  if (g) h += '<button class="btn ghost sm" id="wbw-rs" style="width:100%;margin-top:4px">🧹 ' + T('গ্রুপের গণনা শূন্য করো (নতুন সাইকেল)', 'Reset group counts (new cycle)') + '</button>';
+  return h;
+}
+function wbWeakWire() {
+  document.querySelectorAll('#app [data-ws]').forEach(el => el.onclick = () => { WB_X.who = el.dataset.ws; wbExtra(); });
+  document.querySelectorAll('#app [data-wp]').forEach(el => el.onclick = () => {
+    if (Object.keys(WB_X.pick).length >= 8 && !WB_X.pick[el.dataset.wp]) return toast(T('একবারে সর্বোচ্চ ৮টা', 'Max 8 at a time'));
+    WB_X.pick[el.dataset.wp] = 1; el.textContent = '✅'; toast(T('⭐ Pick-এ যোগ হয়েছে (' + bn(Object.keys(WB_X.pick).length) + ')', '⭐ Added to Pick (' + Object.keys(WB_X.pick).length + ')'));
+  });
+  const rs = $('wbw-rs');
+  if (rs) rs.onclick = async () => {
+    if (!confirm(T('গ্রুপের সব শব্দ-ভিত্তিক ভুলের গণনা শূন্য হবে। করবে?', 'All group word-error counts will be cleared. Continue?'))) return;
+    rs.disabled = true; try { WB_X.weak = await call('wbweak', { reset: '1' }); toast(T('✅ শূন্য করা হয়েছে', '✅ Cleared')); } catch (e) { toast(errText(e), 3000); }
+    wbExtra();
+  };
+}
+
+/* ───── 🚩 Flags — গ্রুপের সদস্যরা যে প্রশ্নে ভুল ধরেছে ───── */
+function wbFlagsHtml() {
+  const d = WB_X.flags, L = d.list || [];
+  if (!L.length) return '<div class="card"><div class="emoji">✅</div><p class="sub center">' + T('কোনো flag নেই — সব ঠিকঠাক।', 'No flags — all clear.') + '</p></div>';
+  return '<div class="card"><p class="sub" style="margin:0">🚩 ' + bn(L.length) + T('টি প্রশ্ন যাচাইয়ের অপেক্ষায় · ' + bn(d.th) + '+ জন flag দিলে 🔥 দেখায় ও তোমার DM-এ alert যায়।', ' waiting · ' + d.th + '+ flags show 🔥 and ping your DM.') + '</p></div>' +
+    L.map((f, i) => {
+      const hot = f.n >= d.th, it = f.it, en3 = it && WB_EN3[(f.k || '').split('.')[0]];
+      return '<div class="card" data-fi="' + i + '"><p class="sub" style="margin:0 0 6px">' + (hot ? '🔥' : '⏳') + ' ' + bn(f.n) + T(' জন flag করেছে', ' flagged') + (f.names && f.names.length ? ' · ' + esc(f.names.join(', ')) : '') + '</p>' +
+        '<p style="margin:0 0 8px"><b>' + esc(f.t) + '</b></p>' +
+        f.o.map((o, n) => '<p style="margin:2px 0;font-size:14px;' + (n === f.a ? 'color:#3ddc84' : '') + '">' + (n === f.a ? '✅ ' : '▫️ ') + esc(o) + '</p>').join('') +
+        (f.w ? '<p class="sub" style="margin:8px 0 0;font-size:12px">💡 ' + esc(f.w) + '</p>' : '') +
+        (it ? '<div class="pxh" style="margin-top:10px">✏️ ' + esc(it.pdf) + ' · ' + esc(f.k.split('.')[1]) + '</div>' +
+          '<input class="aiin f-w" maxlength="160" value="' + esc(it.w) + '" placeholder="Word"><input class="aiin f-bn" maxlength="160" style="margin-top:6px" value="' + esc(it.bn) + '" placeholder="বাংলা অর্থ">' +
+          (en3 ? '<input class="aiin f-en" maxlength="160" style="margin-top:6px" value="' + esc(it.en) + '" placeholder="' + esc(en3) + '">' : '') +
+          '<label class="sub" style="display:block;margin-top:8px"><input type="checkbox" class="f-say" checked> ' + T('সংশোধন হলে গ্রুপে ছোট সংশোধনী পাঠাও', 'Post a short correction to the group after fixing') + '</label>' +
+          '<div class="row" style="margin-top:8px"><button class="btn ghost sm" data-fa="ok">✅ ' + T('ঠিক আছে', 'It’s fine') + '</button><button class="btn sm" data-fa="fix">💾 ' + T('সংশোধন', 'Fix') + '</button><button class="btn ghost sm" data-fa="del" style="color:var(--red)">🗑 ' + T('শব্দ বাদ', 'Remove') + '</button></div>'
+          : '<p class="sub" style="margin:8px 0 0;font-size:12px">' + T('শব্দটা Word Bank-এ পাওয়া যায়নি (হয়তো আগেই মুছেছে)।', 'The word is no longer in the Word Bank.') + '</p><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-fa="ok">✅ ' + T('বন্ধ করো', 'Close') + '</button></div>') + '</div>';
+    }).join('');
+}
+function wbFlagsWire() {
+  document.querySelectorAll('#app [data-fa]').forEach(btn => btn.onclick = async () => {
+    if (WB_X.busy) return;
+    const card = btn.closest('[data-fi]'), f = WB_X.flags.list[+card.dataset.fi], op = btn.dataset.fa, body = { i: f.id, op: op };
+    if (op === 'fix') {
+      const w = card.querySelector('.f-w').value.trim(), b = card.querySelector('.f-bn').value.trim(), en = card.querySelector('.f-en'), o = { w: w, bn: b };
+      if (!w || !b) return toast(T('শব্দ ও বাংলা অর্থ খালি রাখা যাবে না', 'Word and Bangla meaning are required'));
+      if (en) o.en = en.value.trim();
+      body.d = aiB64(o); if (card.querySelector('.f-say').checked) body.say = '1';
+    }
+    if (op === 'del' && !confirm(T('শব্দটা পুরো Word Bank (সব দিন) থেকে মুছে যাবে। নিশ্চিত?', 'This removes the word from the whole Word Bank. Sure?'))) return;
+    WB_X.busy = true; card.querySelectorAll('button').forEach(x => x.disabled = true);
+    try {
+      await call('wbflagact', body);
+      toast(op === 'fix' ? T('✅ সংশোধন হয়েছে — পরের poll থেকে ঠিক যাবে', '✅ Fixed — next polls use it') : op === 'del' ? T('🗑 মুছে ফেলা হয়েছে', '🗑 Removed') : T('✅ বন্ধ', '✅ Closed'), 2800);
+      if (op !== 'ok') { WB_X.weak = null; call('wbdata').then(d => { WB.d = d; }).catch(() => {}); }
+    } catch (e) { toast(errText(e), 3500); }
+    WB_X.busy = false; wbExtra();
+  });
+}
+
+/* ───── ⭐ Word of the Day — নিজের হাতে বেছে গ্রুপে পাঠাও ───── */
+function wbPickHtml() {
+  const ks = WB.d.keys, ids = Object.keys(WB_X.pick);
+  let h = '<div class="card"><p class="sub" style="margin:0 0 8px">⭐ ' + T('কঠিন শব্দ বেছে (সর্বোচ্চ ৮টা) গ্রুপের 📒 Word Bank topic-এ পাঠাও। ⚠️ Weak ট্যাব থেকেও ⭐ চেপে যোগ করা যায়।', 'Pick up to 8 hard words and post them to the group’s 📒 Word Bank topic. You can also add from the ⚠️ Weak tab.') + '</p>' +
+    '<div>' + Object.keys(ks).map(k => pill(esc(ks[k].name), WB.key === k, 'data-pk="' + k + '"')).join('') + '</div>' +
+    '<input class="aiin" id="wbp-q" style="margin-top:8px" placeholder="' + T('🔎 শব্দ/অর্থ খোঁজো', '🔎 Search word/meaning') + '" value="' + esc(WB_X.pq) + '"></div>' +
+    '<div class="card" id="wbp-list"></div>';
+  h += '<div class="card"><p class="sub" style="margin:0 0 6px">' + T('বাছাই: ', 'Selected: ') + '<b>' + bn(ids.length) + '/৮</b></p>' +
+    (ids.length ? '<div>' + ids.map(id => { const a = id.split('.'), it = ks[a[0]] && ks[a[0]].items[a[1]]; return pill(esc(it ? it[0] : id) + ' ✕', false, 'data-rm="' + id + '"'); }).join('') + '</div>' : '<p class="sub" style="margin:0">' + T('এখনও কিছু বাছোনি', 'Nothing picked yet') + '</p>') +
+    '<input class="aiin" id="wbp-m" maxlength="120" style="margin-top:8px" placeholder="' + T('ছোট নোট (ঐচ্ছিক) — যেমন: এটা আগের পরীক্ষায় এসেছে', 'Short note (optional)') + '">' +
+    '<button class="btn" id="wbp-go" style="width:100%;margin-top:10px"' + (ids.length ? '' : ' disabled') + '>📣 ' + T('গ্রুপে পাঠাও', 'Send to group') + '</button></div>';
+  return h;
+}
+function wbPickFill() {
+  const el = $('wbp-list'); if (!el) return;
+  const k = WB.d.keys[WB.key], q = WB_X.pq.trim().toLowerCase();
+  if (!k) { el.innerHTML = '<p class="sub center">—</p>'; return; }
+  let rows = Object.keys(k.items).map(n => [+n].concat(k.items[n]));
+  if (q) rows = rows.filter(x => (x[1] + ' ' + x[2] + ' ' + (x[4] || '')).toLowerCase().indexOf(q) >= 0);
+  rows.sort((a, b) => a[3] - b[3] || a[0] - b[0]);
+  const shown = rows.slice(0, 40);
+  el.innerHTML = shown.length ? shown.map(x => {
+    const id = WB.key + '.' + x[0], on = !!WB_X.pick[id];
+    return '<div class="row" style="align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><div style="flex:1;min-width:0"><b>' + bn(x[0]) + '. ' + esc(x[1]) + '</b><br><span class="sub" style="margin:0">' + esc(x[2]) + (x[4] ? ' · ' + esc(x[4]) : '') + '</span></div><button class="btn' + (on ? '' : ' ghost') + ' sm" data-pt="' + id + '" style="flex:none">' + (on ? '✅' : '⭐') + '</button></div>';
+  }).join('') + (rows.length > 40 ? '<p class="sub center" style="margin:8px 0 0">' + T('আরও ' + bn(rows.length - 40) + 'টি — খুঁজে বের করো', bn(rows.length - 40) + ' more — use search') + '</p>' : '') : '<p class="sub center">' + T('কিছু পাওয়া যায়নি', 'Nothing found') + '</p>';
+  el.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => {
+    const id = b.dataset.pt;
+    if (WB_X.pick[id]) delete WB_X.pick[id]; else { if (Object.keys(WB_X.pick).length >= 8) return toast(T('একবারে সর্বোচ্চ ৮টা', 'Max 8 at a time')); WB_X.pick[id] = 1; }
+    const m = ($('wbp-m') || {}).value; wbExtra(); setTimeout(() => { const e2 = $('wbp-m'); if (e2) e2.value = m || ''; }, 0);
+  });
+}
+function wbPickWire() {
+  wbPickFill();
+  document.querySelectorAll('#app [data-pk]').forEach(el => el.onclick = () => { WB.key = el.dataset.pk; wbExtra(); });
+  document.querySelectorAll('#app [data-rm]').forEach(el => el.onclick = () => { delete WB_X.pick[el.dataset.rm]; wbExtra(); });
+  const q = $('wbp-q'); if (q) q.oninput = () => { WB_X.pq = q.value; wbPickFill(); };
+  const go = $('wbp-go');
+  if (go) go.onclick = async () => {
+    const ids = Object.keys(WB_X.pick); if (!ids.length || WB_X.busy) return;
+    if (!confirm(T('গ্রুপে ' + bn(ids.length) + 'টি শব্দ এখনই যাবে। পাঠাবে?', 'Post ' + ids.length + ' words to the group now?'))) return;
+    WB_X.busy = true; go.disabled = true;
+    try { const r = await call('wbpick', { i: ids.join(','), m: (($('wbp-m') || {}).value || '').trim() }); if (r.busy) toast(T('⏳ এই তালিকা এইমাত্র পাঠানো হয়েছে', '⏳ Just sent')); else { toast(T('✅ গ্রুপে গেছে (' + bn(r.sent) + 'টি)', '✅ Sent (' + r.sent + ')'), 3000); WB_X.pick = {}; } }
+    catch (e) { toast(errText(e), 3500); }
+    WB_X.busy = false; wbExtra();
+  };
+}
+
+/* ═════════ 📅 STUDY DAY + 🏦 Question Bank — Routine/Content/Prosno Sheet theke ase (shudhu admin; server jachai kore) ═════════ */
+const SD = { n: 1, D: 1, done: {}, pend: [], r: [], c: null, sub: 'day', tab: 'mtogpt', dr: null, left: 0, tb: '' };
+const SDLV = ['', 'Level ১ · Warm-up', 'Level ২ · Bank Prelim', 'Level ৩ · IBA Trap'];
+const sdG = k => { try { return JSON.parse(localStorage.getItem('sd_' + k)); } catch (e) { return null; } };
+const sdS = (k, v) => { try { localStorage.setItem('sd_' + k, JSON.stringify(v)); } catch (e) {} };
+const sdFmt = s => bn(String(Math.max(0, Math.floor(s / 60))).padStart(2, '0')) + ':' + bn(String(Math.max(0, s % 60)).padStart(2, '0'));
+const sdBl = d => { const r = SD.r[d - 1] || {}; return [['mtogpt', 'Math (MTO)', 60, 'mtogpt day ' + d, r.math || ''], ['agpt', 'Analytical Reasoning', 30, 'agpt day ' + d, r.ar || ''], [r.wid || 'wgpt', { wgpt: 'Writing Upgrade', fgpt: 'Focus Writing', tgpt: 'Translation' }[r.wid] || 'Writing', 30, r.cmd || r.wid || 'wgpt', r.topic || '']]; };
+const sdFull = d => { const dn = SD.done[d] || {}; return sdBl(d).every(b => dn[b[0]]); };
+function sdCopy(t, m) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(m || '✅ কপি: ' + t), () => toast('কপি হয়নি — আবার চাপো')); }
+async function sdDay(d) { let c; try { c = await call('pxsdday', { d: d }); sdS('d' + d, c); } catch (e) { c = sdG('d' + d); if (!c) throw e; } SD.c = c; SD.D = d; SD.dr = null; SD.tab = 'mtogpt'; }
+async function sdOpen(d, sub) {
+  PXON = true; clearInterval(PX.t); setView('<div class="spin"></div>');
+  try {
+    const p = await call('pxsdget'); SD.n = p.day; SD.done = p.done || {}; SD.pend = p.pending || [];
+    SD.r = sdG('r') || [];
+    if (!SD.r.length) { SD.r = (await call('pxsdroutine')).routine || []; sdS('r', SD.r); }
+    else call('pxsdroutine').then(x => { if (x.routine && x.routine.length) sdS('r', x.routine); }, () => {});
+    if (!SD.r.length) throw new Error('NO_SEED');
+    await sdDay(Math.max(1, Math.min(70, d || SD.n || 1))); SD.sub = sub || 'day';
+  } catch (e) { return pxErrCard(e); }
+  sdDraw();
+}
+async function sdSet(d, b, v) {
+  try { const p = await call('pxsdset', { d: d, b: b, v: v ? 1 : 0 }); SD.done = p.done || {}; SD.pend = p.pending || []; } catch (e) { toast(errText(e), 3000); }
+  if (PXON) sdDraw();
+}
+function sdTimer(id, min) {
+  clearInterval(PX.t); SD.left = min * 60; SD.tb = id;
+  PX.t = setInterval(() => { SD.left--; const e = $('sd-tm'); if (!e) { clearInterval(PX.t); SD.tb = ''; return; } e.textContent = sdFmt(SD.left); if (SD.left <= 0) { clearInterval(PX.t); SD.tb = ''; toast('⏰ ব্লক শেষ!'); sdSet(SD.D, id, 1); } }, 1000);
+  sdDraw();
+}
+const sdItem = x => {
+  const lb = '<div class="sub" style="color:' + (x.k === 'trap' ? 'var(--red)' : 'var(--gold-1)') + ';font-weight:700;margin:0 0 4px">' + (x.lock ? '🔒 ' : '') + (x.t || '') + '</div>', bx = 'border-top:1px dashed var(--border);padding:12px 0;';
+  if (x.mcq) return '<div style="' + bx + '">' + lb + '<div style="font-weight:600">' + x.mcq.q + '</div>' + x.mcq.o.map((t, i) => '<button class="btn ghost" style="margin-top:8px;text-align:left" data-sd="opt" data-i="' + i + '" data-a="' + x.mcq.a + '">' + 'কখগঘ'[i] + ') ' + t + '</button>').join('') + '<div class="sdn" hidden>💡 ' + x.mcq.e + '</div></div>';
+  if (x.wr) return '<div style="' + bx + '">' + lb + x.wr.q + '<details style="margin-top:8px"><summary class="sub">✍️ আগে নিজে করো, তারপর উত্তর দেখো</summary><div class="sdn">' + x.wr.ans + '</div></details></div>';
+  if (x.lock) return '<div style="' + bx + 'opacity:.7">' + lb + x.lock + '</div>';
+  return '<div style="' + bx + '">' + lb + (x.h || '') + '</div>';
+};
+function sdContent() {
+  const c = SD.c.content || {}, qs = SD.c.qs || [], ids = sdBl(SD.D).map(b => b[0]); if (c.mgpt || qs.length) ids.push('mgpt');
+  const cb = ids.includes(SD.tab) ? SD.tab : ids[0];
+  let h = '<div class="card"><p class="sub">📖 Day ' + bn(SD.D) + ' content</p><div>' + ids.map(i => pill(i, cb === i, 'data-sd="cb" data-v="' + i + '"')).join('') + '</div>';
+  if (!Object.keys(c).length && !qs.length) h += '<p class="sub">এই দিনের content এখনো Sheet-এ নেই। নিচে 🤖 বাটনে prompt কপি করে Gemini-কে দাও, তার দেওয়া সারি SD_Content / SD_Questions ট্যাবে paste করো।</p>';
+  h += (c[cb] || []).map(sdItem).join('');
+  if (cb === 'mgpt') h += '<div style="border-top:1px dashed var(--border);padding:12px 0"><div class="sub" style="color:var(--gold-1);font-weight:700;margin:0 0 6px">🎯 S5 · Interactive Drill</div><div id="sd-dr"></div></div>';
+  return h + '</div>';
+}
+function sdDayHtml(d, bl, dn, k) {
+  const r = SD.r[d - 1] || {}, rev = d % 6 === 0 && d <= 42;
+  let h = '<div class="card"><p class="sub">' + (SD.n < 1 ? '⏳ Day ১ শুরু ২০/১২/২০২৬ — আর ' + bn(1 - SD.n) + ' দিন' : '📌 আজ Day ' + bn(SD.n) + (SD.pend.length ? ' · ⚠️ ' + bn(SD.pend.length) + ' দিন জমে আছে' : ' · কিছু জমে নেই')) + '</p>' +
+    (SD.pend.length ? '<div>' + SD.pend.slice(0, 8).map(x => pill('Day ' + bn(x), false, 'data-sd="go" data-v="' + x + '"')).join('') + '</div>' : '') +
+    '<div class="row" style="align-items:center"><button class="btn ghost sm" style="flex:none" data-sd="step" data-v="-1">−</button><h1 class="center" style="flex:1;margin:0">Day ' + bn(d) + '</h1><button class="btn ghost sm" style="flex:none" data-sd="step" data-v="1">+</button></div>' +
+    '<p class="sub center">' + bn(r.date || '') + (rev ? ' · 🔁 Revision' : '') + ' · ' + bn(k) + '/৩ ব্লক শেষ</p></div>';
+  h += '<div class="card">' + bl.map(b => '<div class="row" style="align-items:center;margin-bottom:10px"><button class="btn' + (dn[b[0]] ? '' : ' ghost') + ' sm" style="flex:none" data-sd="ck" data-v="' + b[0] + '">' + (dn[b[0]] ? '✓' : '○') + '</button><div style="flex:1;min-width:0"><b>' + esc(b[1]) + '</b><div class="sub" style="margin:0">' + esc(b[4]) + ' · ' + bn(b[2]) + ' মি</div><code>' + esc(b[3]) + '</code></div><button class="btn ghost sm" style="flex:none" data-sd="cp" data-v="' + esc(b[3]) + '">Copy</button><button class="btn sm" style="flex:none" data-sd="tm" data-v="' + b[0] + '">' + (SD.tb === b[0] ? '⏸' : '▶') + '</button></div>').join('') +
+    '<h1 class="center" id="sd-tm">' + (SD.tb ? sdFmt(SD.left) : '--:--') + '</h1></div>' + sdContent() +
+    '<div class="card"><button class="btn ghost" data-sd="cp" data-v="study day ' + d + '">📋 study day ' + bn(d) + ' — কমান্ড কপি</button><button class="btn ghost" style="margin-top:8px" data-sd="gp">🤖 Day ' + bn(d) + '-এর Gemini prompt কপি</button></div>';
+  return h;
+}
+function sdBankHtml(d) {
+  const r = SD.r[d - 1] || {};
+  return '<div class="card"><h1 class="center">🏦 Question Bank</h1><div class="row" style="align-items:center"><button class="btn ghost sm" style="flex:none" data-sd="step" data-v="-1">−</button><p class="sub center" style="flex:1;margin:0">Day ' + bn(d) + ' · ' + esc(r.math || '') + '<br>' + esc(r.ar || '') + '</p><button class="btn ghost sm" style="flex:none" data-sd="step" data-v="1">+</button></div></div><div class="card"><div id="sd-dr"></div></div>';
+}
+function sdRoutineHtml() {
+  return '<div class="card"><p class="sub">দিনের নম্বরে ট্যাপ → Study Day · 🏦 → Question Bank</p>' + SD.r.map(r => '<div class="row" style="align-items:center;margin-bottom:8px"><button class="btn ghost sm" style="flex:none;min-width:46px" data-sd="go" data-v="' + r.d + '">' + bn(r.d) + '</button><div style="flex:1;min-width:0;font-size:13px"><b>' + esc(r.math) + '</b><div class="sub" style="margin:0">' + esc(r.ar) + ' · ' + esc(r.wid) + ' · ' + bn(r.date) + '</div></div><span>' + (sdFull(r.d) ? '✅' : '') + '</span><button class="btn ghost sm" style="flex:none" data-sd="gb" data-v="' + r.d + '">🏦</button></div>').join('') + '</div>';
+}
+function sdDraw() {
+  const d = SD.D, bl = sdBl(d), dn = SD.done[d] || {}, k = bl.filter(b => dn[b[0]]).length;
+  let h = '<div class="card">' + [['day', '📅 Day'], ['bank', '🏦 Bank'], ['rt', '🗓 Routine']].map(x => pill(x[1], SD.sub === x[0], 'data-sd="sub" data-v="' + x[0] + '"')).join('') + pill('← Live', false, 'data-sd="back"') + '</div>';
+  h += SD.sub === 'rt' ? sdRoutineHtml() : SD.sub === 'bank' ? sdBankHtml(d) : sdDayHtml(d, bl, dn, k);
+  setView(h); $('app').onclick = sdClick; sdDrill();
+}
+function sdLevels() { const m = {}; (SD.c.qs || []).forEach(q => (m[q.lv] = m[q.lv] || []).push(q)); return Object.keys(m).sort().map(l => ({ n: SDLV[l] || 'Level ' + bn(l), sec: m[l][0].sec, qs: m[l], need: Math.min(2, m[l].length) })); }
+function sdDrill() {
+  const box = $('sd-dr'); if (!box) return; const L = sdLevels();
+  if (!L.length) { box.innerHTML = '<p class="sub">এই দিনের প্রশ্ন এখনো SD_Questions ট্যাবে নেই।</p>'; return; }
+  if (!SD.dr || SD.dr.d !== SD.D) SD.dr = { d: SD.D, lv: Math.min(sdG('dl' + SD.D) || 0, L.length), qi: 0, ok: 0, miss: 0, p: null, t0: Date.now(), tm: 0, f: 0, s: 0 };
+  const r = SD.dr, cl = i => i < r.lv ? 'var(--green)' : i === r.lv ? 'var(--gold-1)' : 'var(--text-muted)';
+  const strip = '<div>' + L.map((l, i) => '<span class="chip" style="color:' + cl(i) + '">' + (i < r.lv ? '✅' : i === r.lv ? '▶' : '🔒') + ' ' + l.n + '</span>').join('') + '</div>';
+  if (r.lv >= L.length) { box.innerHTML = strip + '<div class="sdn">🏁 সব Level পাস · মোট ভুল ' + bn(r.tm) + 'টি।</div><button class="btn ghost sm" style="margin-top:10px" data-sd="drr">↺ আবার শুরু</button>'; return; }
+  const l = L[r.lv];
+  if (r.f) { box.innerHTML = strip + '<div class="sdn" style="border-color:var(--red)">❌ ' + l.n + ' পাস হয়নি। নিয়ম আবার পড়ে চেষ্টা করো।</div><button class="btn sm" style="margin-top:10px" data-sd="dnx">↺ Level আবার</button>'; return; }
+  const q = l.qs[r.qi], dn = r.p !== null;
+  box.innerHTML = strip + '<p class="sub">' + l.n + ' · প্রশ্ন ' + bn(r.qi + 1) + (r.qi >= l.need ? ' (অতিরিক্ত)' : '') + ' · লক্ষ্য ≤' + bn(l.sec) + ' সে' + (q.topic ? ' · ' + esc(q.topic) : '') + '</p><div style="font-weight:600">' + q.q + '</div>' +
+    q.o.map((t, i) => '<button class="btn ghost" style="margin-top:8px;text-align:left;' + (dn ? (i === q.a ? 'border-color:var(--green);' : i === r.p ? 'border-color:var(--red);' : '') : '') + '" data-sd="dq" data-i="' + i + '"' + (dn ? ' disabled' : '') + '>' + 'কখগঘ'[i] + ') ' + t + '</button>').join('') +
+    (dn ? '<div class="sdn">' + (r.p === q.a ? '✔ ঠিক' : '❌ ভুল') + ' · ⏱ ' + bn(r.s) + ' সে' + (r.s > l.sec ? ' — লক্ষ্যের বাইরে, ধীর' : '') + '<br>' + q.e + '</div><button class="btn sm" style="margin-top:10px" data-sd="dnx">' + (r.ok >= l.need ? (r.lv + 1 < L.length ? 'Level পাস ✅ → পরের Level' : 'শেষ ✅') : r.miss > l.qs.length - l.need ? 'Level-এর ফল দেখো' : 'পরের →') + '</button>' : '');
+}
+async function sdPrompt() {
+  let s1 = SD.D === 1 ? SD.c : sdG('d1'); if (!s1) { try { s1 = await call('pxsdday', { d: 1 }); sdS('d1', s1); } catch (e) { s1 = null; } }
+  const r = SD.r[SD.D - 1] || {}, w = r.wid || 'wgpt', c1 = (s1 && s1.content) || {};
+  const smp = Object.keys(c1).map(b => '1\t' + b + '\t' + JSON.stringify(c1[b])).join('\n') + '\n---\n' + ((s1 && s1.qs) || []).slice(0, 3).map(q => ['1', q.topic, q.lv, q.q].concat(q.o, [q.a, q.e, q.sec]).join('\t')).join('\n');
+  sdCopy('তুমি আমার Study Hub-এর content writer। Day ' + SD.D + ' বানাও।\nROUTINE: Day ' + SD.D + ' | ' + r.date + ' | Math: ' + r.math + ' | AR: ' + r.ar + ' | Writing: ' + r.cmd + ' (' + r.topic + ')\n' +
+    'নিয়ম: Strict teacher mode — ভুল সোজা বলো, ফাঁকা প্রশংসা নয়, BCS/Bank মান। প্রতিটি উত্তর নিজে যাচাই করো; GK/grammar/বাংলা তথ্য আগে online verify করো।\n' +
+    'OUTPUT: শুধু দুটি ব্লক, Google Sheet-এ সরাসরি paste করার মতো — কলাম tab দিয়ে আলাদা, প্রতি সারি ঠিক এক লাইনে (JSON-এ নতুন লাইন নয়)।\n' +
+    'ব্লক ১ → SD_Content: day⇥block⇥json। block = mtogpt / agpt / ' + w + ' / mgpt। json = [{"t":"শিরোনাম","h":"HTML (b, br, table class=tb)","k":"trap"(ঐচ্ছিক)} | {"t":"..","mcq":{"q":"..","o":["","","",""],"a":0-based,"e":".."}} | {"t":"..","wr":{"q":"..","ans":".."}} | {"t":"..","lock":".."}]\n' +
+    'ব্লক ২ → SD_Questions: day⇥topic⇥level(1-3)⇥question⇥A⇥B⇥C⇥D⇥answer(0-3)⇥explanation⇥sec। Level ১/২/৩ প্রতিটিতে ৩টি (৩য়টি অতিরিক্ত); sec = ৪৫/৬০/৯০।\n' +
+    'গঠন: mtogpt = ৮ section (Day header → Dev Sir story (বাংলা, x/y নয়) → Core concept → 30s Magic → Trap Zone (k:"trap") → Aaj ke Task → ৩ Q (২ prelim mcq + ১ written) → Exam Tip); Revision day = ১০ mcq; Mock day = ৩০ Q। agpt = শুধু PART 1 (S1–S4) + PART 2 lock। wgpt = Practice → Notes → Homework। fgpt = marking Structure+Ideas+Language /৩০। mgpt = S1 Story → S2 Written Approach → S3 30s Magic → S4 Trap Detection (table) — S5 drill আসে SD_Questions থেকে।\n' +
+    'Day 1 নমুনা (এই মান ও গঠন হুবহু অনুসরণ করো):\n' + smp, '✅ Prompt কপি — Gemini-তে paste করো');
+}
+async function sdClick(ev) {
+  const t = ev.target.closest('[data-sd]'); if (!t) return; const a = t.dataset.sd, v = t.dataset.v, D = SD.D;
+  const load = async d => { setView('<div class="spin"></div>'); try { await sdDay(d); } catch (e) { return pxErrCard(e); } sdDraw(); };
+  if (a === 'back') { clearInterval(PX.t); return pxGo('live'); }
+  if (a === 'sub') { SD.sub = v; return sdDraw(); }
+  if (a === 'step') return load(Math.max(1, Math.min(70, D + +v)));
+  if (a === 'go' || a === 'gb') { SD.sub = a === 'go' ? 'day' : 'bank'; return load(+v); }
+  if (a === 'cb') { SD.tab = v; return sdDraw(); }
+  if (a === 'ck') return sdSet(D, v, !(SD.done[D] || {})[v]);
+  if (a === 'cp') return sdCopy(v);
+  if (a === 'gp') return sdPrompt();
+  if (a === 'tm') { if (SD.tb === v) { clearInterval(PX.t); SD.tb = ''; return sdDraw(); } return sdTimer(v, sdBl(D).filter(b => b[0] === v)[0][2]); }
+  if (a === 'opt') { const p = t.parentElement, ok = +t.dataset.a; p.querySelectorAll('[data-sd=opt]').forEach(o => { o.disabled = true; if (+o.dataset.i === ok) o.style.borderColor = 'var(--green)'; }); if (+t.dataset.i !== ok) t.style.borderColor = 'var(--red)'; p.querySelector('.sdn').hidden = false; return; }
+  const r = SD.dr, L = sdLevels(); if (!r || !L.length) return;
+  if (a === 'drr') { sdS('dl' + D, 0); SD.dr = null; return sdDrill(); }
+  const l = L[r.lv];
+  if (a === 'dq') { const q = l.qs[r.qi], i = +t.dataset.i; r.s = Math.round((Date.now() - r.t0) / 1000); r.p = i; if (i === q.a) r.ok++; else { r.miss++; r.tm++; } return sdDrill(); }
+  if (a === 'dnx') {
+    if (r.f) { r.f = 0; r.qi = 0; r.ok = 0; r.miss = 0; }
+    else if (r.ok >= l.need) { r.lv++; sdS('dl' + D, r.lv); r.qi = 0; r.ok = 0; r.miss = 0; }
+    else if (r.miss > l.qs.length - l.need) r.f = 1; else r.qi++;
+    r.p = null; r.t0 = Date.now(); sdDrill();
+  }
+}
+
 function pxInit() {
   let sp = ''; try { sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || ''; } catch (e) {}
   pxTabs();
+  const wm = /^wb_([a-z]*)_(\d+)$/.exec(sp);
+  if (wm) { wbOpen('quiz', wm[1], +wm[2]); return; }
   if (sp === 'build') LBOPEN = true;
   if (/^ch_[A-Z][A-Z0-9]{5}$/.test(sp)) { PXON = true; PX.tab = 'me'; const l1 = document.querySelector('.logo span'); if (l1) l1.innerHTML = 'CHALLENGE'; pxChOpen(sp.slice(3)); return; }
+  if (sp === 'study') { PXON = true; PX.tab = 'me'; document.title = 'Study Day'; const l3 = document.querySelector('.logo span'); if (l3) l3.innerHTML = 'STUDY DAY'; sdOpen(); return; }
   if (sp === 'dash') { PXON = true; PX.tab = 'me'; const l2 = document.querySelector('.logo span'); if (l2) l2.innerHTML = 'DASHBOARD'; pxDash(); return; }
   if (sp === 'me' || sp === 'weak' || sp === 'trap') {
     PX.tab = sp === 'weak' ? 'weak' : 'me'; PXON = true; if (sp === 'trap') PX.sel.mode = 'trap';
