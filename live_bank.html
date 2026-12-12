@@ -476,6 +476,9 @@ h1{font-size:21px;line-height:1.5;font-weight:700}
 .sdv .sdck{width:36px;height:36px}
 .sd-read>.st-mode:first-child{float:right;margin:0 0 6px 8px}
 body.sd-focus .logo,body.sd-focus #admin,body.sd-focus #pxnav,body.sd-focus .sdv>:not(.sd-read){display:none!important}
+
+.lvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:8px 0 12px}
+.lvs .chip{display:flex;align-items:center;justify-content:center;gap:4px;margin:0;padding:9px 6px;border-radius:12px;font-size:12.5px;line-height:1.4;text-align:center;min-width:0}
 </style>
 </head>
 <body>
@@ -1258,7 +1261,16 @@ function wbMark(no, ok) {
 }
 async function wbOpen(tab, key, from) {
   PXON = true; WB.tab = tab; setView('<div class="spin"></div>');
-  try { await wbFlush(); WB.d = await call('wbdata'); } catch (e) { pxErrCard(e); return; }
+  let old = WB.d; try { old = old || JSON.parse(localStorage.getItem('wb_data')); } catch (e) {}
+  const get = async () => { await wbFlush(); const d = await call('wbdata'); try { localStorage.setItem('wb_data', JSON.stringify(d)); } catch (e) {} return d; };
+  if (old && old.keys) {                              // আগের শব্দ সাথে সাথে, নতুনটা পিছনে
+    WB.d = old;
+    get().then(d => {
+      if (WB.pend.length || WB.q || JSON.stringify(d.keys) + d.ref === JSON.stringify(old.keys) + old.ref) return;
+      WB.d = d; if (!d.keys[WB.key]) WB.key = Object.keys(d.keys)[0] || '';
+      if (PXON && document.querySelector('#app .wr')) wbDraw();
+    }, () => {});
+  } else try { WB.d = await get(); } catch (e) { pxErrCard(e); return; }
   WB.key = WB.d.keys[key] ? key : (Object.keys(WB.d.keys)[0] || '');
   WB.from = from ? Math.floor((from - 1) / 20) * 20 + 1 : 0; WB.i = 0; WB.q = null;
   wbDraw();
@@ -1607,16 +1619,36 @@ const sdFmt = s => bn(String(Math.max(0, Math.floor(s / 60))).padStart(2, '0')) 
 const sdBl = d => { const r = SD.r[d - 1] || {}; return [['mtogpt', 'Math (MTO)', 60, 'mtogpt day ' + d, r.math || ''], ['agpt', 'Analytical Reasoning', 30, 'agpt day ' + d, r.ar || ''], [r.wid || 'wgpt', { wgpt: 'Writing Upgrade', fgpt: 'Focus Writing', tgpt: 'Translation' }[r.wid] || 'Writing', 30, r.cmd || r.wid || 'wgpt', r.topic || '']]; };
 const sdFull = d => { const dn = SD.done[d] || {}; return sdBl(d).every(b => dn[b[0]]); };
 function sdCopy(t, m) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(m || '✅ কপি: ' + t), () => toast('কপি হয়নি — আবার চাপো')); }
-async function sdDay(d) { let c; try { c = await call('pxsdday', { d: d }); sdS('d' + d, c); } catch (e) { c = sdG('d' + d); if (!c) throw e; } SD.c = c; SD.D = d; SD.dr = null; SD.tab = 'mtogpt'; }
+const sdShown = () => PXON && !!document.querySelector('#app .sdv');
+const sdClamp = d => Math.max(1, Math.min(70, d || 1));
+const sdUse = (d, c) => { SD.c = c; SD.D = d; SD.dr = null; SD.tab = 'mtogpt'; };
+function sdFresh(d, old) {                            // পিছনে নতুন content আনে, বদলালে তবেই আবার আঁকে
+  call('pxsdday', { d: d }).then(c => {
+    sdS('d' + d, c);
+    if (SD.D !== d || JSON.stringify(c.content) + JSON.stringify(c.qs) === JSON.stringify(old.content) + JSON.stringify(old.qs)) return;
+    SD.c = c; if (sdShown()) sdDraw();
+  }, () => {});
+}
+async function sdDay(d) {
+  const old = sdG('d' + d);
+  if (old) { sdUse(d, old); sdFresh(d, old); return; }
+  const c = await call('pxsdday', { d: d }); sdS('d' + d, c); sdUse(d, c);
+}
+function sdState(p) { SD.n = p.day; SD.done = p.done || {}; SD.pend = p.pending || []; sdS('st', p); }
 async function sdOpen(d, sub) {
   PXON = true; clearInterval(PX.t); setView('<div class="spin"></div>');
+  const st = sdG('st'), rt = sdG('r');
   try {
-    const p = await call('pxsdget'); SD.n = p.day; SD.done = p.done || {}; SD.pend = p.pending || [];
-    SD.r = sdG('r') || [];
-    if (!SD.r.length) { SD.r = (await call('pxsdroutine')).routine || []; sdS('r', SD.r); }
-    else call('pxsdroutine').then(x => { if (x.routine && x.routine.length) sdS('r', x.routine); }, () => {});
+    const getR = () => call('pxsdroutine').then(x => { if (x.routine && x.routine.length) { sdS('r', x.routine); return x.routine; } return []; });
+    if (st && rt && rt.length) {                      // আগে খোলা থাকলে সাথে সাথে দেখায়
+      SD.n = hmDayNo(); SD.done = st.done || {}; SD.pend = st.pending || []; SD.r = rt;
+      call('pxsdget').then(p => { const same = JSON.stringify(p) === JSON.stringify(st); sdState(p); if (!same && sdShown()) sdDraw(); }, () => {});
+      getR().catch(() => {});
+    } else {
+      const both = await Promise.all([call('pxsdget'), getR()]); sdState(both[0]); SD.r = both[1];
+    }
     if (!SD.r.length) throw new Error('NO_SEED');
-    await sdDay(Math.max(1, Math.min(70, d || SD.n || 1))); SD.sub = sub || 'day';
+    await sdDay(sdClamp(d || SD.n)); SD.sub = sub || 'day';
   } catch (e) { return pxErrCard(e); }
   sdDraw();
 }
@@ -1916,7 +1948,8 @@ function sdDrill() {
   if (!L.length) { box.innerHTML = '<p class="sub">এই দিনের প্রশ্ন এখনো SD_Questions ট্যাবে নেই।</p>'; return; }
   if (!SD.dr || SD.dr.d !== SD.D) SD.dr = { d: SD.D, lv: Math.min(sdG('dl' + SD.D) || 0, L.length), qi: 0, ok: 0, miss: 0, p: null, t0: Date.now(), tm: 0, f: 0, s: 0 };
   const r = SD.dr, cl = i => i < r.lv ? 'var(--green)' : i === r.lv ? 'var(--gold-1)' : 'var(--text-muted)';
-  const strip = '<div>' + L.map((l, i) => '<span class="chip" style="color:' + cl(i) + '">' + (i < r.lv ? '✅' : i === r.lv ? '▶' : '🔒') + ' ' + l.n + '</span>').join('') + '</div>';
+  const short = n => n.replace('Level ', '').replace(' · ', ' ').replace('Bank Prelim', 'Prelim').replace('🤖 AI Practice', 'AI');
+  const strip = '<div class="lvs">' + L.map((l, i) => '<span class="chip" style="color:' + cl(i) + '">' + (i < r.lv ? '✅' : i === r.lv ? '▶' : '🔒') + ' ' + short(l.n) + '</span>').join('') + '</div>';
   if (r.lv >= L.length) { box.innerHTML = strip + sdMockResult(L) + '<div class="sdn">🏁 ' + (L.some(x => x.mock) ? 'Mock শেষ' : 'সব Level পাস · মোট ভুল ' + bn(r.tm) + 'টি') + '।</div><button class="btn ghost sm" style="margin-top:10px" data-sd="drr">↺ আবার শুরু</button>'; return; }
   const l = L[r.lv];
   if (r.f) { box.innerHTML = strip + '<div class="sdn" style="border-color:var(--red)">❌ ' + l.n + ' পাস হয়নি। নিয়ম আবার পড়ে চেষ্টা করো।</div><button class="btn sm" style="margin-top:10px" data-sd="dnx">↺ Level আবার</button>'; return; }
@@ -3339,7 +3372,7 @@ async function pxAdmin() {
 
 /* ═══ 🏠 Home — অ্যাপ খুললেই মেনু; Live Exam থাকলে সোজা পরীক্ষায় ═══ */
 const hmDayNo = () => Math.floor((Date.now() + 6 * 3600000) / 864e5) - Date.UTC(2026, 11, 20) / 864e5 + 1;
-const hmAdm = () => { let a = !!(S.admin || (PX.meta && PX.meta.adm)); try { if (S.admin !== undefined || (PX.meta && PX.meta.adm !== undefined)) localStorage.setItem('lx_adm', a ? '1' : '0'); else a = localStorage.getItem('lx_adm') === '1'; } catch (e) {} return a; };   // আগের বার জানা থাকলে প্রথম আঁকাতেই অ্যাডমিন কার্ড দেখায় (ঝলক নেই); সার্ভার তবুও আলাদা করে যাচাই করে
+const hmAdm = () => { let a = !!(S.admin || (PX.meta && PX.meta.adm)); try { if (a || S.ls || (PX.meta && PX.meta.adm !== undefined)) localStorage.setItem('lx_adm', a ? '1' : '0'); else a = localStorage.getItem('lx_adm') === '1'; } catch (e) {} return a; };   // আগের বার জানা থাকলে প্রথম আঁকাতেই অ্যাডমিন কার্ড দেখায় (ঝলক নেই); সার্ভার তবুও আলাদা করে যাচাই করে
 const hmTile = (go, ic, ttl, sub, cls) => '<button class="hmt ' + (cls || '') + '" data-hm="' + go + '"><span class="hmi">' + ic + '</span><div><b>' + ttl + '</b><br><span class="s">' + sub + '</span></div></button>';
 function hmHtml() {
   const on = S.ls && (S.ls.st === 'ready' || S.ls.st === 'running'), adm = hmAdm();
