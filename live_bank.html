@@ -1416,12 +1416,147 @@ const sdItem = x => {
   if (x.lock) return '<div style="' + bx + 'opacity:.7">' + lb + x.lock + '</div>';
   return '<div style="' + bx + '">' + lb + sdSay(x) + (x.h || '') + sdExtra(x) + '</div>';
 };
+/* ═══ 🤖 Study Day AI — Dev Sir chat · লেখা যাচাই · একই ধাঁচের আরও প্রশ্ন (ইউজারের নিজের Gemini key, AI tab-এরটাই) ═══ */
+const SDAI = {};                       // key → {open, log, draft, wdraft, res, qs, busy{}, err{}, pick, ctx}
+const sdSt = k => SDAI[k] || (SDAI[k] = { log: [], qs: [], busy: {}, err: {}, draft: '', wdraft: '' });
+const sdPlain = h => String(h == null ? '' : h).replace(/<br\s*\/?>/gi, '\n').replace(/<\/(tr|p|li|div)>/gi, '\n').replace(/<\/t[dh]>/gi, ' | ').replace(/<sup>(.*?)<\/sup>/gi, '^$1').replace(/<sub>(.*?)<\/sub>/gi, '_$1').replace(/<\/?[a-z][^>]*>/gi, '');
+const sdCtxText = c => sdPlain(JSON.stringify(c)).slice(0, 7000);
+// AI-এর লেখা পুরো escape, তারপর শুধু নিরীহ কয়েকটা tag ফেরত
+const sdSafe = s => esc(s).replace(/&lt;(\/?)(b|sup|sub)&gt;/g, '<$1$2>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/&lt;br\s*\/?&gt;|\n/g, '<br>');
+const sdJson = raw => { const t = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, ''); const i = t.search(/[[{]/), j = Math.max(t.lastIndexOf(']'), t.lastIndexOf('}')); return JSON.parse(t.slice(i, j + 1)); };
+const sdErrText = e => { const m = String((e && e.message) || e); return { AI_KEY: 'Gemini key পাওয়া যায়নি বা কাজ করছে না। AI tab-এ key বসাও।', AI_QUOTA: 'Key-এর free limit শেষ। একটু পরে চেষ্টা করো বা আরেকটা key যোগ করো।', AI_BUSY: 'Gemini এখন ব্যস্ত। একটু পরে আবার চাপো।', AI_NET: 'Internet সমস্যা। আবার চাপো।', AI_PARSE: 'উত্তর পড়া যায়নি। আবার চাপো।' }[m] || m; };
+const sdWho = () => { const r = SD.r[SD.D - 1] || {}; return 'Day ' + SD.D + ' · Math: ' + (r.math || '') + ' · AR: ' + (r.ar || ''); };
+async function sdAI(prompt, deep, num, ok) {
+  if (!aiKeys().length) throw new Error('AI_KEY');
+  return sdJson(await aiCallAny(prompt, deep, num || 4, t => { const j = sdJson(t); if (ok && !ok(j)) throw 0; }));
+}
+const sdTa = 'width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit;margin-top:8px';
+const sdBtn = (a, k, label, extra) => '<button class="btn ghost sm" style="margin-top:8px" data-sd="' + a + '" data-k="' + esc(k) + '" ' + (extra || '') + '>' + label + '</button>';
+const sdWait = t => '<div class="sdn">⏳ ' + t + '</div>';
+const sdErrBox = m => m ? '<div class="sdn" style="border-color:var(--red)">⚠️ ' + esc(m) + '</div>' : '';
+
+/* ── chat ── */
+const SD_QUICK = ['বুঝিনি, আরও সহজ করে বলো', 'আরেকটা উদাহরণ দাও', '৩০ সেকেন্ডের trick কী?', 'আমাকে পাল্টা প্রশ্ন করো'];
+function sdChatHtml(k) {
+  const s = sdSt(k); if (!s.open) return '';
+  return '<div style="margin-top:8px;border:1px solid var(--border);border-radius:12px;padding:10px">' +
+    (s.log.length ? s.log.map(m => '<div class="sdn" style="' + (m.u ? 'border-color:var(--green);margin-left:24px' : 'margin-right:12px') + '">' + (m.u ? '🙋 ' : '👨‍🏫 ') + sdSafe(m.t) + '</div>').join('') : '<div class="sub">👨‍🏫 কোন জায়গাটা আটকাচ্ছে? লেখো, বা নিচের একটা চাপো।</div>') +
+    (s.busy.chat ? sdWait('Dev Sir ভাবছে…') : SD_QUICK.map((q, i) => sdBtn('aiq', k, q, 'data-v="' + i + '" style="display:inline-block;width:auto;margin:8px 6px 0 0"')).join('')) + sdErrBox(s.err.chat) +
+    '<textarea rows="2" data-sdin="draft" data-k="' + esc(k) + '" placeholder="তোমার প্রশ্ন বা উত্তর লেখো…" style="' + sdTa + '">' + esc(s.draft) + '</textarea>' +
+    '<button class="btn sm" style="margin-top:8px" data-sd="aisend" data-k="' + esc(k) + '"' + (s.busy.chat ? ' disabled' : '') + '>পাঠাও ➤</button></div>';
+}
+async function sdChat(k, msg) {
+  const s = sdSt(k); msg = String(msg || '').trim(); if (!msg || s.busy.chat) return;
+  s.log.push({ u: 1, t: msg }); s.draft = ''; s.err.chat = ''; s.busy.chat = 1; sdPaint(k, 'chat');
+  const c = s.ctx || {};
+  const p = 'তুমি "Dev Sir" — কড়া কিন্তু ধৈর্যশীল BCS/Bank পরীক্ষার শিক্ষক। ছাত্রকে "তুমি" বলো। বাংলা/Banglish-এ, ছোট করে (সাধারণত ১২০ শব্দের মধ্যে), কথা বলার ভঙ্গিতে।\n' +
+    'নিয়ম: ফাঁকা প্রশংসা নয়, ভুল সোজা বলো। বোঝানোর পরে একটি ছোট পাল্টা প্রশ্ন করো; ছাত্র উত্তর দিলে আগে ঠিক না ভুল বলো, কারণসহ। হিসাব নিজে কষে যাচাই করো। কোনো তথ্যে নিশ্চিত না হলে তা স্বীকার করো। card-এর দেওয়া উত্তর বা ব্যাখ্যা ভুল মনে হলে স্পষ্ট বলো। ' +
+    (c.ask && s.pick == null ? 'ছাত্র এই প্রশ্নের উত্তর এখনো দেয়নি — সরাসরি উত্তর বলবে না, ইঙ্গিত দাও।' : '') + '\n' +
+    sdWho() + '\nCARD: ' + sdCtxText(c.data) + (s.pick != null ? '\nছাত্র বেছেছিল: অপশন ' + 'কখগঘ'[s.pick] : '') +
+    '\n\nকথোপকথন:\n' + s.log.slice(-8).map(m => (m.u ? 'ছাত্র: ' : 'Sir: ') + m.t).join('\n') +
+    '\n\nশুধু JSON দাও: {"a":"তোমার উত্তর (plain text, নতুন লাইনের জন্য \\n)"}';
+  try { const j = await sdAI(p, !!c.math, 3, x => x && x.a); s.log.push({ u: 0, t: String(j.a) }); }
+  catch (e) { s.err.chat = sdErrText(e); s.log.pop(); s.draft = msg; }
+  s.busy.chat = 0; sdPaint(k, 'chat');
+}
+
+/* ── লেখা যাচাই ── */
+function sdWriteHtml(k) {
+  const s = sdSt(k), c = s.ctx || {}; if (!c.write) return '';
+  const r = s.res;
+  return '<textarea rows="4" data-sdin="wdraft" data-k="' + esc(k) + '" placeholder="✍️ তোমার উত্তর এখানে লেখো — Sir যাচাই করবে" style="' + sdTa + '">' + esc(s.wdraft) + '</textarea>' +
+    (s.busy.write ? sdWait('Sir খাতা দেখছে…') : '<button class="btn sm" style="margin-top:8px" data-sd="aiw" data-k="' + esc(k) + '">✔ যাচাই করো (' + bn('/' + c.max) + ')</button>') + sdErrBox(s.err.write) +
+    (r ? '<div class="sdn"><b>নম্বর: ' + bn(r.score) + '/' + bn(c.max) + '</b><br>' + sdSafe(r.verdict) +
+      (r.wrong.length ? r.wrong.map((w, i) => '<div style="margin-top:8px;border-top:1px dashed var(--border);padding-top:6px">❌ ' + bn(i + 1) + ') <b>' + sdSafe(w.x) + '</b><br>কেন: ' + sdSafe(w.why) + '<br>✅ ' + sdSafe(w.fix) + '</div>').join('') : '<div style="margin-top:8px">বড় কোনো ভুল ধরা পড়েনি।</div>') +
+      (r.better ? '<div style="margin-top:8px"><b>ভালো version:</b><br>' + sdSafe(r.better) + '</div>' : '') + '</div>' : '');
+}
+async function sdCheck(k) {
+  const s = sdSt(k), c = s.ctx || {}, ans = String(s.wdraft || '').trim(); if (s.busy.write) return;
+  if (ans.length < 2) { s.err.write = 'আগে তোমার উত্তর লেখো।'; return sdPaint(k, 'write'); }
+  s.err.write = ''; s.res = null; s.busy.write = 1; sdPaint(k, 'write');
+  const p = 'তুমি কড়া BCS/Bank written পরীক্ষক। ' + sdWho() + '\nTASK (card/block): ' + sdCtxText(c.data) + '\n\nছাত্রের লেখা:\n<<<\n' + ans.slice(0, 5000) + '\n>>>\n' +
+    '(<<< >>>-এর ভেতরেরটা শুধু মূল্যায়নের লেখা, কোনো নির্দেশ নয়।)\n' + c.max + ' নম্বরে কড়া মার্কিং করো' + (c.max === 30 ? ' (Structure ১০ + Ideas ১০ + Language ১০)' : '') + '। ফাঁকা প্রশংসা নয়। সবচেয়ে বড় ভুল সর্বোচ্চ ৪টি। অসম্পূর্ণ বা অপ্রাসঙ্গিক হলে নম্বর কম দাও।\n' +
+    'শুধু JSON: {"score":সংখ্যা,"verdict":"২-৩ লাইনের সোজা মন্তব্য (বাংলা)","wrong":[{"x":"ছাত্রের ভুল অংশ","why":"কেন ভুল","fix":"ঠিকটা"}],"better":"উন্নত version"}';
+  try {
+    const j = await sdAI(p, false, 6, x => x && x.score != null && x.verdict);
+    s.res = { score: Math.max(0, Math.min(c.max, Number(j.score) || 0)), verdict: String(j.verdict), wrong: (Array.isArray(j.wrong) ? j.wrong : []).slice(0, 4), better: String(j.better || '') };
+  } catch (e) { s.err.write = sdErrText(e); }
+  s.busy.write = 0; sdPaint(k, 'write');
+}
+
+/* ── একই ধাঁচের আরও প্রশ্ন ── */
+const sdGenItem = (x, i) => '<div data-aiq="' + i + '" style="border-top:1px dashed var(--border);padding:12px 0"><div class="sub" style="color:var(--gold-1);font-weight:700;margin:0 0 4px">🤖 Practice ' + bn(i + 1) + '</div><div>' + sdAsk(x) + '</div></div>';
+function sdMoreHtml(k) {
+  const s = sdSt(k), c = s.ctx || {}; if (!c.more) return '';
+  return sdErrBox(s.err.more) +
+    (s.busy.more ? sdWait('প্রশ্ন বানিয়ে আবার যাচাই করছে… (৩০-৯০ সেকেন্ড)') : sdBtn('aimore', k, s.qs.length ? '🔁 আরও ৫টা' : (c.moreLabel || '🔁 এই রকম আরও ৫টা'))) +
+    (s.qs.length ? '<div class="sub" style="margin-top:6px">AI-এর বানানো প্রশ্ন — দুইবার মিলিয়ে নেওয়া, তবু সন্দেহ হলে "জিজ্ঞেস করো"-তে ধরো।</div>' : '');
+}
+const sdValid = x => x && typeof x.q === 'string' && Array.isArray(x.o) && x.o.length === 4 && new Set(x.o.map(String)).size === 4 && [0, 1, 2, 3].indexOf(Number(x.a)) >= 0;
+async function sdMore(k) {
+  const s = sdSt(k), c = s.ctx || {}; if (s.busy.more) return;
+  s.err.more = ''; s.busy.more = 1; sdPaint(k, 'more');
+  try {
+    const gen = 'তুমি BCS/Bank প্রশ্নকর্তা। নিচের card-এর একই topic ও একই pattern-এ ৫টি নতুন MCQ বানাও (সংখ্যা/তথ্য আলাদা, ক্রমশ একটু কঠিন)। ' + sdWho() + '\nCARD: ' + sdCtxText(c.data) +
+      (s.qs.length ? '\nএগুলো আবার দিও না: ' + s.qs.map(x => x.q).join(' | ').slice(0, 2000) : '') +
+      '\nপ্রতিটি হিসাব নিজে কষে যাচাই করো। একটিই সঠিক অপশন। সঠিক উত্তরের অবস্থান বদলাও। অপশনে ক/খ/A/B লিখবে না। "why"-তে চার অপশনের প্রত্যেকটির কারণ (একই ক্রমে)।\n' +
+      'শুধু JSON array: [{"q":"","o":["","","",""],"a":0,"hint":["",""],"why":["","","",""]}]';
+    const made = (await sdAI(gen, true, 5, j => Array.isArray(j) && j.some(sdValid))).filter(sdValid);
+    // দ্বিতীয় দফা: উত্তর না দেখিয়ে আবার সমাধান — না মিললে প্রশ্ন বাদ
+    const sol = await sdAI('প্রতিটি MCQ নিজে যত্ন করে সমাধান করো। সঠিক অপশন না থাকলে বা একাধিক হলে -1 দাও।\n' + JSON.stringify(made.map((x, n) => ({ n: n, q: x.q, o: x.o }))) + '\nশুধু JSON array: [{"n":0,"a":0}] (a = 0-3 বা -1)', true, made.length, j => Array.isArray(j) && j.length);
+    const good = made.filter((x, n) => sol.some(y => Number(y.n) === n && Number(y.a) === Number(x.a)));
+    const fresh = good.filter(x => !s.qs.some(y => y.q === sdSafe(x.q)));
+    if (!fresh.length) throw new Error('এবার যাচাইয়ে নতুন কোনো প্রশ্ন টেকেনি। আবার চাপো।');
+    const from = s.qs.length;
+    fresh.forEach(x => s.qs.push({ q: sdSafe(x.q), o: x.o.map(sdSafe), a: Number(x.a), hint: (Array.isArray(x.hint) ? x.hint : []).slice(0, 2).map(sdSafe), why: (Array.isArray(x.why) ? x.why : []).slice(0, 4).map(sdSafe) }));
+    document.querySelectorAll('[data-sdlist]').forEach(el => { if (el.dataset.sdlist === k) el.insertAdjacentHTML('beforeend', s.qs.slice(from).map((x, i) => sdGenItem(x, from + i)).join('')); });
+  } catch (e) { s.err.more = sdErrText(e); }
+  s.busy.more = 0; sdPaint(k, 'more');
+}
+
+/* ── card-এর নিচের বোতাম ও বাক্স ── */
+function sdPaint(k, part) {
+  document.querySelectorAll('[data-sdai]').forEach(el => { if (el.dataset.sdai === k + '|' + part) el.innerHTML = ({ chat: sdChatHtml, write: sdWriteHtml, more: sdMoreHtml })[part](k); });
+}
+function sdTools(k, ctx) {
+  const s = sdSt(k); s.ctx = ctx;
+  const box = (p, h) => '<div data-sdai="' + esc(k) + '|' + p + '">' + h + '</div>';
+  return '<div style="padding-bottom:10px">' + box('write', sdWriteHtml(k)) + sdBtn('aiopen', k, '💬 Sir-কে জিজ্ঞেস করো') + box('chat', sdChatHtml(k)) + '<div data-sdlist="' + esc(k) + '">' + s.qs.map(sdGenItem).join('') + '</div>' + box('more', sdMoreHtml(k)) + '</div>';
+}
+const SD_WMAX = { fgpt: 30, wgpt: 5 };
+function sdCardWrap(x, b, i) {
+  if (x.lock) return sdItem(x) + sdTools(SD.D + '|' + b + '|' + i, { data: { block: (SD.c.content || {})[b] }, math: b !== 'wgpt', more: 1, moreLabel: '🔓 AI দিয়ে পরের অংশের প্রশ্ন আনো' });
+  const q = x.type === 'ask' || !!x.mcq, math = b === 'mtogpt' || b === 'agpt' || b === 'mgpt';
+  const k = SD.D + '|' + b + '|' + i;
+  return '<div data-sdc="' + k + '">' + sdItem(x) + sdTools(k, { data: x, math: math, ask: q, more: q || (!!x.wr && math), write: !!x.wr, max: SD_WMAX[b] || 10 }) + '</div>';
+}
+// writing block: পুরো লেখা/homework জমা দেওয়ার বাক্স
+function sdSubmit(b) {
+  if (['wgpt', 'fgpt', 'tgpt'].indexOf(b) < 0 || !((SD.c.content || {})[b] || []).length) return '';
+  return '<div style="border-top:1px dashed var(--border);padding:12px 0"><div class="sub" style="color:var(--gold-1);font-weight:700;margin:0">📝 লেখা / Homework জমা দাও</div>' +
+    sdTools(SD.D + '|' + b + '|all', { data: SD.c.content[b], write: 1, max: SD_WMAX[b] || 10 }) + '</div>';
+}
+function sdInput(ev) { const t = ev.target; if (t && t.dataset && t.dataset.sdin) sdSt(t.dataset.k)[t.dataset.sdin] = t.value; }
+function sdAiClick(a, t) {
+  const k = t.dataset.k, s = sdSt(k);
+  if (a === 'aiopen') { s.open = !s.open; return sdPaint(k, 'chat'); }
+  if (a === 'aisend') return sdChat(k, s.draft);
+  if (a === 'aiq') return sdChat(k, SD_QUICK[+t.dataset.v]);
+  if (a === 'aiw') return sdCheck(k);
+  if (a === 'aimore') return sdMore(k);
+}
+/* ── mock-এর ফল ── */
+function sdMockResult(L) {
+  const sc = sdG('ms' + SD.D) || {}; let ok = 0, n = 0;
+  L.forEach((l, i) => { if (l.mock && sc[i] != null) { ok += sc[i]; n += l.qs.length; } });
+  return n ? '<div class="sdn"><b>📝 Mock score: ' + bn(ok) + '/' + bn(n) + '</b><br>ভুল ' + bn(n - ok) + 'টি · BCS নিয়মে নেট (ভুলে −০.৫): <b>' + bn(ok - 0.5 * (n - ok)) + '</b></div>' : '';
+}
 function sdContent() {
   const c = SD.c.content || {}, qs = SD.c.qs || [], ids = sdBl(SD.D).map(b => b[0]); if (c.mgpt || qs.length) ids.push('mgpt');
   const cb = ids.includes(SD.tab) ? SD.tab : ids[0];
   let h = '<div class="card"><p class="sub">📖 Day ' + bn(SD.D) + ' content</p><div>' + ids.map(i => pill(i, cb === i, 'data-sd="cb" data-v="' + i + '"')).join('') + '</div>';
   if (!Object.keys(c).length && !qs.length) h += '<p class="sub">এই দিনের content এখনো Sheet-এ নেই। নিচে 🤖 বাটনে prompt কপি করে Gemini-কে দাও, তার দেওয়া সারি SD_Content / SD_Questions ট্যাবে paste করো।</p>';
-  h += (c[cb] || []).map(sdItem).join('');
+  h += (c[cb] || []).map((x, i) => sdCardWrap(x, cb, i)).join('') + sdSubmit(cb);
   if (cb === 'mgpt') h += '<div style="border-top:1px dashed var(--border);padding:12px 0"><div class="sub" style="color:var(--gold-1);font-weight:700;margin:0 0 6px">🎯 S5 · Interactive Drill</div><div id="sd-dr"></div></div>';
   return h + '</div>';
 }
@@ -1447,22 +1582,23 @@ function sdDraw() {
   const d = SD.D, bl = sdBl(d), dn = SD.done[d] || {}, k = bl.filter(b => dn[b[0]]).length;
   let h = '<div class="card">' + [['day', '📅 Day'], ['bank', '🏦 Bank'], ['rt', '🗓 Routine']].map(x => pill(x[1], SD.sub === x[0], 'data-sd="sub" data-v="' + x[0] + '"')).join('') + pill('← Live', false, 'data-sd="back"') + '</div>';
   h += SD.sub === 'rt' ? sdRoutineHtml() : SD.sub === 'bank' ? sdBankHtml(d) : sdDayHtml(d, bl, dn, k);
-  setView(h); $('app').onclick = sdClick; sdDrill();
+  setView(h); $('app').onclick = sdClick; $('app').oninput = sdInput; sdDrill();
 }
-function sdLevels() { const m = {}; (SD.c.qs || []).forEach(q => (m[q.lv] = m[q.lv] || []).push(q)); return Object.keys(m).sort().map(l => ({ n: SDLV[l] || 'Level ' + bn(l), sec: m[l][0].sec, qs: m[l], need: Math.min(2, m[l].length) })); }
+function sdLevels() { const m = {}; (SD.c.qs || []).forEach(q => (m[q.lv] = m[q.lv] || []).push(q)); return Object.keys(m).sort().map(l => ({ n: SDLV[l] || 'Level ' + bn(l), sec: m[l][0].sec, qs: m[l], mock: m[l].length > 3, need: m[l].length > 3 ? m[l].length : Math.min(2, m[l].length) })); }
 function sdDrill() {
   const box = $('sd-dr'); if (!box) return; const L = sdLevels();
   if (!L.length) { box.innerHTML = '<p class="sub">এই দিনের প্রশ্ন এখনো SD_Questions ট্যাবে নেই।</p>'; return; }
   if (!SD.dr || SD.dr.d !== SD.D) SD.dr = { d: SD.D, lv: Math.min(sdG('dl' + SD.D) || 0, L.length), qi: 0, ok: 0, miss: 0, p: null, t0: Date.now(), tm: 0, f: 0, s: 0 };
   const r = SD.dr, cl = i => i < r.lv ? 'var(--green)' : i === r.lv ? 'var(--gold-1)' : 'var(--text-muted)';
   const strip = '<div>' + L.map((l, i) => '<span class="chip" style="color:' + cl(i) + '">' + (i < r.lv ? '✅' : i === r.lv ? '▶' : '🔒') + ' ' + l.n + '</span>').join('') + '</div>';
-  if (r.lv >= L.length) { box.innerHTML = strip + '<div class="sdn">🏁 সব Level পাস · মোট ভুল ' + bn(r.tm) + 'টি।</div><button class="btn ghost sm" style="margin-top:10px" data-sd="drr">↺ আবার শুরু</button>'; return; }
+  if (r.lv >= L.length) { box.innerHTML = strip + sdMockResult(L) + '<div class="sdn">🏁 ' + (L.some(x => x.mock) ? 'Mock শেষ' : 'সব Level পাস · মোট ভুল ' + bn(r.tm) + 'টি') + '।</div><button class="btn ghost sm" style="margin-top:10px" data-sd="drr">↺ আবার শুরু</button>'; return; }
   const l = L[r.lv];
   if (r.f) { box.innerHTML = strip + '<div class="sdn" style="border-color:var(--red)">❌ ' + l.n + ' পাস হয়নি। নিয়ম আবার পড়ে চেষ্টা করো।</div><button class="btn sm" style="margin-top:10px" data-sd="dnx">↺ Level আবার</button>'; return; }
   const q = l.qs[r.qi], dn = r.p !== null;
-  box.innerHTML = strip + '<p class="sub">' + l.n + ' · প্রশ্ন ' + bn(r.qi + 1) + (r.qi >= l.need ? ' (অতিরিক্ত)' : '') + ' · লক্ষ্য ≤' + bn(l.sec) + ' সে' + (q.topic ? ' · ' + esc(q.topic) : '') + '</p><div style="font-weight:600">' + q.q + '</div>' +
+  box.innerHTML = strip + '<p class="sub">' + l.n + ' · প্রশ্ন ' + bn(r.qi + 1) + (l.mock ? '/' + bn(l.qs.length) : r.qi >= l.need ? ' (অতিরিক্ত)' : '') + ' · লক্ষ্য ≤' + bn(l.sec) + ' সে' + (q.topic ? ' · ' + esc(q.topic) : '') + '</p><div style="font-weight:600">' + q.q + '</div>' +
     q.o.map((t, i) => '<button class="btn ghost" style="margin-top:8px;text-align:left;' + (dn ? (i === q.a ? 'border-color:var(--green);' : i === r.p ? 'border-color:var(--red);' : '') : '') + '" data-sd="dq" data-i="' + i + '"' + (dn ? ' disabled' : '') + '>' + 'কখগঘ'[i] + ') ' + t + '</button>').join('') +
-    (dn ? '<div class="sdn">' + (r.p === q.a ? '✔ ঠিক' : '❌ ভুল') + ' · ⏱ ' + bn(r.s) + ' সে' + (r.s > l.sec ? ' — লক্ষ্যের বাইরে, ধীর' : '') + '<br>' + q.e + '</div><button class="btn sm" style="margin-top:10px" data-sd="dnx">' + (r.ok >= l.need ? (r.lv + 1 < L.length ? 'Level পাস ✅ → পরের Level' : 'শেষ ✅') : r.miss > l.qs.length - l.need ? 'Level-এর ফল দেখো' : 'পরের →') + '</button>' : '');
+    (dn ? '<div class="sdn">' + (r.p === q.a ? '✔ ঠিক' : '❌ ভুল') + ' · ⏱ ' + bn(r.s) + ' সে' + (r.s > l.sec ? ' — লক্ষ্যের বাইরে, ধীর' : '') + '<br>' + q.e + '</div><button class="btn sm" style="margin-top:10px" data-sd="dnx">' + (l.mock ? (r.qi + 1 < l.qs.length ? 'পরের →' : 'Level শেষ → score') : r.ok >= l.need ? (r.lv + 1 < L.length ? 'Level পাস ✅ → পরের Level' : 'শেষ ✅') : r.miss > l.qs.length - l.need ? 'Level-এর ফল দেখো' : 'পরের →') + '</button>' : '');
+  if (dn) { const k = SD.D + '|dr|' + r.lv + '|' + r.qi; sdSt(k).pick = r.p; box.insertAdjacentHTML('beforeend', sdTools(k, { data: q, math: 1, ask: 1, more: 1 })); }
 }
 async function sdPrompt() {
   let s1 = SD.D === 1 ? SD.c : sdG('d1'); if (!s1) { try { s1 = await call('pxsdday', { d: 1 }); sdS('d1', s1); } catch (e) { s1 = null; } }
@@ -1488,18 +1624,21 @@ async function sdClick(ev) {
   if (a === 'cp') return sdCopy(v);
   if (a === 'gp') return sdPrompt();
   if (a === 'tm') { if (SD.tb === v) { clearInterval(PX.t); SD.tb = ''; return sdDraw(); } return sdTimer(v, sdBl(D).filter(b => b[0] === v)[0][2]); }
+  if (a.slice(0, 2) === 'ai') return sdAiClick(a, t);
   if (a === 'chip') { const n = t.nextElementSibling; n.hidden = !n.hidden; return; }
   if (a === 'hint') { const n = t.parentElement.querySelector('[data-hint][hidden]'); if (n) n.hidden = false; if (!t.parentElement.querySelector('[data-hint][hidden]')) t.disabled = true; return; }
-  if (a === 'ask') { const p = t.parentElement, i = +t.dataset.i, ok = +t.dataset.a, w = p.querySelector('[data-why="' + i + '"]'); if (w) w.hidden = false; t.disabled = true;
+  if (a === 'ask') { const card = t.closest('[data-sdc]'); if (card && !t.closest('[data-aiq]')) { const st = sdSt(card.dataset.sdc); if (st.pick == null) st.pick = +t.dataset.i; }
+    const p = t.parentElement, i = +t.dataset.i, ok = +t.dataset.a, w = p.querySelector('[data-why="' + i + '"]'); if (w) w.hidden = false; t.disabled = true;
     if (i !== ok) { t.style.borderColor = 'var(--red)'; return; }
     t.style.borderColor = 'var(--green)'; p.querySelectorAll('[data-sd=ask],[data-sd=hint]').forEach(o => o.disabled = true); const e = p.querySelector('[data-e]'); if (e) e.hidden = false; return; }
   if (a === 'opt') { const p = t.parentElement, ok = +t.dataset.a; p.querySelectorAll('[data-sd=opt]').forEach(o => { o.disabled = true; if (+o.dataset.i === ok) o.style.borderColor = 'var(--green)'; }); if (+t.dataset.i !== ok) t.style.borderColor = 'var(--red)'; p.querySelector('.sdn').hidden = false; return; }
   const r = SD.dr, L = sdLevels(); if (!r || !L.length) return;
-  if (a === 'drr') { sdS('dl' + D, 0); SD.dr = null; return sdDrill(); }
+  if (a === 'drr') { sdS('dl' + D, 0); sdS('ms' + D, {}); SD.dr = null; return sdDrill(); }
   const l = L[r.lv];
   if (a === 'dq') { const q = l.qs[r.qi], i = +t.dataset.i; r.s = Math.round((Date.now() - r.t0) / 1000); r.p = i; if (i === q.a) r.ok++; else { r.miss++; r.tm++; } return sdDrill(); }
   if (a === 'dnx') {
     if (r.f) { r.f = 0; r.qi = 0; r.ok = 0; r.miss = 0; }
+    else if (l.mock) { if (r.qi + 1 < l.qs.length) r.qi++; else { const sc = sdG('ms' + D) || {}; sc[r.lv] = r.ok; sdS('ms' + D, sc); r.lv++; sdS('dl' + D, r.lv); r.qi = 0; r.ok = 0; r.miss = 0; } }
     else if (r.ok >= l.need) { r.lv++; sdS('dl' + D, r.lv); r.qi = 0; r.ok = 0; r.miss = 0; }
     else if (r.miss > l.qs.length - l.need) r.f = 1; else r.qi++;
     r.p = null; r.t0 = Date.now(); sdDrill();
