@@ -7,7 +7,7 @@
 <title>Jervis Live Exam</title>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
   --bg-deep:#020308;--bg-mid:#060810;--bg-surface:#0a0e1a;--bg-elevated:#101628;--bg-hover:#161e34;
@@ -318,11 +318,36 @@ h1{font-size:21px;line-height:1.5;font-weight:700}
 .kdel.sure{background:var(--red);border-color:var(--red);color:#fff}
 .xbtn.xl{width:auto;height:38px;padding:0 14px;gap:6px;border-radius:999px;font-size:13px;font-weight:700}
 .sdn{margin-top:10px;border-left:3px solid var(--gold-2);background:var(--gold-glow-lg);border-radius:10px;padding:10px 12px;font-size:14px}.tb{width:100%;border-collapse:collapse;font-size:13px}.tb td,.tb th{border:1px solid var(--border);padding:6px 7px;text-align:left;vertical-align:top}.tb th{color:var(--red)}
+
+/* ═══ Home v2 — Memoria-style ═══ */
+:root{--teal:#4fa79e;--teal-dim:rgba(79,167,158,.14)}
+.hmhero{display:flex;align-items:center;gap:12px;margin:4px 2px 16px}
+.hmmark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--gold-1),var(--teal));display:grid;place-items:center;font:italic 700 22px 'Fraunces',serif;color:#14100a;box-shadow:0 6px 18px var(--gold-glow);flex:none}
+.hmt1{font:italic 600 28px/1.1 'Fraunces',serif;background:linear-gradient(135deg,#f3f1ec,var(--gold-1) 60%,var(--teal));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hmt2{font-size:12.5px;color:var(--text-secondary);margin-top:2px}
+.hmg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hmt{display:flex;flex-direction:column;gap:3px;text-align:left;min-height:122px;padding:16px;border-radius:20px;color:var(--text-primary);font-family:inherit;cursor:pointer;
+  background:linear-gradient(160deg,var(--bg-elevated),var(--bg-surface));border:1px solid var(--border-gold);position:relative;overflow:hidden;animation:hmrise .45s var(--ease-smooth) both}
+.hmt:active{transform:scale(.97);background:var(--bg-hover)}
+.hmt .hmi{font-size:26px;line-height:1;margin-bottom:auto;padding-bottom:10px}
+.hmt b{font-size:15.5px;font-weight:700}
+.hmt span.s{font-size:12px;color:var(--text-secondary);font-weight:400;line-height:1.45}
+.hmt.tl{border-color:rgba(79,167,158,.4);background:linear-gradient(160deg,var(--teal-dim),var(--bg-surface))}
+.hmt.gd{background:linear-gradient(160deg,rgba(255,209,102,.12),var(--bg-surface))}
+.hmt.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:12px;padding:14px 16px}
+.hmt.wide .hmi{margin:0;padding:0}.hmt.wide div{flex:1}
+.hmt.live{border-color:var(--green-border);background:linear-gradient(160deg,var(--green-dim),var(--bg-surface))}
+.hmchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hmchip{padding:8px 14px;border-radius:999px;border:1px solid var(--border-gold);background:var(--bg-surface);color:var(--gold-1);font:600 12.5px var(--font-bn);cursor:pointer}
+.hmlbl{font:600 10.5px 'Inter',sans-serif;letter-spacing:.12em;color:var(--text-muted);margin:18px 2px 8px}
+@keyframes hmrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hmg .hmt:nth-child(2){animation-delay:.05s}.hmg .hmt:nth-child(3){animation-delay:.1s}.hmg .hmt:nth-child(4){animation-delay:.15s}
+@media (prefers-reduced-motion:reduce){.hmt{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="logo"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#04202e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></i> <span><em class="lv">LIVE</em> EXAM</span> <small id="who"></small><button id="gear" aria-label="Settings" style="margin-left:auto;flex:none;font-size:17px;line-height:1;padding:5px 8px;border:1px solid var(--border-gold);border-radius:999px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button><span class="langsw"><button id="lg-bn">বাং</button><button id="lg-en">EN</button></span></div>
+  <div class="logo"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#04202e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></i> <span><em class="lv">LIVE</em> EXAM</span> <small id="who"></small><button id="home" aria-label="Home" style="margin-left:auto;margin-right:6px;flex:none;font-size:15px;line-height:1;padding:5px 8px;border:1px solid var(--border-gold);border-radius:999px;background:transparent">🏠</button><button id="gear" aria-label="Settings" style="flex:none;font-size:17px;line-height:1;padding:5px 8px;border:1px solid var(--border-gold);border-radius:999px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button><span class="langsw"><button id="lg-bn">বাং</button><button id="lg-en">EN</button></span></div>
   <div id="admin" class="admin hide"></div>
   <div id="pxnav" class="pxnav hide"></div>
   <div id="app"><div class="spin"></div></div>
@@ -518,7 +543,7 @@ function metaChips(s) {
 }
 
 function viewNone() {
-  setView('<div class="card"><div class="emoji">🕊</div><h1 class="center">'+T('এখন কোনো পরীক্ষা নেই','No exam right now')+'</h1><p class="sub center">'+T('নতুন Live Exam ঘোষণা হলে এখানে দেখা যাবে। এই পাতা নিজে নিজেই আপডেট হয়।','When a new Live Exam is announced it will appear here. This page updates itself.')+'</p></div>');
+  hmPaint();
 }
 
 function viewReady(s) {
@@ -1648,6 +1673,8 @@ async function sdClick(ev) {
 function pxInit() {
   let sp = ''; try { sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || ''; } catch (e) {}
   pxTabs();
+  if (!sp) { hmOpen(true); return; }
+  if (sp === 'home') { hmOpen(false); return; }   // /app → সবসময় Home (Live Exam চললেও জোর করে ঢোকে না)
   const wm = /^wb_([a-z]*)_(\d+)$/.exec(sp);
   if (wm) { wbOpen('quiz', wm[1], +wm[2]); return; }
   if (sp === 'build') LBOPEN = true;
@@ -3004,6 +3031,74 @@ async function pxAdmin() {
   $('pa-back').onclick = () => { PX.meta = null; pxMenu(); };
   $('pa-ai').onclick = pxAiAdmin;
 }
+
+/* ═══ 🏠 Home — অ্যাপ খুললেই মেনু; Live Exam থাকলে সোজা পরীক্ষায় ═══ */
+const hmDayNo = () => Math.floor((Date.now() + 6 * 3600000) / 864e5) - Date.UTC(2026, 11, 20) / 864e5 + 1;
+const hmAdm = () => !!(S.admin || (PX.meta && PX.meta.adm));
+const hmTile = (go, ic, ttl, sub, cls) => '<button class="hmt ' + (cls || '') + '" data-hm="' + go + '"><span class="hmi">' + ic + '</span><div><b>' + ttl + '</b><br><span class="s">' + sub + '</span></div></button>';
+function hmHtml() {
+  const on = S.ls && (S.ls.st === 'ready' || S.ls.st === 'running'), adm = hmAdm();
+  const liveSub = on ? '<b style="color:var(--green)">' + T('পরীক্ষা চলছে / আসছে — এখনই ঢোকো', 'Exam running / starting — join now') + '</b>' : S.ls && S.ls.st === 'done' ? T('শেষ পরীক্ষার ফল', 'Last exam result') : T('এখন কোনো পরীক্ষা নেই', 'No exam right now');
+  return '<div id="hm">' +
+    (on ? '<div class="hmg" style="margin-bottom:12px">' + hmTile('live', '🔴', 'Live Exam', liveSub, 'wide live') + '</div>' : '') +
+    '<div class="hmg">' +
+    hmTile('me', '🧪', 'Self Test', T('বিষয় বেছে নিজে পরীক্ষা', 'Pick subjects, test yourself'), 'gd') +
+    hmTile('weak', '🎯', 'Weak-Spot Test', T('যেখানে ভুল বেশি', 'Where you slip most'), 'tl') +
+    (adm ? hmTile('wb', '📒', 'Word Bank', T('পড়া + practice', 'Read + practice'), 'tl') + hmTile('day', '📅', 'Study Hub', T('আজকের পড়া, drill, Sir chat', 'Today’s study, drill, Sir chat'), 'gd') : '') +
+    '</div>' +
+    (adm ? '<div class="hmchips"><button class="hmchip" data-hm="bank">🏦 Question Bank</button><button class="hmchip" data-hm="rt">🗓 Routine</button></div>' : '') +
+    '<div class="hmlbl">' + T('আরও', 'MORE') + '</div><div class="hmg">' +
+    hmTile('dash', '📊', 'Dashboard', T('তোমার ফল', 'Your results'), 'wide') +
+    (on ? '' : hmTile('live', '🔴', 'Live Exam', liveSub, 'wide live')) +
+    '</div></div>';
+}
+function hmPaint() {
+  setView(hmHtml());
+  $('hm').onclick = e => {
+    const t = e.target.closest('[data-hm]'); if (!t) return; const g = t.dataset.hm;
+    if (g === 'day' || g === 'bank' || g === 'rt') return sdOpen(undefined, g);
+    if (g === 'wb') return wbOpen('read');
+    if (g === 'live') { PXON = true; return pxGo('live'); }
+    PXON = true; PX.tab = g === 'weak' ? 'weak' : 'me';
+    if (g === 'dash') return pxDash();
+    pxMenu();
+  };
+}
+// Home খোলা থাকলে পরীক্ষার অবস্থা দেখে; launch-এ পরীক্ষা থাকলে নিজেই ঢুকে যায়
+async function hmState(launch) {
+  try {
+    const s = await call('state'); S.admin = !!s.admin; S.me = s.name; S.ls = s; $('who').textContent = s.name || '';
+    if (!$('hm')) return;
+    if (launch && (s.st === 'ready' || s.st === 'running')) return pxGo('live');
+    hmPaint();
+  } catch (e) {}
+}
+function hmOpen(launch) {
+  PXON = true; PXRE = () => hmOpen(); PX.tab = 'home'; clearInterval(PX.t);
+  $('admin').classList.add('hide');
+  hmPaint(); hmState(launch);
+}
+setInterval(() => { if (PXON && $('hm')) hmState(); }, 20000);
+let hmArm = 0;
+function hmTap() {
+  if (!PXON && S.st === 'running' && !S.final) return toast('পরীক্ষা চলছে — আগে জমা দাও');
+  if (PXON && PX.ex && !PX.fin && Date.now() > hmArm) { hmArm = Date.now() + 3000; return toast('পরীক্ষা ছেড়ে Home-এ যেতে আবার চাপো', 2800); }
+  if (PX.ex && !PX.fin) { PX.ex = null; try { tg && tg.disableClosingConfirmation(); } catch (e) {} }
+  $('overlay').innerHTML = ''; hmOpen();
+}
+$('home').onclick = hmTap;
+
+/* ═══ উপরের লোগো-লেখা: যে সেকশনে আছো সেটার নাম (Home-এ Jervis) ═══ */
+(function () {
+  const lg = h => { const l = document.querySelector('.logo span'); if (l) l.innerHTML = h; };
+  const hook = (n, f) => { const o = window[n]; if (typeof o !== 'function') return; window[n] = function () { try { f.apply(null, arguments); } catch (e) {} return o.apply(this, arguments); }; };
+  hook('hmOpen',  () => lg(T('প্রস্তুতি', 'PREP')));
+  hook('pxGo',    k => { if (k === 'live') lg('<em class="lv">LIVE</em> EXAM'); });
+  hook('pxMenu',  () => lg(PX.tab === 'weak' ? 'WEAK-SPOT TEST' : PX.sel && PX.sel.mode === 'trap' ? 'TRAP TEST' : 'SELF TEST'));
+  hook('wbOpen',  () => lg('WORD BANK'));
+  hook('sdOpen',  (d, sub) => lg(sub === 'bank' ? 'QUESTION BANK' : sub === 'rt' ? 'ROUTINE' : 'STUDY HUB'));
+  hook('pxDash',  () => lg('DASHBOARD'));
+})();
 
 if (!API || API.indexOf('PASTE_') === 0) {
   setView('<div class="card"><div class="emoji">🛠</div><h1 class="center">'+T('API URL বসানো হয়নি','API URL not set')+'</h1><p class="sub center">'+T('live.html-এর শুরুর দিকে ','Near the top of live.html, in the ')+'<code>API</code>'+T(' ধ্রুবকে Apps Script-এর /exec URL বসাও।',' constant, paste the Apps Script /exec URL.')+'</p></div>');
