@@ -1401,12 +1401,20 @@ function sdTimer(id, min) {
   PX.t = setInterval(() => { SD.left--; const e = $('sd-tm'); if (!e) { clearInterval(PX.t); SD.tb = ''; return; } e.textContent = sdFmt(SD.left); if (SD.left <= 0) { clearInterval(PX.t); SD.tb = ''; toast('⏰ ব্লক শেষ!'); sdSet(SD.D, id, 1); } }, 1000);
   sdDraw();
 }
+/* নতুন card format: say, chips, type:"ask" (hint + প্রতি option-এর why) */
+const sdExtra = x => (x.chips || []).map(c => { const l = Array.isArray(c) ? c[0] : c.l, h = Array.isArray(c) ? c[1] : c.h; return '<div><button class="btn ghost sm" style="margin-top:8px" data-sd="chip">💬 ' + l + '</button><div class="sdn" hidden>' + h + '</div></div>'; }).join('');
+const sdSay = x => x.say ? '<div class="sub" style="margin:0 0 6px">👨‍🏫 ' + x.say + '</div>' : '';
+const sdAsk = x => '<div style="font-weight:600">' + x.q + '</div>' + x.o.map((t, i) => '<button class="btn ghost" style="margin-top:8px;text-align:left" data-sd="ask" data-i="' + i + '" data-a="' + x.a + '">' + 'কখগঘ'[i] + ') ' + t + '</button>').join('') +
+  (x.why || []).map((w, i) => '<div class="sdn" data-why="' + i + '" hidden>' + 'কখগঘ'[i] + ') ' + w + '</div>').join('') +
+  ((x.hint || []).length ? '<button class="btn ghost sm" style="margin-top:8px" data-sd="hint">💡 ইঙ্গিত</button>' + x.hint.map((h, i) => '<div class="sdn" data-hint hidden>ইঙ্গিত ' + bn(i + 1) + ': ' + h + '</div>').join('') : '') +
+  (x.e ? '<div class="sdn" data-e hidden>📌 ' + x.e + '</div>' : '');
 const sdItem = x => {
   const lb = '<div class="sub" style="color:' + (x.k === 'trap' ? 'var(--red)' : 'var(--gold-1)') + ';font-weight:700;margin:0 0 4px">' + (x.lock ? '🔒 ' : '') + (x.t || '') + '</div>', bx = 'border-top:1px dashed var(--border);padding:12px 0;';
+  if (x.type === 'ask') return '<div style="' + bx + '">' + lb + sdSay(x) + '<div>' + sdAsk(x) + '</div>' + sdExtra(x) + '</div>';
   if (x.mcq) return '<div style="' + bx + '">' + lb + '<div style="font-weight:600">' + x.mcq.q + '</div>' + x.mcq.o.map((t, i) => '<button class="btn ghost" style="margin-top:8px;text-align:left" data-sd="opt" data-i="' + i + '" data-a="' + x.mcq.a + '">' + 'কখগঘ'[i] + ') ' + t + '</button>').join('') + '<div class="sdn" hidden>💡 ' + x.mcq.e + '</div></div>';
   if (x.wr) return '<div style="' + bx + '">' + lb + x.wr.q + '<details style="margin-top:8px"><summary class="sub">✍️ আগে নিজে করো, তারপর উত্তর দেখো</summary><div class="sdn">' + x.wr.ans + '</div></details></div>';
   if (x.lock) return '<div style="' + bx + 'opacity:.7">' + lb + x.lock + '</div>';
-  return '<div style="' + bx + '">' + lb + (x.h || '') + '</div>';
+  return '<div style="' + bx + '">' + lb + sdSay(x) + (x.h || '') + sdExtra(x) + '</div>';
 };
 function sdContent() {
   const c = SD.c.content || {}, qs = SD.c.qs || [], ids = sdBl(SD.D).map(b => b[0]); if (c.mgpt || qs.length) ids.push('mgpt');
@@ -1480,6 +1488,11 @@ async function sdClick(ev) {
   if (a === 'cp') return sdCopy(v);
   if (a === 'gp') return sdPrompt();
   if (a === 'tm') { if (SD.tb === v) { clearInterval(PX.t); SD.tb = ''; return sdDraw(); } return sdTimer(v, sdBl(D).filter(b => b[0] === v)[0][2]); }
+  if (a === 'chip') { const n = t.nextElementSibling; n.hidden = !n.hidden; return; }
+  if (a === 'hint') { const n = t.parentElement.querySelector('[data-hint][hidden]'); if (n) n.hidden = false; if (!t.parentElement.querySelector('[data-hint][hidden]')) t.disabled = true; return; }
+  if (a === 'ask') { const p = t.parentElement, i = +t.dataset.i, ok = +t.dataset.a, w = p.querySelector('[data-why="' + i + '"]'); if (w) w.hidden = false; t.disabled = true;
+    if (i !== ok) { t.style.borderColor = 'var(--red)'; return; }
+    t.style.borderColor = 'var(--green)'; p.querySelectorAll('[data-sd=ask],[data-sd=hint]').forEach(o => o.disabled = true); const e = p.querySelector('[data-e]'); if (e) e.hidden = false; return; }
   if (a === 'opt') { const p = t.parentElement, ok = +t.dataset.a; p.querySelectorAll('[data-sd=opt]').forEach(o => { o.disabled = true; if (+o.dataset.i === ok) o.style.borderColor = 'var(--green)'; }); if (+t.dataset.i !== ok) t.style.borderColor = 'var(--red)'; p.querySelector('.sdn').hidden = false; return; }
   const r = SD.dr, L = sdLevels(); if (!r || !L.length) return;
   if (a === 'drr') { sdS('dl' + D, 0); SD.dr = null; return sdDrill(); }
