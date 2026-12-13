@@ -13,7 +13,7 @@ h4{margin:16px 0 4px;color:#C4432B}
 <div id="list"></div>
 <script>
 const MAP={"1":{"num":[0,1,2,3,4,5,6]},"2":{"num":[1,2,3,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22]},"3":{"lcm":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65]},"4":{"num":[27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43]},"5":{"lcm":[4,5,6,7,8,65],"per":[1,2,3]},"7":{"alg":[16,56,57],"lcm":[19]},"8":{"per":[0,1,2,3,4,5,6,7,8,9,39,40,41,42,43,44]},"9":{"per":[17,18,19,20,21,22,23,24,25,26,27,28,29,30,45,46,47,48,49,50,51,52,53,54,55,56,57,58]},"10":{"rat":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75]},"11":{"all":[2,3,4,5,6,7,8,9,10,19],"rat":[87]},"13":{"pl":[0,1,2,3,4,7,8,9,10,11,12,13,14,15,18,19,24,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77]},"14":{"pl":[5,6,16,17,25,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120]},"15":{"si":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]},"17":{"all":[0,1,11,12,13,14,15,16,17,18,20,21,22,23,24],"pl":[20,21,22,48,49,50,112]},"25":{"rat":[76,77,78,79,80,81,82]},"27":{"alg":[48,49,50,51,52]},"28":{"alg":[45,46,47]},"29":{"alg":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77]},"34":{"per":[10,11,59,60,61],"pro":[24]},"35":{"pro":[3,4,5,6]},"37":{"pro":[7,8,17,19]},"38":{"pro":[0,1,2,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]},"39":{"geo":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39]},"40":{"geo":[52,53,54,55,56,57,58,59]},"41":{"men":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24],"geo":[41,42,43,44,45,46,47,48,49,50,51]},"49":{"num":[4,5,6,15,16,17,18,19,20,21,22,23,24,25,26]},"50":{"num":[8,9,10,11,12,34,35,36,37,38,39,40,41,42,43]},"51":{"num":[27,28,29,30,31,32,33]},"52":{"per":[42,43,44,45,46,49],"rat":[13,14,15,16,56,57,58,59]},"56":{"per":[59,60,61]},"57":{"pro":[5,6,7,20]},"58":{"pro":[17,18,19,20,21,22,23,24,25,26,27,28]},"59":{"geo":[16,17,18,19,20,21,22,23,24,25,26,27,33,34,35,36,37,38,39,40,57,58]},"61":{"alg":[45,46,47]},"65":{"si":[6,7,8,9,10,11,12],"pl":[82,83,84]},"67":{"per":[41,13]}};
-const NAMES={num:'Number System',lcm:'LCM-HCF',per:'Percentage',rat:'Ratio & Proportion',all:'Alligation',pl:'Profit-Loss',si:'Simple Interest',alg:'Algebra',geo:'Geometry',men:'Mensuration',pro:'Probability'};
+const NAMES={num:'Number System',lcm:'LCM-HCF',per:'Percentage',rat:'Ratio & Proportion',all:'Alligation',pl:'Profit-Loss',si:'Simple Interest',alg:'Algebra',geo:'Geometry',men:'Mensuration',pro:'Probability',tw:'Time & Work / Pipes'};
 const P=new URLSearchParams(location.search),D=+P.get('d')||1,WHY=P.get('q')||'';
 const BN=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -100,15 +100,14 @@ const hb=document.getElementById('hide'),wb=document.getElementById('weak');hb.c
 hb.onclick=()=>{HIDE=!HIDE;put('sdn_hide',HIDE);hb.className=HIDE?'on':'';ITEMS.forEach(it=>it.sol.forEach(s=>{s.open=false;s.draw()}))};
 wb.onclick=()=>{WEAK=!WEAK;wb.className=WEAK?'on':'';filter()};
 (async()=>{
-  const list=document.getElementById('list'),CH=P.get('c'),IX=(P.get('i')||'').split(',').filter(x=>x!=='').map(Number);
-  let m=MAP[D];if(CH&&NAMES[CH])m={[CH]:IX.length?IX:null};
+  const C=P.get('c'),I=P.get('i'),list=document.getElementById('list');let m=MAP[D];if(C&&NAMES[C])m={[C]:null};
   if(!m){list.textContent='এই দিনের note নেই।';return}
-  document.getElementById('ttl').textContent=CH&&NAMES[CH]?'📖 '+NAMES[CH]+(IX.length?'':' · সব topic'):'📖 Day '+BN(D)+' · '+Object.keys(m).map(s=>NAMES[s]).join(' + ');
+  document.getElementById('ttl').textContent=C&&NAMES[C]?'📖 '+NAMES[C]:'📖 Day '+BN(D)+' · '+Object.keys(m).map(s=>NAMES[s]).join(' + ');
   list.textContent='লোড হচ্ছে…';
   try{for(const s of Object.keys(m))await load(s)}catch(s){list.textContent='sdn_'+s+'.js ফাইলটা app-এর পাশে পাওয়া যায়নি।';return}
   list.textContent='';
-  for(const s of Object.keys(m)){const idx=m[s]||[...SDN[s].t.keys()];const h=document.createElement('h4');h.textContent=NAMES[s]+' · '+BN(idx.length)+' topic';list.appendChild(h);
-    for(const i of idx){const it=topic(s,i);ITEMS.push(it);list.appendChild(it.host)}}
+  for(const s of Object.keys(m)){const one=C&&I!=null&&I!=='',idx=m[s]||(one?String(I).split(',').map(Number).filter(n=>SDN[s].t[n]):[...SDN[s].t.keys()]);const h=document.createElement('h4');h.textContent=NAMES[s]+' · '+BN(idx.length)+' topic';list.appendChild(h);
+    for(const i of idx){const it=topic(s,i);if(one)it.det.open=true;ITEMS.push(it);list.appendChild(it.host)}}
   if(WHY){ // ভুল প্রশ্নের সাথে সবচেয়ে মেলে এমন topic উপরে
     const w=[...new Set(WHY.toLowerCase().replace(/<[^>]+>/g,' ').split(/[^\p{L}\p{M}%]+/u).filter(x=>x.length>2))];
     const df=x=>ITEMS.filter(it=>it.text.includes(x)).length,wt=w.map(x=>[x,Math.log((ITEMS.length+1)/(df(x)+1))]);
@@ -117,7 +116,6 @@ wb.onclick=()=>{WEAK=!WEAK;wb.className=WEAK?'on':'';filter()};
       top.forEach(it=>{const b=document.createElement('button');b.style.cssText='display:block;width:100%;text-align:left;margin-bottom:6px';b.textContent='➜ '+it.det.querySelector('h3').firstChild.textContent;
         b.onclick=()=>{it.det.open=true;it.host.scrollIntoView();window.scrollBy(0,-130)};frag.appendChild(b)});list.prepend(frag)}
   }
-  if(CH&&ITEMS.length===1)ITEMS[0].det.open=true;
   stat();
 })();
 </script></body></html>
