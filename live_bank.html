@@ -1171,7 +1171,7 @@ function renderAdmin(s) {         // মূল পাতায় এখন শ�
   $('a-open').onclick = () => openSettings('adm');
   a.insertAdjacentHTML('beforeend', '<button class="btn ghost sm" id="wb-open" style="margin-top:8px">📒 Word Bank</button>');
   $('wb-open').onclick = () => wbOpen('read');
-  a.insertAdjacentHTML('beforeend', '<button class="btn ghost sm" id="sd-open" style="margin-top:8px">📅 Study Day + 🏦 Question Bank</button>');
+  a.insertAdjacentHTML('beforeend', '<button class="btn ghost sm" id="sd-open" style="margin-top:8px">📅 Study Day + 🏦 QB</button>');
   $('sd-open').onclick = () => sdOpen();
 }
 
@@ -1420,9 +1420,6 @@ function wbList() {                       // [no, word, meaning, age]
   return Object.keys(k.items).map(n => [+n].concat(k.items[n]))
     .filter(x => WB.f === 'all' || x[3] <= (WB.f === 'today' ? 0 : 6));
 }
-/* 🏦 Banking terms — BB AD প্রস্তুতির জন্য বিল্ট-ইন বিভাগ (Sheet-এ আলাদা কিছু লাগে না) */
-const WB_BX = {name:'🏦 Banking & Economy',items:{"1": ["Repo Rate", "রেপো রেট — কেন্দ্রীয় ব্যাংক বাণিজ্যিক ব্যাংককে যে সুদে ঋণ দেয়", 30, "Central bank lending rate to banks"], "2": ["Reverse Repo", "রিভার্স রেপো — ব্যাংকের উদ্বৃত্ত টাকা কেন্দ্রীয় ব্যাংকে রাখার সুদহার", 30, "Rate on banks' surplus funds at central bank"], "3": ["CRR", "নগদ জমা অনুপাত — ব্যাংকের আমানতের যে অংশ কেন্দ্রীয় ব্যাংকে নগদ রাখতে হয়", 30, "Cash Reserve Ratio"], "4": ["SLR", "বিধিবদ্ধ তরলতা অনুপাত — তরল সম্পদে রাখার বাধ্যতামূলক অংশ", 30, "Statutory Liquidity Ratio"], "5": ["Bank Rate", "ব্যাংক রেট — কেন্দ্রীয় ব্যাংকের দীর্ঘমেয়াদি ঋণের সুদহার", 30, "Long-term lending rate of central bank"], "6": ["NPL", "খেলাপি ঋণ — নির্ধারিত সময়ে পরিশোধ না হওয়া ঋণ", 30, "Non-Performing Loan"], "7": ["Inflation", "মূল্যস্ফীতি — দ্রব্যমূল্যের ক্রমাগত বৃদ্ধি", 30, "General rise in prices"], "8": ["Deflation", "মূল্যসংকোচন — দ্রব্যমূল্যের ক্রমাগত হ্রাস", 30, "General fall in prices"], "9": ["GDP", "মোট দেশজ উৎপাদন — দেশের ভেতরে এক বছরে উৎপাদিত পণ্য ও সেবার মূল্য", 30, "Gross Domestic Product"], "10": ["GNP", "মোট জাতীয় উৎপাদন — GDP + বিদেশ থেকে নিট আয়", 30, "Gross National Product"], "11": ["Per Capita Income", "মাথাপিছু আয় — জাতীয় আয় ÷ জনসংখ্যা", 30, "National income ÷ population"], "12": ["Balance of Payments", "লেনদেন ভারসাম্য — বিদেশের সাথে সব আর্থিক লেনদেনের হিসাব", 30, "Record of all foreign transactions"], "13": ["Letter of Credit", "ঋণপত্র (এলসি) — আমদানিকারকের পক্ষে ব্যাংকের পরিশোধ-প্রতিশ্রুতি", 30, "LC — bank's payment guarantee"], "14": ["KYC", "গ্রাহক শনাক্তকরণ — Know Your Customer", 30, "Customer identity verification"], "15": ["Money Laundering", "অর্থ পাচার/অবৈধ অর্থ বৈধ দেখানো", 30, "Disguising illegal money as legal"], "16": ["Liquidity", "তারল্য — সম্পদকে দ্রুত নগদে রূপান্তরের সক্ষমতা", 30, "Ease of converting to cash"], "17": ["Overdraft", "জমার চেয়ে বেশি উত্তোলনের সুবিধা", 30, "Withdrawing beyond balance"], "18": ["Collateral", "জামানত — ঋণের বিপরীতে বন্ধক রাখা সম্পদ", 30, "Asset pledged against a loan"], "19": ["Dividend", "লভ্যাংশ — কোম্পানির মুনাফার শেয়ারহোল্ডার-ভাগ", 30, "Profit share to shareholders"], "20": ["Fiscal Policy", "রাজস্বনীতি — সরকারের আয়-ব্যয় ও কর নীতি", 30, "Govt spending and taxation policy"], "21": ["Monetary Policy", "মুদ্রানীতি — কেন্দ্রীয় ব্যাংকের অর্থ সরবরাহ ও সুদ নিয়ন্ত্রণ", 30, "Central bank money-supply policy"], "22": ["Remittance", "প্রবাসী আয় — বিদেশ থেকে পাঠানো অর্থ", 30, "Money sent from abroad"], "23": ["Subsidy", "ভর্তুকি — সরকারি আর্থিক সহায়তা", 30, "Govt financial support"], "24": ["Budget Deficit", "বাজেট ঘাটতি — ব্যয় আয়ের চেয়ে বেশি হলে", 30, "Spending exceeds revenue"], "25": ["Appreciation", "মুদ্রার মূল্য বৃদ্ধি", 30, "Rise in currency value"], "26": ["Depreciation", "মুদ্রার মূল্য হ্রাস / অবচয়", 30, "Fall in currency value"], "27": ["Merchant Banking", "বণিক ব্যাংকিং — শেয়ার ইস্যু, পোর্টফোলিও ব্যবস্থাপনা ইত্যাদি সেবা", 30, "Issue management and portfolio services"], "28": ["Treasury Bill", "ট্রেজারি বিল — সরকারের স্বল্পমেয়াদি ঋণপত্র", 30, "Short-term govt security"], "29": ["Debenture", "ঋণপত্র/ডিবেঞ্চার — কোম্পানির ঋণ সংগ্রহের দলিল", 30, "Company debt instrument"], "30": ["Audit", "নিরীক্ষা — হিসাবের স্বতন্ত্র যাচাই", 30, "Independent examination of accounts"]}};
-{ const _wd = wbDraw; wbDraw = function () { try { if (WB.d && WB.d.keys && !WB.d.keys.bkx) WB.d.keys.bkx = WB_BX; } catch (e) {} return _wd.apply(this, arguments); }; }
 const wbRange = n => Math.floor((n - 1) / 20) * 20 + 1;
 function wbRank(no, key) {                     // 0 = due (দুর্বল আগে), 1 = নতুন, 2 = পরে
   const p = WB.d.prog[(key || WB.key) + '.' + no]; if (!p) return [1, 0];
@@ -1888,7 +1885,7 @@ function wbPickWire() {
   };
 }
 
-/* ═════════ 📅 STUDY DAY + 🏦 Question Bank — Routine/Content/Prosno Sheet theke ase (shudhu admin; server jachai kore) ═════════ */
+/* ═════════ 📅 STUDY DAY + 🏦 QB — Routine/Content/Prosno Sheet theke ase (shudhu admin; server jachai kore) ═════════ */
 const SD = { n: 1, D: 1, done: {}, pend: [], r: [], c: null, sub: 'day', tab: 'mtogpt', dr: null, left: 0, tb: '' };
 const SDLV = ['', 'Level ১ · Warm-up', 'Level ২ · Bank Prelim', 'Level ৩ · IBA Trap', 'Level ৪ · 🤖 AI Practice'];
 const sdG = k => { try { return JSON.parse(localStorage.getItem('sd_' + k)); } catch (e) { return null; } };
@@ -2405,7 +2402,7 @@ function sdDayHtml(d, bl, dn, k) {
 }
 function sdBankHtml(d) {
   const r = SD.r[d - 1] || {};
-  return '<div class="card">' + sdStep(d, 'Day ' + bn(d)) + '<div class="sdmeta"><b>' + esc(r.math || '') + '</b><br>' + esc(r.ar || '') + '</div></div><div class="card"><div class="sdh">🏦 Question Bank</div><div id="sd-dr"></div></div>' + sdAiBankHtml();
+  return '<div class="card">' + sdStep(d, 'Day ' + bn(d)) + '<div class="sdmeta"><b>' + esc(r.math || '') + '</b><br>' + esc(r.ar || '') + '</div></div><div class="card"><div class="sdh">🏦 QB</div><div id="sd-dr"></div></div>' + sdAiBankHtml();
 }
 function sdRoutineHtml() {
   const W = { wgpt: 'Writing Upgrade', fgpt: 'Focus Writing', tgpt: 'Translation' }, cur = Math.ceil(Math.max(1, SD.n) / 7), weeks = {};
@@ -2413,12 +2410,12 @@ function sdRoutineHtml() {
   const line = (c, l, v) => '<p class="rt-l ' + c + '"><i>' + l + '</i><span>' + esc(v || '—') + '</span></p>';
   return '<div class="card rt-top"><b>Day ১ শুরু: রবিবার ২০/১২</b><p>প্রতিদিন রাত ১২টায় নতুন Day · মোট ' + bn(SD.r.length) + ' দিন<br>Math ৬০ মি + Reasoning ৩০ মি + Writing ৩০ মি</p></div>' +
     Object.keys(weeks).map(w => '<details class="rt-wk"' + (+w === cur ? ' open' : '') + '><summary>সপ্তাহ ' + bn(w) + '<small>Day ' + bn(weeks[w][0].d) + '–' + bn(weeks[w][weeks[w].length - 1].d) + '</small></summary>' +
-      weeks[w].map(r => '<div class="rt-day' + (r.d === SD.n ? ' now' : '') + '"><div class="rt-h"><button class="n" data-sd="go" data-v="' + r.d + '">Day ' + bn(r.d) + '</button><span>' + bn(r.date || '') + (sdFull(r.d) ? ' ✅' : '') + '</span><button class="bk" data-sd="gb" data-v="' + r.d + '" aria-label="Question Bank">🏦</button></div>' +
+      weeks[w].map(r => '<div class="rt-day' + (r.d === SD.n ? ' now' : '') + '"><div class="rt-h"><button class="n" data-sd="go" data-v="' + r.d + '">Day ' + bn(r.d) + '</button><span>' + bn(r.date || '') + (sdFull(r.d) ? ' ✅' : '') + '</span><button class="bk" data-sd="gb" data-v="' + r.d + '" aria-label="QB">🏦</button></div>' +
         line('m', 'Math', r.math) + line('a', 'Reasoning', r.ar) + line('w', W[r.wid] || 'Writing', r.topic) + '</div>').join('') + '</details>').join('');
 }
 function sdDraw() {
   const d = SD.D, bl = sdBl(d), dn = SD.done[d] || {}, k = bl.filter(b => dn[b[0]]).length;
-  let h = '<div class="sdv"><div class="sdtabs">' + [['day', '📅 Day'], ['bank', '🏦 Bank'], ['rt', '🗓 Routine']].map(x => '<button class="' + (SD.sub === x[0] ? 'on' : '') + '" data-sd="sub" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
+  let h = '<div class="sdv"><div class="sdtabs">' + [['day', '📅 Day'], ['bank', '🏦 QB'], ['rt', '🗓 Routine']].map(x => '<button class="' + (SD.sub === x[0] ? 'on' : '') + '" data-sd="sub" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
   h += SD.sub === 'rt' ? sdRoutineHtml() : SD.sub === 'bank' ? sdBankHtml(d) : sdDayHtml(d, bl, dn, k);
   setView(h + '</div>'); $('app').onclick = sdClick; $('app').oninput = sdInput; sdDrill();
   sdReadWire(); sdRuleWire(); sdSearchWire(); sdNotePrefetch(d);
@@ -3933,7 +3930,7 @@ function hmHtml() {
     hmTile('weak', '🎯', 'Weak-Spot Test', T('যেখানে ভুল বেশি', 'Where you slip most'), 'tl') +
     (adm ? hmTile('wb', '📒', 'Word Bank', T('পড়া + practice', 'Read + practice'), 'tl') + hmTile('day', '📅', 'Study Hub', T('আজকের পড়া, drill, Sir chat', 'Today’s study, drill, Sir chat'), 'gd') : '') +
     '</div>' +
-    (adm ? '<div class="hmg" style="margin-top:12px">' + hmTile('wq', '⚡', 'Practice', T('Word Bank quiz — দুর্বল শব্দ আগে', 'Word Bank quiz — weak words first'), 'gd') + hmTile('bank', '🏦', 'Question Bank', T('Level-ভিত্তিক drill · Mock', 'Level drills · Mock'), 'tl') + hmTile('rt', '🗓', 'Routine', T('৭০ দিনের রুটিন', '70-day routine'), 'wide') + '</div>' : '') +
+    (adm ? '<div class="hmg" style="margin-top:12px">' + hmTile('rt', '🗓', 'Routine', T('৭০ দিনের রুটিন', '70-day routine'), 'wide') + '</div>' : '') +
     '<div class="hmlbl">' + T('আরও', 'MORE') + '</div><div class="hmg">' +
     (adm ? hmTile('nt', '📖', 'Notes', T('সব chapter · topic খুঁজে পড়ো', 'All chapters · search any topic'), 'wide tl') : '') +
     (adm ? '<div class="sdv"><div class="ntg" style="grid-column:1/-1;margin:0 0 12px">' + Object.keys(SD_TIDX).map(c => '<button class="ntc" data-sd="tpc" data-c="' + c + '" data-i=""><b>' + esc(SD_TIDX[c].n) + '</b><small>' + bn(SD_TIDX[c].t.length) + ' topic</small></button>').join('') + '</div></div>' : '') +
@@ -3948,7 +3945,6 @@ function hmPaint() {
     const sdt = e.target.closest('[data-sd]'); if (sdt) { ntOpen(); return sdClick({ target: sdt }); }
     const t = e.target.closest('[data-hm]'); if (!t) return; const g = t.dataset.hm;
     if (g.indexOf('ck') === 0) { hmCkTog(+g.slice(2)); return hmPaint(); }
-    if (g === 'wq') return wbOpen('quiz');
     if (g === 'day' || g === 'bank' || g === 'rt') return sdOpen(undefined, g);
     if (g === 'wb') return wbOpen('read');
     if (g === 'nt') return ntOpen();
@@ -4004,7 +4000,7 @@ $('home').onclick = hmTap;
   hook('pxMenu',  () => lg(PX.tab === 'weak' ? 'WEAK-SPOT TEST' : PX.sel && PX.sel.mode === 'trap' ? 'TRAP TEST' : 'SELF TEST'));
   hook('wbOpen',  () => lg('WORD BANK'));
   hook('ntOpen',  () => lg('NOTES'));
-  hook('sdOpen',  (d, sub) => lg(sub === 'bank' ? 'QUESTION BANK' : sub === 'rt' ? 'ROUTINE' : 'STUDY HUB'));
+  hook('sdOpen',  (d, sub) => lg(sub === 'bank' ? 'QB' : sub === 'rt' ? 'ROUTINE' : 'STUDY HUB'));
   hook('pxDash',  () => lg('DASHBOARD'));
 })();
 
