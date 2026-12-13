@@ -7,6 +7,8 @@
 <title>Jervis Live Exam</title>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;600;700&family=Literata:opsz,wght@7..72,500;7..72,700&family=Noto+Serif+Bengali:wght@500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
@@ -337,6 +339,8 @@ h1{font-size:21px;line-height:1.5;font-weight:700}
 .hmt.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:12px;padding:14px 16px}
 .hmt.wide .hmi{margin:0;padding:0}.hmt.wide div{flex:1}
 .hmt.live{border-color:var(--green-border);background:linear-gradient(160deg,var(--green-dim),var(--bg-surface))}
+.hmg .hmt:nth-child(n+5){animation-delay:.2s}#hm .ntg{margin-top:0}#hm .sdv{padding:0;margin:0}
+.hmck{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hmck button{padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-secondary);font:600 12.5px var(--font-bn);text-align:left}.hmck button.on{border-color:var(--green-border);background:var(--green-dim);color:var(--green)}
 .hmchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .hmchip{padding:8px 14px;border-radius:999px;border:1px solid var(--border-gold);background:var(--bg-surface);color:var(--gold-1);font:600 12.5px var(--font-bn);cursor:pointer}
 .hmlbl{font:600 10.5px 'Inter',sans-serif;letter-spacing:.12em;color:var(--text-muted);margin:18px 2px 8px}
@@ -548,6 +552,71 @@ body.sd-focus .logo,body.sd-focus #admin,body.sd-focus #pxnav,body.sd-focus .sdv
 .cls-in button{flex:none;width:46px;height:46px;border-radius:14px;background:var(--gold-glow);border:1px solid var(--border-gold);color:var(--gold-1)}
 body.sd-focus .cls-foot{bottom:6px}
 @media (prefers-reduced-motion:reduce){.cls-t.fresh,.msg.dots u{animation:none}}
+
+/* ═══ Day box v3 — analog ruler · topic search · reading bar · focus ═══ */
+.sdv .sdhero{padding:12px 12px 10px}
+.sdv .sdtop{display:flex;align-items:center;gap:10px}
+.sdv .sdring.sm,.sdv .sdring.sm svg{width:46px;height:46px}.sdv .sdring.sm span{font-size:12px}
+.sdv .sdtt{flex:1;min-width:0}
+.sdv .sdtt b{display:block;font:italic 600 25px/1.05 'Fraunces',serif;background:linear-gradient(135deg,#f3f1ec,var(--gold-1) 65%,var(--tl));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sdv .sdtt small{display:block;margin-top:3px;font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdv .sdtop .sdchip{margin:0;flex:none;padding:5px 10px}
+.sdv .sdnav{display:flex;gap:6px;flex:none}
+.sdv .sdnav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--border-gold);background:var(--bg-elevated);color:var(--gold-1);font-size:18px;line-height:1}
+.sdv .rule{position:relative;margin:8px -6px 0}
+.sdv .rule::before{content:"";position:absolute;left:50%;top:2px;width:2px;height:10px;margin-left:-1px;border-radius:2px;background:var(--gold-1);z-index:2;pointer-events:none}
+.sdv .rlx{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:14px calc(50% - 19px) 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.sdv .rlx::-webkit-scrollbar{display:none}
+.sdv .rl{flex:none;width:38px;height:46px;padding:0;background:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;color:var(--text-muted);font:600 12px 'Inter',var(--font-bn)}
+.sdv .rl i{display:block;width:1px;height:9px;background:var(--text-muted);opacity:.55}
+.sdv .rl:nth-child(5n) i{height:15px;opacity:.9}
+.sdv .rl b{font-weight:600}
+.sdv .rl::after{content:"";width:6px;height:6px;border-radius:50%;box-sizing:border-box;border:1px solid transparent}
+.sdv .rl.f::after{background:var(--tl);border-color:var(--tl)}
+.sdv .rl.p::after{border-color:var(--tl);background:linear-gradient(90deg,var(--tl) 50%,transparent 50%)}
+.sdv .rl.m::after{background:var(--red);border-color:var(--red)}
+.sdv .rl.rv b::after{content:"↻";margin-left:1px;font-size:9px;color:var(--gold-2)}
+.sdv .rl.td b{color:var(--tl)}
+.sdv .rl.on b{color:var(--gold-1);font-size:16px}
+.sdv .rl.on i{width:2px;height:20px;background:var(--gold-1);opacity:1}
+.sdv .tsx{display:flex;align-items:center;gap:8px;margin-top:10px;padding:0 12px;height:38px;border-radius:12px;background:var(--bg-surface);border:1px solid var(--border)}
+.sdv .tsx:focus-within{border-color:var(--border-hover)}
+.sdv .tsx input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--text-primary);font:500 14px var(--font-bn)}
+.sdv .tsx input::placeholder{color:var(--text-muted)}
+.sdv .tsx input::-webkit-search-cancel-button,.sdv .tsx input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.sdv .tsx button{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bg-hover);color:var(--text-secondary);font-size:12px}
+.sdv .tsr:empty{display:none}
+.sdv .tsr{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.sdv .tsrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.sdv .tsrow::-webkit-scrollbar{display:none}
+.sdv .tsch{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--border-gold);background:var(--bg-surface);color:var(--gold-1);font:600 12.5px var(--font-bn);white-space:nowrap}
+.sdv .tsi{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-primary)}
+.sdv .tsi b{display:block;font:600 14px/1.45 var(--font-bn)}
+.sdv .tsi small{display:block;margin-top:2px;font-size:11.5px;color:var(--text-secondary)}
+.sdv .tsn{font-size:12px;color:var(--text-secondary);padding:2px 4px}
+.sdv .rdbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sdv .rdh{font:600 12.5px var(--font-bn);color:var(--gold-1)}
+.sdv .rdo{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sdv .rdseg{display:flex;padding:3px;gap:2px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border)}
+.sdv .rdseg button{padding:5px 10px;border-radius:999px;color:var(--text-secondary);font:600 12px var(--font-bn);white-space:nowrap}
+.sdv .rdseg button.on{background:var(--bg-hover);color:var(--gold-1)}
+.sdv .rdz{display:flex;border-radius:999px;border:1px solid var(--border);overflow:hidden}
+.sdv .rdz button{padding:5px 9px;color:var(--text-secondary);font:700 12px 'Inter',var(--font-bn)}
+.sdv .rdf{padding:6px 12px;border-radius:999px;border:1px solid var(--border-hover);background:var(--gold-glow-lg);color:var(--gold-1);font:700 12.5px var(--font-bn)}
+.sdv .rdhint{margin:0 0 10px;font-size:11.5px;line-height:1.5;color:var(--text-muted)}
+.sdv .rdbody{zoom:var(--rdz,1)}
+.sdv .fcbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:20;display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 8px 7px 10px;border-radius:14px;background:rgba(8,11,22,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--border-gold)}
+.sdv .fcx{flex:none;padding:6px 11px;border-radius:999px;border:1px solid var(--border-hover);background:var(--gold-glow-lg);color:var(--gold-1);font:700 12.5px var(--font-bn)}
+.sdv .fct{flex:1;min-width:0;font-size:12.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdv .fc-tm{flex:none;font:700 14px 'Inter',monospace;color:var(--gold-1)}
+.sdv .fcbar .rdz button{padding:5px 8px}
+body.sd-focus .sdv .sd-read{background:transparent;border-color:transparent;box-shadow:none;padding-left:2px;padding-right:2px}
+
+.sdv .ntb{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--border-gold);background:var(--bg-elevated);color:var(--gold-1);font:700 13px var(--font-bn)}
+.sdv .ntt{flex:1;font:600 17px var(--font-bn)}
+.sdv .ntg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sdv .ntc{padding:12px 12px 11px;border-radius:14px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-primary);text-align:left}
+.sdv .ntc b{display:block;font:600 14px var(--font-bn)}.sdv .ntc small{display:block;margin-top:2px;font-size:11.5px;color:var(--text-secondary)}
+.sdv .sdh+.tsi,.sdv .sdh+.ntg{margin-top:6px}.sdv .card>.tsi{margin-top:6px}
 </style>
 </head>
 <body>
@@ -1351,6 +1420,9 @@ function wbList() {                       // [no, word, meaning, age]
   return Object.keys(k.items).map(n => [+n].concat(k.items[n]))
     .filter(x => WB.f === 'all' || x[3] <= (WB.f === 'today' ? 0 : 6));
 }
+/* 🏦 Banking terms — BB AD প্রস্তুতির জন্য বিল্ট-ইন বিভাগ (Sheet-এ আলাদা কিছু লাগে না) */
+const WB_BX = {name:'🏦 Banking & Economy',items:{"1": ["Repo Rate", "রেপো রেট — কেন্দ্রীয় ব্যাংক বাণিজ্যিক ব্যাংককে যে সুদে ঋণ দেয়", 30, "Central bank lending rate to banks"], "2": ["Reverse Repo", "রিভার্স রেপো — ব্যাংকের উদ্বৃত্ত টাকা কেন্দ্রীয় ব্যাংকে রাখার সুদহার", 30, "Rate on banks' surplus funds at central bank"], "3": ["CRR", "নগদ জমা অনুপাত — ব্যাংকের আমানতের যে অংশ কেন্দ্রীয় ব্যাংকে নগদ রাখতে হয়", 30, "Cash Reserve Ratio"], "4": ["SLR", "বিধিবদ্ধ তরলতা অনুপাত — তরল সম্পদে রাখার বাধ্যতামূলক অংশ", 30, "Statutory Liquidity Ratio"], "5": ["Bank Rate", "ব্যাংক রেট — কেন্দ্রীয় ব্যাংকের দীর্ঘমেয়াদি ঋণের সুদহার", 30, "Long-term lending rate of central bank"], "6": ["NPL", "খেলাপি ঋণ — নির্ধারিত সময়ে পরিশোধ না হওয়া ঋণ", 30, "Non-Performing Loan"], "7": ["Inflation", "মূল্যস্ফীতি — দ্রব্যমূল্যের ক্রমাগত বৃদ্ধি", 30, "General rise in prices"], "8": ["Deflation", "মূল্যসংকোচন — দ্রব্যমূল্যের ক্রমাগত হ্রাস", 30, "General fall in prices"], "9": ["GDP", "মোট দেশজ উৎপাদন — দেশের ভেতরে এক বছরে উৎপাদিত পণ্য ও সেবার মূল্য", 30, "Gross Domestic Product"], "10": ["GNP", "মোট জাতীয় উৎপাদন — GDP + বিদেশ থেকে নিট আয়", 30, "Gross National Product"], "11": ["Per Capita Income", "মাথাপিছু আয় — জাতীয় আয় ÷ জনসংখ্যা", 30, "National income ÷ population"], "12": ["Balance of Payments", "লেনদেন ভারসাম্য — বিদেশের সাথে সব আর্থিক লেনদেনের হিসাব", 30, "Record of all foreign transactions"], "13": ["Letter of Credit", "ঋণপত্র (এলসি) — আমদানিকারকের পক্ষে ব্যাংকের পরিশোধ-প্রতিশ্রুতি", 30, "LC — bank's payment guarantee"], "14": ["KYC", "গ্রাহক শনাক্তকরণ — Know Your Customer", 30, "Customer identity verification"], "15": ["Money Laundering", "অর্থ পাচার/অবৈধ অর্থ বৈধ দেখানো", 30, "Disguising illegal money as legal"], "16": ["Liquidity", "তারল্য — সম্পদকে দ্রুত নগদে রূপান্তরের সক্ষমতা", 30, "Ease of converting to cash"], "17": ["Overdraft", "জমার চেয়ে বেশি উত্তোলনের সুবিধা", 30, "Withdrawing beyond balance"], "18": ["Collateral", "জামানত — ঋণের বিপরীতে বন্ধক রাখা সম্পদ", 30, "Asset pledged against a loan"], "19": ["Dividend", "লভ্যাংশ — কোম্পানির মুনাফার শেয়ারহোল্ডার-ভাগ", 30, "Profit share to shareholders"], "20": ["Fiscal Policy", "রাজস্বনীতি — সরকারের আয়-ব্যয় ও কর নীতি", 30, "Govt spending and taxation policy"], "21": ["Monetary Policy", "মুদ্রানীতি — কেন্দ্রীয় ব্যাংকের অর্থ সরবরাহ ও সুদ নিয়ন্ত্রণ", 30, "Central bank money-supply policy"], "22": ["Remittance", "প্রবাসী আয় — বিদেশ থেকে পাঠানো অর্থ", 30, "Money sent from abroad"], "23": ["Subsidy", "ভর্তুকি — সরকারি আর্থিক সহায়তা", 30, "Govt financial support"], "24": ["Budget Deficit", "বাজেট ঘাটতি — ব্যয় আয়ের চেয়ে বেশি হলে", 30, "Spending exceeds revenue"], "25": ["Appreciation", "মুদ্রার মূল্য বৃদ্ধি", 30, "Rise in currency value"], "26": ["Depreciation", "মুদ্রার মূল্য হ্রাস / অবচয়", 30, "Fall in currency value"], "27": ["Merchant Banking", "বণিক ব্যাংকিং — শেয়ার ইস্যু, পোর্টফোলিও ব্যবস্থাপনা ইত্যাদি সেবা", 30, "Issue management and portfolio services"], "28": ["Treasury Bill", "ট্রেজারি বিল — সরকারের স্বল্পমেয়াদি ঋণপত্র", 30, "Short-term govt security"], "29": ["Debenture", "ঋণপত্র/ডিবেঞ্চার — কোম্পানির ঋণ সংগ্রহের দলিল", 30, "Company debt instrument"], "30": ["Audit", "নিরীক্ষা — হিসাবের স্বতন্ত্র যাচাই", 30, "Independent examination of accounts"]}};
+{ const _wd = wbDraw; wbDraw = function () { try { if (WB.d && WB.d.keys && !WB.d.keys.bkx) WB.d.keys.bkx = WB_BX; } catch (e) {} return _wd.apply(this, arguments); }; }
 const wbRange = n => Math.floor((n - 1) / 20) * 20 + 1;
 function wbRank(no, key) {                     // 0 = due (দুর্বল আগে), 1 = নতুন, 2 = পরে
   const p = WB.d.prog[(key || WB.key) + '.' + no]; if (!p) return [1, 0];
@@ -1876,7 +1948,7 @@ async function sdSet(d, b, v) {
 }
 function sdTimer(id, min) {
   clearInterval(PX.t); SD.left = min * 60; SD.tb = id;
-  PX.t = setInterval(() => { SD.left--; const e = $('sd-tm'); if (!e) { clearInterval(PX.t); SD.tb = ''; return; } e.textContent = sdFmt(SD.left); if (SD.left <= 0) { clearInterval(PX.t); SD.tb = ''; toast('⏰ ব্লক শেষ!'); sdSet(SD.D, id, 1); } }, 1000);
+  PX.t = setInterval(() => { SD.left--; const e = $('sd-tm'); if (!e) { clearInterval(PX.t); SD.tb = ''; return; } e.textContent = sdFmt(SD.left); const fe = document.querySelector('.fc-tm'); if (fe) fe.textContent = e.textContent; if (SD.left <= 0) { clearInterval(PX.t); SD.tb = ''; toast('⏰ ব্লক শেষ!'); sdSet(SD.D, id, 1); } }, 1000);
   sdDraw();
 }
 /* নতুন card format: say, chips, type:"ask" (hint + প্রতি option-এর why) */
@@ -2053,9 +2125,8 @@ let SD_ALL = false;
 const CLSB = {};                                      // key → AI এখন লিখছে
 function sdSteps(list, cb) {
   if (!list.length) return '';
-  const btn = '<button class="st-mode" data-sdx="all">' + (SD_ALL ? '👨‍🏫 Sir-এর সাথে পড়ো' : '📄 সব একসাথে দেখো') + '</button>';
-  if (SD_ALL) return btn + list.map((x, i) => '<div class="st-card"><span class="st-no">' + bn(i + 1) + '</span>' + sdCardWrap(x, cb, i) + '</div>').join('');
-  return btn + '<div class="cls" data-cb="' + esc(cb) + '"></div>';
+  if (SD_ALL) return '<div class="rdbody">' + list.map((x, i) => '<div class="st-card"><span class="st-no">' + bn(i + 1) + '</span>' + sdCardWrap(x, cb, i) + '</div>').join('') + '</div>';
+  return '<div class="rdbody"><div class="cls" data-cb="' + esc(cb) + '"></div></div>';
 }
 function clsParts(h) {                                // লম্বা লেখা অনুচ্ছেদে ভাগ; table/list ভাঙে না
   h = String(h || '');
@@ -2179,14 +2250,129 @@ function stDrill(el) {                             // উত্তর দেও�
   el.after(btn);
 }
 function stWire() {
-  const mode = document.querySelector('#app [data-sdx=all]');
-  if (mode) mode.onclick = () => { SD_ALL = !SD_ALL; sdDraw(); const m = document.querySelector('#app .sd-read'); if (m) m.scrollIntoView({ behavior: 'smooth' }); };
   clsMount();
+}
+/* 📖 Study Notes — sdnotes.html + sdn_*.js এই ফাইলের পাশে (একই folder-এ) থাকতে হবে */
+const SD_NOTE_DAYS = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 17, 25, 27, 28, 29, 34, 35, 37, 38, 39, 40, 41, 49, 50, 51, 52, 56, 57, 58, 59, 61, 65, 67];
+function sdNoteBar(d) {
+  const rev = d % 6 === 0 && d <= 42;
+  const L = rev ? [d - 5, d - 4, d - 3, d - 2, d - 1].filter(x => SD_NOTE_DAYS.includes(x)) : (SD_NOTE_DAYS.includes(d) ? [d] : []);
+  return L.map(x => '<button class="sdmore" data-sd="note" data-v="' + x + '"><span>📖 ' + (rev ? 'Day ' + bn(x) + '-এর note' : 'আজকের note — আগে নিজে করো') + '</span><i>›</i></button>').join('');
+}
+function sdNoteOpen(d, why, c, ix) {
+  let q = '';
+  if (why) { const l = sdLevels()[SD.dr.lv], x = l && l.qs[SD.dr.qi]; if (x) q = '&q=' + encodeURIComponent((x.topic + ' ' + x.q + ' ' + x.e).slice(0, 500)); }
+  const src = c ? 'sdnotes.html?c=' + encodeURIComponent(c) + (ix !== undefined && ix !== '' ? '&i=' + encodeURIComponent(ix) : '') : 'sdnotes.html?d=' + (+d) + q;
+  const o = document.createElement('div');
+  o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f4ecd8;display:flex;flex-direction:column';
+  o.innerHTML = '<button class="btn sm" style="margin:6px;flex:none">✕ note বন্ধ করে app-এ ফিরো</button><iframe title="note" style="flex:1;border:0;width:100%" src="' + src + '"></iframe>';
+  o.firstChild.onclick = () => o.remove();
+  document.body.appendChild(o);
+}
+const SD_TIDX = {"num":{"n":"Number System","b":"সংখ্যা পদ্ধতি","t":[["৬টা Topic-এর Overview 02:18",[1]],["Prime Number-এর নিয়ম 05:19",[1,2]],["Co-prime ও Twin Prime 08:54",[1,2]],["Composite Number 10:52",[1,2]],["Odd/Even প্যারিটি নিয়ম",[1,49]],["৩ Prime-এর যোগফল Even 13:35",[1,49]],["Repunit বর্গ ট্রিক 30:34",[1,49]],["Unit Digit বের করার বেসিক নিয়ম 01:26:24",[2]],["Cyclicity Table",[2,50]],["Multi-term Unit Digit উদাহরণ",[2,50]],["Factorial Power শর্টকাট 01:35:37",[2,50]],["Power-of-Power ফাঁদ 01:38:23",[2,50]],["10th / 100th Digit ট্রিক 01:46:39",[2,50]],["Total / Sum / Product of Factors 01:55:06",[2]],["Even ও Odd Factor",[2]],["Perfect Square / Cube Factor",[2,49]],["Perfect Square → Odd Total Factor",[2,49]],["Distinct vs Total Prime Factor",[2,49]],["Composite Factor সংখ্যা",[2,49]],["X-এর Multiple এমন Factor গণনা",[2,49]],["নির্দিষ্ট Digit-এ শেষ না হওয়া Factor",[2,49]],["Exactly K Factor-ওয়ালা Smallest Number 03:43:00",[2,49]],["Co-prime Factor-Set গণনা ⭐ Bonus",[2,49]],["Trailing Zero বেসিক 03:59:16",[49]],["n!-এ Prime-এর Highest Power",[49]],["n!-এ Composite Number-এর Highest Power",[49]],["Weighted Zero Count 04:02:30",[49]],["বেসিক Divisibility নিয়ম (2–11) 04:14:04",[4,51]],["7, 11, 13-এর স্পেশাল রুল",[4,51]],["Repeating Block Pattern",[4,51]],["Digit Reversal Sum/Difference ট্রিক",[4,51]],["Unknown Digit + একাধিক শর্ত",[4,51]],["Range-এ Divisible সংখ্যা গণনা",[4,51]],["NOT Divisible গণনা",[4,51]],["Remainder বেসিক ও Scaling Property 06:01:19",[4,50]],["Sum of Remainders → Divisor বের করা",[4,50]],["Successive Value Pattern",[4,50]],["Subtraction ও Negative Remainder",[4,50]],["N mod x = r থেকে x বের করা",[4,50]],["Fermat's Little Theorem",[4,50]],["Euler's Theorem",[4,50]],["Wilson's Theorem",[4,50]],["Binomial Expansion Divisibility",[4,50]],["Successive Division",[4,50]]]},"lcm":{"n":"LCM-HCF","b":"ল.সা.গু গ.সা.গু লসাগু গসাগু","t":[["দুই পদ্ধতিতে লসাগু-গসাগু",[3]],["তিন সংখ্যা",[3]],["অপশন থেকে লসাগু",[3]],["অজানা x",[3]],["ভগ্নাংশ: বিয়োগফল",[3,5]],["দশমিকের নিয়ম",[3,5]],["দশমিকের লসাগু",[3,5]],["দশমিকের গসাগু",[3,5]],["দুটোই একসাথে",[3,5]],["গুণফলের সূত্র",[3]],["যোগ-বিয়োগ থেকে",[3]],["অনুপাত ৩:১৬",[3]],["যোগফল ও অনুপাত",[3]],["জোড়া সংখ্যা (যোগফল)",[3]],["জোড়া সংখ্যা (গুণফল)",[3]],["qqq আর ৪৮১",[3]],["ভাগ পদ্ধতি উল্টো",[3]],["ভাগ পদ্ধতি থেকে লসাগু",[3]],["h দ্বিগুণ-তিনগুণ",[3]],["ঘাতের গসাগু",[3,7]],["+১ ওয়ালা",[3]],["আগে কমন নাও",[3]],["লসাগু ১২ গুণ",[3]],["লসাগুর অন্য উৎপাদক",[3]],["ভাগশেষ ৪",[3]],["ভিন্ন ভাগশেষ",[3]],["উঠানে টাইলস",[3]],["একই ভাগশেষ ২",[3]],["১৩ এর গুণিতক",[3]],["পাঁচ ঘণ্টা",[3]],["ট্রাফিক সিগন্যাল",[3]],["মার্বেল ভাগ",[3]],["লসাগু কী",[3]],["মৌলিক উৎপাদক পদ্ধতি",[3]],["k এর কয়টি মান",[3]],["লসাগু ২০০ হলে কয় জোড়া",[3]],["দুই মৌলিক সংখ্যা",[3]],["চারটি সংখ্যার লসাগু",[3]],["৫ অঙ্কের বৃহত্তম",[3]],["একই ভাগশেষ",[3]],["ব্যবধান সমান",[3]],["ঘণ্টা বাজা",[3]],["১ ঘণ্টায় কতবার",[3]],["ভাগশেষ ৪, আবার ৭ এ বিভাজ্য",[3]],["সীমার ভেতরে",[3]],["১০০০০ এর কাছে",[3]],["৯ এর ভাগশেষ ট্রিক",[3]],["গসাগু কী",[3]],["তৃতীয় সংখ্যা বের করা",[3]],["ভাগ পদ্ধতি: সংখ্যা ফেরত",[3]],["আরেকটি উল্টো ভাগ",[3]],["ব্যবধানের নিয়ম",[3]],["একই ভাগশেষ, দুই অঙ্কের ভাজক",[3]],["ভাজকের অঙ্কের যোগফল",[3]],["ভাগশেষ অজানা কিন্তু সমান",[3]],["ভিন্ন ভাগশেষ দেওয়া",[3]],["দুই ব্যবধানই যথেষ্ট",[3]],["ফল সাজানো",[3]],["মাপার ফিতা",[3]],["বর্গাকার টাইলস",[3]],["লসাগু × গসাগু",[3]],["সর্বোচ্চ ব্যবধান",[3]],["যোগ ও বিয়োগ দেওয়া",[3]],["ক্রমিক জোড় সংখ্যা",[3]],["যোগফল থেকে জোড়া",[3]],["ভগ্নাংশের লসাগু-গসাগু",[3,5]]]},"per":{"n":"Percentage","b":"শতকরা পার্সেন্টেজ","t":[["পার্সেন্টেজ আসলে কী?",[8]],["Percentage → Fraction",[5,8]],["Fraction → Percentage",[5,8]],["মাস্টার টেবিল — মুখস্থ করতেই হবে",[5,8]],["১০০%-এর বেশি পার্সেন্টেজ ভাঙা",[8]],["১০০ থেকে দ্রুত যোগ/বিয়োগ",[8]],["n থেকে ১ কম/বেশি প্যাটার্ন",[8]],["বেস-ভ্যালু নিয়ম — লব = ফলাফল, হর = আসল সংখ্যা",[8]],["\"কোনো সংখ্যার X% যোগ করলে Y হয়\" — Word Problem",[8]],["Quick Formula Sheet — Part ১",[8]],["Venn Diagram — দুই বিষয়ে Pass/Fail",[34]],["At-Least (কমপক্ষে একটা) টাইপ",[34]],["Election / নির্বাচন অঙ্ক",[]],["A-B Comparison Rule — \"X% বেশি/কম\"",[67]],["Income = Price × Consumption",[]],["মেনসুরেশনে % পরিবর্তন — সূচনা",[]],["Quick Formula Sheet — Part ২",[]],["Successive % Change — মূল সূত্র",[9]],["বিশেষ কেস: একই মানের +x এবং −x",[9]],["Rectangle — একাধিক Length/Breadth পরিবর্তন",[9]],["Circle / Cone / Cylinder-এ % পরিবর্তন",[9]],["পরপর দুইবার দাম কমা/বাড়া",[9]],["Price–Consumption–Expenditure টেবিল মেথড",[9]],["জনসংখ্যা (Population) — সূচনা",[9]],["Quick Formula Sheet — Part ৩",[9]],["Rate অজানা হলে — কত বছরে, তত-তম Root",[9]],["Male–Female আলাদা বৃদ্ধির হার",[9]],["জনসংখ্যা হ্রাস ও Mixed বৃদ্ধি-হ্রাস",[9]],["Alloy / মিশ্রধাতুতে উপাদানের %",[9]],["Fresh Fruit বনাম Dry Fruit — Water %",[9]],["Quick Formula Sheet — Part ৪",[9]],["Mixture-এ পানি/দুধ যোগ করা",[]],["পরপর কয়েকটা খাত থেকে খরচ (বাকি অংশের %)",[]],["Ratio-ভিত্তিক Saving/Expenditure",[]],["১১ দিয়ে গুণের শর্টকাট (Number System Trick)",[]],["Commission ও Bonus",[]],["মিসলেনিয়াস: দুই চলকের সমীকরণ",[]],["Quick Formula Sheet — Part ৫",[]],["কোর্স সমাপ্তি — রিভিশন চেকলিস্ট",[]],["% থেকে % কাটাকাটি (Cross-Cancellation)",[8]],["বেসিক %↔Fraction চার্ট (ফাউন্ডেশন)",[8]],["A–B Rule — কে কার চেয়ে বেশি/কম",[8,67]],["Chain Percentage ও Ratio-তে রূপান্তর",[8,52]],["x−y জাতীয় % সমীকরণ সরাসরি ভাঙা",[8,52]],["Self-Referential % সমীকরণ (K × নিজের %)",[8,52]],["তিন-চলকের চেইন অনুপাত (A→B→C)",[9,52]],["Digit-Reversal (ab ↔ ba) Percentage Problem",[9,52]],["Inverse Proportion ও Area-Effect ফর্মুলা",[9]],["Expenditure = Price × Quantity ফ্রেমওয়ার্ক",[9]],["বর্তমান/প্রারম্ভিক দাম-পরিমাণ (Banana/Rice Type)",[9,52]],["Quick Formula Sheet — Part ১",[9]],["দ্রবণে জল বাষ্পীভবন (Fixed-Pulp Trick)",[9]],["Fresh Fruit বনাম Dry Fruit",[9]],["বিবাহিত জনসংখ্যা (Married Men = Married Women)",[9]],["Income Tax Rate সমস্যা — একাধিক পদ্ধতি",[9]],["স্বর্ণমুদ্রার ওজন ভাঙা (Multiple Trick)",[9]],["Income–Expenditure–Saving — তিনটা পদ্ধতি",[9]],["Commission ও Threshold Bonus সমন্বয়",[9]],["Quick Formula Sheet — Part ২",[9]],["Venn Diagram / Set Theory — Union ফর্মুলা",[34,56]],["\"Only\" বনাম \"At Least\" — কখন ডায়াগ্রাম লাগবে",[34,56]],["তিন-সেট Venn উদাহরণ (হকি-ক্রিকেট-ফুটবল টাইপ)",[34,56]],["সংখ্যাকে দুই ভাগে ভাঙা (Weighted Parts)",[]],["Election — Type 1: সাধারণ (সব ভোট বৈধ)",[]],["Election — Type 2: Invalid ভোট থাকলে",[]],["Election — Type 3: অতিরিক্ত ভোটের সমন্বয় (Adjustment)",[]],["Election — Type 4: যোগ্য ভোটার (Eligible Voters)",[]],["Quick Formula Sheet — Part ৩",[]],["কোর্স সমাপ্তি — রিভিশন চেকলিস্ট",[]]]},"rat":{"n":"Ratio & Proportion","b":"অনুপাত সমানুপাত","t":[["অনুপাতের বেসিক ও নোটেশন",[10]],["a:b:c চেইনিং — ম্যাচমেকিং (দোস্তি) মেথড",[10]],["চার-ভেরিয়েবল a:b:c:d চেইন শর্টকাট",[10]],["a:b, b:c থেকে সরাসরি a:c (ক্রস-ক্যান্সেল)",[10]],["x:y:z থ্রি-ভেরিয়েবল চেইন (প্র্যাকটিস)",[10]],["a:b, b:c থেকে a:b:c (প্রিভিয়াস ইয়ার)",[10]],["চার-ভেরিয়েবল abcd — ম্যাট্রিক্স মেথড",[10]],["a+b, b+c, c+d কম্বিনেশন ট্রিক",[10]],["a+b, b+c, c+a থেকে a+b+c (কারেকশন ফ্যাক্টর ট্রিক)",[10]],["অ্যালজেব্রা-বেসড রেশিও — x³−y³ ও x²−y² আইডেন্টিটি",[10]],["a+b ও ab থেকে a:b — Componendo-Dividendo (CHSL)",[10]],["সার্ড রেশিও + অপশন-এলিমিনেশন শর্টকাট",[10]],["ভগ্নাংশ অনুপাত → পূর্ণসংখ্যা রূপান্তর (Foundation Rule)",[10]],["Combined Ratio via LCM (SSC CGL 2020)",[10,52]],["Algebraic Substitution Ratio",[10,52]],["\"ax = by = cz\" টাইপ — ৩ ভেরিয়েবল",[10,52]],["\"ax = by = cz = dw\" টাইপ — ৪ ভেরিয়েবল",[10,52]],["সরাসরি অনুপাত বসানোর শর্টকাট",[10]],["তৃতীয় সংখ্যার তুলনায় % বেশি → অনুপাত",[10]],["আয়তক্ষেত্রের length:breadth অনুপাত থেকে Area",[10]],["অনুপাত বদলের Gap/অন্তর মেথড (বয়স-টাইপ)",[10]],["স্ব-নির্ভরশীল % সম্পর্ক",[10]],["LCM দিয়ে তিন সংখ্যার অনুপাত বের করা",[10]],["ক্ষেত্রফলের অনুপাত → বাহু/পরিসীমা/কর্ণের অনুপাত (1D vs 2D)",[10]],["length+breadth % বাড়লে Area কত % বাড়ে",[10]],["l, b, h % বাড়লে Volume কত % বাড়ে",[10]],["তিনজনের ভাগ — দুটো অনুপাতকে common term দিয়ে জোড়া",[10]],["তিন সংখ্যার বর্গের যোগফল থেকে সংখ্যা বের করা",[10]],["বিপরীত অনুপাত (2a = 5b = 7c টাইপ) থেকে ভাগ",[10]],["অনুপাতে ভাগ + ৯ দিয়ে বিভাজ্যতার শর্টকাট",[10]],["সিলিন্ডারের আয়তনের অনুপাত (r²h সূত্র)",[10]],["আয়-ব্যয়-সঞ্চয় মিলিত অনুপাত",[10]],["ভাজক-ভাগফল-ভাগশেষের অনুপাত",[10]],["ভগ্নাংশ থেকে সমান সংখ্যা বিয়োগ — Gap method",[10]],["দুই শর্তযুক্ত ভগ্নাংশ — Option-substitution বনাম Equation",[10]],["Quick Formula Sheet (পর্ব ৩)",[10]],["পরীক্ষার প্রস্তুতি কৌশল (Exam Strategy)",[10]],["সংজ্ঞা — 'সজাতীয়' শর্ত",[10]],["মূল ধর্ম — গুণ/ভাগে অপরিবর্তিত",[10]],["Duplicate, Sub-duplicate, Triplicate অনুপাত",[10]],["একই রাশির অনুপাত সবসময় সমান — চেইন মার্জ (LCM কৌশল)",[10]],["শর্টকাট — শুধু প্রথম ও শেষ পদ চাইলে (টেলিস্কোপিং)",[10]],["উদাহরণ — Align করে যোগফল (None-of-these ফাঁদ)",[10]],["Duplicate/Sub-duplicate অনুশীলন + রিসিপ্রোকাল নিয়ম",[10]],["%-থেকে-অনুপাত ট্রিক",[10]],["A+B, B+C, C+A ধরনের অনুপাত — দুই মেথড",[10]],["Quick Formula Sheet (Session 1)",[10]],["Compound Ratio (যৌগিক অনুপাত) — রিক্যাপ",[10]],["Proportion-এর সংজ্ঞা",[10]],["উদাহরণ — সংজ্ঞা প্রয়োগ (x বের করা)",[10]],["উদাহরণ — চারটে সংখ্যায় x যোগ করলে সমানুপাত",[10]],["সমানুপাতের ধর্ম — Add, Subtract, Componendo-Dividendo",[10]],["CND উদাহরণ ১ — ঘন অনুপাত",[10]],["CND উদাহরণ ২ — বিপরীতমুখী প্রয়োগ",[10]],["CND উদাহরণ ৩ — সুরড (√)",[10]],["Quick Formula Sheet (Session 2)",[10]],["CDS ফাঁদ — Non-homogeneous রাশি",[10,52]],["উদাহরণ — Cross-multiply + ঘনমূল + CND (একসাথে)",[10,52]],["সমান-অনুপাতের যোগফল ধর্ম",[10,52]],["ক্লাসিক Identity — \\(\\dfrac{a}{b+c}=\\dfrac{b}{c+a}=\\dfrac{c}{a+b}\\)",[10,52]],["Mean, Third, Fourth Proportional",[10]],["Quick Formula Sheet (Session 3)",[10]],["মূলনীতি — টোটাল সবসময় অনুপাত-যোগফলের গুণিতক",[10]],["উদাহরণ — স্কুল, ছাত্র-ছাত্রী (দুই অনুপাত পরিবর্তন)",[10]],["উদাহরণ — অফিস কর্মচারী (শহুরে/গ্রামীণ)",[10]],["Quick Formula Sheet (Session 4)",[10]],["মূলনীতি — Cross-Product Method",[10]],["উদাহরণ — আবেদনকারী vs নির্বাচিত",[10]],["উদাহরণ — ট্যাংক ও প্লেন (যুদ্ধের আগে-পরে)",[10]],["উদাহরণ — গত বছর vs চলতি বছরের আয় (দুই ব্যক্তি লিংক)",[10]],["Quick Formula Sheet (Session 5)",[10]],["দুইটা টেকনিক — Count-ratio vs Value-ratio",[10]],["উদাহরণ — ৫০/২৫/১০ পয়সা (Count-ratio)",[10]],["উদাহরণ — ৳১/৫০/২৫ পয়সা (Count-ratio)",[10]],["উদাহরণ — Value-ratio দেওয়া, মোট কয়েন-সংখ্যা দেওয়া",[10]],["Quick Formula Sheet (Session 6)",[10]],["বয়স-অনুপাত মূলনীতি",[25]],["উদাহরণ — ৭ বছর আগে/পরে",[25]],["উদাহরণ — ১ বছর আগে, একাধিক ধাপ",[25]],["টাকা ভাগ-বাটোয়ারা — মূলনীতি",[25]],["উদাহরণ — \\(\\dfrac{4}{3}\\) ভগ্নাংশ পাওয়া",[25]],["উদাহরণ — দুইজনের ভিন্ন ভগ্নাংশ পাওয়া",[25]],["Quick Formula Sheet (Session 7)",[25]],["মূলনীতি — দাম ∝ ওজনের পাওয়ার",[]],["উদাহরণ — প্লাইউড দুইভাবে ভাঙা (বর্গ-সম্পর্ক)",[]],["উদাহরণ — মার্বেল ৫ সমান ভাগে (ঘন-সম্পর্ক)",[]],["উদাহরণ — স্কুল-ভর্তি, দুই আলাদা হার বৃদ্ধি",[]],["উদাহরণ — গড়-শতাংশ থেকে মোট নম্বর",[11]],["Quick Formula Sheet (Session 8)",[]]]},"all":{"n":"Alligation","b":"মিশ্রণ এলিগেশন","t":[["Alligation কী এবং কোথায় প্রযোজ্য (What is Alligation & Where it applies)",[17]],["মূল নিয়ম ও ব্যবহার পদ্ধতি (Core Rule & Method)",[17]],["Boys/Girls Weight Average",[11]],["Average-ভিত্তিক Alligation (5 Worked Examples)",[11]],["Class Average",[11]],["Pass/Fail Average",[11]],["Percentage-দেওয়া Average (Alligation দরকারই নেই)",[11]],["Percentage-বেশি Average (x-variable ব্যবহার)",[11]],["Basket of Apples (দুটি পদ্ধতিই শেখা হয়েছে)",[11]],["Bowling Average — বিশেষ ভ্যারিয়েন্ট (Cricket Bowling Average)",[11]],["Bowler's Total Wickets",[11]],["Profit & Loss-ভিত্তিক Alligation (6 Worked Examples)",[17]],["No Profit No Loss Mixing (Sugar)",[17]],["Profit % দিয়ে Sugar Quantity বের করা",[17]],["দোকানদারের ডাল (Overall Profit % থেকে Quantity)",[17]],["Pen & Book, দুই ভিন্ন Profit% থেকে CP",[17]],["Pen ও Pencil, দুই ধাপে Profit% বের করা",[17]],["দুটি চেয়ার, একটিতে ক্ষতি একটিতে লাভ",[17]],["মূল থিওরি",[17]],["একটি ক্লাসের গড় ওজন",[11]],["দুই দামের চিনি মেশানো",[17]],["ক্লাসিক প্যাটার্ন ৩ — Income = Savings + Expenditure",[17]],["রাধার আয়ের x% সঞ্চয়",[17]],["ক্লাসিক প্যাটার্ন ৪ — Speed-Time-Distance",[17]],["আংশিক পায়ে হেঁটে, আংশিক সাইকেলে",[17]],["যা এখানে বাদ দেওয়া হলো (সংক্ষিপ্ত পরিচিতি মাত্র)",[]]]},"pl":{"n":"Profit-Loss","b":"লাভ ক্ষতি","t":[["মূল ধারণা — CP, SP, Profit, Loss",[13]],["Type 1 — CP–SP থেকে Profit/Loss % (Ratio Method)",[13]],["Statement-based — নতুন % এ বেচলে SP কত",[13]],["Type 2 — Fraction % (Ratio Method Advanced)",[13]],["SP–CP এর Difference থেকে Relate করা (x, x+n%)",[13]],["Type 3A — SP of X articles = CP of Y articles",[14]],["Type 3B — Gain = CP of N Articles",[14]],["Type 4 — Profit/Loss on Selling Price",[13]],["Type 5 — Profit = X × Loss (Butterfly Concept)",[13]],["Number of Articles ভিত্তিক প্রশ্ন",[13]],["দুই দোকান থেকে কেনা — Average CP/SP",[13]],["Weighted Average — একাধিক অংশে ভিন্ন % লাভ",[13]],["Type 8 — CP Same / SP Same / CP₁=SP₂ (৩ Concept)",[13]],["Same %Profit = %Loss হলে সবসময় Loss",[13]],["Type 9 — CP of First = SP of Second",[13]],["Price–Quantity Table Method",[13]],["Dishonest Shopkeeper — False Weight (বেসিক)",[14]],["Dishonest Shopkeeper — Markup + Discount + False Weight (Combined)",[14]],["Equation-based CP — Hypothetical Buy/Sell Change",[13]],["Two Articles Case — আলাদা জিনিস, আলাদা %",[13]],["দুধ-পানি মিশ্রণ (Dishonest Milkman)",[17]],["চিনি মিশ্রণ — Weighted Average + Extra Cost",[17]],["Alligation দিয়ে দুই জিনিসের Combined Profit%",[17]],["Quick Formula Sheet",[]],["মূল ধারণা — CP, SP, Profit, Loss",[13]],["Marked Price (MP) ও Discount",[14]],["সরাসরি % বের করা — CP-SP-এর মিল",[13]],["Ratio Method — SP:CP অনুপাত থেকে Profit%",[13]],["Percentage-of-100 Method — CP, SP-এর কত %",[13]],["100%-এর বেশি Profit — CP:SP:Profit অনুপাত",[13]],["CP–SP Interchange — Profit% থেকে Loss%",[13]],["%↔Fraction রূপান্তর সারণি (মুখস্থ)",[13]],["একাধিক জিনিস — মোট লাভ",[13]],["Statement-based — লাভের Amount থেকে CP, তারপর নতুন SP",[13]],["Extra খরচ (মেরামত ইত্যাদি) — Overall CP",[13]],["Opportunity Loss — \"আরও বেশি বেচতে পারতাম\"",[13]],["SP-এর %-তুলনা তত্ত্ব (SP=112%→Profit 12%)",[13]],["Comparison of SP — টাকা↔% সরাসরি তুলনা",[13]],["Statement-based Drill — %loss এ SP → %profit এ নতুন SP",[13]],["SP–CP Difference / Hypothetical বদল — Loss→Profit Gap",[13]],["N-Articles CP + Profit→Profit Gap",[13]],["CP বের করার দুই Method (Full Calculation vs Direct Comparison)",[13]],["SP–CP Difference Drill + Comparison of SP (Mains)",[13]],["Extra খরচ + Reduced SP — Smart % Method vs Long Method",[13]],["\"বাহিয়াত মেথড\" সতর্কতা — Comparison of SP with Articles",[13]],["SP–CP Relation সরাসরি Ratio থেকে",[13]],["CP of m Articles = SP of n Articles — Assumed-Value Trick",[13]],["Loss/Profit = CP বা SP of N Articles — আরও উদাহরণ",[13]],["Mixture — দুই আলাদা রেটে কেনা, একসাথে বেচা (Equalizing Quantities)",[13,17]],["Mixture — Article দিয়ে সরাসরি (দামের বদলে)",[13,17]],["Mixture Drill — আরও উদাহরণ (Rate-এর ব্যবসা স্কেলিং)",[13,17]],["Comparison Method — Fixed Price-এ Article-সংখ্যা বদল",[13]],["CP = Midpoint of Two SPs — Equal Profit=Loss (বেসিক)",[13]],["CP-এর অবস্থান — অসম Profit:Loss অনুপাতে (\"দূরত্ব ভাগ করা\")",[13]],["SP Double হলে — Loss থেকে Profit (Assumed-Value দিয়ে)",[13]],["SP যত বাড়ে, Profit ততটাই বাড়ে — মূল নীতি",[13]],["SP তিনগুণ + CP চারগুণ → নির্দিষ্ট Profit% (উল্টো বের করা)",[13]],["SP as % of \"আসল/Real SP\" — Comparison (CP=100 Assume করার ফাঁদ এড়িয়ে)",[13]],["Two Articles, Same CP — Average Profit% Concept",[13]],["Two Articles CP-Same Drill — Average + Extra-টাকা Comparison",[13]],["Two Articles CP-Same — Mains-Level (CDS 2024/2025)",[13]],["Two Articles — No Profit No Loss Overall (CDS 2025, চলমান)",[13]],["No-Profit-No-Loss — CP-Ratio বের করে (Anil-এর A ও B)",[13]],["SP Same, Unequal % — CP-Ratio Method (Mains 2022 Pattern)",[13]],["SP of Two Articles Same, x% Profit = x% Loss — Formula শর্টকাট",[13]],["SP Same, Unequal % — Direct-Value Method (আরও Drill)",[13]],["SP Same + NPNL — Profit=Loss (টাকায়), দুই ধরনের প্রশ্ন",[13]],["SP Same, Unknown k% — Algebraic vs \"দূরত্ব ভাগ করা\" শর্টকাট",[13]],["একাধিক (৩-৪টা) Article, Same SP বা Same CP — Combine Drills",[13]],["Stock ভগ্নাংশে বিক্রি — Weighted Combine (কিছু নষ্ট/CP-তে বেচা সহ)",[13]],["Stock ভগ্নাংশে বিক্রি — Unknown শেষ অংশের % (CGL 2023, কঠিন)",[13]],["Successive % Formula — CP/SP-এর পরপর পরিবর্তনে",[13]],["টাকা ও % একসাথে বদলানো — Ratio Method (Drill)",[13]],["Profit-Amount ফিক্সড, CP ও SP একই টাকায় কমলে — উল্টো %-অনুপাত",[13]],["Cross-Product Method — CP:SP পরিবর্তনে (টাকা+% মিশ্র)",[13]],["Profit% on CP vs Profit% on SP — রূপান্তর",[13]],["SP-তে %Loss/Profit দেওয়া থাকলে — CP বের করে নতুন % (Mains Drill)",[13]],["A ও B আলাদা ভিত্তিতে (SP/CP) Profit% — SP Same হলে",[13]],["CP:MP Formula — মূল সূত্র ও প্রমাণ",[14]],["CP:MP Formula — দ্রুত Drill",[14]],["CP:MP Formula — কঠিন/কাছাকাছি Option Drill (ACIO, Water Heater)",[14]],["Cash Discount + স্বাভাবিক Markup — মিশ্র Drill",[14]],["Successive Discount → একক Equivalent Discount",[14,65]],["তিন/চার পরপর Discount — জোড়ায় জোড়ায় Combine + Approximation",[14,65]],["একাধিক Discount Scheme তুলনা — কোনটায় সবচেয়ে বেশি/কম ছাড়",[14,65]],["উল্টো দিক — Overall Discount ÷ এক Discount = অন্য Discount",[14]],["Transport/Extra খরচ + Discount + Profit — মিশ্র Drill",[14]],["x% Discount vs 2x% Discount — সমীকরণ",[14]],["CP:MP-তে MP-কে 100 ধরা ভালো (Markup% যখন প্রশ্নের কেন্দ্র)",[14]],["CP পরিবর্তন + কাঙ্ক্ষিত Profit → নতুন Discount (Mains Drill)",[14]],["Dishonest Shopkeeper — মূল কৌশল: \"ফায়দার কথা\" চিহ্নিত করা",[14]],["Dishonest Shopkeeper — একাধিক জালিয়াতি একসাথে (গুণ করে Combine)",[14]],["কাছাকাছি Option হলে — Exact Fraction Division দরকার",[14]],["Mixture (Dal/চিনি) + MP-Discount — সম্মিলিত CP Drill",[14]],["Cash vs Card পেমেন্ট — Equivalent %-এর তুলনা",[14]],["Successive Discount + প্রদত্ত Profit% — নতুন SP-তে Profit% (Comparison of SP)",[14]],["একাধিক জিনিস — SP Ratio দেওয়া, প্রতিটার Profit/Loss আলাদা",[14]],["Comparison Method — SP-কে \"A\" ধরে (Seasonal Sale Type)",[14]],["GST + Service Charge Chain — আলাদা আলাদা বের করে যোগ",[14]],["Tiered Discount + Cash Discount — Book Fair Type",[14]],["Ratio Method + Successive Formula একসাথে (\"তড়কা\" কৌশল)",[14]],["দুইজন Same SP-তে বেচছে, Profit%→Loss%-এ বদলালে",[14]],["একাধিক হাত বদল — ক্রমবর্ধমান Profit প্রয়োজন (Meenu-Kanu-Tanu)",[14]],["যন্ত্রাংশের (Component) খরচ বদল — Weighted নতুন Profit%",[14]],["Hypothetical Resale Chain — আসল SP বের করা (Bina-Shyam-Hari)",[14]],["CP কমলে, কাঙ্ক্ষিত Profit% ঠিক রাখতে নতুন SP — দ্রুত অনুপাত",[14]],["Multiple \"ফায়দা\" একসাথে (কাপড়ের দৈর্ঘ্য + Discount) — চার-স্তর Chain",[14]],["দুই জিনিসের Overall Profit% থেকে CP — Alligation",[14]],["Two Equal-CP Items — Alligation দিয়ে Overall Target (A profit, B loss)",[14]],["Two Equal-CP Beds — একটা কম দামে বেচা (Average থেকে সরাসরি %)",[14]],["SP Ratio দেওয়া, একটার Profit%/Loss% জানা → CP Ratio",[14]],["Profit যখন SP-এর % হিসেবে দেওয়া (CP-এর নয়)",[14]],["Impurity/Purity মিশ্রণ — অনুপাত বৃদ্ধিতে নতুন মূল্য",[14,17]],["Digital Sum Trick — Profit-Loss MCQ-তে Option Elimination",[14]],["Digital Sum ব্যর্থ হলে — Unit Digit / Last-Two-Digit ট্রিক",[14]],["একই টাকার মান দুইবার Discount — Successive নয়, সরাসরি যোগ",[14]],["Divisibility-ভিত্তিক MCQ Elimination — 9, 3, 7, 11, 19-এর Multiple",[14]],["Decimal-এর অঙ্কসংখ্যা — হরের শূন্যের সংখ্যা থেকে আগেই জানা",[14]],["Discount Scheme তুলনা — শুধু \"পার্থক্য\"-এর Divisibility Check",[14]],["SP+Discount=MP — যুক্তি দিয়ে Elimination (>50% Discount কেস)",[14]],["11-এর Divisibility — একান্তরিত অঙ্কের যোগফলের পার্থক্য",[14]]]},"si":{"n":"Simple Interest","b":"সরল সুদ মুনাফা","t":[["বেসিক ডেফিনিশন SI, P, R, T, A",[15]],["দুই Method Formula vs Percentage",[15]],["Amount বের করা",[15]],["Principal বের করা",[15]],["Fraction Rate Method",[15]],["Rate বা Time বের করা",[15]],["Alligation",[15,65]],["Total Simple Interest",[15,65]],["Equal SI / Equal Amount",[15,65]],["Golden Formula",[15,65]],["Principal : Amount Ratio",[15,65]],["Double / Triple / n-times",[15,65]],["Rate বাড়া-কমার Effect",[15,65]],["Munni Method",[15]],["Yearly Deposit",[15]],["দুই বারে নেওয়া Loan",[15]],["x² এর Algebraic SI",[15]],["x/y Algebraic Ratio",[15]],["SI Difference Formula",[15]],["Speed Calculation Trick",[15]]]},"alg":{"n":"Algebra","b":"বীজগণিত","t":[["মূল সূত্র — Power ডবল/ট্রিপল হলে",[29]],["Odd Power ভাঙার কৌশল (5, 7...)",[29]],["Bridging সূত্র — Plus থেকে Minus, Minus থেকে Plus",[29]],["সাইন সতর্কতা — x এর Range ঋণাত্মক হলে",[29]],["Range থেকে সাইন ধরা — Test-Value পদ্ধতি",[29]],["Range না থাকলে — Default ধনাত্মক",[29]],["Reverse Power — উঁচু Power থেকে নিচে নামা",[29]],["Coefficient মিলে গেলে বনাম না মিললে",[29]],["Power Chain করা (৪→৫, ৪→৭) ও স্পিড ট্রিক",[29]],["Even Power কখনো একা Minus-এ থাকে না",[29]],["Expansion পদ্ধতি — পরপর Power অর্ধেক করা",[29]],["Reverse-Guess কৌশল — Quadratic থেকে",[29]],["Perfect Square চেনা — দুই-পদের ক্ষেত্রে",[29]],["Inversion — Coefficient থাকলে সাধারণ সূত্র",[29]],["Base-Swap কৌশল (2x ↔ 3x টাইপ)",[29]],["t-Substitution পদ্ধতি — জটিল বন্ধনীকে সরল করা",[29]],["Surd (√) নিয়ে Bridging ও Rationalization",[7]],["প্রমাণ: x + 1/x = ±√3 হলে x⁶ = −1",[29]],["প্রমাণ: x + 1/x = ±1 হলে x³ = ∓1",[29]],["\"Lollipop\" কনস্ট্যান্ট-প্যাটার্ন ট্রিক",[29]],["y = 1/x বসিয়ে Cube বের করা",[29]],["Grouping দিয়ে লুকানো Perfect Square/প্যাটার্ন বের করা",[29]],["তিন-পদের Perfect Square",[29]],["Value-Putting Mastery — সুবিধাজনক মান বসানো",[29]],["1/a + 1/b + 1/c = 0 সিস্টেম",[29]],["Cyclic সিস্টেম — a−1/a=b, b−1/b=c, c−1/c=a",[29]],["(a+b)², (b+c)², (c+a)² সিস্টেম",[29]],["\"+1 ট্রিক\" — যোগ-গুণের চেইন সমীকরণ",[29]],["a³±b³ তুলনা — কোফিশিয়েন্ট শর্টকাট",[29]],["বিশেষ সূত্র: (a²+b²)(x²+y²) = c²+d²",[29]],["স্মার্ট Value-Putting — ভগ্নাংশ এড়িয়ে চলা",[29]],["Factor চেনা — শেষ কৌশল",[29]],["মূল Identities",[29]],["x + 1/x পরিবার — বেসিক রুল",[29]],["x²+1/x², x−1/x আন্তঃসম্পর্ক",[29]],["x³+1/x³ ও উচ্চতর ঘাত",[29]],["সহগযুক্ত রূপ — ax + b/x",[29]],["দুই-চলক Reciprocal — xy + 1/xy",[29]],["a+b+c ও a²+b²+c²−ab−bc−ca",[29]],["a³+b³+c³−3abc",[29]],["Symmetric Equation সমাধান কৌশল",[29]],["Factorization — মৌলিক পদ্ধতি",[29]],["Factor Theorem",[29]],["Remainder Theorem",[29]],["Homogeneous Expression ও Degree",[29]],["Max & Min Value",[28,61]],["AM ≥ GM",[28,61]],["Inequality",[28,61]],["Quadratic Equation — মূল ভিত্তি",[27]],["মূলের প্রকৃতি (Nature of Roots)",[27]],["সমীকরণ পরিবর্তন / মূল রূপান্তর",[27]],["Cubic Equation — তিন মূল",[27]],["বাস্তব বনাম কাল্পনিক সংখ্যা",[27]],["মূল ফর্মুলা — x+1/x থেকে x²+1/x²",[29]],["রিপিটেড স্কোয়ারিং — বড় পাওয়ার বের করা",[29]],["বড় ⇄ ছোট পাওয়ার রূপান্তর — তিনটা কোর রেজাল্ট",[29]],["সার্ড এক্সপ্রেশন — (a+b)(a−b) মেথড",[7,29]],["কনজুগেট তৈরির ট্রিক — M-বসানো",[7,29]],["বিশেষ কেস — x+1/x = ±1 ⇒ x³ = ∓1",[29]],["x³+1/x³ ও x³−1/x³ ফর্মুলা",[29]],["চক্রক্রম (Cyclicity) দিয়ে বড় পাওয়ার সরলীকরণ",[29]],["বিশেষ মান: x+1/x = ±2 ⇒ x = ±1",[29]],["বিশেষ ফলাফল: x+1/x = √3 ⇒ x⁶ = −1",[29]],["M-বসানো ট্রিকের আরও প্র্যাকটিস",[29]],["পাওয়ারের পার্থক্য চক্র-দৈর্ঘ্যের গুণিতক হলে",[29]],["সাধারণীকৃত প্যাটার্ন — ax + b/x",[29]],["প্রোডাক্ট-স্প্লিট মেথড — যেকোনো xⁿ+1/xⁿ",[29]],["একই পাওয়ার-লেভেলে সম্পর্ক — x+1/x থেকে সরাসরি x−1/x",[29]],["পাওয়ার-ডিফারেন্স ৩-গুণিতক ও x³=1 হলে বিয়োগফল শূন্য",[29]],["মুখস্থ রাখার তালিকা",[29]],["ভেরিয়েবল বনাম ইকুয়েশন — মূল নিয়ম",[29]],["ভেরিয়েবল-ফিক্সিং টেকনিক",[29]],["কখন সরাসরি বের করা যায় — কম্বিনেশন-নির্ভর উত্তর",[29]],["উপকারী আইডেন্টিটি: a+b+c=0 হলে",[29]],["সতর্কতা: শূন্য বসানোর ফাঁদ (Zero Trap)",[29]],["বড় আইডেন্টিটি: a³+b³+c³−3abc",[29]],["অপশন-এলিমিনেশন মেথড",[29]],["ছোট ট্রিক: n² = 2n শুধু n=0 বা n=2",[29]]]},"geo":{"n":"Geometry","b":"জ্যামিতি","t":[["Point (বিন্দু) ও তার প্রকারভেদ",[39]],["Line (রেখা) — প্রকারভেদ",[39]],["Angle (কোণ) — সংজ্ঞা, Vertex ও Arm",[39]],["৬ প্রকার কোণ (Types of Angle)",[39]],["Adjacent Angle & Linear Pair",[39]],["Complementary & Supplementary Angle",[39]],["Transversal (তির্যক রেখা) ও ৮টি কোণ",[39]],["Practice Set — Lines & Angles (Q1–Q9)",[39]],["Quick Formula Sheet — Lines & Angles",[39]],["Triangle (ত্রিভুজ) কী, ও Geometry vs Mensuration",[39]],["Triangle Formation Rule (তিন বাহুর শর্ত)",[39]],["Property 1 — Angle Sum Property",[39]],["Property 2 — Exterior Angle Property",[39]],["Property 3 — Equal Sides ⇄ Equal Angles (Isosceles) ও Side-Angle Inequality",[39]],["আরও Practice — Triangle Fundamentals (Q14–Q16)",[39]],["Quick Formula Sheet — Triangle Fundamentals",[39]],["Angle Bisector Theorem (কোণ সমদ্বিভাজক)",[39,59]],["Practice — Perpendicular ও Bisector মিশ্র প্রশ্ন",[39,59]],["Triangle Side Rule — সম্পূর্ণ সংস্করণ",[39,59]],["Practice — Side Rule Applications",[39,59]],["Practice — Property-Identification MCQ",[39,59]],["সংজ্ঞা: Hypotenuse, Base, Perpendicular",[39,59]],["Pythagoras Theorem ও Area",[39,59]],["Practice — Pythagorean Triplet ও Altitude-Ratio",[39,59]],["৫টা Geometric-Mean সম্পর্ক (Altitude on Hypotenuse)",[39,59]],["Practice — Geometric-Mean প্রয়োগ",[39,59]],["Special Theorem — AM²+CN² (দুই লম্ব)",[39,59]],["Practice — Special Theorem প্রয়োগ",[39,59]],["Congruency vs Similarity — মূল পার্থক্য",[39]],["Practice — Congruency",[39]],["Similarity (সদৃশতা) — AA Rule ও দুই ধরনের Diagram",[39]],["Practice — Similarity Ratio প্রয়োগ",[39]],["Quick Formula Sheet — Right Triangle, Congruency & Similarity",[39]],["চার প্রকার কেন্দ্র — এক নজরে",[39,59]],["Incenter (অন্তঃকেন্দ্র)",[39,59]],["Excenter (বহিঃকেন্দ্র)",[39,59]],["Circumcenter (পরিকেন্দ্র)",[39,59]],["Orthocenter (লম্বকেন্দ্র)",[39,59]],["Location Summary — কোন কেন্দ্র কোথায় থাকে",[39,59]],["Centroid (কেন্দ্রক) — Median, 2:1 নিয়ম ও Apollonius Theorem",[39,59]],["Quick Formula Sheet — চার প্রকার কেন্দ্র + Centroid",[59]],["Quadrilateral — মৌলিক প্রপার্টি",[41]],["Parallelogram (সমান্তরাল চতুর্ভুজ)",[41]],["Rectangle (আয়তক্ষেত্র)",[41]],["Square (বর্গ) ও Rhombus (রম্বস)",[41]],["Trapezium (সমলম্ব চতুর্ভুজ) ও Kite (ঘুড়ি)",[41]],["Mid-point Quadrilateral Theorem",[41]],["Practice Set — Quadrilateral",[41]],["Quick Formula Sheet — Quadrilateral",[41]],["Polygon (বহুভুজ) — Interior/Exterior Angle ও Diagonal সূত্র",[41]],["Practice Set — Polygon",[41]],["Quick Formula Sheet — Polygon",[41]],["Circle — মৌলিক শব্দ",[40]],["Property-Identification Practice",[40]],["Chord Properties ও Parallel-Chord দূরত্ব",[40]],["Central Angle Theorem ও Semicircle-এর কোণ",[40]],["Tangent Properties ও Alternate Segment Theorem",[40]],["Power of a Point — PA·PB=PT² (তিন কেস)",[40,59]],["Common Tangents — DCT & TCT",[40,59]],["Quick Formula Sheet — Circle",[40]],["Master Recap — সম্পূর্ণ Geometry এক পাতায়",[]]]},"men":{"n":"Mensuration","b":"পরিমিতি","t":[["ত্রিভুজ Triangle",[41]],["চতুর্ভুজ (সাধারণ)",[41]],["সামান্তরিক Parallelogram",[41]],["আয়তক্ষেত্র Rectangle",[41]],["রম্বস Rhombus",[41]],["বর্গক্ষেত্র Square",[41]],["তার বাঁকিয়ে শেপ বানানো",[41]],["বাগানের চারপাশে রাস্তা",[41]],["বৃত্ত Circle",[41]],["সেক্টর ও চাপ Sector, Arc",[41]],["স্পর্শ করা ও ছেদ করা বৃত্ত",[41]],["নিয়মিত বহুভুজ (+ পেন্টাগনের ফাঁদ)",[41]],["শেপ বসানো",[41]],["বড় ছবিটা",[41]],["ঘন Cube",[41]],["আয়তঘনক Cuboid",[41]],["গলিয়ে নতুন শেপ + ফাঁপা বাক্স",[41]],["বেলন Cylinder",[41]],["ফাঁপা বেলন + কাগজ গুটানো",[41]],["কোণক Cone",[41]],["ছিন্নক Frustum",[41]],["গোলক Sphere",[41]],["অর্ধগোলক Hemisphere",[41]],["শেপ বসানো",[41]],["স্কেলিং নীতি",[41]]]},"pro":{"n":"Probability","b":"সম্ভাবনা সম্ভাব্যতা","t":[["পরিভাষা Terminology▶ 00:08:31",[38]],["সম্ভাবনার সংজ্ঞা + পূরক P(E) & P(Ē)▶ 00:21:02▶ 00:26:13",[38]],["1–100 : তিন বা পাঁচে বিভাজ্য A ∪ B▶ 00:50:33",[38]],["ফ্যাক্টরিয়াল n!▶ 01:03:25",[35]],["বিন্যাস (Permutation) — সাজানো nPr▶ 01:11:34▶ 01:24:55",[35]],["একই অক্ষর বারবার (Identical letters) n!/(p!·q!·r!)▶ 01:33:11",[35,57]],["Vowel-এর শর্ত — দুই প্রান্তে / একসাথে Vowels at ends / together▶ 01:39:38▶ 01:46:54",[35,57]],["সমাবেশ (Combination) — বাছাই nCr▶ 02:07:18▶ 02:14:35",[37,57]],["AND / OR নিয়ম + কমিটি And → ×, Or → +▶ 02:20:57▶ 02:22:36",[37]],["কয়েন (Coin) Sample Space = 2ⁿ▶ 02:24:56▶ 02:32:38",[38]],["চারের বেশি কয়েন — nCr দিয়ে n কয়েন, ঠিক r Head▶ 02:47:29▶ 02:55:38",[38]],["এক ডাইস 6 outcome▶ 02:58:44▶ 03:09:15",[38]],["দুই ডাইস — Sum ট্রিক Sum of two dice▶ 03:11:57▶ 03:15:26",[38]],["দুই ডাইস — Doublet আর ছোট/বড় পদ্ধতি 6 + 15 + 15 = 36▶ 03:28:37▶ 03:37:55",[38]],["তাসের ডেক (52) Playing cards▶ 03:50:52▶ 03:55:45",[38]],["কার্ড — OR, AND, NEITHER-NOR Overlap সামলানো▶ 04:12:17▶ 04:17:45▶ 04:25:40",[38]],["কার্ড সরানোর পর (Removal) Total বদলে যায়▶ 04:33:08",[38]],["কার্ডে Combination — একাধিক কার্ড তুললে 52Cr▶ 04:41:05▶ 04:49:23",[37,38,58]],["বল / মার্বেল — একটা তুললে Balls & marbles▶ 00:35:40▶ 04:55:36",[38,58]],["একাধিক বল — Combination nC pattern▶ 05:03:32▶ 05:08:45",[37,38,58]],["At least / At most — বলে ও লোকে 1 − P(নয়)▶ 05:24:53▶ 06:46:36",[38,57,58]],["এক রঙ / আলাদা রঙ Same vs Different▶ 05:34:39▶ 05:51:21▶ 05:52:05",[38,58]],["With / Without Replacement Independent vs Dependent▶ 06:08:13",[38,58]],["স্বাধীন ঘটনা — পাস/ফেল, সত্য-মিথ্যা, নির্বাচন Independent events▶ 06:21:35▶ 06:23:45▶ 06:28:04▶ 06:35:33",[38,58]],["Venn Diagram — Only one Only A / Only B▶ 06:56:32",[34,38,58]],["ইংরেজি বর্ণমালা থেকে বাছাই 26 = 5 vowel + 21 consonant▶ 07:08:30▶ 07:15:33▶ 07:28:01",[38,58]],["দুই শব্দ থেকে একই অক্ষর ASSISTANT + STATISTICS▶ 07:40:39",[38,58]],["লিপ ইয়ার + রবিবার 52 weeks + 2 days▶ 07:49:39▶ 07:55:25",[38,58]],["Binomial — নিশানা ও বায়াসড কয়েন nCr · pʳ · qⁿ⁻ʳ▶ 08:00:13▶ 08:09:03",[38,58]]]}};
+SD_TIDX.tw = {"n": "Time & Work / Pipes", "b": "কাজ ও সময় নল চৌবাচ্চা পাইপ সিস্টার্ন চেইন রুল মজুরি time work pipes cistern", "t": [["৩টা পদ্ধতি", []], ["কখন কোন পদ্ধতি", []], ["জোড়ার ট্রিক", []], ["একজনের অংশ ধরো", []], ["কাজ ছেড়ে যাওয়া ও বাড়তি লোক", []], ["পালা করে কাজ", []], ["√(a·b) ফর্মুলা", []], ["দক্ষতা কমা-বাড়া ও শিফটিং", []], ["নল ও চৌবাচ্চার ভিত্তি", []], ["নল বন্ধ করা ও ফুটো", []], ["আধা সময় / আংশিক সময়ের নল", []], ["বাঁদর ও খুঁটির ধরন", []], ["চেইন রুল", []], ["রোজ লোক কমা বা বাড়া", []], ["কাজ ও মজুরি", []], ["আদিত্য স্যার · বেসিক", []], ["আদিত্য স্যার · তিনজন ও জোড়া (Pairing)", []], ["আদিত্য স্যার · দক্ষতা (Efficiency)", []], ["আদিত্য স্যার · পালা করে কাজ (Alternate)", []], ["আদিত্য স্যার · কাজ ছেড়ে যাওয়া (Leaving)", []], ["আদিত্য স্যার · MDH ও মজুরি-দক্ষতা", []], ["আদিত্য স্যার · নল ও চৌবাচ্চা — ভিত্তি", []], ["আদিত্য স্যার · লিক বা ফুটো", []], ["আদিত্য স্যার · মাঝপথে বন্ধ ও আলাদা সময়ে খোলা", []], ["নল পার্ট ২ · আগে বা পরে বন্ধ হওয়া নল", []], ["নল পার্ট ২ · আংশিক ক্ষমতায় চলা নল", []], ["নল পার্ট ২ · √(a·b) ট্রিক", []], ["নল পার্ট ২ · ধারণক্ষমতা (লিটার) বের করা", []], ["নল পার্ট ২ · ভুল করে খোলা খালি-করার নল", []], ["নল পার্ট ২ · মাঝপথে ফুটো", []], ["নল পার্ট ২ · আলাদা উচ্চতায় বসানো নল", []]]};
+
+let SD_RDZ = (() => { try { const v = +localStorage.getItem('sd_rdz'); return v > 0 ? v : 1; } catch (e) { return 1; } })();
+const SD_ZS = [0.9, 1, 1.12, 1.25, 1.4];
+function sdRuler(d) {
+  const N = Math.max(SD.r.length, 70), pend = (SD.pend || []).map(Number);
+  let t = '';
+  for (let x = 1; x <= N; x++) {
+    const dn = SD.done[x] || {}, k = Object.keys(dn).filter(q => dn[q]).length;
+    const st = k && sdFull(x) ? 'f' : k ? 'p' : pend.includes(x) ? 'm' : '', rev = x % 6 === 0 && x <= 42;
+    t += '<button class="rl ' + st + (rev ? ' rv' : '') + (x === d ? ' on' : '') + (x === SD.n ? ' td' : '') + '" data-sd="go" data-v="' + x + '" aria-label="Day ' + x + '"><i></i><b>' + bn(x) + '</b></button>';
+  }
+  return '<div class="rule"><div class="rlx">' + t + '</div></div>';
+}
+function sdRuleWire() {
+  const x = document.querySelector('#app .rlx'); if (!x) return;
+  const on = x.querySelector('.rl.on');
+  if (on) { x.dataset.p = '1'; x.scrollLeft = on.offsetLeft - x.clientWidth / 2 + on.offsetWidth / 2; setTimeout(() => { x.dataset.p = ''; }, 500); }
+  let touched = false, tm = 0;
+  const tc = () => { touched = true; };
+  x.addEventListener('touchstart', tc, { passive: true }); x.addEventListener('pointerdown', tc, { passive: true });
+  x.addEventListener('scroll', () => {
+    if (x.dataset.p || !touched) return; clearTimeout(tm);
+    tm = setTimeout(() => {                                   // আঙুল ছেড়ে থামলে মাঝের দিনটা খুলবে
+      const c = x.scrollLeft + x.clientWidth / 2; let best = null, bd = 1e9;
+      x.querySelectorAll('.rl').forEach(b => { const q = Math.abs(b.offsetLeft + b.offsetWidth / 2 - c); if (q < bd) { bd = q; best = b; } });
+      touched = false;
+      if (best && +best.dataset.v !== SD.D) best.click();
+    }, 280);
+  }, { passive: true });
+}
+function sdTopicFind(q) {
+  q = (q || '').trim().toLowerCase();
+  const ks = Object.keys(SD_TIDX);
+  if (!q) return '<div class="tsrow">' + ks.map(c => '<button class="tsch" data-sd="tpc" data-c="' + c + '" data-i="">📚 ' + esc(SD_TIDX[c].n) + '</button>').join('') + '</div>';
+  const tk = q.split(/\s+/), chips = [], items = [];
+  ks.forEach(c => {
+    const ch = SD_TIDX[c], nm = (ch.n + ' ' + ch.b).toLowerCase();
+    if (tk.every(t => nm.includes(t))) chips.push(c);
+    ch.t.forEach((x, i) => { if (tk.every(t => x[0].toLowerCase().includes(t))) items.push([c, i, x]); });
+  });
+  const days = (SD.r || []).filter(r => tk.every(t => ((r.math || '') + ' ' + (r.ar || '') + ' ' + (r.topic || '')).toLowerCase().includes(t))).slice(0, 6);
+  let h = '';
+  if (chips.length) h += '<div class="tsrow">' + chips.slice(0, 4).map(c => '<button class="tsch" data-sd="tpc" data-c="' + c + '" data-i="">📚 ' + esc(SD_TIDX[c].n) + ' — সব ' + bn(SD_TIDX[c].t.length) + ' topic</button>').join('') + '</div>';
+  h += items.slice(0, 8).map(a => '<button class="tsi" data-sd="tpc" data-c="' + a[0] + '" data-i="' + a[1] + '"><b>' + esc(a[2][0]) + '</b><small>' + esc(SD_TIDX[a[0]].n) + (a[2][1].length ? ' · Day ' + a[2][1].slice(0, 3).map(bn).join(', ') : '') + '</small></button>').join('');
+  if (items.length > 8) h += '<div class="tsn">আরও ' + bn(items.length - 8) + 'টি আছে — আরও নির্দিষ্ট করে লেখো</div>';
+  if (days.length) h += '<div class="tsrow">' + days.map(r => '<button class="tsch" data-sd="go" data-v="' + r.d + '">📅 Day ' + bn(r.d) + '</button>').join('') + '</div>';
+  return h || '<div class="tsn">“' + esc(q) + '” নামে কোনো topic পাইনি — অন্য শব্দে চেষ্টা করো।</div>';
+}
+function sdSearchWire() {
+  const inp = $('sd-ts'), box = $('sd-tr'), clr = document.querySelector('#app .tsx button'); if (!inp || !box) return;
+  const run = () => { box.innerHTML = (document.activeElement === inp || inp.value) ? sdTopicFind(inp.value) : ''; if (clr) clr.hidden = !inp.value; };
+  inp.oninput = run; inp.onfocus = run;
+  if (clr) clr.onclick = () => { inp.value = ''; box.innerHTML = ''; clr.hidden = true; inp.blur(); };
+}
+function sdReadBar(cb, has) {
+  const f = !!window.SD_FOCUS, title = esc(SD_NAME[cb] || cb) + ' · Day ' + bn(SD.D);
+  const zb = '<span class="rdz"><button data-sdx="z" data-v="-1" aria-label="ছোট">A−</button><button data-sdx="z" data-v="1" aria-label="বড়">A+</button></span>';
+  if (f) return '<div class="fcbar"><button class="fcx" data-sdx="focus">✕ Focus বন্ধ</button><span class="fct">' + title + '</span>' + (SD.tb ? '<span class="fc-tm">' + sdFmt(SD.left) + '</span>' : '') + zb + '</div>';
+  let seen = 0; try { seen = +localStorage.getItem('sd_fc_n') || 0; } catch (e) {}
+  return '<div class="rdbar"><div class="rdh">📖 ' + title + '</div><div class="rdo">' +
+    (has ? '<span class="rdseg"><button data-sdx="mode" data-v="step" class="' + (SD_ALL ? '' : 'on') + '">👨‍🏫 ধাপে ধাপে</button><button data-sdx="mode" data-v="all" class="' + (SD_ALL ? 'on' : '') + '">📄 সব একসাথে</button></span>' : '') +
+    zb + '<button class="rdf" data-sdx="focus" aria-pressed="false">🎯 Focus</button></div></div>' +
+    (seen < 3 ? '<p class="rdhint">🎯 Focus চালালে মেনু ও বাকি সব লুকিয়ে শুধু পড়া থাকবে। ওপরের বারে timer আর ✕ থাকবে।</p>' : '');
+}
+function sdReadWire() {
+  document.querySelectorAll('#app [data-sdx=focus]').forEach(b => b.onclick = () => {
+    window.SD_FOCUS = !window.SD_FOCUS;
+    if (window.SD_FOCUS) { try { localStorage.setItem('sd_fc_n', String((+localStorage.getItem('sd_fc_n') || 0) + 1)); } catch (e) {} }
+    sdDraw(); const c = document.querySelector('#app .sd-read'); if (c) c.scrollIntoView();
+  });
+  document.querySelectorAll('#app [data-sdx=mode]').forEach(b => b.onclick = () => {
+    SD_ALL = b.dataset.v === 'all'; sdDraw(); const m = document.querySelector('#app .sd-read'); if (m) m.scrollIntoView({ behavior: 'smooth' });
+  });
+  document.querySelectorAll('#app [data-sdx=z]').forEach(b => b.onclick = () => {
+    let i = SD_ZS.indexOf(SD_RDZ); if (i < 0) i = 1; i = Math.max(0, Math.min(SD_ZS.length - 1, i + +b.dataset.v)); SD_RDZ = SD_ZS[i];
+    try { localStorage.setItem('sd_rdz', String(SD_RDZ)); } catch (e) {}
+    const r = document.querySelector('#app .sd-read'); if (r) r.style.setProperty('--rdz', SD_RDZ);
+  });
+}
+const SD_NMAP = {"1":"num","2":"num","3":"lcm","4":"num","5":"lcm,per","7":"alg,lcm","8":"per","9":"per","10":"rat","11":"all,rat","13":"pl","14":"pl","15":"si","17":"all,pl","25":"rat","27":"alg","28":"alg","29":"alg","34":"per,pro","35":"pro","37":"pro","38":"pro","39":"geo","40":"geo","41":"men,geo","49":"num","50":"num","51":"num","52":"per,rat","56":"per","57":"pro","58":"pro","59":"geo","61":"alg","65":"si,pl","67":"per"};
+const _npf = {};
+function sdNotePrefetch(d) {                           // note-এর js আগে থেকেই ফোনে নামিয়ে রাখে (idle-এ, নিচু অগ্রাধিকারে)
+  const rev = d % 6 === 0 && d <= 42, ds = rev ? [d - 5, d - 4, d - 3, d - 2, d - 1] : [d];
+  const go = u => { if (_npf[u]) return; _npf[u] = 1; try { fetch(u).catch(() => {}); } catch (e) {} };
+  const run = () => { go('sdnotes.html'); ds.forEach(x => (SD_NMAP[x] || '').split(',').forEach(c => c && go('sdn_' + c + '.js'))); };
+  if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 }); else setTimeout(run, 1500);
+}
+function ntOpen() {                                    // 📖 Notes — সব chapter, topic খোঁজা, আজকের note, সম্প্রতি পড়া
+  PXON = true; PXRE = ntOpen; PX.tab = 'nt'; clearInterval(PX.t); $('admin').classList.add('hide');
+  const ks = Object.keys(SD_TIDX), d = sdClamp(hmDayNo());
+  let rec = []; try { rec = JSON.parse(localStorage.getItem('sd_recent')) || []; } catch (e) {}
+  let h = '<div class="sdv"><div class="card"><div class="sdtop"><button class="ntb" data-sd="back">‹ Home</button><b class="ntt">📖 Notes</b></div>' +
+    '<div class="tsx"><span>🔍</span><input id="sd-ts" type="search" autocomplete="off" placeholder="Topic খোঁজো — percentage, লাভ, ল.সা.গু…"><button hidden aria-label="clear">✕</button></div><div id="sd-tr" class="tsr"></div></div>';
+  h += sdNoteBar(d);
+  if (rec.length) h += '<div class="card"><div class="sdh">🕘 সম্প্রতি পড়া</div>' + rec.filter(x => SD_TIDX[x.c]).map(x => '<button class="tsi" data-sd="tpc" data-c="' + x.c + '" data-i="' + x.i + '"><b>' + esc(x.t) + '</b><small>' + esc(SD_TIDX[x.c].n) + '</small></button>').join('') + '</div>';
+  h += '<div class="card"><div class="sdh">📚 Chapter</div><div class="ntg">' + ks.map(c => '<button class="ntc" data-sd="tpc" data-c="' + c + '" data-i=""><b>' + esc(SD_TIDX[c].n) + '</b><small>' + bn(SD_TIDX[c].t.length) + ' topic</small></button>').join('') + '</div></div></div>';
+  setView(h); $('app').onclick = sdClick; sdSearchWire(); sdNotePrefetch(d);
 }
 function sdContent() {
   const qs = SD.c.qs || [], cb = SD.tab, list = sdC(cb), sheet = (((SD.c.content || {})[cb]) || []).length;
   const busy = SD.busy === SD.D + '|' + cb;
-  let h = '<div class="card sd-read"><button class="st-mode" data-sdx="focus">' + (window.SD_FOCUS ? 'Focus বন্ধ' : 'Focus mode') + '</button><div class="sdh">📖 ' + esc(SD_NAME[cb] || cb) + ' · Day ' + bn(SD.D) + '</div>';
+  let h = '<div class="card sd-read" style="--rdz:' + SD_RDZ + '">' + sdReadBar(cb, list.length > 0);
   if (SD.gErr && SD.gErr.k === SD.D + '|' + cb) h += sdErrBox(SD.gErr.m);
   if (busy) h += sdSkel('Dev Sir পড়া বানাচ্ছে… (২০-৬০ সেকেন্ড)');
   else if (!list.length && !(cb === 'mgpt' && qs.length)) h += '<div class="sdempty"><p>এই অংশের পড়া এখনো নেই।</p><button class="btn" data-sd="gen" data-v="' + cb + '"' + (SD.busy ? ' disabled' : '') + '>✨ এখনই বানাও</button></div>';
@@ -2201,13 +2387,18 @@ function sdStep(d, mid) {
 function sdDayHtml(d, bl, dn, k) {
   const r = SD.r[d - 1] || {}, rev = d % 6 === 0 && d <= 42, C = 2 * Math.PI * 34, tot = Math.max(1, bl.length);
   const status = SD.n < 1 ? '<span class="sdchip">⏳ Day ১ শুরু ২০/১২ · আর ' + bn(1 - SD.n) + ' দিন</span>' : d === SD.n ? '<span class="sdchip ok">📌 আজকের দিন</span>' : '';
-  let h = '<div class="card sdhero"><div class="sdhead"><div class="sdring"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="34" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="7"/><circle cx="39" cy="39" r="34" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C * (1 - k / tot) + '"/></svg><span>' + bn(k) + '/' + bn(tot) + '</span></div>' +
-    '<div class="sdday">' + sdStep(d, 'Day ' + bn(d)) + '<div class="sdmeta">' + bn(r.date || '') + (rev ? ' · 🔁 Revision' : '') + '</div></div></div>' +
-    '<div>' + status + (SD.pend.length ? '<span class="sdchip" style="border-color:var(--red-border);color:var(--red)">⚠️ ' + bn(SD.pend.length) + ' দিন বাকি</span>' + SD.pend.slice(0, 6).map(x => '<button class="sdchip bad" data-sd="go" data-v="' + x + '">Day ' + bn(x) + '</button>').join('') : '') + '</div></div>';
+  const C2 = 2 * Math.PI * 20, pe = (SD.pend || []).map(Number), tdy = d === SD.n ? ' · 📌 আজ' : '';
+  let h = '<div class="card sdhero"><div class="sdtop"><div class="sdring sm"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5"/><circle cx="23" cy="23" r="20" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + C2 + '" stroke-dashoffset="' + C2 * (1 - k / tot) + '"/></svg><span>' + bn(k) + '/' + bn(tot) + '</span></div>' +
+    '<div class="sdtt"><b>Day ' + bn(d) + '</b><small>' + (SD.n < 1 ? '⏳ Day ১ শুরু ২০/১২ · আর ' + bn(1 - SD.n) + ' দিন' : bn(r.date || '') + (rev ? ' · 🔁 Revision' : '') + tdy) + '</small></div>' +
+    (pe.length ? '<button class="sdchip bad" data-sd="go" data-v="' + pe[0] + '">⚠️ ' + bn(pe.length) + ' বাকি</button>' : '') +
+    '<div class="sdnav"><button data-sd="step" data-v="-1" aria-label="prev">‹</button><button data-sd="step" data-v="1" aria-label="next">›</button></div></div>' +
+    sdRuler(d) +
+    '<div class="tsx"><span>🔍</span><input id="sd-ts" type="search" autocomplete="off" placeholder="Topic খোঁজো — percentage, লাভ, ল.সা.গু…"><button hidden aria-label="clear">✕</button></div><div id="sd-tr" class="tsr"></div></div>';
   h += '<div class="seg3 sdseg">' + bl.map((b, i) => '<button class="' + (SD.tab === b[0] ? 'on' : '') + '" data-sd="cb" data-v="' + b[0] + '">' + ['🧮 Math', '🧩 Reasoning', '✍️ Writing'][i] + '<small>' + (dn[b[0]] ? '✓ শেষ' : bn(b[2]) + ' মিনিট') + '</small></button>').join('') + '</div>';
   const b = bl.find(x => x[0] === SD.tab);
   if (b) h += '<div class="card sdact"><div class="t">' + esc(b[4] || b[1]) + '</div><div class="a"><button class="go" data-sd="tm" data-v="' + b[0] + '">' + (SD.tb === b[0] ? '⏸ থামাও' : '▶ পড়া শুরু') + '</button><button class="' + (dn[b[0]] ? 'ok' : '') + '" data-sd="ck" data-v="' + b[0] + '">' + (dn[b[0]] ? '✓ শেষ হয়েছে' : 'শেষ করেছি') + '</button></div>' +
     (SD.tb ? '<div class="sdtm" id="sd-tm">' + sdFmt(SD.left) + '</div>' : '') + '</div>';
+  h += sdNoteBar(d);
   h += sdContent();
   if (SD.tab !== 'mgpt' && (sdC('mgpt').length || (SD.c.qs || []).length)) h += '<button class="sdmore" data-sd="cb" data-v="mgpt"><span>🎯 Math Drill ও Mock</span><i>›</i></button>';
   return h + sdCmdHtml() + sdAiBankHtml() + '<p class="sub center" style="font-size:12.5px"><button class="lnk" data-sd="reload">🔄 Sheet থেকে নতুন করে আনো</button></p>';
@@ -2230,8 +2421,7 @@ function sdDraw() {
   let h = '<div class="sdv"><div class="sdtabs">' + [['day', '📅 Day'], ['bank', '🏦 Bank'], ['rt', '🗓 Routine']].map(x => '<button class="' + (SD.sub === x[0] ? 'on' : '') + '" data-sd="sub" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
   h += SD.sub === 'rt' ? sdRoutineHtml() : SD.sub === 'bank' ? sdBankHtml(d) : sdDayHtml(d, bl, dn, k);
   setView(h + '</div>'); $('app').onclick = sdClick; $('app').oninput = sdInput; sdDrill();
-  const fb = document.querySelector('#app [data-sdx=focus]');
-  if (fb) fb.onclick = () => { window.SD_FOCUS = !window.SD_FOCUS; sdDraw(); const c = document.querySelector('#app .sd-read'); if (c) c.scrollIntoView(); };
+  sdReadWire(); sdRuleWire(); sdSearchWire(); sdNotePrefetch(d);
   stWire();
 }
 function sdLevels() { const m = {}; (SD.c.qs || []).forEach(q => (m[q.lv] = m[q.lv] || []).push(q)); return Object.keys(m).sort().map(l => ({ n: SDLV[l] || 'Level ' + bn(l), sec: m[l][0].sec, qs: m[l], mock: m[l].length > 3, need: m[l].length > 3 ? m[l].length : Math.min(2, m[l].length) })); }
@@ -2250,6 +2440,7 @@ function sdDrill() {
     q.o.map((t, i) => '<button class="btn ghost" style="margin-top:8px;text-align:left;' + (dn ? (i === q.a ? 'border-color:var(--green);' : i === r.p ? 'border-color:var(--red);' : '') : '') + '" data-sd="dq" data-i="' + i + '"' + (dn ? ' disabled' : '') + '>' + 'কখগঘ'[i] + ') ' + t + '</button>').join('') +
     (dn ? '<div class="sdn">' + (r.p === q.a ? '✔ ঠিক' : '❌ ভুল') + ' · ⏱ ' + bn(r.s) + ' সে' + (r.s > l.sec ? ' — লক্ষ্যের বাইরে, ধীর' : '') + '<br>' + q.e + '</div><button class="btn sm" style="margin-top:10px" data-sd="dnx">' + (l.mock ? (r.qi + 1 < l.qs.length ? 'পরের →' : 'Level শেষ → score') : r.ok >= l.need ? (r.lv + 1 < L.length ? 'Level পাস ✅ → পরের Level' : 'শেষ ✅') : r.miss > l.qs.length - l.need ? 'Level-এর ফল দেখো' : 'পরের →') + '</button>' : '');
   if (dn) stDrill(box.querySelector('.sdn'));
+  if (dn && r.p !== q.a && SD_NOTE_DAYS.includes(SD.D)) box.insertAdjacentHTML('beforeend', '<button class="btn ghost sm" style="margin-top:8px" data-sd="note" data-q="1" data-v="' + SD.D + '">📖 এই নিয়মটা note-এ দেখো</button>');
   if (dn) { const k = SD.D + '|dr|' + r.lv + '|' + r.qi; sdSt(k).pick = r.p; box.insertAdjacentHTML('beforeend', sdTools(k, { data: q, math: 1, ask: 1, more: 1 })); }
 }
 { const _d = sdDrill; sdDrill = function () { _d(); typeset($('sd-dr')); }; }
@@ -2329,6 +2520,12 @@ async function sdClick(ev) {
   if (a === 'step') return load(Math.max(1, Math.min(70, D + +v)));
   if (a === 'go' || a === 'gb') { SD.sub = a === 'go' ? 'day' : 'bank'; return load(+v); }
   if (a === 'cb') { SD.tab = v; sdDraw(); if (v === 'mgpt') sdScroll('.sd-read'); return; }
+  if (a === 'note') return sdNoteOpen(t.dataset.v, t.dataset.q);
+  if (a === 'tpc') {
+    const c = t.dataset.c, i = t.dataset.i;
+    if (i !== '' && SD_TIDX[c] && SD_TIDX[c].t[+i]) { try { let r = JSON.parse(localStorage.getItem('sd_recent')) || []; r = r.filter(x => !(x.c === c && x.i === i)); r.unshift({ c: c, i: i, t: SD_TIDX[c].t[+i][0].slice(0, 90) }); localStorage.setItem('sd_recent', JSON.stringify(r.slice(0, 6))); } catch (e) {} }
+    return sdNoteOpen(0, '', c, i);
+  }
   if (a === 'gen') return sdGen(v);
   if (a === 'reload') { try { localStorage.removeItem('sd_d' + D); localStorage.removeItem('sd_ts|r'); } catch (e) {} await load(D); return toast('✅ নতুন করে আনা হয়েছে'); }
   if (a === 'cmd') return sdCmd(SD.cmd);
@@ -3723,6 +3920,9 @@ async function pxAdmin() {
 const hmDayNo = () => Math.floor((Date.now() + 6 * 3600000) / 864e5) - Date.UTC(2026, 11, 20) / 864e5 + 1;
 const hmAdm = () => { let a = !!(S.admin || (PX.meta && PX.meta.adm)); try { if (a || S.ls || (PX.meta && PX.meta.adm !== undefined)) localStorage.setItem('lx_adm', a ? '1' : '0'); else a = localStorage.getItem('lx_adm') === '1'; } catch (e) {} return a; };   // আগের বার জানা থাকলে প্রথম আঁকাতেই অ্যাডমিন কার্ড দেখায় (ঝলক নেই); সার্ভার তবুও আলাদা করে যাচাই করে
 const hmTile = (go, ic, ttl, sub, cls) => '<button class="hmt ' + (cls || '') + '" data-hm="' + go + '"><span class="hmi">' + ic + '</span><div><b>' + ttl + '</b><br><span class="s">' + sub + '</span></div></button>';
+const HM_CK = ['বাংলা (ব্যাকরণ+সাহিত্য)', 'English (Grammar+Vocab)', 'গণিত (Arithmetic)', 'Analytical / Mental ability', 'বাংলাদেশ বিষয়াবলি', 'আন্তর্জাতিক বিষয়াবলি', 'কম্পিউটার ও ICT', 'অর্থনীতি ও ব্যাংকিং'];
+function hmCk() { let m = {}; try { m = JSON.parse(localStorage.getItem('bb_ck')) || {}; } catch (e) {} return HM_CK.map((n, i) => [n, !!m[i]]); }
+function hmCkTog(i) { let m = {}; try { m = JSON.parse(localStorage.getItem('bb_ck')) || {}; m[i] = !m[i]; localStorage.setItem('bb_ck', JSON.stringify(m)); } catch (e) {} }
 function hmHtml() {
   const on = S.ls && (S.ls.st === 'ready' || S.ls.st === 'running'), adm = hmAdm();
   const liveSub = on ? '<b style="color:var(--green)">' + T('পরীক্ষা চলছে / আসছে — এখনই ঢোকো', 'Exam running / starting — join now') + '</b>' : S.ls && S.ls.st === 'done' ? T('শেষ পরীক্ষার ফল', 'Last exam result') : T('এখন কোনো পরীক্ষা নেই', 'No exam right now');
@@ -3733,8 +3933,11 @@ function hmHtml() {
     hmTile('weak', '🎯', 'Weak-Spot Test', T('যেখানে ভুল বেশি', 'Where you slip most'), 'tl') +
     (adm ? hmTile('wb', '📒', 'Word Bank', T('পড়া + practice', 'Read + practice'), 'tl') + hmTile('day', '📅', 'Study Hub', T('আজকের পড়া, drill, Sir chat', 'Today’s study, drill, Sir chat'), 'gd') : '') +
     '</div>' +
-    (adm ? '<div class="hmchips"><button class="hmchip" data-hm="bank">🏦 Question Bank</button><button class="hmchip" data-hm="rt">🗓 Routine</button></div>' : '') +
+    (adm ? '<div class="hmg" style="margin-top:12px">' + hmTile('wq', '⚡', 'Practice', T('Word Bank quiz — দুর্বল শব্দ আগে', 'Word Bank quiz — weak words first'), 'gd') + hmTile('bank', '🏦', 'Question Bank', T('Level-ভিত্তিক drill · Mock', 'Level drills · Mock'), 'tl') + hmTile('rt', '🗓', 'Routine', T('৭০ দিনের রুটিন', '70-day routine'), 'wide') + '</div>' : '') +
     '<div class="hmlbl">' + T('আরও', 'MORE') + '</div><div class="hmg">' +
+    (adm ? hmTile('nt', '📖', 'Notes', T('সব chapter · topic খুঁজে পড়ো', 'All chapters · search any topic'), 'wide tl') : '') +
+    (adm ? '<div class="sdv"><div class="ntg" style="grid-column:1/-1;margin:0 0 12px">' + Object.keys(SD_TIDX).map(c => '<button class="ntc" data-sd="tpc" data-c="' + c + '" data-i=""><b>' + esc(SD_TIDX[c].n) + '</b><small>' + bn(SD_TIDX[c].t.length) + ' topic</small></button>').join('') + '</div></div>' : '') +
+    (adm ? '<div class="hmlbl">' + T('🎯 BB AD · ৯ম গ্রেড চেকলিস্ট', '🎯 BB AD · Grade-9 checklist') + '</div><div class="hmck">' + hmCk().map((x, i) => '<button class="' + (x[1] ? 'on' : '') + '" data-hm="ck' + i + '">' + (x[1] ? '✅ ' : '⬜ ') + x[0] + '</button>').join('') + '</div>' : '') +
     hmTile('dash', '📊', 'Dashboard', T('তোমার ফল', 'Your results'), 'wide') +
     (on ? '' : hmTile('live', '🔴', 'Live Exam', liveSub, 'wide live')) +
     '</div></div>';
@@ -3742,9 +3945,13 @@ function hmHtml() {
 function hmPaint() {
   setView(hmHtml());
   $('hm').onclick = e => {
+    const sdt = e.target.closest('[data-sd]'); if (sdt) { ntOpen(); return sdClick({ target: sdt }); }
     const t = e.target.closest('[data-hm]'); if (!t) return; const g = t.dataset.hm;
+    if (g.indexOf('ck') === 0) { hmCkTog(+g.slice(2)); return hmPaint(); }
+    if (g === 'wq') return wbOpen('quiz');
     if (g === 'day' || g === 'bank' || g === 'rt') return sdOpen(undefined, g);
     if (g === 'wb') return wbOpen('read');
+    if (g === 'nt') return ntOpen();
     if (g === 'live') { PXON = true; return pxGo('live'); }
     PXON = true; PX.tab = g === 'weak' ? 'weak' : 'me';
     if (g === 'dash') return pxDash();
@@ -3754,7 +3961,7 @@ function hmPaint() {
 // Home খোলা থাকলে পরীক্ষার অবস্থা দেখে; launch-এ পরীক্ষা থাকলে নিজেই ঢুকে যায়
 async function hmState(launch) {
   try {
-    const s = await call('state'); S.admin = !!s.admin; S.me = s.name; S.ls = s; $('who').textContent = s.name || '';
+    const s = await call('state'); S.admin = !!s.admin; S.me = s.name; S.ls = s; try { localStorage.setItem('lx_ls', JSON.stringify({ st: s.st })); } catch (e) {} $('who').textContent = s.name || '';
     if (!$('hm')) return;
     if (launch && (s.st === 'ready' || s.st === 'running')) return pxGo('live');
     hmPaint();
@@ -3769,11 +3976,14 @@ function hmPrefetch() {                        // Word Bank ও Study Hub চা
   call('pxsdget').then(p => sdS('st', p), () => {});
   call('pxsdroutine').then(x => { if (x.routine && x.routine.length) sdS('r', x.routine); }, () => {});
   if (!sdG('d' + n)) call('pxsdday', { d: n }).then(c => sdKeep(n, c), () => {});
+  sdNotePrefetch(n);
 }
 function hmOpen(launch) {
   PXON = true; PXRE = () => hmOpen(); PX.tab = 'home'; clearInterval(PX.t);
   $('admin').classList.add('hide');
+  try { if (!S.ls) S.ls = JSON.parse(localStorage.getItem('lx_ls')); } catch (e) {}
   hmPaint(); hmState(launch);
+  if (hmAdm()) setTimeout(hmPrefetch, 250);
 }
 setInterval(() => { if (PXON && $('hm')) hmState(); }, 20000);
 let hmArm = 0;
@@ -3793,6 +4003,7 @@ $('home').onclick = hmTap;
   hook('pxGo',    k => { if (k === 'live') lg('<em class="lv">LIVE</em> EXAM'); });
   hook('pxMenu',  () => lg(PX.tab === 'weak' ? 'WEAK-SPOT TEST' : PX.sel && PX.sel.mode === 'trap' ? 'TRAP TEST' : 'SELF TEST'));
   hook('wbOpen',  () => lg('WORD BANK'));
+  hook('ntOpen',  () => lg('NOTES'));
   hook('sdOpen',  (d, sub) => lg(sub === 'bank' ? 'QUESTION BANK' : sub === 'rt' ? 'ROUTINE' : 'STUDY HUB'));
   hook('pxDash',  () => lg('DASHBOARD'));
 })();
