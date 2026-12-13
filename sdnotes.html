@@ -1,13 +1,14 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Notes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Baloo+Da+2:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <style>
-body{margin:0;background:#f4ecd8;color:#1F3A5F;font:15px/1.6 system-ui,'Noto Sans Bengali',sans-serif;padding:0 10px 60px}
-.bar{position:sticky;top:0;background:#f4ecd8;padding:10px 0;z-index:5;border-bottom:2px solid #1F3A5F}
+body{margin:0;background-color:#EFF3EC;background-image:repeating-linear-gradient(0deg,#CBD6C6 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,#CBD6C6 0 1px,transparent 1px 28px);background-attachment:fixed;color:#1F3A5F;font:15px/1.6 'Baloo Da 2','Noto Sans Bengali',system-ui,sans-serif;padding:0 10px 60px}
+.bar{position:sticky;top:0;background:linear-gradient(180deg,#EFF3EC 85%,rgba(239,243,236,.9));padding:10px 0;z-index:5;border-bottom:2px solid #1F3A5F}
 .bar b{font-size:17px}button,input{font:inherit;border:1px solid #1F3A5F;border-radius:8px;background:#fffaf0;color:#1F3A5F;padding:6px 10px}
 button.on{background:#1F3A5F;color:#fff}input{width:100%;box-sizing:border-box;margin-top:8px}
-h4{margin:16px 0 4px;color:#C4432B}
+h4{margin:16px 0 4px;color:#C4432B;font-family:Kalam,cursive}
 </style></head><body>
 <div class="bar"><b id="ttl"></b><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button id="hide">🙈 আগে নিজে করো</button><button id="weak">✗ না-পারাগুলো</button><span id="stat" style="align-self:center;font-size:13px"></span></div><input id="q" placeholder="🔍 topic বা শব্দ খোঁজো"></div>
 <div id="list"></div>
@@ -80,7 +81,8 @@ function aiBox(wrap,title,body){
     btn.disabled=false;btn.textContent='🤖 AI Sir'};
   wrap.appendChild(box);
 }
-const EXTRA=`.topic-body{display:block!important;max-height:none!important;opacity:1!important}details.topic>summary{cursor:pointer}
+const EXTRA=`h3{font-family:Kalam,'Baloo Da 2',cursive}.f{font-family:'JetBrains Mono',monospace}
+.topic-body{display:block!important;max-height:none!important;opacity:1!important}details.topic>summary{cursor:pointer}
 .nb{padding:0!important;margin:0!important;background:transparent!important}svg{max-width:100%;height:auto}.katex-display{overflow-x:auto}table{max-width:100%}.topic-body{overflow-x:auto}
 .sdbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.sdbar button,.sdai button{font:inherit;font-size:13px;border:1px solid #1F3A5F;border-radius:8px;background:#fffaf0;color:#1F3A5F;padding:5px 10px}
 .sdbar button.on{background:#1F3A5F;color:#fff}.sdai{margin-top:12px;border-top:1px dashed #1F3A5F;padding-top:8px}.sdai textarea{width:100%;box-sizing:border-box;font:inherit;margin-bottom:4px;border-radius:8px;border:1px solid #B9C6B3;padding:6px}.sdmsg{background:#fffaf0;border-radius:8px;padding:8px;margin-bottom:8px;font-size:14px}`;
