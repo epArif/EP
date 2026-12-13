@@ -100,14 +100,15 @@ const hb=document.getElementById('hide'),wb=document.getElementById('weak');hb.c
 hb.onclick=()=>{HIDE=!HIDE;put('sdn_hide',HIDE);hb.className=HIDE?'on':'';ITEMS.forEach(it=>it.sol.forEach(s=>{s.open=false;s.draw()}))};
 wb.onclick=()=>{WEAK=!WEAK;wb.className=WEAK?'on':'';filter()};
 (async()=>{
-  const list=document.getElementById('list'),m=MAP[D];
+  const list=document.getElementById('list'),CH=P.get('c'),IX=(P.get('i')||'').split(',').filter(x=>x!=='').map(Number);
+  let m=MAP[D];if(CH&&NAMES[CH])m={[CH]:IX.length?IX:null};
   if(!m){list.textContent='এই দিনের note নেই।';return}
-  document.getElementById('ttl').textContent='📖 Day '+BN(D)+' · '+Object.keys(m).map(s=>NAMES[s]).join(' + ');
+  document.getElementById('ttl').textContent=CH&&NAMES[CH]?'📖 '+NAMES[CH]+(IX.length?'':' · সব topic'):'📖 Day '+BN(D)+' · '+Object.keys(m).map(s=>NAMES[s]).join(' + ');
   list.textContent='লোড হচ্ছে…';
   try{for(const s of Object.keys(m))await load(s)}catch(s){list.textContent='sdn_'+s+'.js ফাইলটা app-এর পাশে পাওয়া যায়নি।';return}
   list.textContent='';
-  for(const s of Object.keys(m)){const h=document.createElement('h4');h.textContent=NAMES[s]+' · '+BN(m[s].length)+' topic';list.appendChild(h);
-    for(const i of m[s]){const it=topic(s,i);ITEMS.push(it);list.appendChild(it.host)}}
+  for(const s of Object.keys(m)){const idx=m[s]||[...SDN[s].t.keys()];const h=document.createElement('h4');h.textContent=NAMES[s]+' · '+BN(idx.length)+' topic';list.appendChild(h);
+    for(const i of idx){const it=topic(s,i);ITEMS.push(it);list.appendChild(it.host)}}
   if(WHY){ // ভুল প্রশ্নের সাথে সবচেয়ে মেলে এমন topic উপরে
     const w=[...new Set(WHY.toLowerCase().replace(/<[^>]+>/g,' ').split(/[^\p{L}\p{M}%]+/u).filter(x=>x.length>2))];
     const df=x=>ITEMS.filter(it=>it.text.includes(x)).length,wt=w.map(x=>[x,Math.log((ITEMS.length+1)/(df(x)+1))]);
@@ -116,6 +117,7 @@ wb.onclick=()=>{WEAK=!WEAK;wb.className=WEAK?'on':'';filter()};
       top.forEach(it=>{const b=document.createElement('button');b.style.cssText='display:block;width:100%;text-align:left;margin-bottom:6px';b.textContent='➜ '+it.det.querySelector('h3').firstChild.textContent;
         b.onclick=()=>{it.det.open=true;it.host.scrollIntoView();window.scrollBy(0,-130)};frag.appendChild(b)});list.prepend(frag)}
   }
+  if(CH&&ITEMS.length===1)ITEMS[0].det.open=true;
   stat();
 })();
 </script></body></html>
