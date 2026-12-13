@@ -70,29 +70,170 @@ async function gem(prompt){
       if(!r.ok)continue;const j=await r.json(),t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');if(t)return t}catch(e){}}
   throw new Error('AI সাড়া দিল না — key-এর limit বা নেট দেখো।');
 }
-function aiBox(wrap,title,body){
-  const box=document.createElement('div');box.className='sdai';let hist='';
-  box.innerHTML='<div data-log></div><textarea rows="2" placeholder="কোথায় আটকেছ? (ফাঁকা রাখলে পুরোটা বুঝিয়ে দেবে)"></textarea><button>🤖 AI Sir</button>';
-  const [log,ta,btn]=box.children;
-  btn.onclick=async()=>{const ask=ta.value.trim()||'এই topic টা সহজ করে বুঝিয়ে দাও';btn.disabled=true;btn.textContent='ভাবছি…';
-    try{const a=await gem('তুমি কড়া কিন্তু সহায়ক BCS/Bank math শিক্ষক। বাংলায় সংক্ষেপে বলো। নিচের note-এর পদ্ধতিই ব্যবহার করো; note-এ ভুল থাকলে সোজা বলো। হিসাব নিজে যাচাই করো। math লিখলে \\( \\) ব্যবহার করো। শেষে যাচাইয়ের জন্য ১টা ছোট প্রশ্ন করো।\nTOPIC: '+title+'\nNOTE:\n'+body.textContent.slice(0,6000)+'\n'+hist+'\nছাত্র: '+ask);
-      hist+='\nছাত্র: '+ask+'\nশিক্ষক: '+a;const d=document.createElement('div');d.className='sdmsg';d.innerHTML='<b>তুমি:</b> '+esc(ask)+'<br>'+esc(a).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');log.appendChild(d);math(d);ta.value=''}
-    catch(e){const d=document.createElement('div');d.className='sdmsg';d.textContent='⚠️ '+e.message;log.appendChild(d)}
-    btn.disabled=false;btn.textContent='🤖 AI Sir'};
+const AIP=['তুমি Dev Sir — কড়া কিন্তু ধৈর্যশীল বাংলাদেশি math শিক্ষক।',
+'ছাত্র Bangladesh Bank Assistant Director (AD, ৯ম গ্রেড) ও একই স্তরের সরকারি/ব্যাংক চাকরির পরীক্ষার প্রস্তুতি নিচ্ছে। পরীক্ষায় ৪ অপশনের MCQ, সময় কম — তাই সঠিক উত্তর + দ্রুত পথ দুটোই দরকার।',
+'নিয়ম: ১) বাংলায় লেখো, ছোট ছোট ধাপে (ধাপ ১, ২, ৩…), অপ্রয়োজনীয় ভূমিকা নয়। ২) note-এ sir-এর যে method আছে সেটাই আগে ধরো; আলাদা method চাইলে তবেই বিকল্প দাও। ৩) প্রতিটা হিসাব নিজে দুইবার যাচাই করে তবে লেখো; নিশ্চিত না হলে স্পষ্ট বলো "এটা নিশ্চিত নই", কখনো অনুমান করে বানিয়ে উত্তর দিয়ো না। ৪) note-এ ভুল বা সংখ্যা-গোলমাল থাকলে সোজা বলো। ৫) যেখানে সম্ভব MCQ-র শর্টকাট (অপশন বাদ দেওয়া, আন্দাজ, unit digit মেলানো) আর সাধারণ ফাঁদ কোনটা তা বলো। ৬) নিজে বানানো অঙ্কের সংখ্যা এমন নাও যাতে হাতে সহজে মেলে; পরীক্ষার ধাঁচে (ক খ গ ঘ) অপশন দাও। ৭) পরীক্ষার স্তরের বাইরে বেশি কঠিন তত্ত্বে যেয়ো না। ৮) math লিখলে \\( \\) ব্যবহার করো। ৯) ছবি সত্যিই বোঝাতে সাহায্য করলে (কম) উত্তরের একদম শেষে [[vis:JSON]] দিতে পারো; JSON: {"type":"sets","items":["ভেতরেরটা","…","বাইরেরটা"]} | {"type":"line","from":-3,"to":3,"marks":[0.5]} | {"type":"flow","steps":["…","…"]} | {"type":"bar","items":[{"l":"A","v":3},{"l":"B","v":5}]} | {"type":"venn","a":"…","b":"…","both":"…"}।'].join(' ');
+const AIK='sdn_ai',AIM={e:['🤖 AI Sir','এই topic টা সহজ করে বুঝিয়ে দাও'],w:['🔍 কেন কাজ করে','এই note-এর method টা কেন কাজ করে — আগে একটা ছোট সংখ্যার উদাহরণ দিয়ে ধাপে ধাপে যুক্তিসহ বোঝাও'],s:['⚡ সহজ/দ্রুত method','এই ধরনের অঙ্কের জন্য note-এরটা ছাড়া পরীক্ষার হলে সময় বাঁচায় এমন আরও সহজ বা দ্রুত একটা বিকল্প method দেখাও। একই অঙ্কে দুই method-এ একই উত্তর আসে কিনা মিলিয়ে দেখাও, আর কখন কোনটা ভালো তাও বলো'],p:['🎯 আরও practice','এই note-এর method-ই ব্যবহার করে একই ধরনের ৫টা নতুন MCQ অঙ্ক দাও (সহজ থেকে কঠিন, প্রতিটায় ক খ গ ঘ অপশন)। উত্তর আগে দেখিও না, সবার শেষে আলাদা করে "উত্তর" দাও, প্রতিটার সাথে এক লাইনে কেন']};
+const aiHash=t=>{let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
+function aiSave(k,v){const o=get(AIK,{});o[k]=v;const ks=Object.keys(o);if(ks.length>150)ks.sort((x,y)=>o[x].ts-o[y].ts).slice(0,ks.length-150).forEach(x=>delete o[x]);put(AIK,o)}
+function aiDel(k){const o=get(AIK,{});delete o[k];put(AIK,o)}
+function aiBox(wrap,title,body,key){
+  const box=document.createElement('div');box.className='sdai';let hist='',busy=false;
+  box.innerHTML='<div data-log></div><div class="sdbar">'+Object.keys(AIM).map(m=>'<button data-m="'+m+'">'+AIM[m][0]+'</button>').join('')+'</div><textarea rows="2" placeholder="কোথায় আটকেছ? লিখে 🤖 চাপো (ফাঁকা রাখলে পুরোটা বুঝিয়ে দেবে)"></textarea>';
+  const log=box.children[0],ta=box.children[2],bar=box.children[1];
+  const note=(t)=>{const d=document.createElement('div');d.className='sdmsg';d.textContent=t;log.appendChild(d);return d};
+  function show(ask,a,k,m,saved){const d=document.createElement('div');d.className='sdmsg';
+    const vm=[],a2=String(a).replace(/\[\[vis:(\{[\s\S]*?\})\]\]/g,(m,j)=>{try{vm.push(JSON.parse(j))}catch(e){}return''});
+    d.innerHTML='<b>তুমি:</b> '+esc(ask)+(saved?' <i>· ✅ সেভ করা answer</i>':'')+'<br>'+esc(a2).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+vm.map(visHtml).join('')+'<div class="sdbar" style="margin:8px 0 0">'+(saved?'':'<button data-v="up">👍 ঠিক আছে, সেভ করো</button>')+'<button data-v="dn">'+(saved?'🔄 নতুন করে বানাও':'👎 পছন্দ হয়নি, আবার')+'</button></div>';
+    d.onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v==='up'){aiSave(k,{a,ask,ts:Date.now()});e.target.textContent='✅ সেভ হয়েছে';e.target.disabled=true}else{aiDel(k);d.remove();run(m,ask,true)}};
+    log.appendChild(d);math(d)}
+  async function run(m,ask0,fresh){
+    if(busy)return;const txt=ta.value.trim(),typed=m==='e'&&txt&&!ask0;
+    const ask=ask0||(typed?txt:AIM[m][1]),k=key+'|'+(typed||(m==='e'&&ask0&&ask0!==AIM.e[1])?'c'+aiHash(ask):m),mm=k.split('|')[2][0]==='c'?'e':m;
+    if(!fresh){const sv=get(AIK,{})[k];if(sv){show(ask,sv.a,k,mm,true);ta.value='';return}}
+    busy=true;bar.querySelectorAll('button').forEach(b=>b.disabled=true);const w=note('ভাবছি…');
+    try{const a=await gem(AIP+(m==='p'?'':' শেষে যাচাইয়ের জন্য ১টা ছোট প্রশ্ন করো।')+(fresh?' আগের উত্তর ছাত্রের পছন্দ হয়নি, ভিন্নভাবে, আরও সহজ করে বোঝাও।':'')+'\nTOPIC: '+title+'\nNOTE:\n'+body.textContent.slice(0,6000)+'\n'+hist+'\nছাত্র: '+ask);
+      hist+='\nছাত্র: '+ask+'\nশিক্ষক: '+a;w.remove();show(ask,a,k,mm,false);ta.value=''}
+    catch(e){w.textContent='⚠️ '+e.message}
+    busy=false;bar.querySelectorAll('button').forEach(b=>b.disabled=false)}
+  bar.onclick=e=>{const m=e.target.dataset.m;if(m)run(m)};
   wrap.appendChild(box);
 }
 const EXTRA=`h3{font-family:Kalam,'Baloo Da 2',cursive}.f{font-family:'JetBrains Mono',monospace}
 .topic-body{display:block!important;max-height:none!important;opacity:1!important}details.topic>summary{cursor:pointer}
 .nb{padding:0!important;margin:0!important;background:transparent!important}svg{max-width:100%;height:auto}.katex-display{overflow-x:auto}table{max-width:100%}.topic-body{overflow-x:auto}
+.n-stp{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.n-stp>b{flex:none;min-width:28px;height:28px;padding:0 8px;border-radius:14px;display:grid;place-items:center;background:var(--coral,#C4432B);color:#fff;font-size:13px}.n-stp span{flex:1;line-height:1.7}.n-stp em{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:var(--coral,#C4432B)}
+.n-qst,.n-ans,.n-exm,.n-mnm{margin:10px 0;padding:8px 12px;border-radius:12px;line-height:1.7}.n-qst{border:1.5px dashed var(--ink-soft,#4E6478);background:var(--paper-card,#F8FAF6)}.n-ans{border-left:4px solid var(--teal,#2F7A6B);background:var(--teal-wash,#D9EBE4)}.n-exm{border:1.5px solid var(--line,#B9C6B3);background:var(--paper-card,#F8FAF6)}.n-mnm{border-left:4px solid var(--gold-line,#B8860B);background:var(--gold-wash,#F6E29B)}
+.n-qst span,.n-ans span,.n-exm span,.n-mnm span,.n-fml span{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft,#4E6478)}
+.n-fml{margin:10px 0;padding:10px 14px;border:2px solid var(--ink,#1F3A5F);border-radius:12px;text-align:center;font-size:18px;line-height:1.7;background:var(--paper-card,#F8FAF6)}.n-kl{color:var(--coral,#C4432B);font-weight:700}.n-pg{margin:0 0 10px}
+.n-nst{border:2px solid var(--ink,#1F3A5F);border-radius:14px;padding:8px 10px;margin:6px 0;background:rgba(47,122,107,.06)}.n-nst>span{display:block;font-size:14px;color:var(--ink-soft,#4E6478);margin-bottom:2px}.n-nst:not(:has(.n-nst))>span{color:var(--coral,#C4432B);font-weight:700;margin:0}
+.n-flw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 2px;margin:8px 0}.n-flw>span{padding:2px 11px;border-radius:12px;border:1.5px solid var(--ink,#1F3A5F);background:var(--paper-card,#F8FAF6);font-weight:600;line-height:1.5}.n-flw>span:last-of-type{background:var(--teal-wash,#D9EBE4);border-color:var(--teal,#2F7A6B)}.n-flw>i{font-style:normal;color:var(--coral,#C4432B);font-weight:700;padding:0 3px}
+.n-vis{margin:12px 0 4px}.n-vcap{font-size:12.5px;font-weight:700;color:var(--coral,#C4432B);margin-bottom:4px}.n-vsvg{width:100%;max-width:380px;height:auto;display:block;margin:0 auto}
+table.n-tb{width:100%;border-collapse:collapse}table.n-tb th,table.n-tb td{border:1px solid var(--line,#B9C6B3);padding:4px 8px;text-align:left}table.n-tb th{background:var(--paper-card,#F8FAF6)}
 .sdbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.sdbar button,.sdai button{font:inherit;font-size:13px;border:1px solid #1F3A5F;border-radius:8px;background:#fffaf0;color:#1F3A5F;padding:5px 10px}
 .sdbar button.on{background:#1F3A5F;color:#fff}.sdai{margin-top:12px;border-top:1px dashed #1F3A5F;padding-top:8px}.sdai textarea{width:100%;box-sizing:border-box;font:inherit;margin-bottom:4px;border-radius:8px;border:1px solid #B9C6B3;padding:6px}.sdmsg{background:#fffaf0;border-radius:8px;padding:8px;margin-bottom:8px;font-size:14px}`;
+/* শুধু "A → B → C" ধরনের খাঁটি ক্রম-লাইনকে chip-এ সাজায়; হিসাবের লাইন (=, math, প্রশ্ন) ছোঁয় না, লেখা বদলায় না */
+function flowify(body){
+  const INL=new Set(['B','I','EM','STRONG','SPAN','CODE','SUB','SUP']);
+  body.querySelectorAll('p,li,div,span').forEach(el=>{
+    if(el.closest('table,summary,.sdai,.sdbar,.katex,svg,.n-flw,.n-stp,.n-vis')||el.querySelector('.katex'))return;
+    if([...el.children].some(c=>!INL.has(c.tagName)||c.children.length))return;
+    const t=el.textContent.replace(/\u00a0/g,' ').trim(),n=t.split('→').length-1;
+    if(n<2||n>7||t.length>130||/[=?।|⇒,·…]|\.\.|\\\(|\\\[|\$/.test(t)||!t.split('→').slice(0,-1).every(p=>/\s$/.test(p))||!t.split('→').slice(1).every(p=>/^\s/.test(p)))return;
+    const parts=el.innerHTML.split('→'),
+      ok=parts.every(p=>{const x=p.replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').trim();
+        return x.length>0&&x.length<=26&&(x.match(/\(/g)||[]).length===(x.match(/\)/g)||[]).length&&(p.match(/<[a-z]/gi)||[]).length===(p.match(/<\/[a-z]/gi)||[]).length});
+    if(!ok||/[÷×]/.test(t))return;
+    const dg=parts.filter(p=>{const x=p.replace(/<[^>]+>/g,'').replace(/\s/g,'');return (x.match(/[\d০-৯]/g)||[]).length*2>=x.length}).length;if(dg>=2)return;
+    el.innerHTML='<span class="n-flw">'+parts.map(p=>'<span>'+p.trim()+'</span>').join('<i>→</i>')+'</span>';
+  });
+}
+function sdTidy(h) {                              // শুধু সাজায়, লেখা বদলায় না। table/div/ul ইত্যাদি থাকলে কিছুই ছোঁয় না
+  try {
+    if (typeof h !== 'string' || !h || /<(table|ul|ol|li|details|div|img|svg|button|a|p)\b/i.test(h)) return h;
+    const MT = /\\\(|\\\[|\$/;
+    const PL = x => x.replace(/<[^>]*>/g, '').trim();
+    const OK = x => (x.match(/<b>/g) || []).length === (x.match(/<\/b>/g) || []).length && (x.match(/<span/g) || []).length === (x.match(/<\/span>/g) || []).length;
+    const out = [], rows = [];
+    const flush = () => { if (rows.length >= 3) out.push('<table class="n-tb"><tr><th>সংখ্যা/ধরন</th><th>নিয়ম</th></tr>' + rows.map(r => '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td></tr>').join('') + '</table>'); else rows.forEach(r => out.push(r[2])); rows.length = 0; };
+    const box = (cls, lab, rest) => '<div class="' + cls + '"><span>' + lab + '</span>' + rest + '</div>';
+    const nest = rest => { const sp = rest.split(/\s*;\s*/), ch = sp[0].split(/\s+⊂\s+/).filter(Boolean); if (ch.length < 2 || ch.length > 7) return ''; let cur = ''; ch.forEach(p => { cur = '<div class="n-nst"><span>' + p + '</span>' + cur + '</div>'; }); const ex = sp.slice(1).join('; '); return cur + (ex ? '<div class="n-pg">' + ex + '</div>' : ''); };
+    const flow = x => { const fp = x.split(' → ').map(y => y.trim()); return fp.length >= 3 && fp.length <= 7 && x.indexOf(' · ') < 0 && fp.every(y => y && y.length <= 28 && y.indexOf('<') < 0) ? '<div class="n-flw">' + fp.map(y => '<span>' + y + '</span>').join('<i>→</i>') + '</div>' : ''; };
+    const dnum = z => +String(z).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+    const inl = x => { const ms = [...x.matchAll(/(?:^|\s)([০-৯0-9]{1,2})\)\s+/g)]; if (ms.length < 2 || ms.length > 7 || !ms.every((m, i) => dnum(m[1]) === i + 1)) return null; const its = ms.map((m, i) => x.slice(m.index + m[0].length, i + 1 < ms.length ? ms[i + 1].index : x.length).trim()); if (!its.every(Boolean)) return null; return { pre: x.slice(0, ms[0].index).trim(), html: its.map((t, i) => '<div class="n-stp"><b>' + ms[i][1] + '</b><span>' + t + '</span></div>').join('') }; };
+    const rich = (lb, rest) => { if (!rest || rest.indexOf('<') >= 0 || MT.test(rest)) return []; const b = rest.indexOf(' ⊂ ') > 0 ? nest(rest) : flow(rest), kl = t => '<span class="n-kl">' + t + '</span>'; if (b) return lb ? [kl(lb + ':'), b] : [b]; const i = inl(rest); if (!i) return []; const t = (lb ? lb + ':' : '') + (i.pre ? (lb ? ' ' : '') + i.pre : ''); return t ? [kl(t), i.html] : [i.html]; };
+    h.split(/<br\s*\/?>|\n/).forEach(l0 => {
+      const l = l0.trim(); if (!l) return;
+      if (!OK(l)) { flush(); out.push(l); return; }
+      const W = l.match(/^<b>([^<]*)<\/b>$/), core = W ? W[1] : l, plain = core.indexOf('<') < 0;
+      const lead = l.match(/^<b>([^<]{1,40}?)(?:\s*[:：]\s*<\/b>|<\/b>\s*[:：])\s*(.*)$/), lb = lead ? lead[1].trim() : '', rest = lead ? lead[2] : '';
+      let m;
+      if (lead) {
+        flush();
+        if ((m = lb.match(/^ধাপ\s*([০-৯0-9]+)\s*(?:\(([^)]{1,30})\))?$/))) { out.push('<div class="n-stp"><b>' + m[1] + '</b><span>' + (m[2] ? '<em>' + m[2] + '</em>' : '') + rest + '</span></div>'); return; }
+        if (lb === 'প্রশ্ন') { out.push(box('n-qst', '❓ প্রশ্ন', rest)); return; }
+        if (/^(উত্তর|সমাধান)$/.test(lb)) { out.push(box('n-ans', '✅ ' + lb, rest)); return; }
+        if (/^(সূত্র|Formula)$/.test(lb)) { out.push(box('n-fml', lb, rest)); return; }
+        if (/^(মনে রাখো|মনে রাখার (উপায়|কৌশল)|Mnemonic|Trick)$/.test(lb)) { out.push(box('n-mnm', '🧠 ' + lb, rest)); return; }
+        if (/^(উদাহরণ|Example)$/.test(lb)) { out.push(box('n-exm', '✏️ ' + lb, rest)); return; }
+        const rb = rich(lb, rest); if (rb.length) { out.push.apply(out, rb); return; }
+        out.push('<span class="n-kl">' + lb + ':</span>' + (rest ? ' ' + rest : '')); return;
+      }
+      if (plain && (m = l.match(/^(মনে রাখো|মনে রাখার (?:উপায়|কৌশল)|Mnemonic|Trick|সূত্র|উদাহরণ|Example)\s*[:：]\s*(.+)$/))) {
+        flush(); out.push(box(/^(সূত্র)$/.test(m[1]) ? 'n-fml' : /^(উদাহরণ|Example)$/.test(m[1]) ? 'n-exm' : 'n-mnm', (/^(সূত্র)$/.test(m[1]) ? '' : /^(উদাহরণ|Example)$/.test(m[1]) ? '✏️ ' : '🧠 ') + m[1], m[2])); return;
+      }
+      if (W && plain && core.length <= 48 && core.indexOf('=') > 0) { flush(); out.push('<div class="n-fml">' + core + '</div>'); return; }
+      if (plain && !MT.test(core) && (m = core.match(/^([^:：<>→⊂]{1,24})[:：]\s*(.+)$/))) { const rb = rich(m[1].trim(), m[2]); if (rb.length) { flush(); out.push.apply(out, rb); return; } }
+      if (plain && !MT.test(core) && (m = inl(core))) { flush(); if (m.pre) out.push('<span class="n-kl">' + m.pre + '</span>'); out.push(m.html); return; }
+      if ((m = l.match(/^([০-৯0-9]{1,2})[)।]\s*(.+)$/))) { flush(); out.push('<div class="n-stp"><b>' + m[1] + '</b><span>' + m[2] + '</span></div>'); return; }
+      if (plain && !MT.test(core) && core.indexOf(' ⊂ ') > 0) { const nb = nest(core); if (nb) { flush(); out.push(nb); return; } }
+      if (plain && !MT.test(core) && core.indexOf(' · ') < 0 && (core.match(/ → /g) || []).length >= 2) {
+        const fp = core.split(' → ').map(x => x.trim());
+        if (fp.length <= 7 && fp.every(x => x && x.length <= 28)) { flush(); out.push('<div class="n-flw">' + fp.map(x => '<span>' + x + '</span>').join('<i>→</i>') + '</div>'); return; }
+      }
+      if (plain && !MT.test(core)) {
+        const parts = core.split(' · ');
+        if (parts.every(p => /^[^<>→]{1,14} → [^<>]+$/.test(p.trim()))) { parts.forEach(p => { const q = p.trim().split(' → '); rows.push([q[0], q.slice(1).join(' → '), p]); }); return; }
+      }
+      flush();
+      if (PL(l).length > 150 && !MT.test(l)) {                       // লম্বা গদ্য: ২টা বাক্য করে ছোট অনুচ্ছেদ
+        const ss = l.replace(/([।?!])\s+/g, '$1\u0001').split('\u0001');
+        if (ss.length >= 3) { const g = []; for (let i = 0; i < ss.length; i += 2) g.push(ss.slice(i, i + 2).join(' ')); if (g.every(OK)) { g.forEach(x => out.push('<div class="n-pg">' + x + '</div>')); return; } }
+      }
+      out.push(l);
+    });
+    flush();
+    return out.filter(x => x !== '').map(x => /^<(table|div)/.test(x) ? x : x + '<br>').join('').replace(/<br>(<(?:table|div))/g, '$1').replace(/<br>$/, '');
+  } catch (e) { return h; }
+}
+/* ═ নিরাপদ ভিজ্যুয়াল: Sheet/AI শুধু ডেটা দেয় ({vis:{type,…}}), আঁকে অ্যাপ নিজে; সব লেখা escape, সংখ্যা যাচাই, আকার সীমিত ═ */
+function visHtml(v) {
+  try {
+    if (!v || typeof v !== 'object') return '';
+    const tx = (x, n) => esc(String(x == null ? '' : x).slice(0, n || 44)), cap = v.cap ? '<div class="n-vcap">' + tx(v.cap, 90) + '</div>' : '';
+    if (v.type === 'sets' && Array.isArray(v.items)) {                       // ভেতর থেকে বাইরে
+      const it = v.items.slice(0, 7).filter(x => x); if (it.length < 2) return '';
+      let cur = ''; it.forEach(p => { cur = '<div class="n-nst"><span>' + tx(p) + '</span>' + cur + '</div>'; });
+      return '<div class="n-vis">' + cap + cur + '</div>';
+    }
+    if (v.type === 'flow' && Array.isArray(v.steps)) {
+      const st = v.steps.slice(0, 7).filter(x => x); if (st.length < 2) return '';
+      return '<div class="n-vis">' + cap + '<div class="n-flw">' + st.map(x => '<span>' + tx(x, 30) + '</span>').join('<i>→</i>') + (v.loop ? '<i title="আবার প্রথম থেকে">↻</i>' : '') + '</div></div>';
+    }
+    if (v.type === 'bar' && Array.isArray(v.items)) {                          // অনুপাত/শতাংশ তুলনার বার
+      const it = v.items.slice(0, 6).map(x => ({ l: tx(x && x.l, 14), v: +(x && x.v) })).filter(x => x.l && isFinite(x.v) && x.v > 0); if (it.length < 2) return '';
+      const mx = Math.max.apply(null, it.map(x => x.v)), W = 320, LW = 76, R = 26; let g = '';
+      it.forEach((x, i) => { const w = Math.max(4, Math.round((W - LW - 50) * x.v / mx)), y = i * R + 4; g += '<text x="0" y="' + (y + 14) + '" font-size="12" fill="currentColor" opacity=".75">' + x.l + '</text><rect x="' + LW + '" y="' + y + '" width="' + w + '" height="18" rx="5" fill="#2F7A6B"/><text x="' + (LW + w + 6) + '" y="' + (y + 14) + '" font-size="12" font-weight="700" fill="#C4432B">' + BN(+x.v.toFixed(2)) + '</text>'; });
+      return '<div class="n-vis">' + cap + '<svg class="n-vsvg" viewBox="0 0 ' + W + ' ' + (it.length * R + 6) + '" role="img" aria-label="বার চার্ট">' + g + '</svg></div>';
+    }
+    if (v.type === 'venn') {                                                   // দুই সেটের ভেন চিত্র
+      const a = tx(v.a, 14), b = tx(v.b, 14), c = tx(v.both, 14); if (!a || !b) return '';
+      return '<div class="n-vis">' + cap + '<svg class="n-vsvg" viewBox="0 0 320 130" role="img" aria-label="ভেন চিত্র"><circle cx="125" cy="65" r="55" fill="rgba(47,122,107,.18)" stroke="#2F7A6B" stroke-width="2"/><circle cx="195" cy="65" r="55" fill="rgba(196,67,43,.12)" stroke="#C4432B" stroke-width="2"/><text x="92" y="69" text-anchor="middle" font-size="13" fill="currentColor">' + a + '</text><text x="228" y="69" text-anchor="middle" font-size="13" fill="currentColor">' + b + '</text>' + (c ? '<text x="160" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="#C4432B">' + c + '</text>' : '') + '</svg></div>';
+    }
+    if (v.type === 'line') {                                                   // সংখ্যারেখা
+      const a = Math.round(+v.from), b = Math.round(+v.to); if (!(isFinite(a) && isFinite(b)) || b <= a || b - a > 20) return '';
+      const W = 320, P = 18, k = (W - 2 * P) / (b - a), X = n => (P + (n - a) * k).toFixed(1), num = n => BN(n < 0 ? '−' + (-n) : n);
+      let g = '<line x1="8" y1="34" x2="312" y2="34" stroke="#4E6478" stroke-width="2"/>';
+      for (let n = a; n <= b; n++) g += '<line x1="' + X(n) + '" y1="28" x2="' + X(n) + '" y2="40" stroke="#4E6478" stroke-width="1.5"/><text x="' + X(n) + '" y="58" text-anchor="middle" font-size="11" fill="#4E6478">' + num(n) + '</text>';
+      (Array.isArray(v.marks) ? v.marks : []).slice(0, 8).forEach(m => {
+        const x = typeof m === 'object' && m ? +m.x : +m; if (!isFinite(x) || x < a || x > b) return;
+        g += '<circle cx="' + X(x) + '" cy="34" r="6" fill="#F6E29B" stroke="#B8860B" stroke-width="1.5"/>' + (m && m.l ? '<text x="' + X(x) + '" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#C4432B">' + tx(m.l, 8) + '</text>' : '');
+      });
+      return '<div class="n-vis">' + cap + '<svg class="n-vsvg" viewBox="0 0 320 66" role="img" aria-label="সংখ্যারেখা">' + g + '</svg></div>';
+    }
+  } catch (e) {}
+  return '';
+}
 function topic(src,i){
-  const [n,h]=SDN[src].t[i],host=document.createElement('div'),root=host.attachShadow({mode:'open'});
+  const E=SDN[src].t[i],n=Array.isArray(E)?E[0]:E.t,h=Array.isArray(E)?E[1]:E.h,V=Array.isArray(E)?E[2]:E.vis,host=document.createElement('div'),root=host.attachShadow({mode:'open'});
   root.innerHTML='<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"><style>'+SDN[src].css+EXTRA+'</style><div class="nb"><details class="topic"><summary><span class="topic-name"><h3></h3></span></summary><div class="topic-body"></div></details></div>';
   const det=root.querySelector('details'),body=root.querySelector('.topic-body'),key=src+'|'+i;root.querySelector('h3').textContent=n;math(root.querySelector('h3'));
   const it={key,host,det,body,sol:[],text:(n+' '+h.replace(/<[^>]+>/g,' ')).toLowerCase()};
-  body.innerHTML=h;it.sol=wireSolutions(body,key);math(body);
-  let ai=false;det.addEventListener('toggle',()=>{if(det.open&&!ai){ai=true;aiBox(body,n,body.cloneNode(true))}});
+  const VM=[];let h2=h.replace(/\[\[vis:(\{[\s\S]*?\})\]\]/g,(m,j)=>{try{VM.push(JSON.parse(j))}catch(e){}return''});
+  body.innerHTML=sdTidy(h2)+visHtml(V)+VM.map(visHtml).join('');
+  body.querySelectorAll('[data-vis]').forEach(d=>{let o=null;try{o=JSON.parse(d.getAttribute('data-vis'))}catch(e){}const t=document.createElement('div');t.innerHTML=visHtml(o);d.replaceWith(...t.childNodes)});
+  it.sol=wireSolutions(body,key);flowify(body);math(body);
+  let ai=false;det.addEventListener('toggle',()=>{if(det.open&&!ai){ai=true;aiBox(body,n,body.cloneNode(true),key)}});
   return it;
 }
 function filter(){const v=document.getElementById('q').value.trim().toLowerCase();
