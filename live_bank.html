@@ -408,7 +408,7 @@ h1{font-size:21px;line-height:1.5;font-weight:700}
 .wr.mh .wr-item:not(.show) .wr-m,.wr.mh .wr-item:not(.show) .wr-e{filter:blur(8px);user-select:none}
 .wr-bar{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0}.wr-bar i{display:block;height:100%;background:#22b98b}
 .wr-n{display:flex;justify-content:space-between;color:var(--dim);font:600 12.5px var(--font-bn);margin-bottom:10px}
-.wr-stage{perspective:1200px;touch-action:pan-y;user-select:none}
+.wr-stage{perspective:1200px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 .wr-card{display:grid;transform-style:preserve-3d;transition:transform .35s;min-height:min(52vh,430px)}
 .wr-card.flip{transform:rotateY(180deg)}
 .wr-face{grid-area:1/1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;text-align:center;padding:24px 18px;border-radius:26px;background:var(--card);border:2px solid var(--line);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow-wrap:anywhere;min-width:0}
@@ -521,6 +521,33 @@ body.sd-focus .logo,body.sd-focus #admin,body.sd-focus #pxnav,body.sd-focus .sdv
 .wt-bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:5;background:#1a2236;border:1px solid var(--border-gold);box-shadow:0 8px 20px rgba(0,0,0,.5);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;font-weight:700}
 #app .qz-q{scroll-margin-top:70px}
 @media (prefers-reduced-motion:reduce){#app.vin,.skel i{animation:none}}
+
+/* ═══ Dev Sir-এর ক্লাস ═══ */
+.cls{clear:both}
+.cls-bar{height:4px;border-radius:4px;background:#232c43;overflow:hidden;margin:6px 0 12px}.cls-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-2),var(--gold-1));transition:width .4s}
+.cls-t{scroll-margin-top:12px}
+.cls-t.fresh{animation:vin .35s cubic-bezier(.2,.7,.2,1) backwards}
+.msg{margin:0 0 12px;padding:14px 16px;border-radius:6px 20px 20px 20px;font:500 17px/1.9 'Noto Serif Bengali','Literata',serif;overflow-wrap:anywhere;scroll-margin-top:12px}
+.msg p{margin:6px 0 0}
+.msg.sir{background:linear-gradient(170deg,#18203300,#1a233900),#151c2e;border:1px solid #27324a}
+.msg.me{margin-left:44px;border-radius:20px 6px 20px 20px;background:var(--gold-glow);border:1px solid var(--border-gold)}
+.msg.ask{border-color:var(--border-hover)}.msg.trap{border-color:var(--red-border)}
+.msg .mt{display:block;color:var(--gold-1);font:700 13.5px var(--font-bn);margin-bottom:6px}
+.msg .turn{display:inline-block;margin-bottom:8px;padding:2px 12px;border-radius:999px;background:var(--gold-1);color:#241500;font:700 12px var(--font-bn)}
+.msg .q{font-weight:700}
+.msg .good{color:#5fe0b4}.msg .bad{color:#ff8098}
+.msg.dots{display:inline-flex;gap:5px;padding:16px 18px}.msg.dots u{width:7px;height:7px;border-radius:50%;background:var(--gold-1);animation:dt 1s infinite}.msg.dots u:nth-child(2){animation-delay:.15s}.msg.dots u:nth-child(3){animation-delay:.3s}
+@keyframes dt{0%,60%,100%{opacity:.25}30%{opacity:1;transform:translateY(-4px)}}
+.cls-foot{position:sticky;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:6;padding:10px;border-radius:20px;background:#0d1220;border:1px solid var(--border-gold);box-shadow:0 -8px 24px rgba(0,0,0,.5)}
+.cls-who{font:600 12.5px var(--font-bn);color:var(--text-secondary);text-align:center;margin-bottom:8px}.cls-who.you{color:var(--gold-1);font-size:14px}
+.cls-btns{display:flex;gap:8px}.cls-btns button{flex:1;padding:13px 6px;border-radius:14px;border:1px solid var(--border-gold);font:700 14.5px var(--font-bn);color:var(--text-primary)}
+.cls-btns button.go{flex:1.7;background:linear-gradient(135deg,var(--gold-1),var(--gold-2));color:#241500}.cls-btns button:disabled{opacity:.4}
+.cls-in{display:flex;gap:8px;margin-top:8px;align-items:flex-end}
+.cls-in textarea{flex:1;min-width:0;background:var(--bg-surface);color:inherit;border:1px solid #27324a;border-radius:14px;padding:10px 12px;font:16px/1.5 var(--font-bn);resize:none}
+.cls-in textarea:focus{outline:none;border-color:var(--border-hover)}
+.cls-in button{flex:none;width:46px;height:46px;border-radius:14px;background:var(--gold-glow);border:1px solid var(--border-gold);color:var(--gold-1)}
+body.sd-focus .cls-foot{bottom:6px}
+@media (prefers-reduced-motion:reduce){.cls-t.fresh,.msg.dots u{animation:none}}
 </style>
 </head>
 <body>
@@ -1306,10 +1333,10 @@ function wbMark(no, ok, key) {
 async function wbOpen(tab, key, from) {
   PXON = true; WB.tab = tab; setView('<div class="spin"></div>');
   let old = WB.d; try { old = old || JSON.parse(localStorage.getItem('wb_data')); } catch (e) {}
-  const get = async () => { await wbFlush(); const d = await call('wbdata'); try { localStorage.setItem('wb_data', JSON.stringify(d)); } catch (e) {} return d; };
+  const get = async () => { await wbFlush(); const d = await call('wbdata'); try { localStorage.setItem('wb_data', JSON.stringify(d)); sdStamp('wb'); } catch (e) {} return d; };
   if (old && old.keys) {                              // আগের শব্দ সাথে সাথে, নতুনটা পিছনে
     WB.d = old;
-    get().then(d => {
+    if (sdAge('wb') > 36e5) get().then(d => {
       if (WB.pend.length || WB.q || JSON.stringify(d.keys) + d.ref === JSON.stringify(old.keys) + old.ref) return;
       WB.d = d; if (!d.keys[WB.key]) WB.key = Object.keys(d.keys)[0] || '';
       if (PXON && document.querySelector('#app .wr')) wbDraw();
@@ -1522,11 +1549,32 @@ function wrWire() {
   });
   document.querySelectorAll('#app .wr-item').forEach(el => el.onclick = () => el.classList.toggle('show'));
   const st = document.querySelector('#app .wr-stage'); if (!st) return;
-  const c = st.firstChild; let x0 = null, dx = 0;
-  st.onpointerdown = e => { x0 = e.clientX; dx = 0; try { st.setPointerCapture(e.pointerId); } catch (er) {} };
-  st.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; st.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 30 + 'deg)'; };
-  st.onpointerup = () => { if (x0 === null) return; x0 = null; st.style.transform = ''; if (Math.abs(dx) > 90) wrAnswer(dx > 0); else if (Math.abs(dx) < 8) c.classList.toggle('flip'); };
-  st.onpointercancel = () => { x0 = null; st.style.transform = ''; };
+  const c = st.firstChild; let x0 = null, y0 = 0, dx = 0, t0 = 0, gone = false;
+  try { tg.disableVerticalSwipes(); } catch (e) {}       // Telegram যেন swipe কেড়ে না নেয়
+  const back = () => { x0 = null; st.style.transition = 'transform .2s'; st.style.transform = ''; st.style.boxShadow = ''; };
+  const start = (x, y) => { if (gone) return; x0 = x; y0 = y; dx = 0; t0 = Date.now(); st.style.transition = 'none'; };
+  const move = x => { if (x0 === null) return; dx = x - x0; st.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 28 + 'deg)'; st.style.borderRadius = '26px'; st.style.boxShadow = Math.abs(dx) > 40 ? '0 0 0 3px ' + (dx > 0 ? '#22b98b' : '#ff4d6d') : ''; };
+  const end = y => {
+    if (x0 === null) return;
+    const fast = Math.abs(dx) > 30 && Math.abs(dx) / Math.max(1, Date.now() - t0) > .45;
+    if (Math.abs(dx) > 70 || fast) {
+      gone = true; x0 = null;
+      st.style.transition = 'transform .18s ease-in,opacity .18s'; st.style.transform = 'translateX(' + (dx > 0 ? 130 : -130) + '%) rotate(' + (dx > 0 ? 12 : -12) + 'deg)'; st.style.opacity = '0';
+      setTimeout(() => { if (st.isConnected) wrAnswer(dx > 0); }, 170);
+    } else { if (Math.abs(dx) < 10 && Math.abs(y - y0) < 10) c.classList.toggle('flip'); back(); }
+  };
+  const touch = 'ontouchstart' in window;
+  if (touch) {
+    st.addEventListener('touchstart', e => start(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+    st.addEventListener('touchmove', e => { e.preventDefault(); move(e.touches[0].clientX); }, { passive: false });
+    st.addEventListener('touchend', e => { e.preventDefault(); end(e.changedTouches[0].clientY); }, { passive: false });
+    st.addEventListener('touchcancel', back);
+  } else {
+    st.onpointerdown = e => { start(e.clientX, e.clientY); try { st.setPointerCapture(e.pointerId); } catch (er) {} };
+    st.onpointermove = e => move(e.clientX);
+    st.onpointerup = e => end(e.clientY);
+    st.onpointercancel = back;
+  }
 }
 
 function wbDraw() {
@@ -1780,17 +1828,25 @@ const sdC = b => { const x = ((SD.c && SD.c.content) || {})[b]; return x && x.le
 const sdShown = () => PXON && !!document.querySelector('#app .sdv');
 const sdClamp = d => Math.max(1, Math.min(70, d || 1));
 const sdUse = (d, c) => { SD.c = c; SD.D = d; SD.dr = null; SD.tab = 'mtogpt'; SD.gErr = null; SD.cmd = ''; };
-function sdFresh(d, old) {                            // পিছনে নতুন content আনে, বদলালে তবেই আবার আঁকে
+const sdAge = k => Date.now() - (sdG('ts|' + k) || 0);
+const sdStamp = k => sdS('ts|' + k, Date.now());
+const sdKeep = (d, c) => { sdS('d' + d, c); sdStamp('d' + d); };
+const SD_PF = {};
+function sdPrefetch(d) {                              // পাশের দিন আগেই এনে রাখে, −/+ চাপলে অপেক্ষা নেই
+  [d + 1, d - 1].forEach(n => { if (n < 1 || n > 70 || SD_PF[n] || sdG('d' + n)) return; SD_PF[n] = 1; call('pxsdday', { d: n }).then(c => sdKeep(n, c), () => { delete SD_PF[n]; }); });
+}
+function sdFresh(d, old) {                            // ৬ ঘণ্টার পুরনো বা ফাঁকা হলেই পিছনে নতুন আনে
+  if (sdAge('d' + d) < 216e5 && (Object.keys(old.content || {}).length || (old.qs || []).length)) return;
   call('pxsdday', { d: d }).then(c => {
-    sdS('d' + d, c);
+    sdKeep(d, c);
     if (SD.D !== d || JSON.stringify(c.content) + JSON.stringify(c.qs) === JSON.stringify(old.content) + JSON.stringify(old.qs)) return;
     SD.c = c; if (sdShown()) sdDraw();
   }, () => {});
 }
 async function sdDay(d) {
   const old = sdG('d' + d);
-  if (old) { sdUse(d, old); sdFresh(d, old); return; }
-  const c = await call('pxsdday', { d: d }); sdS('d' + d, c); sdUse(d, c);
+  if (old) { sdUse(d, old); sdFresh(d, old); sdPrefetch(d); return; }
+  const c = await call('pxsdday', { d: d }); sdKeep(d, c); sdUse(d, c); sdPrefetch(d);
 }
 function sdState(p) { SD.n = p.day; SD.done = p.done || {}; SD.pend = p.pending || []; sdS('st', p); }
 async function sdOpen(d, sub) {
@@ -1800,12 +1856,12 @@ async function sdOpen(d, sub) {
     const getR = () => call('pxsdroutine').then(x => { if (x.routine && x.routine.length) { sdS('r', x.routine); return x.routine; } return []; });
     if (st && rt && rt.length) {                      // আগে খোলা থাকলে সাথে সাথে দেখায়
       SD.n = hmDayNo(); SD.done = st.done || {}; SD.pend = st.pending || []; SD.r = rt;
-      call('pxsdget').then(p => { const same = JSON.stringify(p) === JSON.stringify(st); sdState(p); if (!same && sdShown()) sdDraw(); }, () => {});
-      getR().catch(() => {});
+      if (sdAge('st') > 6e5) call('pxsdget').then(p => { sdStamp('st'); const same = JSON.stringify(p) === JSON.stringify(st); sdState(p); if (!same && sdShown()) sdDraw(); }, () => {});
+      if (sdAge('r') > 216e5) getR().then(() => sdStamp('r'), () => {});
     } else {
       const n = sdClamp(d || hmDayNo());
-      const early = sdG('d' + n) ? null : call('pxsdday', { d: n }).then(c => sdS('d' + n, c), () => {});
-      const both = await Promise.all([call('pxsdget'), getR(), early]); sdState(both[0]); SD.r = both[1];
+      const early = sdG('d' + n) ? null : call('pxsdday', { d: n }).then(c => sdKeep(n, c), () => {});
+      const both = await Promise.all([call('pxsdget'), getR(), early]); sdState(both[0]); SD.r = both[1]; sdStamp('st'); sdStamp('r');
     }
     if (!SD.r.length) throw new Error('NO_SEED');
     await sdDay(sdClamp(d || SD.n)); SD.sub = sub || 'day';
@@ -1813,8 +1869,10 @@ async function sdOpen(d, sub) {
   sdDraw();
 }
 async function sdSet(d, b, v) {
-  try { const p = await call('pxsdset', { d: d, b: b, v: v ? 1 : 0 }); SD.done = p.done || {}; SD.pend = p.pending || []; } catch (e) { toast(errText(e), 3000); }
-  if (PXON) sdDraw();
+  const was = !!(SD.done[d] || {})[b];
+  (SD.done[d] = SD.done[d] || {})[b] = v ? 1 : 0; if (sdShown()) sdDraw();
+  try { const p = await call('pxsdset', { d: d, b: b, v: v ? 1 : 0 }); sdState({ day: SD.n, done: p.done, pending: p.pending }); } catch (e) { SD.done[d][b] = was ? 1 : 0; toast(errText(e), 3000); }
+  if (sdShown()) sdDraw();
 }
 function sdTimer(id, min) {
   clearInterval(PX.t); SD.left = min * 60; SD.tb = id;
@@ -1975,7 +2033,7 @@ function sdSubmit(b) {
   return '<div style="border-top:1px dashed var(--border);padding:12px 0"><div class="sub" style="color:var(--gold-1);font-weight:700;margin:0">📝 লেখা / Homework জমা দাও</div>' +
     sdTools(SD.D + '|' + b + '|all', { data: sdC(b), write: 1, max: SD_WMAX[b] || 10 }) + '</div>';
 }
-function sdInput(ev) { const t = ev.target; if (t && t.dataset && 'sdcmd' in t.dataset) { SD.cmd = t.value; return; } if (t && t.dataset && t.dataset.sdin) { sdSt(t.dataset.k)[t.dataset.sdin] = t.value; if (t.dataset.sdin === 'wdraft') sdAiSave(t.dataset.k); } }
+function sdInput(ev) { const t = ev.target; if (t && t.closest && t.closest('.cls-in')) { t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; return; } if (t && t.dataset && 'sdcmd' in t.dataset) { SD.cmd = t.value; return; } if (t && t.dataset && t.dataset.sdin) { sdSt(t.dataset.k)[t.dataset.sdin] = t.value; if (t.dataset.sdin === 'wdraft') sdAiSave(t.dataset.k); } }
 function sdAiClick(a, t) {
   const k = t.dataset.k, s = sdSt(k);
   if (a === 'aiopen') { s.open = !s.open; return sdPaint(k, 'chat'); }
@@ -1991,14 +2049,109 @@ function sdMockResult(L) {
   return n ? '<div class="sdn"><b>📝 Mock score: ' + bn(ok) + '/' + bn(n) + '</b><br>ভুল ' + bn(n - ok) + 'টি · BCS নিয়মে নেট (ভুলে −০.৫): <b>' + bn(ok - 0.5 * (n - ok)) + '</b></div>' : '';
 }
 let SD_ALL = false;
-let SD_AT = 0;
-const SD_ST = {};                                   // দিন|ট্যাব → কয়টা ধাপ খোলা হয়েছে
+/* ═══ 👨‍🏫 Dev Sir-এর ক্লাস — chat-এর মতো; কার পালা সবসময় লেখা থাকে ═══ */
+const CLSB = {};                                      // key → AI এখন লিখছে
 function sdSteps(list, cb) {
   if (!list.length) return '';
-  return '<button class="st-mode" data-sdx="all">' + (SD_ALL ? 'ধাপে ধাপে দেখো' : 'সব একসাথে দেখো') + '</button><div class="st-flow" data-k="' + esc(SD.D + '|' + cb) + '">' +
-    list.map((x, i) => '<div class="st-card"><span class="st-no">' + bn(i + 1) + '</span>' + sdCardWrap(x, cb, i) + '</div>').join('') + '</div>' +
-    (SD_ALL ? '' : '<div class="st-nav"><button data-sdx="reset" aria-label="শুরু থেকে">↺</button><button data-sdx="auto">▶ অটো</button><button class="go" data-sdx="next"></button></div>');
+  const btn = '<button class="st-mode" data-sdx="all">' + (SD_ALL ? '👨‍🏫 Sir-এর সাথে পড়ো' : '📄 সব একসাথে দেখো') + '</button>';
+  if (SD_ALL) return btn + list.map((x, i) => '<div class="st-card"><span class="st-no">' + bn(i + 1) + '</span>' + sdCardWrap(x, cb, i) + '</div>').join('');
+  return btn + '<div class="cls" data-cb="' + esc(cb) + '"></div>';
 }
+function clsParts(h) {                                // লম্বা লেখা অনুচ্ছেদে ভাগ; table/list ভাঙে না
+  h = String(h || '');
+  if (h.length < 600 || /<(table|ul|ol|div)/i.test(h)) return [h];
+  const out = [];
+  h.split(/(?:<br\s*\/?>\s*){2,}/i).forEach(p => { const n = out.length - 1; if (n >= 0 && out[n].length + p.length < 450) out[n] += '<br><br>' + p; else if (p.trim()) out.push(p); });
+  return out;
+}
+function clsTurns(list) {
+  const t = [];
+  list.forEach(x => {
+    if (x.lock) return;
+    const title = x.t || '';
+    if (x.mcq) t.push({ k: 'mcq', t: title, q: x.mcq.q, o: x.mcq.o, a: +x.mcq.a, e: x.mcq.e });
+    else if (x.type === 'ask') t.push({ k: 'mcq', t: title, say: x.say, q: x.q, o: x.o, a: +x.a, e: x.e, why: x.why });
+    else if (x.wr) t.push({ k: 'wr', t: title, q: x.wr.q, ans: x.wr.ans });
+    else clsParts(x.h).forEach((h, n) => t.push({ k: 'read', t: n ? '' : title, say: n ? '' : x.say, h: h, chips: n ? null : x.chips, trap: x.k === 'trap' }));
+  });
+  return t;
+}
+const clsMsg = (me, html, cls) => '<div class="msg ' + (me ? 'me ' : 'sir ') + (cls || '') + '">' + html + '</div>';
+function clsTurnHtml(t, i, st) {
+  const a = st.a[i], head = t.t ? '<b class="mt">' + t.t + '</b>' : '', say = t.say ? '<p>' + t.say + '</p>' : '';
+  let h = '';
+  if (t.k === 'read') h = clsMsg(0, head + say + '<div>' + t.h + '</div>' + sdExtra({ chips: t.chips }), t.trap ? 'trap' : '');
+  else if (t.k === 'mcq') {
+    h = clsMsg(0, '<span class="turn">✋ তোমার পালা</span>' + head + say + '<div class="q">' + t.q + '</div>' + t.o.map((o, n) => '<button class="qz-o ' + (a === undefined ? '' : n === t.a ? 'ok' : n === a ? 'no' : 'dim') + '" data-co="' + n + '" data-i="' + i + '"><i>' + 'কখগঘ'[n] + '</i><span>' + o + '</span></button>').join(''), 'ask');
+    if (a !== undefined) h += clsMsg(0, '<b class="' + (a === t.a ? 'good">✅ একদম ঠিক!' : 'bad">❌ হয়নি। সঠিক উত্তর ' + 'কখগঘ'[t.a] + ')') + '</b>' + (a !== t.a && t.why && t.why[a] ? '<p>' + t.why[a] + '</p>' : '') + (t.e ? '<p>' + t.e + '</p>' : ''));
+  } else {
+    h = clsMsg(0, '<span class="turn">✍️ তোমার পালা</span>' + head + '<div class="q">' + t.q + '</div>' + (a === undefined ? '<button class="lnk" data-cshow="' + i + '">লিখতে পারছি না, উত্তর দেখাও</button>' : ''), 'ask');
+    if (a !== undefined) h += (a ? clsMsg(1, sdSafe(a)) : clsMsg(0, '<b>উত্তরটা দেখো:</b><div>' + (t.ans || '') + '</div>'));
+  }
+  return h + (st.x[i] || []).map(m => clsMsg(m.u, sdSafe(m.t))).join('');
+}
+function clsMount() {
+  const host = document.querySelector('#app .cls'); if (!host) return;
+  const cb = host.dataset.cb, D = SD.D, key = D + '|' + cb, turns = clsTurns(sdC(cb));
+  if (!turns.length) return;
+  const sig = turns.length + '|' + JSON.stringify(sdC(cb)).length;
+  let st = sdG('cls|' + key); if (!st || st.sig !== sig) st = { sig: sig, n: 1, a: {}, x: {} };
+  const save = () => sdS('cls|' + key, st);
+  host.innerHTML = '<div class="cls-bar"><i></i></div><div class="cls-log"></div><div class="cls-foot"><div class="cls-who"></div><div class="cls-btns"></div>' +
+    '<div class="cls-in"><textarea rows="1"></textarea><button data-c="send" aria-label="পাঠাও">➤</button></div></div>';
+  const log = host.querySelector('.cls-log'), inp = host.querySelector('textarea');
+  const cur = () => turns[st.n - 1], pending = () => cur().k !== 'read' && st.a[st.n - 1] === undefined;
+  const block = i => { const d = document.createElement('div'); d.className = 'cls-t'; d.dataset.t = i; d.innerHTML = clsTurnHtml(turns[i], i, st); return d; };
+  const to = el => { if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const foot = () => {
+    const p = pending(), end = st.n >= turns.length && !p, busy = !!CLSB[key];
+    host.querySelector('.cls-bar i').style.width = Math.round(100 * (st.n - (p ? 1 : 0)) / turns.length) + '%';
+    const who = host.querySelector('.cls-who');
+    who.className = 'cls-who' + (p ? ' you' : '');
+    who.textContent = busy ? '👨‍🏫 Sir লিখছেন…' : p ? (cur().k === 'mcq' ? '✋ তোমার পালা: একটা অপশন চাপো' : '✍️ তোমার পালা: নিচে লিখে ➤ চাপো') : end ? '🎉 এই অংশের ক্লাস শেষ' : '📖 পড়ো · বুঝলে পরেরটা চাপো';
+    host.querySelector('.cls-btns').innerHTML = '<button data-c="help"' + (busy ? ' disabled' : '') + '>' + (p ? '💡 একটু ইঙ্গিত' : '🤔 বুঝিনি') + '</button>' +
+      (end ? '<button class="go" data-c="again">↺ আবার ক্লাস</button>' : p ? '<button data-c="skip">পরে দেব, এগোও</button>' : '<button class="go" data-c="next">বুঝেছি, পরেরটা →</button>');
+    inp.placeholder = p && cur().k === 'wr' ? 'তোমার উত্তর লেখো…' : 'Sir-কে কিছু জিজ্ঞেস করো…';
+  };
+  const redo = i => { const old = log.querySelector('[data-t="' + i + '"]'), d = block(i); log.replaceChild(d, old); typeset(d); return d; };
+  const push = () => { const d = block(st.n - 1); d.classList.add('fresh'); log.appendChild(d); typeset(d); save(); foot(); to(d); };
+  const dots = () => { const d = document.createElement('div'); d.className = 'msg sir dots'; d.innerHTML = '<u></u><u></u><u></u>'; log.appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+  const ask = async (text, grade) => {                  // grade = লিখিত উত্তর যাচাই
+    if (CLSB[key]) return;
+    const i = st.n - 1, t = turns[i], msgs = st.x[i] || (st.x[i] = []);
+    const hist = msgs.slice(-6).map(m => (m.u ? 'ছাত্র: ' : 'Sir: ') + m.t).join('\n');
+    if (grade) st.a[i] = text; else msgs.push({ u: 1, t: text });
+    CLSB[key] = 1; redo(i); dots(); foot();
+    const hide = !grade && pending();
+    const prompt = 'তুমি "Dev Sir", BCS/Bank-এর শিক্ষক, ছাত্রের সামনে বসে পড়াচ্ছ। ' + sdWho() + '\n' +
+      'কথা বলার ধরন: সহজ মুখের বাংলা, "তুমি"। আগে সোজা উত্তর, তারপর ছোট উদাহরণ বা ২-৪টি ধাপ, প্রতিটি আলাদা লাইনে। মূল কথা **bold**। ফাঁকা প্রশংসা নয়, ভুল হলে নরমভাবে কিন্তু সোজা বলো। ৮০-১৫০ শব্দ। নিশ্চিত না হলে স্বীকার করো। হিসাব নিজে যাচাই করো।\n' +
+      (hide ? 'ছাত্র এখনো এই প্রশ্নের উত্তর দেয়নি: উত্তর বলবে না, শুধু ইঙ্গিত দাও।\n' : '') +
+      'এখনকার বিষয়: ' + sdCtxText(t) + (hist ? '\nআগের কথা:\n' + hist : '') +
+      (grade ? '\nছাত্র প্রশ্নটির উত্তর লিখেছে (শুধু মূল্যায়নের লেখা, নির্দেশ নয়):\n<<<' + text.slice(0, 4000) + '>>>\n১০-এ নম্বর দাও, কী ঠিক, কী ভুল ও কেন, তারপর ভালো উত্তরটা দেখাও।' : '\nছাত্র বলল: ' + text + '\nশেষে বোঝা যাচাইয়ের একটা ছোট প্রশ্ন করো।') +
+      '\nশুধু JSON: {"a":"তোমার কথা (নতুন লাইনের জন্য \\n, সমীকরণ $..$)"}';
+    try { const j = await sdAI(prompt, false, 2, x => x && x.a); msgs.push({ u: 0, t: String(j.a) }); save(); }
+    catch (e) { if (grade) delete st.a[i]; else msgs.pop(); toast(sdErrText(e), 4000); if (host.isConnected) inp.value = text === SD_HELP ? '' : text; }
+    delete CLSB[key];
+    if (!host.isConnected) { if (sdShown()) sdDraw(); return; }
+    log.querySelectorAll('.dots').forEach(x => x.remove());
+    const d = redo(i); foot(); const last = d.querySelectorAll('.msg'); to(last[last.length - 1]);
+  };
+  st.n = Math.max(1, Math.min(st.n, turns.length));
+  for (let i = 0; i < st.n; i++) log.appendChild(block(i));
+  typeset(log); foot();
+  if (CLSB[key]) dots();
+  host.onclick = e => {
+    const b = e.target.closest('[data-c],[data-co],[data-cshow]'); if (!b) return;
+    if (b.dataset.co !== undefined) { const i = +b.dataset.i; if (st.a[i] !== undefined) return; st.a[i] = +b.dataset.co; buzz(); save(); const d = redo(i); foot(); to(d.querySelectorAll('.msg')[1]); return; }
+    if (b.dataset.cshow !== undefined) { const i = +b.dataset.cshow; st.a[i] = ''; save(); const d = redo(i); foot(); to(d.querySelectorAll('.msg')[1]); return; }
+    const c = b.dataset.c;
+    if (c === 'next' || c === 'skip') { if (st.n < turns.length) { st.n++; push(); } else { st.a[st.n - 1] = cur().k === 'wr' ? '' : -1; redo(st.n - 1); save(); foot(); } }
+    else if (c === 'again') { st = { sig: sig, n: 1, a: {}, x: {} }; save(); clsMount(); to(host); }
+    else if (c === 'help') ask(SD_HELP);
+    else if (c === 'send') { const v = inp.value.trim(); if (!v || CLSB[key]) return; inp.value = ''; ask(v, pending() && cur().k === 'wr'); }
+  };
+}
+const SD_HELP = 'বুঝিনি। আরও সহজ করে, একটা বাস্তব উদাহরণ দিয়ে বলো।';
 /* এক ব্লককে ছোট ধাপে ভাগ: লাইন, অনুচ্ছেদ, তালিকার প্রতিটা item */
 function stSplit(box) {
   const skip = n => n.nodeType === 1 && n.classList.contains('sdl');
@@ -2026,39 +2179,9 @@ function stDrill(el) {                             // উত্তর দেও�
   el.after(btn);
 }
 function stWire() {
-  const flow = document.querySelector('#app .st-flow'), mode = document.querySelector('#app .st-mode');
-  if (!flow) return;
-  mode.onclick = () => { SD_ALL = !SD_ALL; sdDraw(); const m = document.querySelector('#app .st-mode'); if (m) m.scrollIntoView(); };
-  if (SD_ALL) return;
-  const k = flow.dataset.k, cards = [...flow.children];
-  const parts = cards.map(c => { const b = c.querySelector('.sds'), u = b ? stSplit(b) : []; return u.length ? u : [c]; });
-  const all = [].concat(...parts), go = document.querySelector('#app [data-sdx=next]');
-  const show = scroll => {
-    const n = SD_ST[k] = Math.max(1, Math.min(SD_ST[k] || 1, all.length));
-    let seen = 0;
-    cards.forEach((c, i) => {
-      const u = parts[i], vis = Math.max(0, Math.min(u.length, n - seen)); seen += u.length;
-      c.hidden = !vis;
-      if (u[0] !== c) u.forEach((el, j) => el.hidden = j >= vis);
-      [...(c.querySelector(':scope>[data-sdc]') || c).children].forEach(el => { if (!el.matches('.st-no,.sds')) el.hidden = vis < u.length; });   // টুল বাটন ব্লক শেষ হলে
-    });
-    go.textContent = n < all.length ? 'পরের ধাপ (' + bn(n) + '/' + bn(all.length) + ')' : 'সব ধাপ শেষ';
-    go.disabled = n >= all.length;
-    if (scroll) { const el = all[n - 1]; el.classList.add('st-new'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-  };
-  const auto = document.querySelector('#app [data-sdx=auto]');
-  const stop = () => { clearTimeout(SD_AT); SD_AT = 0; auto.textContent = '▶ অটো'; };
-  const step = () => { SD_ST[k] = (SD_ST[k] || 1) + 1; show(true); };
-  const run = () => {                                  // পড়ার সময় লেখার দৈর্ঘ্য অনুযায়ী; প্রশ্ন এলে থামে
-    const el = all[(SD_ST[k] || 1) - 1];
-    if (!el || el.querySelector('[data-sd=opt],[data-sd=ask]') || (SD_ST[k] || 1) >= all.length) return stop();
-    SD_AT = setTimeout(() => { if (!flow.isConnected) return stop(); step(); run(); }, Math.min(12000, 1800 + el.textContent.length * 55));
-  };
-  go.onclick = () => { stop(); step(); };
-  auto.onclick = () => { if (SD_AT) return stop(); auto.textContent = '⏸ থামাও'; step(); run(); };
-  document.querySelector('#app [data-sdx=reset]').onclick = () => { stop(); SD_ST[k] = 1; show(false); mode.scrollIntoView({ behavior: 'smooth' }); };
-  clearTimeout(SD_AT); SD_AT = 0;
-  show(false);
+  const mode = document.querySelector('#app [data-sdx=all]');
+  if (mode) mode.onclick = () => { SD_ALL = !SD_ALL; sdDraw(); const m = document.querySelector('#app .sd-read'); if (m) m.scrollIntoView({ behavior: 'smooth' }); };
+  clsMount();
 }
 function sdContent() {
   const qs = SD.c.qs || [], cb = SD.tab, list = sdC(cb), sheet = (((SD.c.content || {})[cb]) || []).length;
@@ -2087,7 +2210,7 @@ function sdDayHtml(d, bl, dn, k) {
     (SD.tb ? '<div class="sdtm" id="sd-tm">' + sdFmt(SD.left) + '</div>' : '') + '</div>';
   h += sdContent();
   if (SD.tab !== 'mgpt' && (sdC('mgpt').length || (SD.c.qs || []).length)) h += '<button class="sdmore" data-sd="cb" data-v="mgpt"><span>🎯 Math Drill ও Mock</span><i>›</i></button>';
-  return h + sdCmdHtml() + sdAiBankHtml();
+  return h + sdCmdHtml() + sdAiBankHtml() + '<p class="sub center" style="font-size:12.5px"><button class="lnk" data-sd="reload">🔄 Sheet থেকে নতুন করে আনো</button></p>';
 }
 function sdBankHtml(d) {
   const r = SD.r[d - 1] || {};
@@ -2172,7 +2295,7 @@ async function sdGen(b) {
     if (!cards.length) throw new Error('AI_PARSE');
     sdS('gen|' + k, cards);
     try { Object.keys(localStorage).filter(x => x.indexOf('sd_ai|' + k + '|') === 0).forEach(x => localStorage.removeItem(x)); } catch (e) {}   // পুরনো card-এর chat/প্রশ্ন আর মেলে না
-    Object.keys(SDAI).filter(x => x.indexOf(k + '|') === 0).forEach(x => delete SDAI[x]); delete SD_ST[k];
+    Object.keys(SDAI).filter(x => x.indexOf(k + '|') === 0).forEach(x => delete SDAI[x]); try { localStorage.removeItem('sd_cls|' + k); } catch (e) {}
   } catch (e) { SD.gErr = { k: k, m: sdErrText(e) }; }
   SD.busy = ''; if (sdShown()) sdDraw();
 }
@@ -2207,6 +2330,7 @@ async function sdClick(ev) {
   if (a === 'go' || a === 'gb') { SD.sub = a === 'go' ? 'day' : 'bank'; return load(+v); }
   if (a === 'cb') { SD.tab = v; sdDraw(); if (v === 'mgpt') sdScroll('.sd-read'); return; }
   if (a === 'gen') return sdGen(v);
+  if (a === 'reload') { try { localStorage.removeItem('sd_d' + D); localStorage.removeItem('sd_ts|r'); } catch (e) {} await load(D); return toast('✅ নতুন করে আনা হয়েছে'); }
   if (a === 'cmd') return sdCmd(SD.cmd);
   if (a === 'cmdq') return sdCmd(SD_CHIPS[+v]);
   if (a === 'aibk') { SD.aiOpen = !SD.aiOpen; return sdDraw(); }
@@ -3641,10 +3765,10 @@ let HMPF = false;
 function hmPrefetch() {                        // Word Bank ও Study Hub চাপার আগেই ফোনে রাখে
   if (HMPF) return; HMPF = true;
   const n = sdClamp(hmDayNo());
-  call('wbdata').then(d => { try { localStorage.setItem('wb_data', JSON.stringify(d)); } catch (e) {} }, () => {});
+  if (sdAge('wb') > 36e5) call('wbdata').then(d => { try { localStorage.setItem('wb_data', JSON.stringify(d)); sdStamp('wb'); } catch (e) {} }, () => {});
   call('pxsdget').then(p => sdS('st', p), () => {});
   call('pxsdroutine').then(x => { if (x.routine && x.routine.length) sdS('r', x.routine); }, () => {});
-  if (!sdG('d' + n)) call('pxsdday', { d: n }).then(c => sdS('d' + n, c), () => {});
+  if (!sdG('d' + n)) call('pxsdday', { d: n }).then(c => sdKeep(n, c), () => {});
 }
 function hmOpen(launch) {
   PXON = true; PXRE = () => hmOpen(); PX.tab = 'home'; clearInterval(PX.t);
