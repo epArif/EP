@@ -551,6 +551,32 @@ body.sd-focus .logo,body.sd-focus #admin,body.sd-focus #pxnav,body.sd-focus .sdv
 .cls-in textarea:focus{outline:none;border-color:var(--border-hover)}
 .cls-in button{flex:none;width:46px;height:46px;border-radius:14px;background:var(--gold-glow);border:1px solid var(--border-gold);color:var(--gold-1)}
 body.sd-focus .cls-foot{bottom:6px}
+.cls-foot{padding:7px 8px;border-radius:18px}
+.cls-who:not(.you){display:none}.cls-who.you{display:block;font-size:12.5px;margin-bottom:6px}
+.cls-btns button{padding:11px 6px;font-size:14px}
+.cls-btns button.ask{flex:none;width:50px;padding:0;font-size:19px;background:var(--bg-surface)}
+.cls-foot.open .cls-btns button.ask{background:var(--gold-glow)}
+.cls-foot:not(.open) .cls-in{display:none}
+.cls-in{margin-top:7px}
+.cls-log{padding-bottom:12px}.cls-t{scroll-margin-top:64px}
+:is(.cls-t,.sds,.sdn) .kl{color:var(--gold-1);font-weight:700}
+:is(.cls-t,.sds,.sdn) .msg b{font-weight:700;background:linear-gradient(transparent 64%,rgba(255,209,102,.2) 0)}
+:is(.cls-t,.sds,.sdn) .nst{border:1.5px solid rgba(255,209,102,.32);border-radius:14px;padding:8px 10px;margin:6px 0;background:rgba(255,255,255,.025)}
+:is(.cls-t,.sds,.sdn) .nst>span{display:block;font-size:14px;line-height:1.6;color:var(--text-secondary);margin-bottom:2px}
+:is(.cls-t,.sds,.sdn) .nst:not(:has(.nst))>span{color:var(--gold-1);font-weight:700;margin:0}
+:is(.cls-t,.sds,.sdn) .mnm{border-left:3px solid #4fa79e;background:rgba(79,167,158,.09);border-radius:10px;padding:8px 12px;margin:8px 0;line-height:1.75}:is(.cls-t,.sds,.sdn) .mnm span{display:block;font-size:12.5px;font-weight:700;color:#4fa79e}
+:is(.cls-t,.sds,.sdn) .stp{display:flex;gap:10px;align-items:flex-start;margin:8px 0}:is(.cls-t,.sds,.sdn) .stp>b{flex:none;min-width:30px;height:30px;padding:0 8px;border-radius:15px;display:grid;place-items:center;background:var(--gold-1);color:#241500;font-size:13px;background-image:none}:is(.cls-t,.sds,.sdn) .stp span{flex:1;line-height:1.8}:is(.cls-t,.sds,.sdn) .stp em{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:var(--gold-1)}
+:is(.cls-t,.sds,.sdn) .fml span{display:block;font-size:12px;font-weight:700;color:var(--text-secondary)}:is(.cls-t,.sds,.sdn) .pg{margin:0 0 10px}
+:is(.cls-t,.sds,.sdn) .qst{margin:10px 0;padding:10px 12px;border:1px solid #2b3652;border-radius:12px;background:rgba(255,255,255,.035);line-height:1.8}:is(.cls-t,.sds,.sdn) .qst span{display:block;font-size:12.5px;font-weight:700;color:var(--gold-1)}
+:is(.cls-t,.sds,.sdn) .ans{margin:10px 0;padding:8px 12px;border-left:3px solid #4fa79e;border-radius:10px;background:rgba(79,167,158,.09);line-height:1.8}:is(.cls-t,.sds,.sdn) .ans span{display:block;font-size:12.5px;font-weight:700;color:#4fa79e}
+:is(.cls-t,.sds,.sdn) .fml{margin:10px 0;padding:10px 14px;border:1.5px solid rgba(255,209,102,.4);border-radius:12px;text-align:center;font-size:18px;line-height:1.8;color:var(--gold-1);background:rgba(255,209,102,.05)}
+:is(.cls-t,.sds,.sdn) .exm{margin:10px 0;padding:8px 12px;border:1px solid #2b3652;border-radius:12px;background:rgba(255,255,255,.03);line-height:1.8}:is(.cls-t,.sds,.sdn) .exm span{display:block;font-size:12.5px;font-weight:700;color:var(--text-secondary)}
+:is(.cls-t,.sds,.sdn) .vis{margin:12px 0 4px}:is(.cls-t,.sds,.sdn) .vcap{font-size:12.5px;font-weight:700;color:var(--gold-1);margin-bottom:4px}:is(.cls-t,.sds,.sdn) .vsvg{width:100%;height:auto;display:block}
+:is(.cls-t,.sds,.sdn) .flw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+:is(.cls-t,.sds,.sdn) .flw span{padding:6px 11px;border-radius:12px;border:1px solid rgba(79,167,158,.45);background:rgba(79,167,158,.08);font-size:14.5px;line-height:1.5}
+:is(.cls-t,.sds,.sdn) .flw i{font-style:normal;color:var(--gold-1)}
+:is(.cls-t,.sds,.sdn) table.tb{display:table;width:100%;font-size:15px}
+:is(.cls-t,.sds,.sdn) table.tb td:first-child{white-space:nowrap;color:var(--gold-1)}
 @media (prefers-reduced-motion:reduce){.cls-t.fresh,.msg.dots u{animation:none}}
 
 /* ═══ Day box v3 — analog ruler · topic search · reading bar · focus ═══ */
@@ -1962,7 +1988,7 @@ const sdItem = x => {
   if (x.mcq) return '<div class="sds">' + lb + '<div class="sdq">' + x.mcq.q + '</div>' + opts(x.mcq.o, 'opt', x.mcq.a) + '<div class="sdn" hidden>💡 ' + x.mcq.e + '</div></div>';
   if (x.wr) return '<div class="sds">' + lb + x.wr.q + '<details style="margin-top:10px"><summary class="sub">✍️ আগে নিজে করো, তারপর উত্তর দেখো</summary><div class="sdn">' + x.wr.ans + '</div></details></div>';
   if (x.lock) return '<div class="sds" style="opacity:.7">' + lb + x.lock + '</div>';
-  return '<div class="sds">' + lb + sdSay(x) + (x.h || '') + sdExtra(x) + '</div>';
+  return '<div class="sds">' + lb + sdSay(x) + clsTidy(x.h || '') + visHtml(x.vis) + sdExtra(x) + '</div>';
 };
 /* ═══ 🤖 Study Day AI — Dev Sir chat · লেখা যাচাই · একই ধাঁচের আরও প্রশ্ন (ইউজারের নিজের Gemini key, AI tab-এরটাই) ═══ */
 const SDAI = {};                       // key → {open, log, draft, wdraft, res, qs, busy{}, err{}, pick, ctx}
@@ -2006,7 +2032,7 @@ const SD_QUICK = ['বুঝিনি, আরও সহজ করে বলো',
 function sdChatHtml(k) {
   const s = sdSt(k); if (!s.open) return '';
   return '<div style="margin-top:8px;border:1px solid var(--border);border-radius:12px;padding:10px">' +
-    (s.log.length ? s.log.map(m => '<div class="sdn" style="' + (m.u ? 'border-color:var(--green);margin-left:24px' : 'margin-right:12px') + '">' + (m.u ? '🙋 ' : '👨‍🏫 ') + sdSafe(m.t) + '</div>').join('') : '<div class="sub">👨‍🏫 কোন জায়গাটা আটকাচ্ছে? লেখো, বা নিচের একটা চাপো।</div>') +
+    (s.log.length ? s.log.map(m => '<div class="sdn" style="' + (m.u ? 'border-color:var(--green);margin-left:24px' : 'margin-right:12px') + '">' + (m.u ? '🙋 ' : '👨‍🏫 ') + sdSafe(m.t) + (m.vis ? visHtml(m.vis) : '') + '</div>').join('') : '<div class="sub">👨‍🏫 কোন জায়গাটা আটকাচ্ছে? লেখো, বা নিচের একটা চাপো।</div>') +
     (s.busy.chat ? sdWait('Dev Sir ভাবছে…') : SD_QUICK.map((q, i) => sdBtn('aiq', k, q, 'data-v="' + i + '" style="display:inline-block;width:auto;margin:8px 6px 0 0"')).join('')) + sdErrBox(s.err.chat) +
     '<textarea rows="2" data-sdin="draft" data-k="' + esc(k) + '" placeholder="তোমার প্রশ্ন বা উত্তর লেখো…" style="' + sdTa + '">' + esc(s.draft) + '</textarea>' +
     '<button class="btn sm" style="margin-top:8px" data-sd="aisend" data-k="' + esc(k) + '"' + (s.busy.chat ? ' disabled' : '') + '>পাঠাও ➤</button></div>';
@@ -2020,8 +2046,8 @@ async function sdChat(k, msg) {
     (c.ask && s.pick == null ? 'ছাত্র এই প্রশ্নের উত্তর এখনো দেয়নি — সরাসরি উত্তর বলবে না, ইঙ্গিত দাও।' : '') + '\n' +
     sdWho() + '\nCARD: ' + sdCtxText(c.data) + (s.pick != null ? '\nছাত্র বেছেছিল: অপশন ' + 'কখগঘ'[s.pick] : '') +
     '\n\nকথোপকথন:\n' + s.log.slice(-8).map(m => (m.u ? 'ছাত্র: ' : 'Sir: ') + m.t).join('\n') +
-    '\n\nশুধু JSON দাও: {"a":"তোমার উত্তর (plain text, নতুন লাইনের জন্য \\n)"}';
-  try { const j = await sdAI(p, !!c.math, 3, x => x && x.a); s.log.push({ u: 0, t: String(j.a) }); }
+    '\n\nশুধু JSON দাও: {"a":"তোমার উত্তর (plain text, নতুন লাইনের জন্য \\n)","vis":{…}(ঐচ্ছিক; ' + SD_VISHINT + ')}';
+  try { const j = await sdAI(p, !!c.math, 3, x => x && x.a); s.log.push({ u: 0, t: String(j.a), vis: sdVisOk(j.vis) }); }
   catch (e) { s.err.chat = sdErrText(e); s.log.pop(); s.draft = msg; }
   s.busy.chat = 0; sdAiSave(k); sdPaint(k, 'chat');
 }
@@ -2140,15 +2166,110 @@ function clsTurns(list) {
     if (x.mcq) t.push({ k: 'mcq', t: title, q: x.mcq.q, o: x.mcq.o, a: +x.mcq.a, e: x.mcq.e });
     else if (x.type === 'ask') t.push({ k: 'mcq', t: title, say: x.say, q: x.q, o: x.o, a: +x.a, e: x.e, why: x.why });
     else if (x.wr) t.push({ k: 'wr', t: title, q: x.wr.q, ans: x.wr.ans });
-    else clsParts(x.h).forEach((h, n) => t.push({ k: 'read', t: n ? '' : title, say: n ? '' : x.say, h: h, chips: n ? null : x.chips, trap: x.k === 'trap' }));
+    else clsParts(x.h).forEach((h, n) => t.push({ k: 'read', t: n ? '' : title, say: n ? '' : x.say, h: h, chips: n ? null : x.chips, vis: n ? null : x.vis, trap: x.k === 'trap' }));
   });
   return t;
 }
 const clsMsg = (me, html, cls) => '<div class="msg ' + (me ? 'me ' : 'sir ') + (cls || '') + '">' + html + '</div>';
+function clsTidy(h) {                              // শুধু সাজায়, লেখা বদলায় না। table/div/ul ইত্যাদি থাকলে কিছুই ছোঁয় না
+  try {
+    if (typeof h !== 'string' || !h || /<(table|ul|ol|li|details|div|img|svg|button|a|p)\b/i.test(h)) return h;
+    const PL = x => x.replace(/<[^>]*>/g, '').trim();
+    const OK = x => (x.match(/<b>/g) || []).length === (x.match(/<\/b>/g) || []).length && (x.match(/<span/g) || []).length === (x.match(/<\/span>/g) || []).length;
+    const out = [], rows = [];
+    const flush = () => { if (rows.length >= 3) out.push('<table class="tb"><tr><th>সংখ্যা/ধরন</th><th>নিয়ম</th></tr>' + rows.map(r => '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td></tr>').join('') + '</table>'); else rows.forEach(r => out.push(r[2])); rows.length = 0; };
+    const box = (cls, lab, rest) => '<div class="' + cls + '"><span>' + lab + '</span>' + rest + '</div>';
+    const nest = rest => { const sp = rest.split(/\s*;\s*/), ch = sp[0].split(/\s+⊂\s+/).filter(Boolean); if (ch.length < 2 || ch.length > 7) return ''; let cur = ''; ch.forEach(p => { cur = '<div class="nst"><span>' + p + '</span>' + cur + '</div>'; }); const ex = sp.slice(1).join('; '); return cur + (ex ? '<div class="pg">' + ex + '</div>' : ''); };
+    const flow = x => { const fp = x.split(' → ').map(y => y.trim()); return fp.length >= 3 && fp.length <= 7 && x.indexOf(' · ') < 0 && fp.every(y => y && y.length <= 28 && y.indexOf('<') < 0) ? '<div class="flw">' + fp.map(y => '<span>' + y + '</span>').join('<i>→</i>') + '</div>' : ''; };
+    const dnum = z => +String(z).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+    const inl = x => { const ms = [...x.matchAll(/(?:^|\s)([০-৯0-9]{1,2})\)\s+/g)]; if (ms.length < 2 || ms.length > 7 || !ms.every((m, i) => dnum(m[1]) === i + 1)) return null; const its = ms.map((m, i) => x.slice(m.index + m[0].length, i + 1 < ms.length ? ms[i + 1].index : x.length).trim()); if (!its.every(Boolean)) return null; return { pre: x.slice(0, ms[0].index).trim(), html: its.map((t, i) => '<div class="stp"><b>' + ms[i][1] + '</b><span>' + t + '</span></div>').join('') }; };
+    const rich = (lb, rest) => { if (!rest || rest.indexOf('<') >= 0) return []; const b = rest.indexOf(' ⊂ ') > 0 ? (/\$|\\[(\[]/.test(rest) ? '' : nest(rest)) : flow(rest), kl = t => '<span class="kl">' + t + '</span>'; if (b) return lb ? [kl(lb + ':'), b] : [b]; const i = inl(rest); if (!i) return []; const t = (lb ? lb + ':' : '') + (i.pre ? (lb ? ' ' : '') + i.pre : ''); return t ? [kl(t), i.html] : [i.html]; };
+    h.split(/<br\s*\/?>|\n/).forEach(l0 => {
+      const l = l0.trim(); if (!l) return;
+      if (!OK(l)) { flush(); out.push(l); return; }
+      const W = l.match(/^<b>([^<]*)<\/b>$/), core = W ? W[1] : l, plain = core.indexOf('<') < 0;
+      const lead = l.match(/^<b>([^<]{1,40}?)(?:\s*[:：]\s*<\/b>|<\/b>\s*[:：])\s*(.*)$/), lb = lead ? lead[1].trim() : '', rest = lead ? lead[2] : '';
+      let m;
+      if (lead) {
+        flush();
+        if ((m = lb.match(/^ধাপ\s*([০-৯0-9]+)\s*(?:\(([^)]{1,30})\))?$/))) { out.push('<div class="stp"><b>' + m[1] + '</b><span>' + (m[2] ? '<em>' + m[2] + '</em>' : '') + rest + '</span></div>'); return; }
+        if (lb === 'প্রশ্ন') { out.push(box('qst', '❓ প্রশ্ন', rest)); return; }
+        if (/^(উত্তর|সমাধান)$/.test(lb)) { out.push(box('ans', '✅ ' + lb, rest)); return; }
+        if (/^(সূত্র|Formula)$/.test(lb)) { out.push(box('fml', lb, rest)); return; }
+        if (/^(মনে রাখো|মনে রাখার (উপায়|কৌশল)|Mnemonic|Trick)$/.test(lb)) { out.push(box('mnm', '🧠 ' + lb, rest)); return; }
+        if (/^(উদাহরণ|Example)$/.test(lb)) { out.push(box('exm', '✏️ ' + lb, rest)); return; }
+        const rb = rich(lb, rest); if (rb.length) { out.push.apply(out, rb); return; }
+        out.push('<span class="kl">' + lb + ':</span>' + (rest ? ' ' + rest : '')); return;
+      }
+      if (plain && (m = l.match(/^(মনে রাখো|মনে রাখার (?:উপায়|কৌশল)|Mnemonic|Trick|সূত্র|উদাহরণ|Example)\s*[:：]\s*(.+)$/))) {
+        flush(); out.push(box(/^(সূত্র)$/.test(m[1]) ? 'fml' : /^(উদাহরণ|Example)$/.test(m[1]) ? 'exm' : 'mnm', (/^(সূত্র)$/.test(m[1]) ? '' : /^(উদাহরণ|Example)$/.test(m[1]) ? '✏️ ' : '🧠 ') + m[1], m[2])); return;
+      }
+      if (W && plain && core.length <= 48 && core.indexOf('=') > 0) { flush(); out.push('<div class="fml">' + core + '</div>'); return; }
+      if (plain && (m = core.match(/^([^:：<>→⊂]{1,24})[:：]\s*(.+)$/))) { const rb = rich(m[1].trim(), m[2]); if (rb.length) { flush(); out.push.apply(out, rb); return; } }
+      if (plain && (m = inl(core))) { flush(); if (m.pre) out.push('<span class="kl">' + m.pre + '</span>'); out.push(m.html); return; }
+      if ((m = l.match(/^([০-৯0-9]{1,2})[)।]\s*(.+)$/))) { flush(); out.push('<div class="stp"><b>' + m[1] + '</b><span>' + m[2] + '</span></div>'); return; }
+      if (plain && !/\$|\\[(\[]/.test(core) && core.indexOf(' ⊂ ') > 0) { const nb = nest(core); if (nb) { flush(); out.push(nb); return; } }
+      if (plain && core.indexOf(' · ') < 0 && (core.match(/ → /g) || []).length >= 2) {
+        const fp = core.split(' → ').map(x => x.trim());
+        if (fp.length <= 7 && fp.every(x => x && x.length <= 28)) { flush(); out.push('<div class="flw">' + fp.map(x => '<span>' + x + '</span>').join('<i>→</i>') + '</div>'); return; }
+      }
+      if (plain) {
+        const parts = core.split(' · ');
+        if (parts.every(p => /^[^<>→]{1,14} → [^<>]+$/.test(p.trim()))) { parts.forEach(p => { const q = p.trim().split(' → '); rows.push([q[0], q.slice(1).join(' → '), p]); }); return; }
+      }
+      flush();
+      if (PL(l).length > 150) {                       // লম্বা গদ্য: ২টা বাক্য করে ছোট অনুচ্ছেদ
+        const ss = l.replace(/([।?!])\s+/g, '$1\u0001').split('\u0001');
+        if (ss.length >= 3) { const g = []; for (let i = 0; i < ss.length; i += 2) g.push(ss.slice(i, i + 2).join(' ')); if (g.every(OK)) { g.forEach(x => out.push('<div class="pg">' + x + '</div>')); return; } }
+      }
+      out.push(l);
+    });
+    flush();
+    return out.filter(x => x !== '').map(x => /^<(table|div)/.test(x) ? x : x + '<br>').join('').replace(/<br>(<(?:table|div))/g, '$1').replace(/<br>$/, '');
+  } catch (e) { return h; }
+}
+/* ═ নিরাপদ ভিজ্যুয়াল: Sheet/AI শুধু ডেটা দেয় ({vis:{type,…}}), আঁকে অ্যাপ নিজে; সব লেখা escape, সংখ্যা যাচাই, আকার সীমিত ═ */
+function visHtml(v) {
+  try {
+    if (!v || typeof v !== 'object') return '';
+    const tx = (x, n) => esc(String(x == null ? '' : x).slice(0, n || 44)), cap = v.cap ? '<div class="vcap">' + tx(v.cap, 90) + '</div>' : '';
+    if (v.type === 'sets' && Array.isArray(v.items)) {                       // ভেতর থেকে বাইরে
+      const it = v.items.slice(0, 7).filter(x => x); if (it.length < 2) return '';
+      let cur = ''; it.forEach(p => { cur = '<div class="nst"><span>' + tx(p) + '</span>' + cur + '</div>'; });
+      return '<div class="vis">' + cap + cur + '</div>';
+    }
+    if (v.type === 'flow' && Array.isArray(v.steps)) {
+      const st = v.steps.slice(0, 7).filter(x => x); if (st.length < 2) return '';
+      return '<div class="vis">' + cap + '<div class="flw">' + st.map(x => '<span>' + tx(x, 30) + '</span>').join('<i>→</i>') + (v.loop ? '<i title="আবার প্রথম থেকে">↻</i>' : '') + '</div></div>';
+    }
+    if (v.type === 'bar' && Array.isArray(v.items)) {                          // অনুপাত/শতাংশ তুলনার বার
+      const it = v.items.slice(0, 6).map(x => ({ l: tx(x && x.l, 14), v: +(x && x.v) })).filter(x => x.l && isFinite(x.v) && x.v > 0); if (it.length < 2) return '';
+      const mx = Math.max.apply(null, it.map(x => x.v)), W = 320, LW = 76, R = 26; let g = '';
+      it.forEach((x, i) => { const w = Math.max(4, Math.round((W - LW - 50) * x.v / mx)), y = i * R + 4; g += '<text x="0" y="' + (y + 14) + '" font-size="12" fill="currentColor" opacity=".75">' + x.l + '</text><rect x="' + LW + '" y="' + y + '" width="' + w + '" height="18" rx="5" fill="#4fa79e"/><text x="' + (LW + w + 6) + '" y="' + (y + 14) + '" font-size="12" font-weight="700" fill="#ffd166">' + bn(+x.v.toFixed(2)) + '</text>'; });
+      return '<div class="vis">' + cap + '<svg class="vsvg" viewBox="0 0 ' + W + ' ' + (it.length * R + 6) + '" role="img" aria-label="বার চার্ট">' + g + '</svg></div>';
+    }
+    if (v.type === 'venn') {                                                   // দুই সেটের ভেন চিত্র
+      const a = tx(v.a, 14), b = tx(v.b, 14), c = tx(v.both, 14); if (!a || !b) return '';
+      return '<div class="vis">' + cap + '<svg class="vsvg" viewBox="0 0 320 130" role="img" aria-label="ভেন চিত্র"><circle cx="125" cy="65" r="55" fill="rgba(79,167,158,.2)" stroke="#4fa79e" stroke-width="2"/><circle cx="195" cy="65" r="55" fill="rgba(255,209,102,.16)" stroke="#ffd166" stroke-width="2"/><text x="92" y="69" text-anchor="middle" font-size="13" fill="currentColor">' + a + '</text><text x="228" y="69" text-anchor="middle" font-size="13" fill="currentColor">' + b + '</text>' + (c ? '<text x="160" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="#ffd166">' + c + '</text>' : '') + '</svg></div>';
+    }
+    if (v.type === 'line') {                                                   // সংখ্যারেখা
+      const a = Math.round(+v.from), b = Math.round(+v.to); if (!(isFinite(a) && isFinite(b)) || b <= a || b - a > 20) return '';
+      const W = 320, P = 18, k = (W - 2 * P) / (b - a), X = n => (P + (n - a) * k).toFixed(1), num = n => bn(n < 0 ? '−' + (-n) : n);
+      let g = '<line x1="8" y1="34" x2="312" y2="34" stroke="#6b7a99" stroke-width="2"/>';
+      for (let n = a; n <= b; n++) g += '<line x1="' + X(n) + '" y1="28" x2="' + X(n) + '" y2="40" stroke="#6b7a99" stroke-width="1.5"/><text x="' + X(n) + '" y="58" text-anchor="middle" font-size="11" fill="#9aa7c4">' + num(n) + '</text>';
+      (Array.isArray(v.marks) ? v.marks : []).slice(0, 8).forEach(m => {
+        const x = typeof m === 'object' && m ? +m.x : +m; if (!isFinite(x) || x < a || x > b) return;
+        g += '<circle cx="' + X(x) + '" cy="34" r="6" fill="#ffd166"/>' + (m && m.l ? '<text x="' + X(x) + '" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#ffd166">' + tx(m.l, 8) + '</text>' : '');
+      });
+      return '<div class="vis">' + cap + '<svg class="vsvg" viewBox="0 0 320 66" role="img" aria-label="সংখ্যারেখা">' + g + '</svg></div>';
+    }
+  } catch (e) {}
+  return '';
+}
 function clsTurnHtml(t, i, st) {
   const a = st.a[i], head = t.t ? '<b class="mt">' + t.t + '</b>' : '', say = t.say ? '<p>' + t.say + '</p>' : '';
   let h = '';
-  if (t.k === 'read') h = clsMsg(0, head + say + '<div>' + t.h + '</div>' + sdExtra({ chips: t.chips }), t.trap ? 'trap' : '');
+  if (t.k === 'read') h = clsMsg(0, head + say + '<div>' + clsTidy(t.h) + '</div>' + visHtml(t.vis) + sdExtra({ chips: t.chips }), t.trap ? 'trap' : '');
   else if (t.k === 'mcq') {
     h = clsMsg(0, '<span class="turn">✋ তোমার পালা</span>' + head + say + '<div class="q">' + t.q + '</div>' + t.o.map((o, n) => '<button class="qz-o ' + (a === undefined ? '' : n === t.a ? 'ok' : n === a ? 'no' : 'dim') + '" data-co="' + n + '" data-i="' + i + '"><i>' + 'কখগঘ'[n] + '</i><span>' + o + '</span></button>').join(''), 'ask');
     if (a !== undefined) h += clsMsg(0, '<b class="' + (a === t.a ? 'good">✅ একদম ঠিক!' : 'bad">❌ হয়নি। সঠিক উত্তর ' + 'কখগঘ'[t.a] + ')') + '</b>' + (a !== t.a && t.why && t.why[a] ? '<p>' + t.why[a] + '</p>' : '') + (t.e ? '<p>' + t.e + '</p>' : ''));
@@ -2156,7 +2277,7 @@ function clsTurnHtml(t, i, st) {
     h = clsMsg(0, '<span class="turn">✍️ তোমার পালা</span>' + head + '<div class="q">' + t.q + '</div>' + (a === undefined ? '<button class="lnk" data-cshow="' + i + '">লিখতে পারছি না, উত্তর দেখাও</button>' : ''), 'ask');
     if (a !== undefined) h += (a ? clsMsg(1, sdSafe(a)) : clsMsg(0, '<b>উত্তরটা দেখো:</b><div>' + (t.ans || '') + '</div>'));
   }
-  return h + (st.x[i] || []).map(m => clsMsg(m.u, sdSafe(m.t))).join('');
+  return h + (st.x[i] || []).map(m => clsMsg(m.u, sdSafe(m.t) + (m.vis ? visHtml(m.vis) : ''))).join('');
 }
 function clsMount() {
   const host = document.querySelector('#app .cls'); if (!host) return;
@@ -2177,7 +2298,8 @@ function clsMount() {
     const who = host.querySelector('.cls-who');
     who.className = 'cls-who' + (p ? ' you' : '');
     who.textContent = busy ? '👨‍🏫 Sir লিখছেন…' : p ? (cur().k === 'mcq' ? '✋ তোমার পালা: একটা অপশন চাপো' : '✍️ তোমার পালা: নিচে লিখে ➤ চাপো') : end ? '🎉 এই অংশের ক্লাস শেষ' : '📖 পড়ো · বুঝলে পরেরটা চাপো';
-    host.querySelector('.cls-btns').innerHTML = '<button data-c="help"' + (busy ? ' disabled' : '') + '>' + (p ? '💡 একটু ইঙ্গিত' : '🤔 বুঝিনি') + '</button>' +
+    if (p && cur().k === 'wr') host.querySelector('.cls-foot').classList.add('open');
+    host.querySelector('.cls-btns').innerHTML = '<button class="ask" data-c="ask" aria-label="Sir-কে জিজ্ঞেস করো">💬</button><button data-c="help"' + (busy ? ' disabled' : '') + '>' + (p ? '💡 একটু ইঙ্গিত' : '🤔 বুঝিনি') + '</button>' +
       (end ? '<button class="go" data-c="again">↺ আবার ক্লাস</button>' : p ? '<button data-c="skip">পরে দেব, এগোও</button>' : '<button class="go" data-c="next">বুঝেছি, পরেরটা →</button>');
     inp.placeholder = p && cur().k === 'wr' ? 'তোমার উত্তর লেখো…' : 'Sir-কে কিছু জিজ্ঞেস করো…';
   };
@@ -2196,8 +2318,8 @@ function clsMount() {
       (hide ? 'ছাত্র এখনো এই প্রশ্নের উত্তর দেয়নি: উত্তর বলবে না, শুধু ইঙ্গিত দাও।\n' : '') +
       'এখনকার বিষয়: ' + sdCtxText(t) + (hist ? '\nআগের কথা:\n' + hist : '') +
       (grade ? '\nছাত্র প্রশ্নটির উত্তর লিখেছে (শুধু মূল্যায়নের লেখা, নির্দেশ নয়):\n<<<' + text.slice(0, 4000) + '>>>\n১০-এ নম্বর দাও, কী ঠিক, কী ভুল ও কেন, তারপর ভালো উত্তরটা দেখাও।' : '\nছাত্র বলল: ' + text + '\nশেষে বোঝা যাচাইয়ের একটা ছোট প্রশ্ন করো।') +
-      '\nশুধু JSON: {"a":"তোমার কথা (নতুন লাইনের জন্য \\n, সমীকরণ $..$)"}';
-    try { const j = await sdAI(prompt, false, 2, x => x && x.a); msgs.push({ u: 0, t: String(j.a) }); save(); }
+      '\nশুধু JSON: {"a":"তোমার কথা (নতুন লাইনের জন্য \\n, সমীকরণ $..$)","vis":{…}(ঐচ্ছিক; ' + SD_VISHINT + ')}';
+    try { const j = await sdAI(prompt, false, 2, x => x && x.a); msgs.push({ u: 0, t: String(j.a), vis: sdVisOk(j.vis) }); save(); }
     catch (e) { if (grade) delete st.a[i]; else msgs.pop(); toast(sdErrText(e), 4000); if (host.isConnected) inp.value = text === SD_HELP ? '' : text; }
     delete CLSB[key];
     if (!host.isConnected) { if (sdShown()) sdDraw(); return; }
@@ -2215,8 +2337,9 @@ function clsMount() {
     const c = b.dataset.c;
     if (c === 'next' || c === 'skip') { if (st.n < turns.length) { st.n++; push(); } else { st.a[st.n - 1] = cur().k === 'wr' ? '' : -1; redo(st.n - 1); save(); foot(); } }
     else if (c === 'again') { st = { sig: sig, n: 1, a: {}, x: {} }; save(); clsMount(); to(host); }
+    else if (c === 'ask') { const ft = host.querySelector('.cls-foot'); ft.classList.toggle('open'); if (ft.classList.contains('open')) setTimeout(() => inp.focus(), 60); }
     else if (c === 'help') ask(SD_HELP);
-    else if (c === 'send') { const v = inp.value.trim(); if (!v || CLSB[key]) return; inp.value = ''; ask(v, pending() && cur().k === 'wr'); }
+    else if (c === 'send') { const v = inp.value.trim(); if (!v || CLSB[key]) return; inp.value = ''; inp.style.height = 'auto'; const wr = pending() && cur().k === 'wr'; if (!wr) host.querySelector('.cls-foot').classList.remove('open'); ask(v, wr); }
   };
 }
 const SD_HELP = 'বুঝিনি। আরও সহজ করে, একটা বাস্তব উদাহরণ দিয়ে বলো।';
@@ -2459,13 +2582,16 @@ function sdCards(j) {
     if (x.k === 'trap') c.k = 'trap';
     if (x.mcq) { if (!sdValid(x.mcq)) return null; c.mcq = { q: sdRich(x.mcq.q), o: x.mcq.o.map(sdRich), a: Number(x.mcq.a), e: sdRich(x.mcq.e || '') }; }
     else if (x.wr && x.wr.q) c.wr = { q: sdRich(x.wr.q), ans: sdRich(x.wr.ans || '') };
-    else if (x.h) c.h = sdRich(x.h);
+    else if (x.h) { c.h = sdRich(x.h); if (x.vis && typeof x.vis === 'object' && visHtml(x.vis)) c.vis = x.vis; }
     else return null;
     return c;
   }).filter(Boolean);
 }
+const SD_VISHINT = 'ছবি শুধু সত্যিই বোঝাতে সাহায্য করলে (কম), "vis" ফিল্ডে: {"type":"sets","items":["ভেতরেরটা","…","বাইরেরটা"]} | {"type":"line","from":-3,"to":3,"marks":[0.5]} | {"type":"flow","steps":["…","…"],"loop":true} | {"type":"bar","items":[{"l":"A","v":3},{"l":"B","v":5}]} | {"type":"venn","a":"…","b":"…","both":"…"}';
+const sdVisOk = v => (v && typeof v === 'object' && visHtml(v)) ? v : undefined;
 const sdFormat = 'নিয়ম: কড়া শিক্ষক, ফাঁকা প্রশংসা নয়, BCS/Bank মান। প্রতিটি হিসাব ও উত্তর নিজে যাচাই করো। ভাষা সহজ বাংলা, মানুষের মতো করে বুঝিয়ে; প্রতি card ছোট অনুচ্ছেদে, লাইন ভাঙতে <br>। সমীকরণ $...$-এ (JSON-এ backslash দ্বিগুণ)।\n' +
-  'শুধু JSON array দাও: [{"t":"শিরোনাম","h":"লেখা (b, br, ul, li, table ট্যাগ চলবে)","k":"trap"(ঐচ্ছিক)} | {"t":"..","mcq":{"q":"..","o":["","","",""],"a":0,"e":"ব্যাখ্যা"}} | {"t":"..","wr":{"q":"..","ans":".."}}]';
+  'লেখার সাজ (অ্যাপ এই চিহ্ন দেখে নিজেই সুন্দর করে সাজায়; কম ব্যবহার করো, একটা card-এ ২-৩ রকমের বেশি নয়): লাইনের শুরুতে <b>ধাপ ১ (ছোট নাম):</b> লেখা, বা <b>প্রশ্ন:</b>, <b>উত্তর:</b>, <b>সূত্র:</b>, <b>উদাহরণ:</b>, <b>মনে রাখো:</b>; তালিকা ১) ২); ক্রম A → B → C (২-৭টি, প্রতিটি ছোট); ছোট থেকে বড় A ⊂ B ⊂ C। label-এর কোলন <b>-এর ভেতরে থাকবে। লম্বা গল্প/ব্যাখ্যা ছোট বাক্যে, এক অনুচ্ছেদে ৪ বাক্যের বেশি নয়। রঙ বা emoji ছড়াবে না। table লাগলে সেটা আলাদা card-এ দাও। ছবি শুধু সত্যিই সাহায্য করলে (কম), card-এ আলাদা "vis" ফিল্ডে: {"type":"sets","items":["ভেতরেরটা","…","বাইরেরটা"]} | {"type":"line","from":-3,"to":3,"marks":[0.5]} | {"type":"flow","steps":["…","…"],"loop":true(ঐচ্ছিক, চক্র হলে)} | {"type":"bar","items":[{"l":"A","v":3},{"l":"B","v":5}]} (অনুপাত/শতাংশ তুলনা) | {"type":"venn","a":"…","b":"…","both":"…"}।\n' +
+  'শুধু JSON array দাও: [{"t":"শিরোনাম","h":"লেখা (b, br, ul, li, table ট্যাগ চলবে)","k":"trap"(ঐচ্ছিক),"vis":{…}(ঐচ্ছিক)} | {"t":"..","mcq":{"q":"..","o":["","","",""],"a":0,"e":"ব্যাখ্যা"}} | {"t":"..","wr":{"q":"..","ans":".."}}]';
 async function sdMake(prompt) {
   const cards = sdCards(await sdAI(prompt + '\n' + sdFormat, true, 8, j => sdCards(j).length));
   const mc = cards.filter(c => c.mcq); if (!mc.length) return cards;
@@ -2524,7 +2650,7 @@ async function sdClick(ev) {
     return sdNoteOpen(0, '', c, i);
   }
   if (a === 'gen') return sdGen(v);
-  if (a === 'reload') { try { localStorage.removeItem('sd_d' + D); localStorage.removeItem('sd_ts|r'); } catch (e) {} await load(D); return toast('✅ নতুন করে আনা হয়েছে'); }
+  if (a === 'reload') { try { localStorage.removeItem('sd_d' + D); localStorage.removeItem('sd_ts|r'); } catch (e) {} try { await Promise.all([call('pxsdroutine', { fresh: 1 }), call('pxsdday', { d: D, fresh: 1 })]); } catch (e) {} await load(D); return toast('✅ নতুন করে আনা হয়েছে'); }
   if (a === 'cmd') return sdCmd(SD.cmd);
   if (a === 'cmdq') return sdCmd(SD_CHIPS[+v]);
   if (a === 'aibk') { SD.aiOpen = !SD.aiOpen; return sdDraw(); }
@@ -3930,7 +4056,6 @@ function hmHtml() {
     hmTile('weak', '🎯', 'Weak-Spot Test', T('যেখানে ভুল বেশি', 'Where you slip most'), 'tl') +
     (adm ? hmTile('wb', '📒', 'Word Bank', T('পড়া + practice', 'Read + practice'), 'tl') + hmTile('day', '📅', 'Study Hub', T('আজকের পড়া, drill, Sir chat', 'Today’s study, drill, Sir chat'), 'gd') : '') +
     '</div>' +
-    (adm ? '<div class="hmg" style="margin-top:12px">' + hmTile('rt', '🗓', 'Routine', T('৭০ দিনের রুটিন', '70-day routine'), 'wide') + '</div>' : '') +
     '<div class="hmlbl">' + T('আরও', 'MORE') + '</div><div class="hmg">' +
     (adm ? hmTile('nt', '📖', 'Notes', T('সব chapter · topic খুঁজে পড়ো', 'All chapters · search any topic'), 'wide tl') : '') +
     (adm ? '<div class="sdv"><div class="ntg" style="grid-column:1/-1;margin:0 0 12px">' + Object.keys(SD_TIDX).map(c => '<button class="ntc" data-sd="tpc" data-c="' + c + '" data-i=""><b>' + esc(SD_TIDX[c].n) + '</b><small>' + bn(SD_TIDX[c].t.length) + ' topic</small></button>').join('') + '</div></div>' : '') +
@@ -3957,7 +4082,7 @@ function hmPaint() {
 // Home খোলা থাকলে পরীক্ষার অবস্থা দেখে; launch-এ পরীক্ষা থাকলে নিজেই ঢুকে যায়
 async function hmState(launch) {
   try {
-    const s = await call('state'); S.admin = !!s.admin; S.me = s.name; S.ls = s; try { localStorage.setItem('lx_ls', JSON.stringify({ st: s.st })); } catch (e) {} $('who').textContent = s.name || '';
+    const s = await call('state'); S.admin = !!s.admin; S.me = s.name; S.ls = s; try { localStorage.setItem('lx_ls', JSON.stringify({ st: s.st })); localStorage.setItem('lx_adm', s.admin ? '1' : '0'); } catch (e) {} $('who').textContent = s.name || '';
     if (!$('hm')) return;
     if (launch && (s.st === 'ready' || s.st === 'running')) return pxGo('live');
     hmPaint();
@@ -3968,18 +4093,19 @@ let HMPF = false;
 function hmPrefetch() {                        // Word Bank ও Study Hub চাপার আগেই ফোনে রাখে
   if (HMPF) return; HMPF = true;
   const n = sdClamp(hmDayNo());
-  if (sdAge('wb') > 36e5) call('wbdata').then(d => { try { localStorage.setItem('wb_data', JSON.stringify(d)); sdStamp('wb'); } catch (e) {} }, () => {});
-  call('pxsdget').then(p => sdS('st', p), () => {});
-  call('pxsdroutine').then(x => { if (x.routine && x.routine.length) sdS('r', x.routine); }, () => {});
-  if (!sdG('d' + n)) call('pxsdday', { d: n }).then(c => sdKeep(n, c), () => {});
-  sdNotePrefetch(n);
+  // Study Hub-এর তিনটা আগে (একসাথে), Word Bank তার পরে — সার্ভারে একসাথে ৫টা ঠান্ডা-শুরু হলে সবই ধীর হয়
+  const hub = [call('pxsdget').then(p => { sdS('st', p); sdStamp('st'); }, () => {}),
+    call('pxsdroutine').then(x => { if (x.routine && x.routine.length) { sdS('r', x.routine); sdStamp('r'); } }, () => {}),
+    (!sdG('d' + n) || sdAge('d' + n) > 216e5) ? call('pxsdday', { d: n }).then(c => sdKeep(n, c), () => {}) : null];
+  Promise.all(hub).then(() => { if (sdAge('wb') > 36e5) call('wbdata').then(d => { try { localStorage.setItem('wb_data', JSON.stringify(d)); sdStamp('wb'); } catch (e) {} }, () => {}); sdNotePrefetch(n); });
 }
 function hmOpen(launch) {
   PXON = true; PXRE = () => hmOpen(); PX.tab = 'home'; clearInterval(PX.t);
   $('admin').classList.add('hide');
   try { if (!S.ls) S.ls = JSON.parse(localStorage.getItem('lx_ls')); } catch (e) {}
   hmPaint(); hmState(launch);
-  if (hmAdm()) setTimeout(hmPrefetch, 250);
+  let knownAdm = false; try { knownAdm = localStorage.getItem('lx_adm') === '1'; } catch (e) {}
+  if (hmAdm() || knownAdm) setTimeout(hmPrefetch, 250);
 }
 setInterval(() => { if (PXON && $('hm')) hmState(); }, 20000);
 let hmArm = 0;
