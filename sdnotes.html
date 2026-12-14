@@ -9,7 +9,7 @@ body{margin:0;background-color:#EFF3EC;background-image:repeating-linear-gradien
 .bar b{font-size:17px}button,input{font:inherit;border:1px solid #1F3A5F;border-radius:8px;background:#fffaf0;color:#1F3A5F;padding:6px 10px}
 button.on{background:#1F3A5F;color:#fff}input{width:100%;box-sizing:border-box;margin-top:8px}
 h4{margin:16px 0 4px;color:#C4432B;font-family:Kalam,cursive}
-.bar{margin:0 -10px;padding:5px 8px;transition:transform .2s}.bar.up{transform:translateY(-105%)}
+.bar{margin:0 -10px;padding:5px 8px;transition:transform .2s}.bar.up{transform:translateY(-105%)}.fback{transition:transform .2s,visibility .2s}.fback.down{transform:translateY(calc(100% + 32px + env(safe-area-inset-bottom,0px)));visibility:hidden}
 .br{display:flex;gap:6px;align-items:center;margin:2px 0}.bar .br b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .br button{padding:2px 10px;font-size:13px}#stat{margin-left:auto;font-size:12px}.bar input{margin-top:3px;padding:3px 10px}[hidden]{display:none!important}
 .br button{min-width:36px;height:32px;padding:0 6px}#tip{position:absolute;right:8px;top:100%;margin-top:4px;background:#1F3A5F;color:#fffaf0;border-radius:8px;padding:3px 10px;font-size:13px}
@@ -253,7 +253,7 @@ if(parent!==window){X.hidden=false;X.onclick=()=>parent.postMessage('sd-close','
   addEventListener('touchstart',e=>{const t=e.touches[0],side=e.composedPath().some(n=>n.nodeType===1&&(/^(INPUT|TEXTAREA)$/.test(n.tagName)||(n.scrollWidth>n.clientWidth+4&&/auto|scroll/.test(getComputedStyle(n).overflowX))));
     sw=e.touches.length===1&&!side?{x:t.clientX,y:t.clientY,at:Date.now()}:null},{passive:true});
   addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=Math.abs(t.clientY-sw.y),ok=dx>100&&dy<dx/3&&Date.now()-sw.at<600&&!String(getSelection());sw=null;if(ok)X.click()},{passive:true})}
-let lastY=0;addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-lastY)<8)return;BAR.classList.toggle('up',y>lastY&&y>80&&Q.hidden);lastY=y},{passive:true});
+let lastY=0;addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-lastY)<8)return;const down=y>lastY&&y>80&&Q.hidden;BAR.classList.toggle('up',down);FB.classList.toggle('down',down);lastY=y},{passive:true});
 const hb=document.getElementById('hide'),wb=document.getElementById('weak');hb.className=HIDE?'on':'';
 hb.onclick=()=>{HIDE=!HIDE;put('sdn_hide',HIDE);hb.className=HIDE?'on':'';ITEMS.forEach(it=>it.sol.forEach(s=>{s.open=false;s.draw()}))};
 wb.onclick=()=>{WEAK=!WEAK;wb.className=WEAK?'on':'';filter()};
