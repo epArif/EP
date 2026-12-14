@@ -11563,6 +11563,7 @@ function renderExam() {
   // Radio listeners — save + ripple + answered count
   container.querySelectorAll('input[type=radio]').forEach(radio => {
     radio.addEventListener('change', e => {
+      const _wasAnswered = savedAnswers[e.target.name] !== undefined;
       savedAnswers[e.target.name] = e.target.value;
       const answersJSON = JSON.stringify(savedAnswers);
       localStorage.setItem('savedAnswers', answersJSON);
@@ -11587,8 +11588,36 @@ function renderExam() {
       if (dot) dot.classList.add('answered');
 
       updateAnsweredCount();
+
+      // Auto-scroll: next question comes to screen middle (first answer only)
+      if (!_wasAnswered) scrollToNextQuestion(idx);
     });
   });
+}
+
+/* ── Answer দিলে পরের প্রশ্ন স্ক্রিনের মাঝখানে আনে ── */
+let _nextScrollTimer = null;
+function scrollToNextQuestion(idx) {
+  clearTimeout(_nextScrollTimer);
+  _nextScrollTimer = setTimeout(() => {
+    const next = document.getElementById(`QC-${idx + 1}`);
+    if (!next) return; // last question
+    const bar = document.getElementById('exam-topbar');
+    const barH = bar ? bar.getBoundingClientRect().height : 64;
+    const vh = window.innerHeight;
+    const visibleH = vh - barH;                 // topbar এর নিচের দৃশ্যমান অংশ
+    const rect = next.getBoundingClientRect();
+    let delta;
+    if (rect.height > visibleH * 0.85) {
+      // বড় প্রশ্ন: মাঝখানে আনলে উপরের অংশ কেটে যাবে, তাই topbar এর ঠিক নিচে শুরু
+      delta = rect.top - (barH + 12);
+    } else {
+      // স্বাভাবিক: topbar-এর নিচের জায়গার ঠিক মাঝখানে
+      delta = (rect.top + rect.height / 2) - (barH + visibleH / 2);
+    }
+    if (Math.abs(delta) < 24) return;           // আগে থেকেই মাঝামাঝি থাকলে নড়বে না
+    window.scrollBy({ top: delta, behavior: 'smooth' });
+  }, 280); // selection animation দেখার জন্য একটু সময়
 }
 
 function optionClick(label) {
