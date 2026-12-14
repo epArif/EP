@@ -643,7 +643,7 @@ body.sd-focus .sdv .sd-read{background:transparent;border-color:transparent;box-
 .sdv .ntc{padding:12px 12px 11px;border-radius:14px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-primary);text-align:left}
 .sdv .ntc b{display:block;font:600 14px var(--font-bn)}.sdv .ntc small{display:block;margin-top:2px;font-size:11.5px;color:var(--text-secondary)}
 .sdv .sdh+.tsi,.sdv .sdh+.ntg{margin-top:6px}.sdv .card>.tsi{margin-top:6px}
-</style>
+.rv{margin:0 0 6px}.rvin{animation:rvf .45s ease both}@keyframes rvf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.rvin{animation:none}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -2036,7 +2036,17 @@ async function sdAIRace(prompt, deep, num, ok) {
 }
 const sdTa = 'width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit;margin-top:8px';
 const sdBtn = (a, k, label, extra) => '<button class="btn ghost sm" style="margin-top:8px" data-sd="' + a + '" data-k="' + esc(k) + '" ' + (extra || '') + '>' + label + '</button>';
-const sdWait = t => '<div class="sdn">⏳ ' + t + '</div>';
+const sdWait = (t, st) => '<div class="sdn"' + (st ? ' data-tk="' + Date.now() + '" data-st="' + esc(st.join('|')) + '"' : '') + '>⏳ ' + t + '</div>';
+setInterval(() => document.querySelectorAll('[data-tk]').forEach(e => { const s = Math.floor((Date.now() - +e.dataset.tk) / 1000), a = e.dataset.st.split('|'); e.textContent = '⏳ ' + a[Math.min(a.length - 1, Math.floor(s / 3))] + ' (' + bn(s) + ' সেকেন্ড)' + (typeof AI_ST === 'string' && AI_ST ? ' · ' + AI_ST : ''); }), 1000);
+const sdRv = t => { const ch = []; String(t).split('\n').forEach(l => { const c = ch[ch.length - 1]; if (c != null && (c.match(/\$\$/g) || []).length % 2) ch[ch.length - 1] = c + '\n' + l; else if (l.trim()) ch.push(l); }); return ch.length < 2 ? sdSafe(t) : ch.map(c => '<div class="rv" style="display:none">' + sdSafe(c) + '</div>').join(''); };
+function sdRvRun(k) {            // নতুন উত্তর এক লাইন করে ফুটিয়ে তোলে; ট্যাপ করলে পুরোটা
+  const s = sdSt(k), m = s.log[s.log.length - 1]; if (m) m.fresh = 0;
+  const el = [...document.querySelectorAll('[data-sdai]')].find(e => e.dataset.sdai === k + '|chat'); if (!el) return;
+  const L = [...el.querySelectorAll('.rv')], T = el.querySelector('.rvt'); if (!T) return;
+  let on = 1, i = 0; const fin = () => { on = 0; L.forEach(e => e.style.display = ''); T.style.display = ''; };
+  el.addEventListener('click', () => { if (on) fin(); }, { once: true });
+  (function nx() { if (!on) return; if (i >= L.length) { fin(); return; } const e = L[i++]; e.style.display = ''; e.classList.add('rvin'); setTimeout(nx, Math.min(1100, 350 + e.textContent.length * 22)); })();
+}
 const sdErrBox = m => m ? '<div class="sdn" style="border-color:var(--red)">⚠️ ' + esc(m) + '</div>' : '';
 
 /* ── chat ── */
@@ -2044,8 +2054,8 @@ const SD_QUICK = ['বুঝিনি, আরও সহজ করে বলো',
 function sdChatHtml(k) {
   const s = sdSt(k); if (!s.open) return '';
   return '<div style="margin-top:8px;border:1px solid var(--border);border-radius:12px;padding:10px">' +
-    (s.log.length ? s.log.map(m => '<div class="sdn" style="' + (m.u ? 'border-color:var(--green);margin-left:24px' : 'margin-right:12px') + '">' + (m.u ? '🙋 ' : '👨‍🏫 ') + sdSafe(m.t) + (m.vis ? visHtml(m.vis) : '') + '</div>').join('') : '<div class="sub">👨‍🏫 কোন জায়গাটা আটকাচ্ছে? লেখো, বা নিচের একটা চাপো।</div>') +
-    (s.busy.chat ? sdWait('Dev Sir ভাবছে…') : SD_QUICK.map((q, i) => sdBtn('aiq', k, q, 'data-v="' + i + '" style="display:inline-block;width:auto;margin:8px 6px 0 0"')).join('')) + sdErrBox(s.err.chat) +
+    (s.log.length ? s.log.map(m => '<div class="sdn" style="' + (m.u ? 'border-color:var(--green);margin-left:24px' : 'margin-right:12px') + '">' + (m.u ? '🙋 ' : '👨‍🏫 ') + (m.fresh ? sdRv(m.t) + '<div class="rvt" style="display:none">' + (m.vis ? visHtml(m.vis) : '') + '</div>' : sdSafe(m.t) + (m.vis ? visHtml(m.vis) : '')) + '</div>').join('') : '<div class="sub">👨‍🏫 কোন জায়গাটা আটকাচ্ছে? লেখো, বা নিচের একটা চাপো।</div>') +
+    (s.busy.chat ? sdWait('Dev Sir ভাবছে…', ['Dev Sir প্রশ্নটা পড়ছে…', 'হিসাব নিজে কষে দেখছে…', 'দুইবার যাচাই করছে…', 'সহজ করে সাজাচ্ছে…']) : SD_QUICK.map((q, i) => sdBtn('aiq', k, q, 'data-v="' + i + '" style="display:inline-block;width:auto;margin:8px 6px 0 0"')).join('')) + sdErrBox(s.err.chat) +
     '<textarea rows="2" data-sdin="draft" data-k="' + esc(k) + '" placeholder="তোমার প্রশ্ন বা উত্তর লেখো…" style="' + sdTa + '">' + esc(s.draft) + '</textarea>' +
     '<button class="btn sm" style="margin-top:8px" data-sd="aisend" data-k="' + esc(k) + '"' + (s.busy.chat ? ' disabled' : '') + '>পাঠাও ➤</button></div>';
 }
@@ -2059,9 +2069,9 @@ async function sdChat(k, msg) {
     sdWho() + '\nCARD: ' + sdCtxText(c.data) + (s.pick != null ? '\nছাত্র বেছেছিল: অপশন ' + 'কখগঘ'[s.pick] : '') +
     '\n\nকথোপকথন:\n' + s.log.slice(-8).map(m => (m.u ? 'ছাত্র: ' : 'Sir: ') + m.t).join('\n') +
     '\n\nশুধু JSON দাও: {"a":"তোমার উত্তর (plain text, নতুন লাইনের জন্য \\n)","vis":{…}(ঐচ্ছিক; ' + SD_VISHINT + ')}';
-  try { const j = await sdAIRace(p, !!c.math, 3, x => x && x.a); s.log.push({ u: 0, t: String(j.a), vis: sdVisOk(j.vis) }); }
+  try { const j = await sdAIRace(p, !!c.math, 3, x => x && x.a); s.log.push({ u: 0, t: String(j.a), vis: sdVisOk(j.vis), fresh: 1 }); }
   catch (e) { s.err.chat = sdErrText(e); s.log.pop(); s.draft = msg; }
-  s.busy.chat = 0; sdAiSave(k); sdPaint(k, 'chat');
+  s.busy.chat = 0; sdPaint(k, 'chat'); sdRvRun(k); sdAiSave(k);
 }
 
 /* ── লেখা যাচাই ── */
@@ -2069,7 +2079,7 @@ function sdWriteHtml(k) {
   const s = sdSt(k), c = s.ctx || {}; if (!c.write) return '';
   const r = s.res;
   return '<textarea rows="4" data-sdin="wdraft" data-k="' + esc(k) + '" placeholder="✍️ তোমার উত্তর এখানে লেখো — Sir যাচাই করবে" style="' + sdTa + '">' + esc(s.wdraft) + '</textarea>' +
-    (s.busy.write ? sdWait('Sir খাতা দেখছে…') : '<button class="btn sm" style="margin-top:8px" data-sd="aiw" data-k="' + esc(k) + '">✔ যাচাই করো (' + bn('/' + c.max) + ')</button>') + sdErrBox(s.err.write) +
+    (s.busy.write ? sdWait('Sir খাতা দেখছে…', ['Sir খাতা পড়ছে…', 'ভুলগুলো খুঁজছে…', 'নম্বর বসাচ্ছে…', 'উন্নত version লিখছে…']) : '<button class="btn sm" style="margin-top:8px" data-sd="aiw" data-k="' + esc(k) + '">✔ যাচাই করো (' + bn('/' + c.max) + ')</button>') + sdErrBox(s.err.write) +
     (r ? '<div class="sdn"><b>নম্বর: ' + bn(r.score) + '/' + bn(c.max) + '</b><br>' + sdSafe(r.verdict) +
       (r.wrong.length ? r.wrong.map((w, i) => '<div style="margin-top:8px;border-top:1px dashed var(--border);padding-top:6px">❌ ' + bn(i + 1) + ') <b>' + sdSafe(w.x) + '</b><br>কেন: ' + sdSafe(w.why) + '<br>✅ ' + sdSafe(w.fix) + '</div>').join('') : '<div style="margin-top:8px">বড় কোনো ভুল ধরা পড়েনি।</div>') +
       (r.better ? '<div style="margin-top:8px"><b>ভালো version:</b><br>' + sdSafe(r.better) + '</div>' : '') + '</div>' : '');
@@ -2905,7 +2915,7 @@ function aiPrompt(sj, topic, n, prev, diff, note) {
    Error নিয়ম বটের মতোই: 503 = ban নয়, পরের model · 429 = ঐ key×model ban · 401/403/ভুল key = পুরো key ban · অন্য 400/404/error = ঐ model ban ·
    খালি বা পড়া-না-যাওয়া উত্তর = পরের model/key। অ্যাপে সব ban ১৫ সেকেন্ড পরে নিজে reset হয় (বটে মধ্যরাত/১ ঘণ্টা/১০ মিনিট)।
    সব key×model fail হলে ১৫s অপেক্ষা → ban reset → আবার, সর্বোচ্চ ৩ pass (বটের 3-pass লুপের মতো)। */
-const AI_BAN_MS = 15000, AI_BAN = {}, AI_DEAD = {};   // AI_DEAD = ঐ key-তে model-এর free limit ০ → ১ ঘণ্টা আর চেষ্টা নয়
+var AI_ST = ''; const AI_BAN_MS = 15000, AI_BAN = {}, AI_DEAD = {};   // AI_DEAD = ঐ key-তে model-এর free limit ০ → ১ ঘণ্টা আর চেষ্টা নয়
 const aiDead = (key, model) => (AI_DEAD[key + '|' + model] || 0) > Date.now();
 let AI_BT = 0;
 const aiSleep = ms => new Promise(r => setTimeout(r, ms));
@@ -2955,19 +2965,20 @@ async function aiCallAny(prompt, math, numQ, check, pin) {
         if (aiDead(key, model)) { dead++; sawQuota = true; continue; }
         if (aiBanned(key, model)) continue;
         tried++;
+        AI_ST = 'key ' + bn(ki + 1) + '/' + bn(ks.length) + ' · ' + model.replace('gemini-', '');
         let res = await aiFetch(key, model, prompt, aiGenCfg(model, maxTokens, math));
         if (res.code === 400 && !/api.?key|invalid key/i.test(res.msg))       // bad param → thinking/JSON-mode ছাড়া একবার
           res = await aiFetch(key, model, prompt, { temperature: 0.4, maxOutputTokens: maxTokens });
-        if (res.net) { sawNet = true; soft = true; await aiSleep(500); continue; }
+        if (res.net) { AI_ST = 'নেট সমস্যা, আবার চেষ্টা'; sawNet = true; soft = true; await aiSleep(500); continue; }
         if (res.ok) {
           if (pin == null) { try { localStorage.setItem('gm_idx', String((ki + 1) % ks.length)); } catch (e) {} }
           try { if (!String(res.text).trim()) throw 0; if (check) check(res.text); }
           catch (e) { sawParse = true; soft = true; continue; }                // ০টা প্রশ্ন = soft-fail, পরের model/key
-          return res.text;
+          AI_ST = ''; return res.text;
         }
         const c = res.code, m = res.msg;
-        if (c === 503) { sawBusy = true; soft = true; continue; }              // overload — ban নয়
-        if (c === 429) { sawQuota = true; if (/limit:\s*0\b/i.test(m)) { AI_DEAD[key + '|' + model] = Date.now() + 36e5; continue; } soft = true; aiBan(key, model); continue; }   // limit: 0 = এই key-তে model free নয়
+        if (c === 503) { AI_ST = 'Gemini busy (503)'; sawBusy = true; soft = true; continue; }              // overload — ban নয়
+        if (c === 429) { AI_ST = 'limit/quota (429)'; sawQuota = true; if (/limit:\s*0\b/i.test(m)) { AI_DEAD[key + '|' + model] = Date.now() + 36e5; continue; } soft = true; aiBan(key, model); continue; }   // limit: 0 = এই key-তে model free নয়
         if (c === 401 || c === 403 || (c === 400 && /api.?key|invalid key/i.test(m))) { sawKey = true; aiBan(key); break; }   // পুরো key
         aiBan(key, model); sawOther = 'Gemini ' + c + ': ' + m.slice(0, 120);
         if (c >= 500 || c === 408) soft = true;
@@ -2975,7 +2986,7 @@ async function aiCallAny(prompt, math, numQ, check, pin) {
     }
     if (!tried && !dead) soft = true;                            // সবই ban-এ ছিল → অপেক্ষা করে reset
     if (!soft) break;                                   // শুধু স্থায়ী সমস্যা — অপেক্ষায় লাভ নেই
-    if (pass < 2) { await aiSleep(15000); aiBanReset(); }
+    if (pass < 2) { AI_ST = 'সব key busy — ১৫ সেকেন্ড অপেক্ষা'; await aiSleep(15000); aiBanReset(); }
   }
   aiBanReset();
   if (sawBusy) throw new Error('AI_BUSY');
