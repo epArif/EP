@@ -70,7 +70,7 @@ function keys(){let k=get('gm_keys',[]);try{const o=localStorage.getItem('gm_key
 async function gem(prompt){
   const K=keys();if(!K.length)throw new Error('Gemini key পাওয়া যায়নি — আগে app-এর AI অংশে key বসাও।');
   for(const m of ['gemini-3.6-flash','gemini-3.5-flash-lite'])for(const k of K){
-    try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:AbortSignal.timeout?AbortSignal.timeout(60000):undefined,body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
       if(!r.ok)continue;const j=await r.json(),t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');if(t)return t}catch(e){}}
   throw new Error('AI সাড়া দিল না — key-এর limit বা নেট দেখো।');
 }
@@ -81,6 +81,8 @@ const AIK='sdn_ai',AIM={e:['🤖 AI Sir','এই topic টা সহজ কর�
 const aiHash=t=>{let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
 function aiSave(k,v){const o=get(AIK,{});o[k]=v;const ks=Object.keys(o);if(ks.length>150)ks.sort((x,y)=>o[x].ts-o[y].ts).slice(0,ks.length-150).forEach(x=>delete o[x]);put(AIK,o)}
 function aiDel(k){const o=get(AIK,{});delete o[k];put(AIK,o)}
+function live(w){const S=['note পড়ছি…','হিসাব নিজে কষে দেখছি…','দুইবার যাচাই করছি…','সহজ করে সাজাচ্ছি…'],t0=Date.now(),up=()=>{const s=Math.floor((Date.now()-t0)/1000);w.textContent='⏳ '+S[Math.min(S.length-1,Math.floor(s/3))]+' ('+BN(s)+' সেকেন্ড)'};up();const id=setInterval(up,1000);return()=>clearInterval(id)}
+function rvRun(d){const L=[...d.querySelectorAll('.rv')],T=d.querySelector('.rvt');let on=1,i=0;const fin=()=>{on=0;L.forEach(e=>e.style.display='');T.style.display=''};d.addEventListener('click',()=>{if(on)fin()},{once:true});(function nx(){if(!on)return;if(i>=L.length){fin();return}const e=L[i++];e.style.display='';e.classList.add('rvin');setTimeout(nx,Math.min(1100,350+e.textContent.length*22))})()}
 function aiBox(wrap,title,body,key){
   const box=document.createElement('div');box.className='sdai';let hist='',busy=false;
   box.innerHTML='<div data-log></div><div class="sdbar">'+Object.keys(AIM).map(m=>'<button data-m="'+m+'">'+AIM[m][0]+'</button>').join('')+'</div><textarea rows="2" placeholder="কোথায় আটকেছ? লিখে উপরের বাটন চাপো (ফাঁকা রাখলে পুরোটা বুঝিয়ে দেবে)"></textarea>';
@@ -88,17 +90,19 @@ function aiBox(wrap,title,body,key){
   const note=(t)=>{const d=document.createElement('div');d.className='sdmsg';d.textContent=t;log.appendChild(d);return d};
   function show(ask,a,k,m,saved){const d=document.createElement('div');d.className='sdmsg';
     const vm=[],a2=String(a).replace(/\[\[vis:(\{[\s\S]*?\})\]\]/g,(m,j)=>{try{vm.push(JSON.parse(j))}catch(e){}return''});
-    d.innerHTML='<b>তুমি:</b> '+esc(ask)+(saved?' <i>· ✅ সেভ করা answer</i>':'')+'<br>'+esc(a2).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+vm.map(visHtml).join('')+'<div class="sdbar" style="margin:8px 0 0">'+(saved?'':'<button data-v="up">👍 ঠিক আছে, সেভ করো</button>')+'<button data-v="dn">'+(saved?'🔄 নতুন করে বানাও':'👎 পছন্দ হয়নি, আবার')+'</button></div>';
+    const fm=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'),ch=[];String(a2).split('\n').forEach(l=>{const c=ch[ch.length-1];if(c!=null&&(c.match(/\$\$/g)||[]).length%2)ch[ch.length-1]=c+'\n'+l;else if(l.trim())ch.push(l)});
+    const anim=!saved&&ch.length>1,tail=vm.map(visHtml).join('')+'<div class="sdbar" style="margin:8px 0 0">'+(saved?'':'<button data-v="up">👍 ঠিক আছে, সেভ করো</button>')+'<button data-v="dn">'+(saved?'🔄 নতুন করে বানাও':'👎 পছন্দ হয়নি, আবার')+'</button></div>';
+    d.innerHTML='<b>তুমি:</b> '+esc(ask)+(saved?' <i>· ✅ সেভ করা answer</i>':'')+'<br>'+(anim?ch.map(c=>'<div class="rv" style="display:none">'+fm(c)+'</div>').join('')+'<div class="rvt" style="display:none">'+tail+'</div>':fm(a2).replace(/\n/g,'<br>')+tail);
     d.onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v==='up'){aiSave(k,{a,ask,ts:Date.now()});e.target.textContent='✅ সেভ হয়েছে';e.target.disabled=true}else{aiDel(k);d.remove();run(m,ask,true)}};
-    log.appendChild(d);math(d)}
+    log.appendChild(d);math(d);if(anim)rvRun(d)}
   async function run(m,ask0,fresh){
     if(busy)return;const txt=ta.value.trim(),typed=m==='e'&&txt&&!ask0;
     const ask=ask0||(typed?txt:AIM[m][1]),k=key+'|'+(typed||(m==='e'&&ask0&&ask0!==AIM.e[1])?'c'+aiHash(ask):m),mm=k.split('|')[2][0]==='c'?'e':m;
     if(!fresh){const sv=get(AIK,{})[k];if(sv){show(ask,sv.a,k,mm,true);ta.value='';return}}
-    busy=true;bar.querySelectorAll('button').forEach(b=>b.disabled=true);const w=note('ভাবছি…');
+    busy=true;bar.querySelectorAll('button').forEach(b=>b.disabled=true);const w=note('⏳ …'),stopL=live(w);
     try{const a=await gem(AIP+(m==='p'?'':' শেষে যাচাইয়ের জন্য ১টা ছোট প্রশ্ন করো।')+(fresh?' আগের উত্তর ছাত্রের পছন্দ হয়নি, ভিন্নভাবে, আরও সহজ করে বোঝাও।':'')+'\nTOPIC: '+title+'\nNOTE:\n'+body.textContent.slice(0,6000)+'\n'+hist+'\nছাত্র: '+ask);
-      hist+='\nছাত্র: '+ask+'\nশিক্ষক: '+a;w.remove();show(ask,a,k,mm,false);ta.value=''}
-    catch(e){w.textContent='⚠️ '+e.message}
+      hist+='\nছাত্র: '+ask+'\nশিক্ষক: '+a;stopL();w.remove();show(ask,a,k,mm,false);ta.value=''}
+    catch(e){stopL();w.textContent='⚠️ '+e.message}
     busy=false;bar.querySelectorAll('button').forEach(b=>b.disabled=false)}
   bar.onclick=e=>{const m=e.target.dataset.m;if(m)run(m)};
   wrap.appendChild(box);
@@ -115,7 +119,7 @@ const EXTRA=`h3{font-family:Kalam,'Baloo Da 2',cursive}.f{font-family:'JetBrains
 .n-vis{margin:12px 0 4px}.n-vcap{font-size:12.5px;font-weight:700;color:var(--coral,#C4432B);margin-bottom:4px}.n-vsvg{width:100%;max-width:380px;height:auto;display:block;margin:0 auto}
 table.n-tb{width:100%;border-collapse:collapse}table.n-tb th,table.n-tb td{border:1px solid var(--line,#B9C6B3);padding:4px 8px;text-align:left}table.n-tb th{background:var(--paper-card,#F8FAF6)}
 .sdbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.sdbar button,.sdai button{font:inherit;font-size:13px;border:1px solid #1F3A5F;border-radius:8px;background:#fffaf0;color:#1F3A5F;padding:5px 10px}
-.sdbar button.on{background:#1F3A5F;color:#fff}.sdai{margin-top:12px;border-top:1px dashed #1F3A5F;padding-top:8px}.sdai textarea{width:100%;box-sizing:border-box;font:inherit;margin-bottom:4px;border-radius:8px;border:1px solid #B9C6B3;padding:6px}.sdmsg{background:#fffaf0;border-radius:8px;padding:8px;margin-bottom:8px;font-size:14px}`;
+.sdbar button.on{background:#1F3A5F;color:#fff}.sdai{margin-top:12px;border-top:1px dashed #1F3A5F;padding-top:8px}.sdai textarea{width:100%;box-sizing:border-box;font:inherit;margin-bottom:4px;border-radius:8px;border:1px solid #B9C6B3;padding:6px}.sdmsg{background:#fffaf0;border-radius:8px;padding:8px;margin-bottom:8px;font-size:14px}.rv{margin:0 0 6px}.rvin{animation:rvf .45s ease both}@keyframes rvf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.rvin{animation:none}}`;
 /* শুধু "A → B → C" ধরনের খাঁটি ক্রম-লাইনকে chip-এ সাজায়; হিসাবের লাইন (=, math, প্রশ্ন) ছোঁয় না, লেখা বদলায় না */
 function flowify(body){
   const INL=new Set(['B','I','EM','STRONG','SPAN','CODE','SUB','SUP']);
