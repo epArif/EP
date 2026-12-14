@@ -339,7 +339,7 @@ h1{font-size:21px;line-height:1.5;font-weight:700}
 .hmt.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:12px;padding:14px 16px}
 .hmt.wide .hmi{margin:0;padding:0}.hmt.wide div{flex:1}
 .hmt.live{border-color:var(--green-border);background:linear-gradient(160deg,var(--green-dim),var(--bg-surface))}
-.hmg .hmt:nth-child(n+5){animation-delay:.2s}#hm .ntg{margin-top:0}#hm .sdv{padding:0;margin:0}
+.hmg .hmt:nth-child(n+5){animation-delay:.2s}#hm .ntg{margin-top:0}#hm .sdv{padding:0;margin:0}#hm .hmt{animation:none}
 .hmck{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hmck button{padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-secondary);font:600 12.5px var(--font-bn);text-align:left}.hmck button.on{border-color:var(--green-border);background:var(--green-dim);color:var(--green)}
 .hmchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .hmchip{padding:8px 14px;border-radius:999px;border:1px solid var(--border-gold);background:var(--bg-surface);color:var(--gold-1);font:600 12.5px var(--font-bn);cursor:pointer}
@@ -683,7 +683,7 @@ const S = { st: '', offset: 0, me: null, qs: null, ans: [], idx: 0, final: false
 /* ── API ── */
 const INFLY = {};
 function call(action, extra) {                 // একই পড়ার অনুরোধ চলতে থাকলে সেটাই ভাগ করে
-  if (!/^(wbdata|pxsdget|pxsdroutine|pxsdday)$/.test(action)) return callNet(action, extra);
+  if (!/^(wbdata|pxsdget|pxsdroutine|pxsdday|pxmeta)$/.test(action)) return callNet(action, extra);
   const k = action + JSON.stringify(extra || {});
   return INFLY[k] || (INFLY[k] = callNet(action, extra).finally(() => { delete INFLY[k]; }));
 }
@@ -4087,7 +4087,7 @@ async function pxAdmin() {
 
 /* ═══ 🏠 Home — অ্যাপ খুললেই মেনু; Live Exam থাকলে সোজা পরীক্ষায় ═══ */
 const hmDayNo = () => Math.floor((Date.now() + 6 * 3600000) / 864e5) - Date.UTC(2026, 11, 20) / 864e5 + 1;
-const hmAdm = () => { let a = !!(S.admin || (PX.meta && PX.meta.adm)); try { if (a || S.ls || (PX.meta && PX.meta.adm !== undefined)) localStorage.setItem('lx_adm', a ? '1' : '0'); else a = localStorage.getItem('lx_adm') === '1'; } catch (e) {} return a; };   // আগের বার জানা থাকলে প্রথম আঁকাতেই অ্যাডমিন কার্ড দেখায় (ঝলক নেই); সার্ভার তবুও আলাদা করে যাচাই করে
+const hmAdm = () => { if (S.admin || (PX.meta && PX.meta.adm)) return true; try { return localStorage.getItem('lx_adm') === '1'; } catch (e) { return false; } };   // শুধু পড়ে; lx_adm লেখা হয় কেবল সার্ভারের উত্তর পেলে (আগে cache থেকেই 0 লিখে ফেলত, তাই কার্ড গায়েব হত)
 const hmTile = (go, ic, ttl, sub, cls) => '<button class="hmt ' + (cls || '') + '" data-hm="' + go + '"><span class="hmi">' + ic + '</span><div><b>' + ttl + '</b><br><span class="s">' + sub + '</span></div></button>';
 function hmHtml() {
   const on = S.ls && (S.ls.st === 'ready' || S.ls.st === 'running'), adm = hmAdm();
@@ -4106,7 +4106,11 @@ function hmHtml() {
     '</div></div>';
 }
 function hmPaint() {
-  setView(hmHtml());
+  const h = hmHtml(), shown = !!$('hm');
+  if (shown && hmPaint.k === h) return;          // কিছু না বদলালে আবার আঁকে না (ঝিলিক বন্ধ)
+  hmPaint.k = h; setView(h);
+  $('app').classList.remove('vin');              // Home একদম স্থির: কোনো ভেসে ওঠা/নড়াচড়া নেই
+  if (!shown) window.scrollTo(0, 0);
   $('hm').onclick = e => {
     const t = e.target.closest('[data-hm]'); if (!t) return; const g = t.dataset.hm;
     if (g === 'day' || g === 'bank' || g === 'rt') return sdOpen(undefined, g);
@@ -4121,12 +4125,24 @@ function hmPaint() {
 // Home খোলা থাকলে পরীক্ষার অবস্থা দেখে; launch-এ পরীক্ষা থাকলে নিজেই ঢুকে যায়
 async function hmState(launch) {
   try {
-    const s = await call('state'); S.admin = !!s.admin; S.me = s.name; S.ls = s; try { localStorage.setItem('lx_ls', JSON.stringify({ st: s.st })); localStorage.setItem('lx_adm', s.admin ? '1' : '0'); } catch (e) {} $('who').textContent = s.name || '';
+    const s = await call('state'); S.admin = !!s.admin; S.me = s.name; S.ls = s; try { localStorage.setItem('lx_ls', JSON.stringify({ st: s.st })); localStorage.setItem('lx_name', s.name || ''); localStorage.setItem('lx_adm', s.admin ? '1' : '0'); } catch (e) {} $('who').textContent = s.name || '';
     if (!$('hm')) return;
     if (launch && (s.st === 'ready' || s.st === 'running')) return pxGo('live');
     hmPaint();
     if (S.admin) hmPrefetch();
   } catch (e) {}
+}
+let PXWARM = false;
+function pxMetaWarm() {                        // Self Test / Weak-Spot-এর তালিকা Home থেকেই তৈরি রাখে
+  if (PXWARM) return; PXWARM = true;
+  if (!PX.meta) PX.meta = metaLoad();
+  const old = PX.meta;
+  call('pxmeta', langSet() ? { lg: LANG } : {}).then(m => {
+    if (PX.meta !== old) return;
+    PX.meta = m; metaSave(m);
+    if (!langSet() && m.lg === 'en' && LANG !== 'en') { LANG = 'en'; try { localStorage.setItem('lx_lang', 'en'); } catch (e) {} syncLang(); }
+    if ($('hm')) hmPaint();
+  }, () => { PXWARM = false; });
 }
 let HMPF = false;
 function hmPrefetch() {                        // Word Bank ও Study Hub চাপার আগেই ফোনে রাখে
@@ -4143,7 +4159,8 @@ function hmOpen(launch) {
   PXON = true; PXRE = () => hmOpen(); PX.tab = 'home'; clearInterval(PX.t);
   $('admin').classList.add('hide');
   try { if (!S.ls) S.ls = JSON.parse(localStorage.getItem('lx_ls')); } catch (e) {}
-  hmPaint(); hmState(launch);
+  try { if (!$('who').textContent) $('who').textContent = localStorage.getItem('lx_name') || ''; } catch (e) {}   // নাম পরে এসে উপরের সারি ঠেলে না দেয়
+  pxMetaWarm(); hmPaint(); hmState(launch);
   let knownAdm = false; try { knownAdm = localStorage.getItem('lx_adm') === '1'; } catch (e) {}
   if (hmAdm() || knownAdm) setTimeout(hmPrefetch, 250);
 }
