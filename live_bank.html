@@ -558,7 +558,7 @@ body.sd-focus .cls-foot{bottom:6px}
 .cls-foot.open .cls-btns button.ask{background:var(--gold-glow)}
 .cls-foot:not(.open) .cls-in{display:none}
 .cls-in{margin-top:7px}
-.cls-log{padding-bottom:12px}.cls-t{scroll-margin-top:64px}
+.cls-log{padding-bottom:12px}.cls-t{scroll-margin-top:12px}
 :is(.cls-t,.sds,.sdn) .kl{color:var(--gold-1);font-weight:700}
 :is(.cls-t,.sds,.sdn) .msg b{font-weight:700;color:#ffe2a8;background:none;letter-spacing:.005em}
 :is(.cls-t,.sds,.sdn) .msg{line-height:1.95;letter-spacing:.003em}
@@ -658,8 +658,8 @@ body.sd-focus .sdv .sd-read{background:transparent;border-color:transparent;box-
 .msg.trap{border-color:rgba(255,128,112,.45);background:radial-gradient(120% 90% at 0% 0%,rgba(255,96,80,.10),transparent 55%),linear-gradient(180deg,#201a2c,#161626)}
 .msg.trap::before{background:linear-gradient(180deg,#ff8a70,#d9432b)}
 .msg.trap .mt{color:#ff9c86;border-bottom-color:rgba(255,138,112,.35)}
-.cls-log .msg.trap:not(.open)>*:not(.mt){filter:blur(7px);opacity:.55;pointer-events:none;user-select:none;transition:filter .35s,opacity .35s}
-.cls-log .msg.trap:not(.open):not(.fold)::after{content:"আগে নিজে ভাবো · দেখতে ট্যাপ করো";position:absolute;left:0;right:0;top:56%;text-align:center;font:700 13.5px var(--font-bn);color:#fff;text-shadow:0 2px 10px #000;pointer-events:none}
+.cls-log .msg.trap:not(.open)>*:not(.mt){filter:blur(6px);opacity:.6;pointer-events:none;user-select:none;transition:filter .35s,opacity .35s}
+.cls-log .msg.trap:not(.open):not(.fold)::after{content:"🤔 আগে নিজে ভাবো · তারপর দেখো";position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 16px;border-radius:999px;background:rgba(14,18,32,.78);font:700 13px var(--font-bn);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);pointer-events:none}
 .msg.trap.open>*:not(.mt){filter:none;opacity:1}
 :is(.cls-t,.sds,.sdn) .msg b{color:#ffe2a8}
 :is(.cls-t,.sds,.sdn) .fml{border:1.5px solid rgba(255,209,102,.5);border-radius:16px;background:linear-gradient(135deg,rgba(255,209,102,.10),rgba(255,209,102,.03));box-shadow:0 0 22px rgba(255,209,102,.10),inset 0 1px 0 rgba(255,255,255,.06);padding:14px 16px}
@@ -680,34 +680,81 @@ body.sd-focus .msg.sir{padding:14px 14px 12px 18px;margin-bottom:16px;box-shadow
 body.sd-focus .msg.sir .mt{font-family:'Baloo Da 2',var(--font-bn);font-size:15.5px}
 body.sd-focus #dock,body.sd-focus .cls-foot{transition:transform .28s cubic-bezier(.2,.7,.2,1)}
 body.sd-focus.sd-hideui #dock{transform:translateY(-115%)}
-body.sd-focus.sd-hideui .cls-foot{transform:translateY(120%)}
+/* cls-foot আর লুকায় না: "বুঝেছি, পরেরটা" সবসময় হাতের কাছে */
 #rdprog{position:fixed;left:0;top:0;height:3px;width:0;z-index:99;background:linear-gradient(90deg,var(--gold-3),var(--gold-1));box-shadow:0 0 10px var(--gold-glow);display:none;pointer-events:none}
 body.sd-focus #rdprog{display:block}
-#rdpaper{position:fixed;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--border-hover);background:var(--bg-elevated);color:var(--gold-1);font-size:19px;display:none;place-items:center;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .28s}
-body.sd-focus #rdpaper{display:grid}
-body.sd-focus.sd-hideui #rdpaper{transform:translateY(80px)}
+.sdv .fcth{flex:none;width:32px;height:32px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--border-gold);background:var(--bg-elevated);color:var(--gold-1)}
+.sdv .fcth svg{width:16px;height:16px;display:block}
+
 :is(.cls-t,.sds,.sdn) .vis{margin:14px 0 6px;padding:12px;border:1.5px dashed rgba(255,209,102,.35);border-radius:16px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 22px)}
 :is(.cls-t,.sds,.sdn) .vcap{font-family:'Baloo Da 2',var(--font-bn);font-size:13.5px}
-/* paper theme (sdnotes look) */
-body.sd-paper{background-color:#EFF3EC;background-image:repeating-linear-gradient(0deg,#CBD6C6 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,#CBD6C6 0 1px,transparent 1px 28px);background-attachment:fixed;--text-primary:#1F3A5F;--text-secondary:#4a6283;--gold-1:#B4501E}
-body.sd-paper .msg.sir{background:#fffaf0;border:1.5px solid #1F3A5F;color:#1F3A5F;box-shadow:3px 4px 0 rgba(31,58,95,.18)}
-body.sd-paper .msg.sir::before{background:#C4432B}
-body.sd-paper .msg.sir .mt{color:#C4432B;border-bottom-color:rgba(31,58,95,.35)}
-body.sd-paper .msg.trap{background:#fff1ea;border-color:#C4432B}
-body.sd-paper :is(.cls-t,.sds,.sdn) .msg b{color:#8a2f12;background:linear-gradient(transparent 62%,rgba(255,214,102,.65) 0)}
-body.sd-paper :is(.cls-t,.sds,.sdn) .kl{color:#C4432B}
-body.sd-paper :is(.cls-t,.sds,.sdn) .fml{background:#fff;border-color:#1F3A5F;color:#1F3A5F;box-shadow:2px 3px 0 rgba(31,58,95,.2)}
-body.sd-paper :is(.cls-t,.sds,.sdn) .mnm{background:#e6f3ef;border-color:#2F7A6B}
-body.sd-paper :is(.cls-t,.sds,.sdn) .mnm span{color:#2F7A6B}
-body.sd-paper :is(.cls-t,.sds,.sdn) .nst{background:#fff;border-color:#1F3A5F}
-body.sd-paper :is(.cls-t,.sds,.sdn) .nst:not(:has(.nst))>span{color:#C4432B}
-body.sd-paper :is(.cls-t,.sds,.sdn) .qst,body.sd-paper :is(.cls-t,.sds,.sdn) .exm{background:#fff;border-color:#9fb0c8}
-body.sd-paper :is(.cls-t,.sds,.sdn) .vis{background-color:#fff;border-color:#1F3A5F}
-body.sd-paper #rdprog{background:#C4432B}
+/* ===== Sepia reading theme (শুধু Focus-এ; সাদা কাগজ নয়, চোখ-ঠান্ডা উষ্ণ রং) ===== */
+html:has(body.sd-focus.sd-paper){background:#efe4cc}
+body.sd-focus.sd-paper{color-scheme:light;--bg-deep:#efe4cc;--bg-mid:#e9dcc0;--bg-surface:#f5ecd9;--bg-elevated:#f8f0df;--bg-hover:#e8dabb;
+  --text-primary:#32281c;--text-secondary:#6a5a42;--text-muted:#9b8a6b;
+  --gold-1:#9a4f1c;--gold-2:#b0601f;--gold-3:#c27a35;--gold-glow:rgba(154,79,28,.14);--gold-glow-lg:rgba(154,79,28,.07);
+  --border:rgba(80,58,24,.13);--border-gold:rgba(120,80,30,.30);--border-hover:rgba(120,80,30,.52);
+  --green:#2b7a5f;--red:#b6402c;
+  background-color:#efe4cc;
+  background-image:radial-gradient(900px 520px at 50% -8%,rgba(255,246,222,.75),transparent 65%),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .14 0 0 0 .10 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-attachment:fixed}
+body.sd-focus.sd-paper .msg.sir{background:#fbf5e7;border:1px solid rgba(90,64,28,.18);color:var(--text-primary);box-shadow:0 1px 2px rgba(60,40,10,.06),0 10px 26px rgba(60,40,10,.09)}
+body.sd-focus.sd-paper .msg.sir::before{background:linear-gradient(180deg,#c27a35,#9a4f1c)}
+body.sd-focus.sd-paper .msg.sir .mt{color:#9a4f1c;border-bottom-color:rgba(120,80,30,.3)}
+body.sd-focus.sd-paper .msg.sir .mt::after{border-color:#9a4f1c}
+body.sd-focus.sd-paper .msg.trap{background:#fbeee2;border-color:rgba(182,64,44,.38)}
+body.sd-focus.sd-paper .msg.trap::before{background:linear-gradient(180deg,#d4674d,#b6402c)}
+body.sd-focus.sd-paper .msg.trap .mt{color:#a8402a;border-bottom-color:rgba(182,64,44,.3)}
+body.sd-focus.sd-paper .msg.me{background:rgba(154,79,28,.10);border-color:rgba(120,80,30,.3);color:var(--text-primary)}
+body.sd-focus.sd-paper :is(.cls-t,.sds,.sdn) .msg b{color:#7d3510;background:linear-gradient(transparent 62%,rgba(232,180,80,.42) 0)}
+body.sd-focus.sd-paper :is(.cls-t,.sds,.sdn) .kl{color:#a8402a}
+body.sd-focus.sd-paper :is(.cls-t,.sds,.sdn) .fml{background:rgba(255,252,243,.75);border-color:rgba(120,80,30,.4);color:#4a3320;box-shadow:none}
+body.sd-focus.sd-paper :is(.cls-t,.sds,.sdn) .mnm{background:rgba(43,122,95,.08);border-color:rgba(43,122,95,.4)}
+body.sd-focus.sd-paper :is(.cls-t,.sds,.sdn) .mnm span,body.sd-focus.sd-paper :is(.cls-t,.sds,.sdn) .ans span{color:#2b6f58}
+body.sd-focus.sd-paper :is(.cls-t,.sds,.sdn) .ans{background:rgba(43,122,95,.08);border-color:rgba(43,122,95,.4)}
+body.sd-focus.sd-paper :is(.cls-t,.sds,.sdn) .nst{background:rgba(255,252,243,.6);border-color:rgba(120,80,30,.32)}
+body.sd-focus.sd-paper :is(.cls-t,.sds,.sdn) .qst,body.sd-focus.sd-paper :is(.cls-t,.sds,.sdn) .exm{background:rgba(255,252,243,.7);border-color:rgba(90,64,28,.2)}
+body.sd-focus.sd-paper :is(.cls-t,.sds,.sdn) .vis{background-color:rgba(255,252,243,.6);border-color:rgba(120,80,30,.4);background-image:none}
+body.sd-focus.sd-paper :is(.cls-t,.sds,.sdn) .flw span{background:rgba(43,122,95,.08);border-color:rgba(43,122,95,.4)}
+body.sd-focus.sd-paper .sdv table.tb td,body.sd-focus.sd-paper .sdv table.tb th{border-color:rgba(90,64,28,.22)}
+body.sd-focus.sd-paper .sdv table.tb th,body.sd-focus.sd-paper .sdv table.tb tr:first-child td{background:rgba(154,79,28,.10)}
+body.sd-focus.sd-paper .sdv .katex-display{background:rgba(90,64,28,.05)}
+body.sd-focus.sd-paper .sdv .sdblk,body.sd-focus.sd-paper .sdv .st-card{background:#fbf5e7;border:1px solid rgba(90,64,28,.18)!important;box-shadow:0 8px 22px rgba(60,40,10,.08)}
+body.sd-focus.sd-paper .qz-o{background:#f5ecd9;color:var(--text-primary);border-color:rgba(90,64,28,.22)}
+body.sd-focus.sd-paper .qz-o i{background:rgba(154,79,28,.14);color:#7d3510}
+body.sd-focus.sd-paper .qz-o.ok{background:rgba(43,122,95,.14);border-color:#2b7a5f}
+body.sd-focus.sd-paper .qz-o.no{background:rgba(182,64,44,.12);border-color:#b6402c}
+body.sd-focus.sd-paper .cls-bar{background:#dccfaf}
+body.sd-focus.sd-paper .cls-foot{background:#f6ecd7;border-color:rgba(120,80,30,.3);box-shadow:0 -6px 20px rgba(60,40,10,.14)}
+body.sd-focus.sd-paper .cls-btns button{background:#efe2c8;color:var(--text-primary);border-color:rgba(120,80,30,.28)}
+body.sd-focus.sd-paper .cls-btns button.go{background:linear-gradient(135deg,#c27a35,#a35a1c);color:#fff8ec;border-color:transparent}
+body.sd-focus.sd-paper .cls-in textarea{background:#fbf5e7;border-color:rgba(120,80,30,.3);color:var(--text-primary)}
+body.sd-focus.sd-paper .cls-in button{background:rgba(154,79,28,.12);border-color:rgba(120,80,30,.3);color:#9a4f1c}
+body.sd-focus.sd-paper .sdv .fcbar{background:rgba(246,236,215,.93);border-color:rgba(120,80,30,.28)}
+body.sd-focus.sd-paper .sdv .fcx{background:rgba(154,79,28,.10);color:#8a4418}
+body.sd-focus.sd-paper .sdv .rdz{border-color:rgba(120,80,30,.28)}
+body.sd-focus.sd-paper #rdprog{background:linear-gradient(90deg,#c27a35,#9a4f1c);box-shadow:none}
 
+
+/* focus bar: mode toggle + সব-একসাথে মোডে শুধু পড়া */
+.sdv .fcbar{flex-wrap:wrap;row-gap:6px}
+.sdv .fcbar .rdseg button{padding:5px 9px}
+body.sd-focus .sdv .st-card{margin-top:26px}
+body.sd-focus.sd-paper .sdv .sdl{color:#9a4f1c;border-bottom-color:rgba(120,80,30,.25)}
+body.sd-focus.sd-paper .sdv .sdl.trap{color:#a8402a}
+body.sd-focus.sd-paper .sdv .st-no{background:#b0601f;color:#fff8ec}
+body.sd-focus.sd-paper .sdv .st-card .sdl{border-bottom-color:rgba(120,80,30,.25)}
+body.sd-focus.sd-paper .sdv .rdseg{background:#efe2c8;border-color:rgba(120,80,30,.28)}
+body.sd-focus.sd-paper .sdv .rdseg button.on{background:#e0cfa8;color:#7d3510}
+
+/* Focus + সব একসাথে: শুধু পড়া — বার স্ক্রলে লুকায়, উপরে টানলে ফেরে; বাকি সব বাদ */
+body.sd-focus.sd-all .sdv .fcbar{transition:transform .28s cubic-bezier(.2,.7,.2,1),opacity .28s}
+body.sd-focus.sd-all.sd-hideui .sdv .fcbar{transform:translateY(-140%);opacity:0;pointer-events:none}
+body.sd-focus.sd-all .sdv .sd-read:has(.rdbody)>:not(.fcbar):not(.rdbody){display:none!important}
+body.sd-focus.sd-all #rdprog{height:2px;opacity:.7}
 /* ===== Final: where the next card lands ===== */
 .cls-log{padding-bottom:58vh}
-body.sd-focus .cls-t{scroll-margin-top:14px}
+body.sd-focus .cls-t{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 62px)}
 .cls-t .msg.sir{margin-bottom:14px}
 @media (prefers-reduced-motion:reduce){.msg.trap:not(.open)>*:not(.mt),.msg.sir .mt::after{transition:none}}
 </style>
@@ -910,7 +957,8 @@ function setView(html, dock) {
   $('app').innerHTML = html;
   const vk = html.slice(0, 60) + (/data-tab=|data-sd="sub"/.test(html) ? WB.tab + SD.sub + SD.tab : '');
   if (vk !== setView.k) { setView.k = vk; const a = $('app'); a.classList.remove('vin'); void a.offsetWidth; a.classList.add('vin'); }
-  document.body.classList.toggle('sd-focus', !!window.SD_FOCUS && html.indexOf('sd-read') >= 0);   // অন্য পাতায় গেলে নিজে বন্ধ
+  document.body.classList.toggle('sd-focus', !!window.SD_FOCUS && html.indexOf('sd-read') >= 0);
+  document.body.classList.toggle('sd-all', !!window.SD_FOCUS && !!SD_ALL && html.indexOf('sd-read') >= 0 && html.indexOf('rdbody') >= 0);   // সব-একসাথে + Focus = শুধু পড়া   // অন্য পাতায় গেলে নিজে বন্ধ
   const d = $('dock');
   if (dock) { d.innerHTML = dock; d.classList.remove('hide'); } else { d.innerHTML = ''; d.classList.add('hide'); }
   typeset($('app'));
@@ -2403,19 +2451,27 @@ function clsMount() {
   const log = host.querySelector('.cls-log'), inp = host.querySelector('textarea');
   const cur = () => turns[st.n - 1], pending = () => cur().k !== 'read' && st.a[st.n - 1] === undefined;
   const block = i => { const d = document.createElement('div'); d.className = 'cls-t'; d.dataset.t = i; d.innerHTML = clsTurnHtml(turns[i], i, st); return d; };
-  const to = el => { if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const to = el => {
+    if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    clearTimeout(to.t); to.t = setTimeout(() => {          // KaTeX/font বসার পর জায়গা সরে গেলে আবার ঠিক করে (ছাত্র নিজে স্ক্রল করলে ছোঁয় না)
+      if (!el.isConnected || Date.now() - (window.__ut || 0) < 700) return;
+      const mt = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      if (Math.abs(el.getBoundingClientRect().top - mt) > 10) el.scrollIntoView({ block: 'start' });
+    }, 650);
+  };
   const foot = () => {
     const p = pending(), end = st.n >= turns.length && !p, busy = !!CLSB[key];
+    const tb = log.querySelector('[data-t="' + (st.n - 1) + '"] .msg.trap'), lock = !p && !end && !!tb && !tb.classList.contains('open');
     host.querySelector('.cls-bar i').style.width = Math.round(100 * (st.n - (p ? 1 : 0)) / turns.length) + '%';
     const who = host.querySelector('.cls-who');
     who.className = 'cls-who' + (p ? ' you' : '');
-    who.textContent = busy ? '👨‍🏫 Sir লিখছেন…' : p ? (cur().k === 'mcq' ? '✋ তোমার পালা: একটা অপশন চাপো' : '✍️ তোমার পালা: নিচে লিখে ➤ চাপো') : end ? '🎉 এই অংশের ক্লাস শেষ' : '📖 পড়ো · বুঝলে পরেরটা চাপো';
+    who.textContent = busy ? '👨‍🏫 Sir লিখছেন…' : lock ? '🧠 আগে নিজে ভাবো, তারপর দেখাও' : p ? (cur().k === 'mcq' ? '✋ তোমার পালা: একটা অপশন চাপো' : '✍️ তোমার পালা: নিচে লিখে ➤ চাপো') : end ? '🎉 এই অংশের ক্লাস শেষ' : '📖 পড়ো · বুঝলে পরেরটা চাপো';
     if (p && cur().k === 'wr') host.querySelector('.cls-foot').classList.add('open');
     host.querySelector('.cls-btns').innerHTML = '<button class="ask" data-c="ask" aria-label="Sir-কে জিজ্ঞেস করো">💬</button><button data-c="help"' + (busy ? ' disabled' : '') + '>' + (p ? '💡 একটু ইঙ্গিত' : '🤔 বুঝিনি') + '</button>' +
-      (end ? '<button class="go" data-c="again">↺ আবার ক্লাস</button>' : p ? '<button data-c="skip">পরে দেব, এগোও</button>' : '<button class="go" data-c="next">বুঝেছি, পরেরটা →</button>');
+      (end ? '<button class="go" data-c="again">↺ আবার ক্লাস</button>' : p ? '<button data-c="skip">পরে দেব, এগোও</button>' : lock ? '<button class="go" data-c="reveal">🤔 ভেবেছি, দেখাও</button>' : '<button class="go" data-c="next">বুঝেছি, পরেরটা →</button>');
     inp.placeholder = p && cur().k === 'wr' ? 'তোমার উত্তর লেখো…' : 'Sir-কে কিছু জিজ্ঞেস করো…';
   };
-  const redo = i => { const old = log.querySelector('[data-t="' + i + '"]'), d = block(i); log.replaceChild(d, old); typeset(d); return d; };
+  const redo = i => { const old = log.querySelector('[data-t="' + i + '"]'), d = block(i); if (old.querySelector('.msg.trap.open')) d.querySelectorAll('.msg.trap').forEach(m => m.classList.add('open')); log.replaceChild(d, old); typeset(d); return d; };
   const push = () => { const d = block(st.n - 1); d.classList.add('fresh'); log.appendChild(d); typeset(d); save(); foot(); to(d); };
   const dots = () => { const d = document.createElement('div'); d.className = 'msg sir dots'; d.innerHTML = '<u></u><u></u><u></u>'; log.appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
   const ask = async (text, grade) => {                  // grade = লিখিত উত্তর যাচাই
@@ -2441,13 +2497,15 @@ function clsMount() {
   st.n = Math.max(1, Math.min(st.n, turns.length));
   for (let i = 0; i < st.n; i++) log.appendChild(block(i));
   typeset(log); foot();
+  log.addEventListener('trapopen', foot);
   if (CLSB[key]) dots();
   host.onclick = e => {
     const b = e.target.closest('[data-c],[data-co],[data-cshow]'); if (!b) return;
     if (b.dataset.co !== undefined) { const i = +b.dataset.i; if (st.a[i] !== undefined) return; st.a[i] = +b.dataset.co; buzz(); save(); const d = redo(i); foot(); to(d.querySelectorAll('.msg')[1]); return; }
     if (b.dataset.cshow !== undefined) { const i = +b.dataset.cshow; st.a[i] = ''; save(); const d = redo(i); foot(); to(d.querySelectorAll('.msg')[1]); return; }
     const c = b.dataset.c;
-    if (c === 'next' || c === 'skip') { if (st.n < turns.length) { st.n++; push(); } else { st.a[st.n - 1] = cur().k === 'wr' ? '' : -1; redo(st.n - 1); save(); foot(); } }
+    if (c === 'reveal') { log.querySelectorAll('[data-t="' + (st.n - 1) + '"] .msg.trap').forEach(m => m.classList.add('open')); foot(); }
+    else if (c === 'next' || c === 'skip') { if (st.n < turns.length) { st.n++; push(); } else { st.a[st.n - 1] = cur().k === 'wr' ? '' : -1; redo(st.n - 1); save(); foot(); } }
     else if (c === 'again') { st = { sig: sig, n: 1, a: {}, x: {} }; save(); clsMount(); to(host); }
     else if (c === 'ask') { const ft = host.querySelector('.cls-foot'); ft.classList.toggle('open'); if (ft.classList.contains('open')) setTimeout(() => inp.focus(), 60); }
     else if (c === 'help') ask(SD_HELP);
@@ -2563,7 +2621,7 @@ function sdSearchWire() {
 function sdReadBar(cb, has) {
   const f = !!window.SD_FOCUS, title = esc(SD_NAME[cb] || cb) + ' · Day ' + bn(SD.D);
   const zb = '<span class="rdz"><button data-sdx="z" data-v="-1" aria-label="ছোট">A−</button><button data-sdx="z" data-v="1" aria-label="বড়">A+</button></span>';
-  if (f) return '<div class="fcbar"><button class="fcx" data-sdx="focus">✕ Focus বন্ধ</button><span class="fct">' + title + '</span>' + (SD.tb ? '<span class="fc-tm">' + sdFmt(SD.left) + '</span>' : '') + zb + '</div>';
+  if (f) return '<div class="fcbar"><button class="fcx" data-sdx="focus">✕ বন্ধ</button>' + (has ? '<span class="rdseg"><button data-sdx="mode" data-v="step" class="' + (SD_ALL ? '' : 'on') + '">👨‍🏫 ধাপে</button><button data-sdx="mode" data-v="all" class="' + (SD_ALL ? 'on' : '') + '">📄 সব</button></span>' : '') + '<span class="fct">' + title + '</span>' + (SD.tb ? '<span class="fc-tm">' + sdFmt(SD.left) + '</span>' : '') + '<button class="fcth" data-sdx="theme" aria-label="থিম বদলাও"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>' + zb + '</div>';
   let seen = 0; try { seen = +localStorage.getItem('sd_fc_n') || 0; } catch (e) {}
   return '<div class="rdbar"><div class="rdh">📖 ' + title + '</div><div class="rdo">' +
     (has ? '<span class="rdseg"><button data-sdx="mode" data-v="step" class="' + (SD_ALL ? '' : 'on') + '">👨‍🏫 ধাপে ধাপে</button><button data-sdx="mode" data-v="all" class="' + (SD_ALL ? 'on' : '') + '">📄 সব একসাথে</button></span>' : '') +
@@ -4282,17 +4340,18 @@ if (!API || API.indexOf('PASTE_') === 0) {
 <script>
 document.addEventListener('click',function(e){
   var c=e.target.closest&&e.target.closest('.msg.sir');if(!c)return;
-  if(c.classList.contains('trap')&&!c.classList.contains('open')&&!c.classList.contains('fold')){c.classList.add('open');return}
-  var t=e.target.closest('.mt');if(t&&c.contains(t)){c.classList.toggle('fold');if(c.classList.contains('trap'))c.classList.add('open')}
+  if(c.classList.contains('trap')&&!c.classList.contains('open')&&!c.classList.contains('fold')){c.classList.add('open');c.dispatchEvent(new CustomEvent('trapopen',{bubbles:true}));return}
+  var t=e.target.closest('.mt');if(t&&c.contains(t)){c.classList.toggle('fold');if(c.classList.contains('trap')){c.classList.add('open');c.dispatchEvent(new CustomEvent('trapopen',{bubbles:true}))}}
 },true);
 </script>
 <script>
 (function(){
   var B=document.body,last=0,tk=0;
   var pr=document.createElement('div');pr.id='rdprog';B.appendChild(pr);
-  var pb=document.createElement('button');pb.id='rdpaper';pb.type='button';pb.setAttribute('aria-label','কাগজ/dark theme');pb.textContent='📄';B.appendChild(pb);
   try{if(localStorage.getItem('sd_paper')==='1')B.classList.add('sd-paper')}catch(e){}
-  pb.onclick=function(){var on=B.classList.toggle('sd-paper');try{localStorage.setItem('sd_paper',on?'1':'0')}catch(e){}};
+  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.fcth');if(!t)return;
+    var on=B.classList.toggle('sd-paper');try{localStorage.setItem('sd_paper',on?'1':'0')}catch(x){}});
+  ['touchstart','wheel','keydown'].forEach(function(n){addEventListener(n,function(){window.__ut=Date.now()},{passive:true})});
   addEventListener('scroll',function(){
     if(tk)return;tk=1;requestAnimationFrame(function(){tk=0;
       var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
