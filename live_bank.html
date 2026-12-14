@@ -4043,9 +4043,6 @@ async function pxAdmin() {
 const hmDayNo = () => Math.floor((Date.now() + 6 * 3600000) / 864e5) - Date.UTC(2026, 11, 20) / 864e5 + 1;
 const hmAdm = () => { let a = !!(S.admin || (PX.meta && PX.meta.adm)); try { if (a || S.ls || (PX.meta && PX.meta.adm !== undefined)) localStorage.setItem('lx_adm', a ? '1' : '0'); else a = localStorage.getItem('lx_adm') === '1'; } catch (e) {} return a; };   // আগের বার জানা থাকলে প্রথম আঁকাতেই অ্যাডমিন কার্ড দেখায় (ঝলক নেই); সার্ভার তবুও আলাদা করে যাচাই করে
 const hmTile = (go, ic, ttl, sub, cls) => '<button class="hmt ' + (cls || '') + '" data-hm="' + go + '"><span class="hmi">' + ic + '</span><div><b>' + ttl + '</b><br><span class="s">' + sub + '</span></div></button>';
-const HM_CK = ['বাংলা (ব্যাকরণ+সাহিত্য)', 'English (Grammar+Vocab)', 'গণিত (Arithmetic)', 'Analytical / Mental ability', 'বাংলাদেশ বিষয়াবলি', 'আন্তর্জাতিক বিষয়াবলি', 'কম্পিউটার ও ICT', 'অর্থনীতি ও ব্যাংকিং'];
-function hmCk() { let m = {}; try { m = JSON.parse(localStorage.getItem('bb_ck')) || {}; } catch (e) {} return HM_CK.map((n, i) => [n, !!m[i]]); }
-function hmCkTog(i) { let m = {}; try { m = JSON.parse(localStorage.getItem('bb_ck')) || {}; m[i] = !m[i]; localStorage.setItem('bb_ck', JSON.stringify(m)); } catch (e) {} }
 function hmHtml() {
   const on = S.ls && (S.ls.st === 'ready' || S.ls.st === 'running'), adm = hmAdm();
   const liveSub = on ? '<b style="color:var(--green)">' + T('পরীক্ষা চলছে / আসছে — এখনই ঢোকো', 'Exam running / starting — join now') + '</b>' : S.ls && S.ls.st === 'done' ? T('শেষ পরীক্ষার ফল', 'Last exam result') : T('এখন কোনো পরীক্ষা নেই', 'No exam right now');
@@ -4058,8 +4055,6 @@ function hmHtml() {
     '</div>' +
     '<div class="hmlbl">' + T('আরও', 'MORE') + '</div><div class="hmg">' +
     (adm ? hmTile('nt', '📖', 'Notes', T('সব chapter · topic খুঁজে পড়ো', 'All chapters · search any topic'), 'wide tl') : '') +
-    (adm ? '<div class="sdv"><div class="ntg" style="grid-column:1/-1;margin:0 0 12px">' + Object.keys(SD_TIDX).map(c => '<button class="ntc" data-sd="tpc" data-c="' + c + '" data-i=""><b>' + esc(SD_TIDX[c].n) + '</b><small>' + bn(SD_TIDX[c].t.length) + ' topic</small></button>').join('') + '</div></div>' : '') +
-    (adm ? '<div class="hmlbl">' + T('🎯 BB AD · ৯ম গ্রেড চেকলিস্ট', '🎯 BB AD · Grade-9 checklist') + '</div><div class="hmck">' + hmCk().map((x, i) => '<button class="' + (x[1] ? 'on' : '') + '" data-hm="ck' + i + '">' + (x[1] ? '✅ ' : '⬜ ') + x[0] + '</button>').join('') + '</div>' : '') +
     hmTile('dash', '📊', 'Dashboard', T('তোমার ফল', 'Your results'), 'wide') +
     (on ? '' : hmTile('live', '🔴', 'Live Exam', liveSub, 'wide live')) +
     '</div></div>';
@@ -4067,9 +4062,7 @@ function hmHtml() {
 function hmPaint() {
   setView(hmHtml());
   $('hm').onclick = e => {
-    const sdt = e.target.closest('[data-sd]'); if (sdt) { ntOpen(); return sdClick({ target: sdt }); }
     const t = e.target.closest('[data-hm]'); if (!t) return; const g = t.dataset.hm;
-    if (g.indexOf('ck') === 0) { hmCkTog(+g.slice(2)); return hmPaint(); }
     if (g === 'day' || g === 'bank' || g === 'rt') return sdOpen(undefined, g);
     if (g === 'wb') return wbOpen('read');
     if (g === 'nt') return ntOpen();
