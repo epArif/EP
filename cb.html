@@ -606,8 +606,19 @@ body { background: var(--bgimg), var(--bg); }
 .wal-t { background: var(--surface2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .wal-t .wv { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
 .wal-t .wv.neg { color: var(--out); }
+.wal-t .wv.warn { color: #f5b73b; }
+.wal-t .wv.ok { color: #34d399; }
 .wal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .wal-btns .chip { min-height: 44px; border-radius: 13px; white-space: normal; line-height: 1.25; text-align: center; }
+.wal-tips { display: flex; flex-direction: column; gap: 6px; }
+.wal-tips:empty { display: none; }
+.wal-tip { font-size: 13px; line-height: 1.45; padding: 9px 12px; border-radius: 12px; background: var(--surface2); border: 1px solid var(--line); }
+.wal-tip.warn { border-color: var(--out); }
+.wal-tip { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wal-tip > span { flex: 1; min-width: 0; }
+.wal-q { flex: none; min-height: 32px; padding: 4px 10px; font-size: 12px; white-space: nowrap; }
+.wal-auto { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-family: var(--font-bn); }
+.wal-fix + .wal-fix { margin-top: 2px; }
 .wal-list { display: flex; flex-direction: column; }
 .wal-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: 13px; }
 .wal-row .wr-l { flex: 1; min-width: 0; }
@@ -775,10 +786,17 @@ body { background: var(--bgimg), var(--bg); }
       <div class="wal-t"><span class="label" id="wal-lb">Bank</span><b class="num wv" id="wal-bank">৳0</b></div>
     </div>
     <div class="note" id="wal-tot"></div>
+    <div class="wal-tips" id="wal-tips"></div>
     <div class="field"><label for="wal-amt" id="wal-la">Amount</label><input class="amount num" id="wal-amt" type="text" inputmode="decimal" placeholder="0"></div>
     <div class="wal-btns"><button type="button" class="chip" data-act="wal-w" id="wal-bw"></button><button type="button" class="chip" data-act="wal-d" id="wal-bd"></button></div>
     <div class="err" id="wal-err" role="alert"></div>
     <div class="wal-list" id="wal-list"></div>
+    <details class="wal-fix" id="wal-lim"><summary id="wal-ls"></summary>
+      <div class="note" id="wal-ln" style="margin-top:8px"></div>
+      <label class="wal-auto"><input type="checkbox" id="wal-auto"> <span id="wal-al"></span></label>
+      <div class="wf"><div><label class="label" for="wal-lr" id="wal-lrl"></label><input id="wal-lr" class="num" type="text" inputmode="decimal" placeholder="300"></div><div><label class="label" for="wal-ly" id="wal-lyl"></label><input id="wal-ly" class="num" type="text" inputmode="decimal" placeholder="500"></div></div>
+      <button type="button" class="chip add wf-go" data-act="wal-lsave" id="wal-lgo"></button>
+    </details>
     <details class="wal-fix" id="wal-fix"><summary id="wal-fs"></summary>
       <div class="note" id="wal-fn" style="margin-top:8px"></div>
       <div class="wf"><div><label class="label" for="wal-fc" id="wal-fcl"></label><input id="wal-fc" class="num" type="text" inputmode="decimal" placeholder="0"></div><div><label class="label" for="wal-fb" id="wal-fbl"></label><input id="wal-fb" class="num" type="text" inputmode="decimal" placeholder="0"></div></div>
@@ -1246,18 +1264,57 @@ body { background: var(--bgimg), var(--bg); }
   /* ---------- cash in hand vs bank ---------- */
   /* Every Cash Book entry sits in one pot (cash or bank). Withdraw / deposit move money between the pots and never touch income, spending or budgets. */
   var curAcc = 'cash';
-  function wal() { if (!prefs.w || typeof prefs.w !== 'object') prefs.w = {}; var w = prefs.w; if (!Array.isArray(w.xf)) w.xf = []; w.c = Number(w.c) || 0; w.b = Number(w.b) || 0; return w; }
-  function accOf(e) { if (e && (e.acc === 'cash' || e.acc === 'bank')) return e.acc; return e && (e.type === 'in' || e.cat === 'save') ? 'bank' : 'cash'; }
-  function walBal() {
-    var w = wal(), c = w.c, b = w.b;
-    entries.forEach(function (e) { var s = e.type === 'in' ? 1 : -1; if (accOf(e) === 'bank') b += s * e.amount; else c += s * e.amount; });
-    w.xf.forEach(function (x) { if (x.k === 'w') { b -= x.a; c += x.a; } else { c -= x.a; b += x.a; } });
-    return { cash: Math.round(c * 100) / 100, bank: Math.round(b * 100) / 100 };
+  function wal() { if (!prefs.w || typeof prefs.w !== 'object') prefs.w = {}; var w = prefs.w; if (!Array.isArray(w.xf)) w.xf = []; w.c = Number(w.c) || 0; w.a = Number(w.a) || 0; return w; }
+  /* Spending always comes out of cash. Income goes to bank unless it was marked cash. */
+  function accOf(e) { if (e && e.type !== 'in') return 'cash'; if (e && e.acc === 'cash') return 'cash'; return 'bank'; }
+  /* Total = the running period's balance on the home screen (In - Out). Cash = what is physically in hand; Bank = Total - Cash.
+     Spending lowers Cash only. Withdraw moves Bank -> Cash, Deposit moves Cash -> Bank (Total never changes). */
+  function walSim(w, c0) {
+    var ts = todayCycle(), te = dstr(cycleEnd(parseDate(ts))), ev = [];
+    entries.forEach(function (e) { if (e.date >= ts && e.date <= te) ev.push({ d: e.date, u: e.ts || 0, e: e }); });
+    w.xf.forEach(function (x) { ev.push({ d: x.d || '', u: x.u || 0, x: x }); });
+    ev.sort(function (p, q) { return p.d < q.d ? -1 : p.d > q.d ? 1 : p.u - q.u; });
+    var cash = c0, bank = w.a - c0;
+    ev.forEach(function (v) {
+      var amt, take;
+      if (v.e) {
+        amt = v.e.amount;
+        if (v.e.type === 'in') { if (accOf(v.e) === 'cash') cash += amt; else bank += amt; }
+        else { take = Math.min(Math.max(cash, 0), amt); cash -= take; bank -= amt - take; }   /* spend from cash; if cash is short, the rest comes from bank */
+      } else if (v.x.k === 'w') { bank -= v.x.a; cash += v.x.a; }
+      else { take = Math.min(Math.max(cash, 0), v.x.a); cash -= take; bank += take; }
+    });
+    return { cash: cash, bank: bank };
   }
+  function walBal() {
+    var w = wal(), r = walSim(w, w.c);
+    return { cash: Math.round(r.cash * 100) / 100, bank: Math.round(r.bank * 100) / 100 };
+  }
+  /* Cash colour: red under 300 (withdraw now), yellow under 500 (withdraw soon), else green. Only matters while the bank can refill it. */
+  /* Smart limit: typical daily spending = median of the days you spent in the last 3 weeks (one big loan day can't skew it).
+     Red = about 2 days of cash, yellow = about 3.5 days. Manual numbers can replace it from the limit row. */
+  function walAvg() {
+    var td = dstr(new Date()), from = dstr(new Date(Date.now() - 21 * 86400000)), days = {}, v = [], m;
+    entries.forEach(function (e) { if (e.type === 'out' && e.cat !== 'save' && e.date >= from && e.date <= td) days[e.date] = (days[e.date] || 0) + e.amount; });
+    Object.keys(days).forEach(function (k) { v.push(days[k]); });
+    if (v.length < 3) return 0;
+    v.sort(function (a, c) { return a - c; });
+    m = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+    return m;
+  }
+  function walLim() {
+    var w = wal(), av = walAvg(), r = 300, y = 500, auto = false;
+    if (w.lm === 'f') { if (w.lr > 0) r = Number(w.lr); if (w.ly > 0) y = Number(w.ly); }
+    else if (av > 0) { auto = true; r = Math.max(100, Math.round(av * 2 / 50) * 50); y = Math.max(r + 100, Math.round(av * 3.5 / 50) * 50); }
+    if (y <= r) y = r + 100;
+    return { r: r, y: y, av: av, auto: auto };
+  }
+  function walLastW(w) { var l = null; w.xf.forEach(function (x) { if (x.k === 'w' && (!l || (x.u || 0) > (l.u || 0))) l = x; }); return l; }
+  function walLvl(b) { var L = walLim(); if (b.cash < L.r && b.bank > 0 || b.cash < 0) return 'neg'; if (b.cash < L.y && b.bank > 0) return 'warn'; return 'ok'; }
   function updateWal() {
     var d = $('wal-dot'); if (!d) return;
     var b = walBal();
-    d.hidden = !(b.cash < 0 || b.bank < 0 || (b.cash <= 0 && b.bank > 0));
+    var lv = walLvl(b); d.hidden = !(lv !== 'ok' || b.bank < 0); d.style.background = lv === 'warn' ? '#f5b73b' : '';
     if (!$('scrim-wal').hidden) renderWal();
   }
   function openWal() {
@@ -1271,12 +1328,60 @@ body { background: var(--bgimg), var(--bg); }
     $('wal-fcl').textContent = T('আসল Cash', 'Real cash'); $('wal-fbl').textContent = T('আসল Bank', 'Real bank');
     $('wal-fgo').textContent = T('মিলিয়ে নাও', 'Match it');
     $('wal-amt').value = ''; $('wal-err').textContent = ''; $('wal-fc').value = ''; $('wal-fb').value = '';
-    $('wal-fix').open = false;
-    renderWal(); $('scrim-wal').hidden = false;
+    $('wal-fix').open = false; $('wal-lim').open = false;
+    $('wal-lrl').textContent = T('লাল (৳)', 'Red (৳)'); $('wal-lyl').textContent = T('হলুদ (৳)', 'Yellow (৳)');
+    $('wal-al').textContent = T('অটো লিমিট (আমার খরচ দেখে)', 'Auto limit (from my spending)'); $('wal-lgo').textContent = T('লিমিট সেভ', 'Save limit');
+    walLimFill(); renderWal(); $('scrim-wal').hidden = false;
+  }
+  function walTips(b, w) {
+    var tips = [], total = b.cash + b.bank, DAY = 86400000, L = walLim();
+    var te = dstr(cycleEnd(parseDate(todayCycle())));
+    var dl = Math.max(1, Math.round((parseDate(te) - parseDate(dstr(new Date()))) / DAY) + 1);
+    if (false) {
+    } else if (b.cash < 0 && b.bank > 0) {
+      var need = Math.min(-b.cash, b.bank);
+      tips.push({ w: 1, t: T('হাতের Cash মাইনাস। Bank থেকে অন্তত ' + fmt(need) + ' তুলে "Withdrew" দিয়ে এন্ট্রি করে ফেলো।', 'Cash is negative. Withdraw at least ' + fmt(need) + ' from Bank and log it with "Withdrew".') });
+    } else if (b.cash < L.r && b.bank > 0) {
+      tips.push({ w: 1, t: T('হাতে মাত্র ' + fmt(b.cash) + ' আছে। এখনই Bank থেকে তুলে "Withdrew" দিয়ে এন্ট্রি করো।', 'Only ' + fmt(b.cash) + ' in hand. Withdraw from Bank now and log it with "Withdrew".') });
+    } else if (b.cash < L.y && b.bank > 0) {
+      tips.push({ w: 0, t: T('হাতের Cash কমে আসছে (' + fmt(b.cash) + ')। শিগগিরই Bank থেকে তুলতে হবে।', 'Cash in hand is getting low (' + fmt(b.cash) + '). Plan to withdraw from Bank soon.') });
+    }
+    if ((b.cash < L.y || b.cash < 0) && b.bank > 0) {
+      var lw = walLastW(w);
+      if (tips.length && lw && lw.a <= b.bank) tips[0].q = lw.a;   /* one tap: log the same withdrawal as last time */
+      if (L.av > 0) {   /* ATM suggestion: enough for about two weeks (or the rest of the period), never more than the bank has */
+        var dd = Math.min(14, dl), amt = Math.min(Math.max(500, Math.ceil(L.av * dd / 500) * 500), Math.floor(b.bank));
+        if (amt > 0) tips.push({ w: 0, fill: amt, t: T('এক বারে ' + fmt(amt) + ' তুললে প্রায় ' + Math.max(1, Math.round((amt + Math.max(b.cash, 0)) / L.av)) + ' দিন চলবে (তোমার দিনে গড়ে ~' + fmt(Math.round(L.av)) + ' খরচ)।', fmt(amt) + ' in one go lasts about ' + Math.max(1, Math.round((amt + Math.max(b.cash, 0)) / L.av)) + ' days (you spend ~' + fmt(Math.round(L.av)) + ' a day).') });
+      }
+    }
+    if (b.bank < 0) tips.push({ w: 1, t: T('Bank মাইনাস দেখাচ্ছে। Withdrew/Deposit বা আয়ের এন্ট্রি ঠিক আছে কি না দেখো, দরকারে মিলিয়ে নাও।', 'Bank is negative. Check your Withdrew / Deposit and income entries, or match the real amounts.') });
+    if (b.cash > 5000 && b.cash > b.bank * 2) tips.push({ w: 0, t: T('হাতে অনেক Cash (' + fmt(b.cash) + ')। কিছু Bank এ জমা দিয়ে "Deposited" দিলে নিরাপদ থাকবে।', 'A lot of cash in hand (' + fmt(b.cash) + '). Deposit some to the bank and log it with "Deposited" to keep it safe.') });
+    if (total > 0) tips.push({ w: 0, t: T('এই পিরিয়ডে ' + dl + ' দিন বাকি, মোট ' + fmt(total) + ' আছে। দিনে গড়ে ' + fmt(Math.floor(total / dl)) + ' খরচ করলে চলে যাবে।', dl + ' day(s) left in this period with ' + fmt(total) + ' in total. About ' + fmt(Math.floor(total / dl)) + ' a day will last.') });
+    else if (total < 0) tips.push({ w: 1, t: T('মোট হিসাব মাইনাস। এই পিরিয়ডে আয়ের চেয়ে খরচ বেশি হয়ে গেছে।', 'Total is negative: this period you have spent more than you earned.') });
+    if (w.m && b.cash >= 500 && b.bank >= 0 && total > 0) tips.push({ w: 0, t: T('খরচ Cash থেকেই কাটে, তাই Cash কমলে Bank থেকে তুলে "Withdrew" দিও। মোট কখনো বদলাবে না।', 'Spending always comes out of Cash, so when it runs low withdraw from Bank and log "Withdrew". Total never changes.') });
+    try {
+      var ts = todayCycle(), td = dstr(new Date()), cyc = entries.filter(function (e) { return e.date >= ts && e.date <= te; }), outs = cyc.filter(function (e) { return e.type === 'out' && e.cat !== 'save'; });
+      var noNote = outs.filter(function (e) { return !e.note || /add description/i.test(e.note); }).length;
+      if (noNote >= 3) tips.push({ w: 0, t: T(noNote + ' টা খরচে বিবরণ নেই। একটু নোট লিখে রাখলে অ্যাপ পরেরবার নিজে ক্যাটাগরি ধরতে শিখবে।', noNote + ' expenses have no description. Add short notes so the app learns your categories next time.') });
+      var last = cyc.reduce(function (m, e) { return e.date > m ? e.date : m; }, '');
+      var gap = last ? Math.round((parseDate(td) - parseDate(last)) / DAY) : 0;
+      if (gap >= 2 && td >= ts && td <= te) tips.push({ w: 0, t: T(gap + ' দিন কোনো এন্ট্রি নেই। খরচ লিখতে ভুলে গেলে Cash এর হিসাব আসলের চেয়ে বেশি দেখাবে।', 'No entries for ' + gap + ' days. If you forgot to log spending, Cash will look higher than it really is.') });
+      var oth = 0, sp = 0; outs.forEach(function (e) { sp += e.amount; if (!isPlanCat(e.cat)) oth += e.amount; });
+      if (sp > 0 && oth / sp > 0.3) tips.push({ w: 0, t: T('খরচের ' + Math.round(oth / sp * 100) + '% "Other/Loan" এ গেছে, বাজেটের বাইরে। বড় খরচের আগে একবার ভাবো।', Math.round(oth / sp * 100) + '% of spending went to Other/Loan, outside your plan. Think twice before the next big one.') });
+    } catch (er) { /* tips must never break the sheet */ }
+    return tips;
   }
   function renderWal() {
     var b = walBal(), w = wal();
-    $('wal-cash').textContent = signed(b.cash); $('wal-cash').className = 'num wv' + (b.cash < 0 ? ' neg' : '');
+    var L = walLim();
+    $('wal-tips').innerHTML = walTips(b, w).map(function (x) {
+      return '<div class="wal-tip' + (x.w ? ' warn' : '') + '"><span>💡 ' + esc(x.t) + '</span>' +
+        (x.q ? '<button type="button" class="chip wal-q" data-act="wal-q" data-a="' + x.q + '">↓ ' + esc(fmt(x.q)) + ' ' + T('আবার তুললাম', 'again') + '</button>' : '') +
+        (x.fill ? '<button type="button" class="chip wal-q" data-act="wal-fill" data-a="' + x.fill + '">' + T('অংকে বসাও', 'Use') + '</button>' : '') + '</div>';
+    }).join('');
+    $('wal-ls').textContent = T('⚙ Cash লিমিট', '⚙ Cash limit') + ' · ' + T('লাল ', 'Red ') + fmt(L.r) + ' · ' + T('হলুদ ', 'Yellow ') + fmt(L.y) + (L.auto ? T(' (অটো)', ' (auto)') : '');
+    $('wal-ln').textContent = L.auto ? T('অটো: তোমার দিনের সাধারণ খরচ ~' + fmt(Math.round(L.av)) + ' ধরে লাল = ২ দিনের, হলুদ = সাড়ে ৩ দিনের Cash।', 'Auto: based on your usual ~' + fmt(Math.round(L.av)) + ' a day. Red = 2 days of cash, yellow = 3.5 days.') : T('এখন নিজের দেওয়া অংক চলছে। অটো চালু করলে খরচ দেখে নিজে ঠিক করবে (অন্তত ৩ দিনের খরচ লাগে)।', 'Using your own numbers. Turn on Auto to set them from your spending (needs at least 3 spending days).');
+    $('wal-cash').textContent = signed(b.cash); $('wal-cash').className = 'num wv ' + walLvl(b);
     $('wal-bank').textContent = signed(b.bank); $('wal-bank').className = 'num wv' + (b.bank < 0 ? ' neg' : '');
     $('wal-tot').textContent = T('মোট ', 'Total ') + signed(b.cash + b.bank) + (b.cash <= 0 && b.bank > 0 ? T(' · Cash শেষ, Bank থেকে তুলে নাও', ' · out of cash, withdraw from Bank') : '');
     var rows = w.xf.slice().sort(function (a, c) { return (c.u || 0) - (a.u || 0); }).slice(0, 6);
@@ -1284,8 +1389,8 @@ body { background: var(--bgimg), var(--bg); }
       return '<div class="wal-row"><div class="wr-l">' + (x.k === 'w' ? T('↓ Bank থেকে Cash', '↓ Bank to Cash') : T('↑ Cash থেকে Bank', '↑ Cash to Bank')) + ' <span class="wr-d">· ' + esc(longDate(x.d)) + '</span></div><b class="num">' + fmt(x.a) + '</b><button type="button" class="x" data-act="wal-del" data-id="' + esc(x.id) + '" aria-label="Delete">×</button></div>';
     }).join('');
   }
-  function walAdd(k) {
-    var v = num($('wal-amt').value);
+  function walAdd(k, val) {
+    var v = val != null ? Number(val) : num($('wal-amt').value);
     if (!(v > 0)) { $('wal-err').textContent = T('সঠিক টাকার অংক দাও।', 'Enter a valid amount.'); return; }
     v = Math.round(v * 100) / 100;
     var w = wal(), id = newId(); w.xf.push({ id: id, k: k, a: v, d: dstr(new Date()), u: Date.now() });
@@ -1293,6 +1398,23 @@ body { background: var(--bgimg), var(--bg); }
     savePrefs(); schedSync(); vib();
     toast(k === 'w' ? T(fmt(v) + ' Bank থেকে Cash এ এসেছে', fmt(v) + ' moved from Bank to Cash') : T(fmt(v) + ' Cash থেকে Bank এ গেছে', fmt(v) + ' moved from Cash to Bank'), function () { walDel(id); });
   }
+  function walLimSave() {
+    var w = wal(), auto = $('wal-auto').checked, r, y;
+    if (!auto) {
+      r = num($('wal-lr').value); y = num($('wal-ly').value);
+      if (!(r > 0) || !(y > r)) { $('wal-err').textContent = T('লাল অংক > ০ আর হলুদ অংক লালের চেয়ে বড় হতে হবে।', 'Red must be above 0 and yellow must be higher than red.'); return; }
+      w.lr = r; w.ly = y;
+    }
+    w.lm = auto ? 'a' : 'f'; $('wal-err').textContent = '';
+    savePrefs(); schedSync(); vib(); renderWal(); $('wal-lim').open = false; toast(T('লিমিট সেভ হয়েছে', 'Limit saved'));
+  }
+  function walLimFill() {
+    var w = wal(), L = walLim(), auto = w.lm !== 'f';
+    $('wal-auto').checked = auto; $('wal-lr').disabled = auto; $('wal-ly').disabled = auto;
+    $('wal-lr').value = auto ? '' : String(L.r); $('wal-ly').value = auto ? '' : String(L.y);
+    $('wal-lr').placeholder = String(L.r); $('wal-ly').placeholder = String(L.y);
+  }
+  document.addEventListener('change', function (ev) { if (ev.target && ev.target.id === 'wal-auto') { var on = ev.target.checked, L = walLim(); $('wal-lr').disabled = on; $('wal-ly').disabled = on; if (!on && !$('wal-lr').value) { $('wal-lr').value = String(L.r); $('wal-ly').value = String(L.y); } } });
   function walDel(id) {
     var w = wal(); w.xf = w.xf.filter(function (x) { return x.id !== id; });
     savePrefs(); schedSync();
@@ -1302,8 +1424,10 @@ body { background: var(--bgimg), var(--bg); }
     if (!cv && !bv) { $('wal-err').textContent = T('অন্তত একটা অংক দাও।', 'Enter at least one amount.'); return; }
     if (cv) { c = num(cv); if (!isFinite(c)) { $('wal-err').textContent = T('Cash এর অংক ঠিক নয়।', 'Cash amount is not valid.'); return; } }
     if (bv) { d = num(bv); if (!isFinite(d)) { $('wal-err').textContent = T('Bank এর অংক ঠিক নয়।', 'Bank amount is not valid.'); return; } }
-    if (cv) w.c = Math.round((w.c + c - b.cash) * 100) / 100;
-    if (bv) w.b = Math.round((w.b + d - b.bank) * 100) / 100;
+    var nc = cv ? c : b.cash, nb = bv ? d : b.bank, i;
+    w.a = Math.round((w.a + (nc + nb) - (b.cash + b.bank)) * 100) / 100;
+    for (i = 0; i < 12; i++) { var cur = walSim(w, w.c).cash; if (Math.abs(cur - nc) < 0.005) break; w.c += nc - cur; }
+    w.c = Math.round(w.c * 100) / 100; w.m = 1;
     $('wal-fc').value = ''; $('wal-fb').value = ''; $('wal-err').textContent = ''; $('wal-fix').open = false;
     savePrefs(); schedSync(); vib(); toast(T('মিলিয়ে নেওয়া হয়েছে', 'Matched'));
   }
@@ -1663,6 +1787,15 @@ body { background: var(--bgimg), var(--bg); }
     });
     return best && bs >= 1.5 && bs > second * 1.15 && bs >= total * 0.55 ? best.id : null;
   }
+  /* same amount, same category again and again (e.g. 20/25 -> Transport): learn it even when no note was typed */
+  function guessByAmount(v) {
+    if (!(v > 0) || !lrn) return null;
+    var cnt = {}, n = 0, ok = {};
+    curCatList().forEach(function (c) { ok[c.id] = 1; });
+    entries.forEach(function (e) { if (e.type === mode && e.amount === v && e.cat && e.cat !== 'save' && ok[e.cat]) { cnt[e.cat] = (cnt[e.cat] || 0) + 1; n++; } });
+    var top = null; Object.keys(cnt).forEach(function (k) { if (!top || cnt[k] > cnt[top]) top = k; });
+    return top && n >= 3 && cnt[top] / n >= 0.75 ? top : null;
+  }
   function showCatHint(on) { var h = $('f-cat-hint'); if (!h) return; h.hidden = !on; if (on) h.textContent = T('✨ নোট দেখে বুঝেছে', '✨ Auto-picked'); }
   /* ---------- shortcuts: type a short note once, give the full detail once, and it expands by itself next time ---------- */
   var scArm = '', scUsed = '', curLoc = null;
@@ -1763,8 +1896,8 @@ body { background: var(--bgimg), var(--bg); }
     $('f-err').textContent = ''; $('f-prev').textContent = '';
     $('f-date').value = pre.date || (sav ? dstr(new Date()) : todayClamped());
     $('f-save').className = 'save ' + type;
-    $('f-acc-wrap').hidden = sav;
-    curAcc = editId ? accOf({ type: type, cat: cat, acc: pre.acc }) : (prefs[type === 'in' ? 'accIn' : 'accOut'] || (type === 'in' ? 'bank' : 'cash')); renderAcc();
+    $('f-acc-wrap').hidden = sav || type !== 'in';
+    curAcc = type !== 'in' ? 'cash' : (editId ? accOf({ type: type, cat: cat, acc: pre.acc }) : (prefs.accIn || 'bank')); renderAcc();
     buildRecents();
     aiState();
     $('scrim-entry').hidden = false;
@@ -1850,7 +1983,7 @@ body { background: var(--bgimg), var(--bg); }
     var a2 = Math.round(amt * 100) / 100, note = $('f-note').value.trim(), ts = Date.now(), job, msg, undo;
     var pool = sav ? savings : entries, old = editId ? pool.filter(function (x) { return x.id === editId; })[0] : null;
     var rec = Object.assign({}, old || {}, { id: editId || newId(), type: mode, amount: a2, note: note, date: date, ts: old && old.ts ? old.ts : ts });
-    if (!sav) { rec.cat = selCat; rec.acc = curAcc; }
+    if (!sav) { rec.cat = selCat; rec.acc = mode === 'in' ? curAcc : 'cash'; }
     if (!sav && !old && prefs.geo && curLoc) rec.loc = [Math.round(curLoc[0] * 1e5) / 1e5, Math.round(curLoc[1] * 1e5) / 1e5];
     if (!sav && old && old.note && note && old.note !== note && scShort(old.note) && !scIsValue(old.note)) { var lk = scKey(old.note); if (lk && !(prefs.sc && prefs.sc[lk]) && scBare(note).length > scBare(old.note).length) scStore(lk, note); }
     var pid = !old && ((!sav && mode === 'out' && selCat === 'save') || (sav && $('f-link').checked)) ? newId() : null;
@@ -1858,7 +1991,7 @@ body { background: var(--bgimg), var(--bg); }
     var lst = sav ? 'sav' : '';
     job = saveEntry(rec, lst);
     if (!sav && !editId && prefs[mode === 'in' ? 'lastIn' : 'lastOut'] !== selCat) { prefs[mode === 'in' ? 'lastIn' : 'lastOut'] = selCat; prefs.u = Date.now(); lsSet('cb-prefs', prefs); }
-    if (!sav && !editId) { var ak = mode === 'in' ? 'accIn' : 'accOut'; if (prefs[ak] !== curAcc) { prefs[ak] = curAcc; prefs.u = Date.now(); lsSet('cb-prefs', prefs); } }
+    if (!sav && !editId) { var ak = 'accIn'; if (mode === 'in' && prefs[ak] !== curAcc) { prefs[ak] = curAcc; prefs.u = Date.now(); lsSet('cb-prefs', prefs); } }
     if (!sav && scUsed && prefs.sc && prefs.sc[scUsed] && prefs.sc[scUsed].c !== selCat) { prefs.sc[scUsed].c = selCat; prefs.u = Date.now(); lsSet('cb-prefs', prefs); }
     if (old) {
       msg = 'এন্ট্রি আপডেট হয়েছে';
@@ -1884,8 +2017,8 @@ body { background: var(--bgimg), var(--bg); }
       undo = function () { added.forEach(function (a) { removeEntry(a.id, a.list); }); };
     }
     job.then(function () {
-      var wb = !sav && mode === 'out' && curAcc === 'cash' ? walBal() : null;
-      vib(); toast(msg + (wb && wb.cash < 0 ? T(' · হাতের Cash শেষ, 👛 দেখো', ' · out of cash, check 👛') : ''), undo);
+      var wb = !sav && mode === 'out' ? walBal() : null;
+      vib(); toast(msg + (wb && wb.cash <= 0 && wb.bank > 0 ? T(' · হাতের Cash শেষ, 👛 দেখো', ' · out of cash, check 👛') : ''), undo);
       if (again && !old) {
         $('f-amount').value = ''; $('f-note').value = ''; $('f-err').textContent = ''; $('f-prev').textContent = ''; catTouched = false; showCatHint(false); acCancel(); lrn = buildLearn(mode); scUsed = ''; $('f-sc-ok').hidden = true; $('f-sc-add').hidden = true; $('f-sc-wrap').hidden = true; scArm = ''; geoGrab();
         buildRecents(); $('f-amount').focus();
@@ -1928,6 +2061,11 @@ body { background: var(--bgimg), var(--bg); }
   });
   $('plan-form').addEventListener('input', updatePSum);
   $('f-amount').addEventListener('input', updatePreview);
+  $('f-amount').addEventListener('input', function () {
+    if (catTouched || editId || tab === 'sav' || guessCat($('f-note').value)) return;
+    var g = guessByAmount(Math.round((num(this.value) || 0) * 100) / 100);
+    if (g) { if (g !== selCat) { selCat = g; renderCatChips(curCatList()); } showCatHint(true); $('f-cat-hint').textContent = T('✨ আগের অভ্যাস দেখে বুঝেছে', '✨ Picked from your past habit'); }
+  });
   $('scrim-cat').addEventListener('click', function (ev) { if (ev.target === $('scrim-cat')) closeCatSheet(); });
   $('scrim-quick').addEventListener('click', function (ev) { if (ev.target === $('scrim-quick')) closeQuick(); });
   $('scrim-custom').addEventListener('click', function (ev) { if (ev.target === $('scrim-custom')) closeSheets(); });
@@ -3202,6 +3340,9 @@ body { background: var(--bgimg), var(--bg); }
     else if (act === 'wal-w') walAdd('w');
     else if (act === 'wal-d') walAdd('d');
     else if (act === 'wal-del') walDel(a.getAttribute('data-id'));
+    else if (act === 'wal-q') walAdd('w', Number(a.getAttribute('data-a')));
+    else if (act === 'wal-fill') { $('wal-amt').value = a.getAttribute('data-a'); $('wal-err').textContent = ''; $('wal-amt').focus(); }
+    else if (act === 'wal-lsave') walLimSave();
     else if (act === 'wal-fix') walFix();
     else if (act === 'settings') { updatePinLbl(); $('scrim-set').hidden = false; }
     else if (act === 'copy-sum') copySummary();
