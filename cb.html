@@ -591,6 +591,32 @@ body { background: var(--bgimg), var(--bg); }
 .ad-out { white-space: pre-wrap; font-family: var(--font-bn); font-size: 14px; line-height: 1.6; }
 .ad-out:empty { display: none; }
 #ad-fix { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-family: var(--font-bn); }
+
+/* ---- Cash in hand / Bank wallet: one small icon, sheet opens only on tap ---- */
+.bh-r { display: flex; align-items: center; gap: 8px; flex: none; }
+.wal-btn { position: relative; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--surface2); color: var(--accent); display: grid; place-items: center; }
+.wal-btn:active { transform: scale(.93); }
+.wal-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--out); border: 2px solid var(--surface); }
+.wal-dot[hidden] { display: none; }
+.eh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.eh .acc { display: flex; gap: 6px; flex: none; }
+.eh .acc .chip { padding: 5px 11px; font-size: 12.5px; min-height: 0 !important; }
+.eh .acc[hidden] { display: none; }
+.wal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wal-t { background: var(--surface2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.wal-t .wv { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.wal-t .wv.neg { color: var(--out); }
+.wal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wal-btns .chip { min-height: 44px; border-radius: 13px; white-space: normal; line-height: 1.25; text-align: center; }
+.wal-list { display: flex; flex-direction: column; }
+.wal-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: 13px; }
+.wal-row .wr-l { flex: 1; min-width: 0; }
+.wal-row .wr-d { color: var(--muted); font-size: 12px; }
+.wal-row .x { width: 28px; height: 28px; border-radius: 8px; color: var(--muted); font-size: 18px; line-height: 1; }
+.wal-fix summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); padding: 4px 0; font-family: var(--font-bn); }
+.wal-fix .wf { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.wal-fix .wf > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.wal-fix .wf-go { margin-top: 10px; width: 100%; }
 </style>
 
 <div id="scroller">
@@ -623,7 +649,7 @@ body { background: var(--bgimg), var(--bg); }
           <div class="label">Net cash balance</div>
           <div class="big num" id="bal">৳0</div>
         </div>
-        <span class="badge" id="bal-badge">Balanced</span>
+        <div class="bh-r"><button type="button" class="wal-btn" data-act="wallet" id="wal-btn" aria-label="Cash in hand ও Bank" title="Cash / Bank"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a1 1 0 0 1 1 1v2"/><path d="M3 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-3"/><path d="M21 9.5v5h-4a2.5 2.5 0 0 1 0-5z"/></svg><i class="wal-dot" id="wal-dot" hidden></i></button><span class="badge" id="bal-badge">Balanced</span></div>
       </div>
       <div class="balance-foot">
         <div><span class="label">Total cash in</span><span class="amt-in num" id="tin">৳0</span></div>
@@ -703,7 +729,7 @@ body { background: var(--bgimg), var(--bg); }
 
 <div class="scrim" id="scrim-entry" hidden>
   <form class="sheet" id="entry-form" autocomplete="off" novalidate>
-    <h3 id="entry-title">Cash In</h3>
+    <div class="eh"><h3 id="entry-title">Cash In</h3><div class="acc" id="f-acc-wrap" role="group" aria-label="Cash or Bank"><button type="button" class="chip" data-acc="cash" aria-pressed="true">💵 Cash</button><button type="button" class="chip" data-acc="bank" aria-pressed="false">🏦 Bank</button></div></div>
     <div class="field">
       <label for="f-amount">Amount (৳) · যোগ-বিয়োগও লেখা যায়, যেমন 120+80</label>
       <input class="amount num" id="f-amount" type="text" inputmode="decimal" placeholder="0">
@@ -739,6 +765,27 @@ body { background: var(--bgimg), var(--bg); }
       <button type="submit" class="again" id="f-again" data-again="1">Save + আরেকটা</button>
     </div>
   </form>
+</div>
+
+<div class="scrim" id="scrim-wal" hidden>
+  <div class="sheet" role="dialog" aria-label="Cash and Bank">
+    <h3 id="wal-h">Cash ও Bank</h3>
+    <div class="wal-grid">
+      <div class="wal-t"><span class="label" id="wal-lc">Cash in hand</span><b class="num wv" id="wal-cash">৳0</b></div>
+      <div class="wal-t"><span class="label" id="wal-lb">Bank</span><b class="num wv" id="wal-bank">৳0</b></div>
+    </div>
+    <div class="note" id="wal-tot"></div>
+    <div class="field"><label for="wal-amt" id="wal-la">Amount</label><input class="amount num" id="wal-amt" type="text" inputmode="decimal" placeholder="0"></div>
+    <div class="wal-btns"><button type="button" class="chip" data-act="wal-w" id="wal-bw"></button><button type="button" class="chip" data-act="wal-d" id="wal-bd"></button></div>
+    <div class="err" id="wal-err" role="alert"></div>
+    <div class="wal-list" id="wal-list"></div>
+    <details class="wal-fix" id="wal-fix"><summary id="wal-fs"></summary>
+      <div class="note" id="wal-fn" style="margin-top:8px"></div>
+      <div class="wf"><div><label class="label" for="wal-fc" id="wal-fcl"></label><input id="wal-fc" class="num" type="text" inputmode="decimal" placeholder="0"></div><div><label class="label" for="wal-fb" id="wal-fbl"></label><input id="wal-fb" class="num" type="text" inputmode="decimal" placeholder="0"></div></div>
+      <button type="button" class="chip add wf-go" data-act="wal-fix" id="wal-fgo"></button>
+    </details>
+    <div class="sheet-actions"><button type="button" class="cancel" data-act="close" style="flex:1">Close</button></div>
+  </div>
 </div>
 
 <div class="scrim hist" id="scrim-hist" hidden><div class="hist-card" role="dialog" aria-modal="true"><div class="hist-head"><div><h3 id="hist-title"></h3><div class="hist-sub" id="hist-sub"></div></div><button type="button" class="hist-x" data-act="close" aria-label="Close">×</button></div><div class="hist-list" id="hist-list"></div><div class="hist-foot"><button type="button" class="hist-add" id="hist-add" data-act="hist-add">＋ নতুন খরচ</button></div></div></div>
@@ -1196,7 +1243,75 @@ body { background: var(--bgimg), var(--bg); }
     return { tin: tin, tout: tout, spent: spent };
   }
 
-  function render() { refreshHints(); renderBook(); renderSav(); fillPdfRange(); }
+  /* ---------- cash in hand vs bank ---------- */
+  /* Every Cash Book entry sits in one pot (cash or bank). Withdraw / deposit move money between the pots and never touch income, spending or budgets. */
+  var curAcc = 'cash';
+  function wal() { if (!prefs.w || typeof prefs.w !== 'object') prefs.w = {}; var w = prefs.w; if (!Array.isArray(w.xf)) w.xf = []; w.c = Number(w.c) || 0; w.b = Number(w.b) || 0; return w; }
+  function accOf(e) { if (e && (e.acc === 'cash' || e.acc === 'bank')) return e.acc; return e && (e.type === 'in' || e.cat === 'save') ? 'bank' : 'cash'; }
+  function walBal() {
+    var w = wal(), c = w.c, b = w.b;
+    entries.forEach(function (e) { var s = e.type === 'in' ? 1 : -1; if (accOf(e) === 'bank') b += s * e.amount; else c += s * e.amount; });
+    w.xf.forEach(function (x) { if (x.k === 'w') { b -= x.a; c += x.a; } else { c -= x.a; b += x.a; } });
+    return { cash: Math.round(c * 100) / 100, bank: Math.round(b * 100) / 100 };
+  }
+  function updateWal() {
+    var d = $('wal-dot'); if (!d) return;
+    var b = walBal();
+    d.hidden = !(b.cash < 0 || b.bank < 0 || (b.cash <= 0 && b.bank > 0));
+    if (!$('scrim-wal').hidden) renderWal();
+  }
+  function openWal() {
+    $('wal-h').textContent = T('Cash আর Bank', 'Cash & Bank');
+    $('wal-lc').textContent = T('হাতে Cash', 'Cash in hand'); $('wal-lb').textContent = 'Bank';
+    $('wal-la').textContent = T('টাকার অংক (৳)', 'Amount (৳)');
+    $('wal-bw').textContent = T('↓ ATM / Cheque দিয়ে তুললাম', '↓ Withdrew (ATM / cheque)');
+    $('wal-bd').textContent = T('↑ Bank এ জমা দিলাম', '↑ Deposited to Bank');
+    $('wal-fs').textContent = T('টাকা মিলছে না? আসল অংক দাও', 'Not matching? Enter the real amounts');
+    $('wal-fn').textContent = T('আসল Cash আর Bank এ এখন যত টাকা আছে লেখো, বাকিটা নিজে মিলে যাবে। যেটা লিখবে না সেটা বদলাবে না।', 'Type what you really have in hand and in the bank right now. Anything left blank stays as it is.');
+    $('wal-fcl').textContent = T('আসল Cash', 'Real cash'); $('wal-fbl').textContent = T('আসল Bank', 'Real bank');
+    $('wal-fgo').textContent = T('মিলিয়ে নাও', 'Match it');
+    $('wal-amt').value = ''; $('wal-err').textContent = ''; $('wal-fc').value = ''; $('wal-fb').value = '';
+    $('wal-fix').open = false;
+    renderWal(); $('scrim-wal').hidden = false;
+  }
+  function renderWal() {
+    var b = walBal(), w = wal();
+    $('wal-cash').textContent = signed(b.cash); $('wal-cash').className = 'num wv' + (b.cash < 0 ? ' neg' : '');
+    $('wal-bank').textContent = signed(b.bank); $('wal-bank').className = 'num wv' + (b.bank < 0 ? ' neg' : '');
+    $('wal-tot').textContent = T('মোট ', 'Total ') + signed(b.cash + b.bank) + (b.cash <= 0 && b.bank > 0 ? T(' · Cash শেষ, Bank থেকে তুলে নাও', ' · out of cash, withdraw from Bank') : '');
+    var rows = w.xf.slice().sort(function (a, c) { return (c.u || 0) - (a.u || 0); }).slice(0, 6);
+    $('wal-list').innerHTML = rows.map(function (x) {
+      return '<div class="wal-row"><div class="wr-l">' + (x.k === 'w' ? T('↓ Bank থেকে Cash', '↓ Bank to Cash') : T('↑ Cash থেকে Bank', '↑ Cash to Bank')) + ' <span class="wr-d">· ' + esc(longDate(x.d)) + '</span></div><b class="num">' + fmt(x.a) + '</b><button type="button" class="x" data-act="wal-del" data-id="' + esc(x.id) + '" aria-label="Delete">×</button></div>';
+    }).join('');
+  }
+  function walAdd(k) {
+    var v = num($('wal-amt').value);
+    if (!(v > 0)) { $('wal-err').textContent = T('সঠিক টাকার অংক দাও।', 'Enter a valid amount.'); return; }
+    v = Math.round(v * 100) / 100;
+    var w = wal(), id = newId(); w.xf.push({ id: id, k: k, a: v, d: dstr(new Date()), u: Date.now() });
+    $('wal-amt').value = ''; $('wal-err').textContent = '';
+    savePrefs(); schedSync(); vib();
+    toast(k === 'w' ? T(fmt(v) + ' Bank থেকে Cash এ এসেছে', fmt(v) + ' moved from Bank to Cash') : T(fmt(v) + ' Cash থেকে Bank এ গেছে', fmt(v) + ' moved from Cash to Bank'), function () { walDel(id); });
+  }
+  function walDel(id) {
+    var w = wal(); w.xf = w.xf.filter(function (x) { return x.id !== id; });
+    savePrefs(); schedSync();
+  }
+  function walFix() {
+    var cv = $('wal-fc').value.trim(), bv = $('wal-fb').value.trim(), b = walBal(), w = wal(), c, d;
+    if (!cv && !bv) { $('wal-err').textContent = T('অন্তত একটা অংক দাও।', 'Enter at least one amount.'); return; }
+    if (cv) { c = num(cv); if (!isFinite(c)) { $('wal-err').textContent = T('Cash এর অংক ঠিক নয়।', 'Cash amount is not valid.'); return; } }
+    if (bv) { d = num(bv); if (!isFinite(d)) { $('wal-err').textContent = T('Bank এর অংক ঠিক নয়।', 'Bank amount is not valid.'); return; } }
+    if (cv) w.c = Math.round((w.c + c - b.cash) * 100) / 100;
+    if (bv) w.b = Math.round((w.b + d - b.bank) * 100) / 100;
+    $('wal-fc').value = ''; $('wal-fb').value = ''; $('wal-err').textContent = ''; $('wal-fix').open = false;
+    savePrefs(); schedSync(); vib(); toast(T('মিলিয়ে নেওয়া হয়েছে', 'Matched'));
+  }
+  function renderAcc() {
+    document.querySelectorAll('[data-acc]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-acc') === curAcc ? 'true' : 'false'); });
+  }
+
+  function render() { refreshHints(); renderBook(); renderSav(); fillPdfRange(); updateWal(); }
 
   function switchTab(t) {
     tab = t; confirmId = null;
@@ -1648,6 +1763,8 @@ body { background: var(--bgimg), var(--bg); }
     $('f-err').textContent = ''; $('f-prev').textContent = '';
     $('f-date').value = pre.date || (sav ? dstr(new Date()) : todayClamped());
     $('f-save').className = 'save ' + type;
+    $('f-acc-wrap').hidden = sav;
+    curAcc = editId ? accOf({ type: type, cat: cat, acc: pre.acc }) : (prefs[type === 'in' ? 'accIn' : 'accOut'] || (type === 'in' ? 'bank' : 'cash')); renderAcc();
     buildRecents();
     aiState();
     $('scrim-entry').hidden = false;
@@ -1693,7 +1810,7 @@ body { background: var(--bgimg), var(--bg); }
     }).join('') : '<div class="hist-empty">' + T('এই খাতে এখনো কোনো খরচ নেই', 'No spending in this category yet') + '</div>';
     $('hist-add').setAttribute('data-cat', c.id);
   }
-  function closeSheets() { aiRun++; acCancel(); aiBusy = false; ['scrim-qa', 'scrim-ad', 'scrim-ai'].forEach(function (i) { $(i).hidden = true; }); backToCustom = false; $('scrim-hist').hidden = true; $('scrim-dl').hidden = true; $('scrim-custom').hidden = true; $('scrim-quick').hidden = true; $('scrim-cat').hidden = true; $('scrim-entry').hidden = true; $('scrim-plan').hidden = true; $('scrim-sync').hidden = true; $('scrim-gmail').hidden = true; $('scrim-reset').hidden = true; $('scrim-set').hidden = true; $('scrim-goal').hidden = true; $('scrim-send').hidden = true; $('scrim-scl').hidden = true; }
+  function closeSheets() { aiRun++; acCancel(); aiBusy = false; ['scrim-qa', 'scrim-ad', 'scrim-ai'].forEach(function (i) { $(i).hidden = true; }); backToCustom = false; $('scrim-hist').hidden = true; $('scrim-dl').hidden = true; $('scrim-custom').hidden = true; $('scrim-quick').hidden = true; $('scrim-cat').hidden = true; $('scrim-entry').hidden = true; $('scrim-plan').hidden = true; $('scrim-sync').hidden = true; $('scrim-gmail').hidden = true; $('scrim-reset').hidden = true; $('scrim-set').hidden = true; $('scrim-goal').hidden = true; $('scrim-send').hidden = true; $('scrim-scl').hidden = true; $('scrim-wal').hidden = true; }
   function newId() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
   function toast(msg, undo) {
@@ -1733,7 +1850,7 @@ body { background: var(--bgimg), var(--bg); }
     var a2 = Math.round(amt * 100) / 100, note = $('f-note').value.trim(), ts = Date.now(), job, msg, undo;
     var pool = sav ? savings : entries, old = editId ? pool.filter(function (x) { return x.id === editId; })[0] : null;
     var rec = Object.assign({}, old || {}, { id: editId || newId(), type: mode, amount: a2, note: note, date: date, ts: old && old.ts ? old.ts : ts });
-    if (!sav) rec.cat = selCat;
+    if (!sav) { rec.cat = selCat; rec.acc = curAcc; }
     if (!sav && !old && prefs.geo && curLoc) rec.loc = [Math.round(curLoc[0] * 1e5) / 1e5, Math.round(curLoc[1] * 1e5) / 1e5];
     if (!sav && old && old.note && note && old.note !== note && scShort(old.note) && !scIsValue(old.note)) { var lk = scKey(old.note); if (lk && !(prefs.sc && prefs.sc[lk]) && scBare(note).length > scBare(old.note).length) scStore(lk, note); }
     var pid = !old && ((!sav && mode === 'out' && selCat === 'save') || (sav && $('f-link').checked)) ? newId() : null;
@@ -1741,6 +1858,7 @@ body { background: var(--bgimg), var(--bg); }
     var lst = sav ? 'sav' : '';
     job = saveEntry(rec, lst);
     if (!sav && !editId && prefs[mode === 'in' ? 'lastIn' : 'lastOut'] !== selCat) { prefs[mode === 'in' ? 'lastIn' : 'lastOut'] = selCat; prefs.u = Date.now(); lsSet('cb-prefs', prefs); }
+    if (!sav && !editId) { var ak = mode === 'in' ? 'accIn' : 'accOut'; if (prefs[ak] !== curAcc) { prefs[ak] = curAcc; prefs.u = Date.now(); lsSet('cb-prefs', prefs); } }
     if (!sav && scUsed && prefs.sc && prefs.sc[scUsed] && prefs.sc[scUsed].c !== selCat) { prefs.sc[scUsed].c = selCat; prefs.u = Date.now(); lsSet('cb-prefs', prefs); }
     if (old) {
       msg = 'এন্ট্রি আপডেট হয়েছে';
@@ -1766,7 +1884,8 @@ body { background: var(--bgimg), var(--bg); }
       undo = function () { added.forEach(function (a) { removeEntry(a.id, a.list); }); };
     }
     job.then(function () {
-      vib(); toast(msg, undo);
+      var wb = !sav && mode === 'out' && curAcc === 'cash' ? walBal() : null;
+      vib(); toast(msg + (wb && wb.cash < 0 ? T(' · হাতের Cash শেষ, 👛 দেখো', ' · out of cash, check 👛') : ''), undo);
       if (again && !old) {
         $('f-amount').value = ''; $('f-note').value = ''; $('f-err').textContent = ''; $('f-prev').textContent = ''; catTouched = false; showCatHint(false); acCancel(); lrn = buildLearn(mode); scUsed = ''; $('f-sc-ok').hidden = true; $('f-sc-add').hidden = true; $('f-sc-wrap').hidden = true; scArm = ''; geoGrab();
         buildRecents(); $('f-amount').focus();
@@ -3070,6 +3189,8 @@ body { background: var(--bgimg), var(--bg); }
       if (r) { catTouched = true; showCatHint(false); $('f-note').value = r.note; if (tab !== 'sav' && r.cat && curCatList().some(function (c) { return c.id === r.cat; })) { selCat = r.cat; renderCatChips(curCatList()); } }
       return;
     }
+    var ac = ev.target.closest('[data-acc]');
+    if (ac) { curAcc = ac.getAttribute('data-acc'); renderAcc(); return; }
     var dy = ev.target.closest('[data-day]');
     if (dy) { var d = new Date(); d.setDate(d.getDate() + Number(dy.getAttribute('data-day'))); $('f-date').value = dstr(d); return; }
 
@@ -3077,6 +3198,11 @@ body { background: var(--bgimg), var(--bg); }
     var act = a.getAttribute('data-act');
     if (/^(sync|bak|res|copy-sum|pin|pdf|csv)$/.test(act)) $('scrim-set').hidden = true;
     if (act === 'add-in') openEntry('in');
+    else if (act === 'wallet') openWal();
+    else if (act === 'wal-w') walAdd('w');
+    else if (act === 'wal-d') walAdd('d');
+    else if (act === 'wal-del') walDel(a.getAttribute('data-id'));
+    else if (act === 'wal-fix') walFix();
     else if (act === 'settings') { updatePinLbl(); $('scrim-set').hidden = false; }
     else if (act === 'copy-sum') copySummary();
     else if (act === 'toggle-edit') { editCats = !editCats; $('btn-ed').setAttribute('aria-pressed', editCats ? 'true' : 'false'); $('btn-ed').textContent = editCats ? '✓' : '✎'; render(); }
@@ -3095,7 +3221,7 @@ body { background: var(--bgimg), var(--bg); }
     }
     else if (act === 'edit') {
       var id0 = a.getAttribute('data-id'), l0 = a.getAttribute('data-list'), e0 = findEntry(id0, l0);
-      if (e0) { $('scrim-hist').hidden = true; } if (e0) openEntry(e0.type, e0.cat, { id: e0.id, amount: e0.amount, note: e0.note, date: e0.date });
+      if (e0) { $('scrim-hist').hidden = true; } if (e0) openEntry(e0.type, e0.cat, { id: e0.id, amount: e0.amount, note: e0.note, date: e0.date, acc: e0.acc });
     }
     else if (act === 'toggle-day') { var dk = a.getAttribute('data-key'), wasOpen = a.getAttribute('aria-expanded') === 'true'; if (wasOpen) { delete openDays[dk]; closedDays[dk] = 1; } else { openDays[dk] = 1; delete closedDays[dk]; } if (!wasOpen) onlyDay(dk); var y0 = a.getBoundingClientRect().top; clearLift(); render(); holdDay(dk, y0); if (!wasOpen) revealDay(dk); }
     else if (act === 'last-cost') goLastCost();
