@@ -356,6 +356,7 @@ input[type="date"] { min-height: 46px; }
 body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #4f46e5; z-index: 90; pointer-events: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body::before { background: #1c1957; } }
 :root[data-theme="dark"] body::before { background: #1c1957; }
+html.kb-open .sheet { padding-bottom: 14px; }
 .sheet { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 button, .chip, .env, .entry-main { -webkit-tap-highlight-color: transparent; }
 .big-btn { box-shadow: 0 6px 16px rgba(0,0,0,.22); }
@@ -1875,7 +1876,7 @@ body { background: var(--bgimg), var(--bg); }
     $('f-recent').innerHTML = recents.map(function (r, i) { return chipHtml('data-recent', i, r.note); }).join('');
   }
 
-  function openEntry(type, cat, pre) {
+  function openEntry(type, cat, pre) { window.kbPrime && window.kbPrime();
     pre = pre || {}; mode = type; editId = pre.id || null; ovArm = '';
     var sav = tab === 'sav';
     $('entry-title').textContent = (editId ? 'Edit · ' : '') + (sav ? (type === 'in' ? 'Savings In' : 'Savings Out') : (type === 'in' ? 'Cash In' : 'Cash Out'));
@@ -1901,17 +1902,17 @@ body { background: var(--bgimg), var(--bg); }
     buildRecents();
     aiState();
     $('scrim-entry').hidden = false;
-    setTimeout(function () { var a = $('f-amount'); a.focus(); a.select(); }, 40);
+    window.kbFocus('f-amount', true);
   }
 
-  function openPlan(focusSalary) {
+  function openPlan(focusSalary) { window.kbPrime && window.kbPrime();
     $('p-salary').value = PL().salary; $('p-day').value = SD(); $('p-err').textContent = '';
     $('p-items').innerHTML = PL().items.map(function (i) { return peRow(i.id, i.bn, i.amt); }).join('');
     $('p-note').textContent = 'এই বদল ' + longDate(P().s) + ' পিরিয়ড আর তার পরের গুলোতে লাগবে। আগের মাসের হিসাব বদলাবে না।';
     $('p-rec').innerHTML = (plan.rec || []).map(recRow).join('');
     updatePSum();
     $('scrim-plan').hidden = false;
-    if (focusSalary) setTimeout(function () { $('p-salary').focus(); $('p-salary').select(); }, 40);
+    if (focusSalary) window.kbFocus('p-salary', true);
   }
   function peRow(id, name, amt) {
     return '<div class="pe-row" data-row="' + esc(id) + '"><input class="pe-name" value="' + esc(name) + '" placeholder="খাতের নাম" aria-label="Category name">' +
@@ -2470,10 +2471,10 @@ body { background: var(--bgimg), var(--bg); }
       '<div class="bar" role="img" aria-label="Goal progress"><i style="--from:0%;--to:' + pct + '%;width:' + pct + '%"></i></div>' +
       '<div class="goal-msg">' + msg + '</div>';
   }
-  function openGoal() {
+  function openGoal() { window.kbPrime && window.kbPrime();
     $('g-amt').value = goalT || ''; $('g-err').textContent = ''; $('g-del').hidden = !goalT;
     $('scrim-goal').hidden = false;
-    setTimeout(function () { var a = $('g-amt'); a.focus(); a.select(); }, 40);
+    window.kbFocus('g-amt', true);
   }
   function setGoal(v) {
     goalT = v; lsSet('cb-goal', { t: v, u: Date.now() });
@@ -2520,12 +2521,12 @@ body { background: var(--bgimg), var(--bg); }
     }).catch(function () { toast(T('সেভ হয়নি। আবার চেষ্টা করো।', 'Couldn’t save. Try again.')); });
   }
   var sendExtra = false;
-  function openSend(extra) {
+  function openSend(extra) { window.kbPrime && window.kbPrime();
     sendExtra = !!extra;
     $('sd-title').textContent = extra ? T('এক্সট্রা সেভিংস', 'Extra savings') : T('সেভিংসে পাঠাও', 'Send to Savings');
     $('sd-amt').value = ''; $('sd-err').textContent = '';
     $('scrim-send').hidden = false;
-    setTimeout(function () { $('sd-amt').focus(); }, 40);
+    window.kbFocus('sd-amt');
   }
   $('send-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -2594,7 +2595,7 @@ body { background: var(--bgimg), var(--bg); }
   });
 
   /* income categories */
-  function openInCat(id) {
+  function openInCat(id) { window.kbPrime && window.kbPrime();
     dupArm = ''; catKind = 'in'; catEditId = id; catDelArm = false; backToCustom = false;
     var it = id ? inCats().filter(function (c) { return c.id === id; })[0] : null, locked = id === 'salary' || id === 'other_in';
     $('cat-title').textContent = it ? T('আয়ের খাত এডিট', 'Edit income category') : T('নতুন আয়ের খাত', 'New income category');
@@ -2603,7 +2604,7 @@ body { background: var(--bgimg), var(--bg); }
     $('c-del').hidden = !it || locked; $('c-del').textContent = 'Delete';
     $('c-note').textContent = locked ? T('এটা সিস্টেমের খাত, নাম বদলানো যায়, মোছা যায় না।', 'This is a system category: you can rename it but not delete it.') : '';
     $('scrim-cat').hidden = false;
-    setTimeout(function () { $('c-name').focus(); }, 40);
+    window.kbFocus('c-name');
   }
   function saveInCat() {
     var nm = namesFrom($('c-name').value, $('c-name-en').value);
@@ -2648,7 +2649,7 @@ body { background: var(--bgimg), var(--bg); }
     $('f-amts').innerHTML = quickAmts().map(function (n) { return chipHtml('data-add', n, '+' + n); }).join('') + chipHtml('data-add', 'C', 'C') +
       '<button type="button" class="chip add" data-qedit="1" aria-label="দ্রুত টাকার বাটন">✎</button>';
   }
-  function openQuick() { $('qk-in').value = quickAmts().join(', '); $('qk-err').textContent = ''; $('scrim-quick').hidden = false; setTimeout(function () { $('qk-in').focus(); }, 40); }
+  function openQuick() { window.kbPrime && window.kbPrime(); $('qk-in').value = quickAmts().join(', '); $('qk-err').textContent = ''; $('scrim-quick').hidden = false; window.kbFocus('qk-in'); }
   function closeQuick() { $('scrim-quick').hidden = true; if (!$('scrim-entry').hidden) renderQuickChips(); }
   $('f-amts').addEventListener('click', function (ev) { if (ev.target.closest('[data-qedit]')) openQuick(); });
   $('quick-form').addEventListener('submit', function (ev) {
@@ -2668,7 +2669,7 @@ body { background: var(--bgimg), var(--bg); }
     var np = { salary: latest.salary, startDay: SD(), items: latest.items, hist: hist, rec: (plan.rec || []).filter(function (r) { return items.some(function (i) { return i.id === r.cat; }); }), applied: plan.applied || [] };
     return savePlanDoc(np).then(function () { return old; });
   }
-  function openCat(id) {
+  function openCat(id) { window.kbPrime && window.kbPrime();
     dupArm = ''; catKind = 'out'; $('c-amt').parentNode.hidden = false;
     catEditId = id; catDelArm = false;
     var it = id ? PL().items.filter(function (i) { return i.id === id; })[0] : null;
@@ -2677,7 +2678,7 @@ body { background: var(--bgimg), var(--bg); }
     $('c-del').hidden = !it; $('c-del').textContent = 'Delete';
     $('c-note').textContent = (it && id === 'save' ? T('এটা সেভিংসের খাত। মুছলে শুধু মাসিক সেভিংসের প্ল্যান বন্ধ হবে, আগের সেভিংস এন্ট্রি থাকবে। ', 'This is the Savings category. Deleting it only stops the monthly savings plan; earlier savings entries stay. ') : '') + 'এই বদল ' + longDate(P().s) + ' পিরিয়ড আর পরের মাসগুলোতে লাগবে। আগের মাস বদলাবে না।';
     $('scrim-cat').hidden = false;
-    setTimeout(function () { $('c-name').focus(); }, 40);
+    window.kbFocus('c-name');
   }
   function delCat() {
     if (catKind === 'in') { delInCat(); return; }
@@ -3538,12 +3539,12 @@ body { background: var(--bgimg), var(--bg); }
     $('qa-sum').innerHTML = n ? 'In <b class="num">' + fmt(r2(i)) + '</b> · Out <b class="num">' + fmt(r2(o)) + '</b> · ' + esc(T('সেভের পর ব্যালেন্স', 'Balance after')) + ' <b class="num" style="color:var(--' + (bal < 0 ? 'out' : 'in') + ')">' + signed(r2(bal)) + '</b>' : '';
     $('qa-save').hidden = !aiRows.length; $('qa-save').textContent = T('সেভ করো', 'Save') + ' (' + n + ')';
   }
-  function openQa() {
+  function openQa() { window.kbPrime && window.kbPrime();
     closeSheets(); if (tab !== 'book') switchTab('book');
     aiRun++; aiBusy = false; aiRows = []; $('qa-text').value = ''; $('qa-err').textContent = ''; $('qa-title').textContent = T('এক লাইনে অনেক এন্ট্রি', 'Many entries in one line');
     $('qa-help').textContent = T('যেমন: lunch 100, van 10, bus 60। কীবোর্ডের মাইক দিয়ে বলেও লিখতে পারো। সেভের আগে সব মিলিয়ে নিতে পারবে।', 'Example: lunch 100, van 10, bus 60. You can also dictate with your keyboard mic. You review everything before saving.');
     $('qa-ai').textContent = T('✨ AI দিয়ে পড়ো', '✨ Read with AI'); $('qa-ai').hidden = !aiOn(); $('qa-local').textContent = T('অফলাইনে পড়ো', 'Read offline');
-    drawRows(); $('scrim-qa').hidden = false; setTimeout(function () { $('qa-text').focus(); }, 40);
+    drawRows(); $('scrim-qa').hidden = false; window.kbFocus('qa-text');
   }
   function qaRead(useAi) {
     var text = $('qa-text').value.trim(); if (!text) { $('qa-err').textContent = T('আগে কিছু লেখো।', 'Write something first.'); return; }
@@ -3822,6 +3823,32 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
 }
 </script>
 <script>
+/* iOS keyboard fix: focus inside the tap + a hidden proxy input keeps the keyboard alive while the sheet opens */
+(function () {
+  var proxy = null;
+  function getProxy() {
+    if (proxy && proxy.isConnected) return proxy;
+    proxy = document.createElement('input');
+    proxy.type = 'text'; proxy.id = 'kb-proxy'; proxy.tabIndex = -1;
+    proxy.setAttribute('aria-hidden', 'true'); proxy.setAttribute('autocomplete', 'off'); proxy.setAttribute('inputmode', 'decimal');
+    proxy.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;margin:0;font-size:16px;pointer-events:none;z-index:-1;';
+    document.body.appendChild(proxy);
+    return proxy;
+  }
+  window.kbPrime = function () { try { getProxy().focus({ preventScroll: true }); } catch (e) {} };
+  window.kbFocus = function (id, sel) {
+    var el = typeof id === 'string' ? document.getElementById(id) : id; if (!el) return;
+    function go(force) {
+      try { if (force || document.activeElement !== el) { el.focus({ preventScroll: true }); if (sel && el.select) el.select(); } } catch (e) {}
+    }
+    go(true);
+    setTimeout(function () { go(false); }, 60);
+    setTimeout(function () { go(false); }, 300);
+    setTimeout(function () { if (proxy && document.activeElement === proxy) proxy.blur(); }, 700);
+  };
+})();
+</script>
+<script>
 /* keep the app glued to the screen: no sideways pan, no pinch zoom (iOS ignores user-scalable=no) */
 (function () {
   var sx = 0, sy = 0, lock = null;
@@ -3836,12 +3863,24 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
   document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
   function reset() { var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; if (window.scrollX || window.scrollY) window.scrollTo(0, 0); }
   /* keyboard: keep every sheet inside the visible area and bring the focused field into view */
-  function fitVV() { var v = window.visualViewport; if (!v) return; var r = document.documentElement.style; r.setProperty('--vvh', Math.round(v.height) + 'px'); r.setProperty('--vvt', Math.round(v.offsetTop) + 'px'); }
+  function fitVV() { var v = window.visualViewport; if (!v) return; var r = document.documentElement.style; r.setProperty('--vvh', Math.round(v.height) + 'px'); r.setProperty('--vvt', Math.round(v.offsetTop) + 'px'); document.documentElement.classList.toggle('kb-open', (window.innerHeight - v.height - v.offsetTop) > 120 || (window.innerHeight - v.height) > 120); }
+  var raf = 0, until = 0;
+  function track(ms) { until = Date.now() + ms; if (raf) return; (function loop() { fitVV(); if (Date.now() < until) raf = requestAnimationFrame(loop); else raf = 0; })(); }
+  function keepVisible(t) {
+    var sh = t.closest && t.closest('.sheet, .hist-card'); if (!sh) return;
+    var v = window.visualViewport, vt = v ? v.offsetTop : 0, vb = v ? v.offsetTop + v.height : window.innerHeight;
+    var r = t.getBoundingClientRect(), sr = sh.getBoundingClientRect(), pad = 14;
+    var top = Math.max(sr.top, vt), bottom = Math.min(sr.bottom, vb);
+    if (r.bottom + pad > bottom) sh.scrollTop += r.bottom + pad - bottom;
+    else if (r.top - pad < top) sh.scrollTop -= top - (r.top - pad);
+  }
   if (window.visualViewport) { visualViewport.addEventListener('resize', fitVV); visualViewport.addEventListener('scroll', fitVV); fitVV(); }
   document.addEventListener('focusin', function (e) {
-    var t = e.target; if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || !t.closest('.sheet, .hist-card')) return;
-    setTimeout(function () { fitVV(); try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { t.scrollIntoView(); } }, 320);
+    var t = e.target; if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.id === 'kb-proxy') return;
+    track(1000);
+    [120, 350, 700].forEach(function (d) { setTimeout(function () { if (document.activeElement === t) { fitVV(); keepVisible(t); } }, d); });
   });
+  document.addEventListener('focusout', function () { track(700); });
   window.addEventListener('scroll', reset, { passive: true });
   if (window.visualViewport) { visualViewport.addEventListener('scroll', reset); visualViewport.addEventListener('resize', reset); }
 })();
