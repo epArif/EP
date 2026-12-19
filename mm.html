@@ -4741,11 +4741,18 @@ function render(){
   });
   wrap.querySelectorAll('[data-toggle]').forEach(head=>{
     head.addEventListener('click', ()=>{
+      // FAST toggle: শুধু class বদলাও — পুরো পেজ আর নতুন করে বানাবে না (আগে render() ~১ সেকেন্ড লাগত)
       const id = head.dataset.toggle;
       const wasOpen = openBlocks.has(id);
       openBlocks.clear();
-      if(!wasOpen) openBlocks.add(id);
-      render();
+      wrap.querySelectorAll('.word-table.open').forEach(el=>el.classList.remove('open'));
+      wrap.querySelectorAll('.item-head > .caret.open').forEach(el=>el.classList.remove('open'));
+      if(!wasOpen){
+        openBlocks.add(id);
+        const body = document.getElementById(id), car = document.getElementById('caret-'+id);
+        if(body) body.classList.add('open');
+        if(car) car.classList.add('open');
+      }
     });
   });
   wrap.querySelectorAll('.edit-btn').forEach(btn=>{
