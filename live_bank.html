@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="format-detection" content="telephone=no">
 <title>Jervis Live Exam</title>
+<!-- v10.39 — 🏷 অটো টপিক + ক্যাটাগরি-ট্যাক্সোনমি (AI_TAX) -->
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -791,7 +792,7 @@ const bn = n => LANG === 'en' ? String(n) : String(n).replace(/\d/g, d => BN[d])
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 let LBOPEN = false;   // ?startapp=build → অ্যাডমিন হলে builder খুলবে
-const LBX = { m: null, w: '', l: 'any', langs: {}, subs: [], sel: {}, avail: 0, n: 30, o: '0', t: '0', d: 0, g: '0.25', busy: false, wk: {} };
+const LBX = { m: null, w: '', l: 'any', langs: {}, subs: [], sel: {}, avail: 0, n: 30, o: '0', t: '0', d: 0, g: '0.25', busy: false, wk: {}, wr: [0, 0], wn: [0, 0] };
 var PXON = false;   // true = ব্যক্তিগত পরীক্ষার ট্যাবে আছি (লাইভ polling থেমে থাকে)
 const S = { st: '', offset: 0, me: null, qs: null, ans: [], idx: 0, final: false, endTs: 0, examId: '', res: null, tab: 'rank', filt: 'all', timer: null, poll: null, saveT: null, dirty: false, admin: false };
 
@@ -1402,7 +1403,16 @@ function lbxWkDraw() {          // 📚 শুধু নির্দিষ্ট
   if (!ks.length) { el.innerHTML = ''; return; }
   el.innerHTML = '<div class="pxh" style="margin-top:10px">📚 ' + T('কোন PDF থেকে (কিছু না বাছলে সব PDF)', 'Which PDFs (none = all)') + '</div><div>' +
     ks.map(k => pill(k.ic + ' ' + esc(k.name) + ' · ' + bn(k.n), !!LBX.wk[k.k], 'data-wk="' + k.k + '"')).join('') + '</div>' +
-    '<p class="sub" style="font-size:12px;margin:4px 0 0">' + T('PDF বাছলে Word Bank-এর সংখ্যা নিজে থেকে সব প্রশ্ন করে দেওয়া হয় (শুধু ওই PDF-এর পরীক্ষা)। চাইলে স্লাইডার কমাও।', 'Picking a PDF sets the Word Bank slider to all questions (PDF-only exam). Lower the slider to mix.') + '</p>';
+    '<p class="sub" style="font-size:12px;margin:4px 0 0">' + T('PDF বাছলে Word Bank-এর সংখ্যা নিজে থেকে সব প্রশ্ন করে দেওয়া হয় (শুধু ওই PDF-এর পরীক্ষা)। চাইলে স্লাইডার কমাও।', 'Picking a PDF sets the Word Bank slider to all questions (PDF-only exam). Lower the slider to mix.') + '</p>' +
+    '<div class="row" style="margin-top:8px;align-items:center;gap:6px;flex-wrap:wrap"><span class="sub" style="margin:0">' + T('routine দিন', 'Routine day') + '</span><input class="aiin" type="number" min="0" id="lbw-d1" placeholder="' + T('থেকে', 'from') + '" value="' + (LBX.wr[0] || '') + '" style="width:70px;flex:none"> – <input class="aiin" type="number" min="0" id="lbw-d2" placeholder="' + T('পর্যন্ত', 'to') + '" value="' + (LBX.wr[1] || '') + '" style="width:70px;flex:none"><span class="sub" style="margin:0 0 0 8px">' + T('PDF নং', 'PDF no.') + '</span><input class="aiin" type="number" min="0" id="lbw-n1" placeholder="' + T('থেকে', 'from') + '" value="' + (LBX.wn[0] || '') + '" style="width:70px;flex:none"> – <input class="aiin" type="number" min="0" id="lbw-n2" placeholder="' + T('পর্যন্ত', 'to') + '" value="' + (LBX.wn[1] || '') + '" style="width:70px;flex:none"></div>' +
+    '<p class="sub" style="font-size:12px;margin:4px 0 0">' + T('দিন ১ = routine-এর প্রথম দিন (ভবিষ্যৎ দিনও বাছা যায়)। ফাঁকা = সীমা নেই।', 'Day 1 = first routine day (future days allowed). Blank = no limit.') + '</p>';
+  [['d1', 'wr', 0], ['d2', 'wr', 1], ['n1', 'wn', 0], ['n2', 'wn', 1]].forEach(a => {
+    const i = $('lbw-' + a[0]); if (i) i.onchange = () => {
+      LBX[a[1]][a[2]] = Math.max(0, parseInt(i.value, 10) || 0);
+      if ((LBX.wr[0] || LBX.wr[1] || LBX.wn[0] || LBX.wn[1]) && !LBX.wb) { LBX.wb = LBX.n; const r = $('lb-wb'); if (r) { r.max = LBX.n; r.value = LBX.wb; } const v = $('lb-wbv'); if (v) v.textContent = LBX.wb; }
+      lbxSum();
+    };
+  });
   el.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => {
     const k = b.dataset.wk; if (LBX.wk[k]) delete LBX.wk[k]; else LBX.wk[k] = 1;
     if (Object.keys(LBX.wk).length && !LBX.wb) { LBX.wb = LBX.n; const r = $('lb-wb'); if (r) { r.max = LBX.n; r.value = LBX.wb; } const v = $('lb-wbv'); if (v) v.textContent = LBX.wb; }
@@ -1414,7 +1424,9 @@ async function lbxBuild(force) {
   const x = { w: LBX.w, l: LBX.l, s: lbxSelNames().join('~'), n: LBX.n, o: LBX.o, t: LBX.t, g: LBX.g };
   if (LBX.d > 0) x.d = LBX.d;
   if (force) x.force = '1';
-  if (LBX.wb > 0) { x.wb = Math.min(LBX.wb, LBX.n); if (LBX.ww) x.ww = '1'; const wk = Object.keys(LBX.wk || {}); if (wk.length) x.wk = wk.join('~'); }
+  if (LBX.wb > 0) { x.wb = Math.min(LBX.wb, LBX.n); if (LBX.ww) x.ww = '1'; const wk = Object.keys(LBX.wk || {}); if (wk.length) x.wk = wk.join('~');
+    if (LBX.wr[0] || LBX.wr[1]) x.wr = (LBX.wr[0] ? LBX.wr[0] - 1 : '') + '-' + (LBX.wr[1] ? LBX.wr[1] - 1 : '');       // UI-তে দিন ১-ভিত্তিক, সার্ভারে ০-ভিত্তিক
+    if (LBX.wn[0] || LBX.wn[1]) x.wn = (LBX.wn[0] || '') + '-' + (LBX.wn[1] || ''); }
   LBX.busy = true; const go = $('lbx-go'); if (go) go.disabled = true;
   const st = $('lbx-st'); if (st) st.textContent = T('⏳ বানানো হচ্ছে… (১০–২০ সেকেন্ড লাগতে পারে)', '⏳ Building… (may take 10–20 s)');
   try {
@@ -1451,7 +1463,7 @@ async function lbxOpen() {
     LBX.l = sv.l || 'any'; LBX.n = 30; LBX.o = sv.o != null ? String(sv.o) : '0'; LBX.t = sv.t != null ? String(sv.t) : '0'; LBX.g = sv.g != null ? String(sv.g) : '0.25'; LBX.d = sv.d || 0;
     const codes = LBX.m.whens.map(w => w.c);
     LBX.w = codes.indexOf(sv.w) >= 0 ? sv.w : (LBX.m.whens[0] || {}).c || 'all';
-    LBX.langs = {}; LBX.subs = []; LBX.sel = {}; LBX.avail = 0; LBX.busy = false; LBX.wk = {};
+    LBX.langs = {}; LBX.subs = []; LBX.sel = {}; LBX.avail = 0; LBX.busy = false; LBX.wk = {}; LBX.wr = [0, 0]; LBX.wn = [0, 0];
     lbxDraw(); lbxLoad(false);
   } catch (e) { const b = $('lbx-box'); if (b) b.innerHTML = '<p class="sub center">' + esc(errText(e)) + '</p>'; }
 }
@@ -1597,17 +1609,28 @@ async function wbAi(rows) {
   if (PXON) wbDraw();
 }
 /* ═════════ ⏱ Word Bank Self Test — topic বেছে timer + negative সহ ═════════ */
-const WT = { keys: null, f: 'all', n: 20, sec: 30, neg: 0.5, dir: 'mix', run: null, tick: 0 };
+const WT = { keys: null, f: 'all', n: 20, sec: 30, neg: 0.5, dir: 'mix', n1: 0, n2: 0, d1: 0, d2: 0, ad: null, run: null, tick: 0 };
 try { Object.assign(WT, JSON.parse(localStorage.getItem('wt_pref')) || {}); } catch (e) {}
-const wtSave = () => { try { localStorage.setItem('wt_pref', JSON.stringify({ keys: WT.keys, f: WT.f, n: WT.n, sec: WT.sec, neg: WT.neg, dir: WT.dir })); } catch (e) {} };
+const wtSave = () => { try { localStorage.setItem('wt_pref', JSON.stringify({ keys: WT.keys, f: WT.f === 'rt' || WT.f === 'days' ? 'all' : WT.f, n: WT.n, sec: WT.sec, neg: WT.neg, dir: WT.dir, n1: WT.n1, n2: WT.n2, d1: WT.d1, d2: WT.d2 })); } catch (e) {} };
 const wtMix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
-const wtKeys = () => { const k = (WT.keys || []).filter(x => WB.d.keys[x]); return k.length ? k : [WB.key].filter(x => WB.d.keys[x]); };
+const wtD = () => ((WT.f === 'rt' || WT.f === 'days') && WT.ad) ? WT.ad : WB.d;             // 📅 routine / দিন-সীমা = ভবিষ্যৎ দিনসহ পুরো শিট (অ্যাডমিন)
+const wtKeys = () => { const D = wtD(), k = (WT.keys || []).filter(x => D.keys[x]); return k.length ? k : [WB.key].filter(x => D.keys[x]); };
+async function wtLoadAll() { if (WT.ad) return; try { WT.ad = await call('wbdata', { all: '1' }); } catch (e) { toast(errText(e), 3000); WT.f = 'all'; } }
+const wtSyn = s => String(s || '').split(/[,،;、]/).map(x => x.trim()).filter(Boolean);
 const wtClock = s => bn(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
 function wtPool() {                                  // বাছা topic-গুলোর সব প্রশ্ন (ভুল option একই topic থেকে)
-  const out = [];
+  const D = wtD(), out = [];
   wtKeys().forEach(key => {
-    const all = Object.keys(WB.d.keys[key].items).map(n => [+n].concat(WB.d.keys[key].items[n]));
-    all.filter(x => WT.f === 'all' || x[3] <= (WT.f === 'today' ? 0 : 6)).forEach(it => {
+    const all = Object.keys(D.keys[key].items).map(n => [+n].concat(D.keys[key].items[n]));      // [no, w, bn, age, en, routineDay0]
+    const inT = x => WT.f === 'rt' || (WT.f === 'days' ? ((!WT.d1 || x[5] + 1 >= WT.d1) && (!WT.d2 || x[5] + 1 <= WT.d2)) : (WT.f === 'all' || x[3] <= (WT.f === 'today' ? 0 : 6)));
+    all.filter(x => inT(x) && (!WT.n1 || x[0] >= WT.n1) && (!WT.n2 || x[0] <= WT.n2)).forEach(it => {
+      if (key === 'bnsyn') {                           // সমার্থক শব্দ: তালিকা থেকে ১টা সঠিক, বাকি ৩টা অন্য শব্দের তালিকা থেকে
+        const own = wtSyn(it[2]); if (!own.length) return;
+        const right = wtMix(own)[0], ownS = new Set(own);
+        const wrong = wtMix([...new Set(all.filter(x => x[0] !== it[0]).map(x => wtMix(wtSyn(x[2]))[0]).filter(v => v && !ownS.has(v)))]).slice(0, 3);
+        if (wrong.length === 3) out.push({ key: key, no: it[0], q: it[1] + ' — এর সমার্থক শব্দ কোনটি?', a: right, o: wtMix(wrong.concat(right)) });
+        return;
+      }
       const rev = WT.dir === 'mix' ? Math.random() < .5 : WT.dir === 'rev';
       const a = rev ? 1 : 2, q = it[rev ? 2 : 1], right = it[a];
       if (!q || !right || q === right) return;
@@ -1650,14 +1673,18 @@ function wtDraw() {
     const sel = wtKeys(), total = wtPool().length, n = WT.n ? Math.min(WT.n, total) : total;
     const row = (title, k, opts) => '<p class="sub" style="margin:12px 0 4px">' + title + '</p><div class="wbf">' + opts.map(o => pill(o[1], WT[k] === o[0], 'data-ws="' + k + '" data-v="' + o[0] + '"')).join('') + '</div>';
     h += '<p class="sub" style="margin:0 0 4px">Topic (একাধিক বাছা যায়)</p><div style="display:flex;flex-wrap:wrap;gap:6px">' +
-      pill('সব topic', sel.length === Object.keys(WB.d.keys).length, 'data-wt="all"') +
-      Object.keys(WB.d.keys).map(k => pill(esc(WB.d.keys[k].name), sel.includes(k), 'data-wk="' + k + '"')).join('') + '</div>' +
-      row('কোন সময়ের শব্দ', 'f', [['today', 'আজ'], ['week', 'এই সপ্তাহ'], ['all', 'সব পড়া']]) +
+      pill('সব topic', sel.length === Object.keys(wtD().keys).length, 'data-wt="all"') +
+      Object.keys(wtD().keys).map(k => pill(esc(wtD().keys[k].name), sel.includes(k), 'data-wk="' + k + '"')).join('') + '</div>' +
+      row('কোন সময়ের শব্দ', 'f', [['today', 'আজ'], ['week', 'এই সপ্তাহ'], ['all', 'সব পড়া'], ['rt', '📅 পুরো routine'], ['days', '🗓 routine দিন সীমা']]) +
+      (WT.f === 'rt' ? '<p class="sub" style="font-size:12px;margin:6px 0 0">ভবিষ্যৎ দিনের শব্দসহ শিটের সবকিছু (দিন ১ = ' + esc((wtD().start) || '') + ' থেকে দিন ' + bn(((wtD().last) || 0) + 1) + ')।</p>' : '') +
+      (WT.f === 'days' ? '<div class="row" style="margin-top:8px;align-items:center;gap:6px;flex-wrap:wrap"><span class="sub" style="margin:0">দিন</span><input class="aiin" type="number" min="0" data-wr="d1" placeholder="থেকে" value="' + (WT.d1 || '') + '" style="width:76px;flex:none"> – <input class="aiin" type="number" min="0" data-wr="d2" placeholder="পর্যন্ত" value="' + (WT.d2 || '') + '" style="width:76px;flex:none"><span class="sub" style="margin:0;font-size:12px">(দিন ১ = ' + esc((wtD().start) || '') + ' · শেষ দিন ' + bn(((wtD().last) || 0) + 1) + ')</span></div>' : '') +
+      '<p class="sub" style="margin:12px 0 4px">PDF নম্বর সীমা (ফাঁকা = সব) — যেমন Word Meaning ১–১০০</p><div class="row" style="align-items:center;gap:6px"><input class="aiin" type="number" min="0" data-wr="n1" placeholder="থেকে" value="' + (WT.n1 || '') + '" style="width:90px;flex:none"> – <input class="aiin" type="number" min="0" data-wr="n2" placeholder="পর্যন্ত" value="' + (WT.n2 || '') + '" style="width:90px;flex:none"></div>' +
       row('কয়টা প্রশ্ন', 'n', [[10, bn(10)], [20, bn(20)], [30, bn(30)], [50, bn(50)], [0, 'সব']]) +
       row('প্রতি প্রশ্নে সময়', 'sec', [[20, bn(20) + ' সে.'], [30, bn(30) + ' সে.'], [45, bn(45) + ' সে.'], [60, bn(60) + ' সে.'], [0, 'timer নেই']]) +
       row('প্রতি ভুলে কাটা', 'neg', [[0, 'নেই'], [0.25, bn('0.25')], [0.5, bn('0.5')]]) +
       row('প্রশ্নের ধরন', 'dir', [['fwd', 'শব্দ → অর্থ'], ['rev', 'অর্থ → শব্দ'], ['mix', 'মিশ্র']]) +
       '<button class="btn" style="margin-top:16px" id="wt-go"' + (n ? '' : ' disabled') + '>▶️ পরীক্ষা শুরু (' + bn(n) + 'টা প্রশ্ন' + (WT.sec ? ' · ' + wtClock(n * WT.sec) : '') + ')</button>';
+    h += '</div>' + aiQuickHtml('wt', wtAiCtx()) + '<div>';
   } else if (!R.done) {
     h += '<div class="wt-bar"><span id="wt-time">' + (R.end ? '⏱ ' + wtClock(Math.ceil((R.end - Date.now()) / 1000)) : 'timer নেই') + '</span><span id="wt-cnt">' + bn(Object.keys(R.pick).length) + ' / ' + bn(R.list.length) + '</span></div>' +
       R.list.map((q, i) => '<p class="qz-q" style="margin-top:22px">' + bn(i + 1) + '. ' + esc(q.q) + '</p>' + q.o.map((o, n) => wtOpt(q, i, n, '')).join('')).join('') +
@@ -1673,18 +1700,25 @@ function wtDraw() {
     });
     const skip = R.list.length - ok - bad, mark = Math.round((ok - bad * R.neg) * 100) / 100;
     h += '<p class="qz-q center">নম্বর ' + bn(mark) + ' / ' + bn(R.list.length) + '</p><p class="sub center">✅ ' + bn(ok) + ' · ❌ ' + bn(bad) + ' · ⏭ ' + bn(skip) + ' · ⏱ ' + wtClock(R.took) + '</p>' +
-      (miss.length ? '<p class="sub">ভুল ও বাদ দেওয়াগুলো</p>' + miss.map(m => '<div class="qz-bad"><small>' + esc(WB.d.keys[m.q.key] ? WB.d.keys[m.q.key].name : '') + '</small><br>' + esc(m.q.q) + '<b>✅ ' + esc(m.q.a) + '</b>' + (m.p === undefined ? '⏭ উত্তর দাওনি' : '❌ ' + esc(m.q.o[m.p])) + '</div>').join('') : '<p class="sub center">সবগুলো ঠিক 🎉</p>') +
+      (miss.length ? '<p class="sub">ভুল ও বাদ দেওয়াগুলো</p>' + miss.map(m => '<div class="qz-bad"><small>' + esc(wtD().keys[m.q.key] ? wtD().keys[m.q.key].name : '') + '</small><br>' + esc(m.q.q) + '<b>✅ ' + esc(m.q.a) + '</b>' + (m.p === undefined ? '⏭ উত্তর দাওনি' : '❌ ' + esc(m.q.o[m.p])) + '</div>').join('') : '<p class="sub center">সবগুলো ঠিক 🎉</p>') +
       (miss.length ? '<button class="btn" style="margin-top:14px" id="wt-re">🔁 শুধু এই ভুলগুলো আবার</button>' : '') + '<button class="btn ghost" style="margin-top:10px" id="wt-new">নতুন পরীক্ষা</button>';
   }
-  setView(h + '</div>');
+  setView(h + '</div>' + aiQuickHtml('wb', wbAiCtx()));
+  aiQuickWire('wb', wbAiCtx, wbDraw);
   const on = (sel, fn) => document.querySelectorAll('#app ' + sel).forEach(el => el.onclick = () => fn(el.dataset, el));
   const set = () => { wtSave(); wtDraw(); };
   on('[data-tab]', d => { WB.tab = d.tab; WB.q = null; wbDraw(); });
   on('[data-x]', () => { clearInterval(WT.tick); wbFlush(); hmOpen(); });
-  on('[data-ws]', d => { WT[d.ws] = d.ws === 'f' || d.ws === 'dir' ? d.v : +d.v; set(); });
+  on('[data-ws]', async d => {
+    WT[d.ws] = d.ws === 'f' || d.ws === 'dir' ? d.v : +d.v;
+    if (d.ws === 'f' && (d.v === 'rt' || d.v === 'days') && !WT.ad) { toast('⏳ পুরো routine আনা হচ্ছে…', 2500); await wtLoadAll(); }
+    set();
+  });
+  document.querySelectorAll('#app [data-wr]').forEach(el => el.onchange = () => { WT[el.dataset.wr] = Math.max(0, parseInt(el.value, 10) || 0); set(); });
   on('[data-wk]', d => { const k = wtKeys(); WT.keys = k.includes(d.wk) ? k.filter(x => x !== d.wk) : k.concat(d.wk); set(); });
-  on('[data-wt]', () => { WT.keys = Object.keys(WB.d.keys); set(); });
+  on('[data-wt]', () => { WT.keys = Object.keys(wtD().keys); set(); });
   on('#wt-go', wtStart);
+  if (!R) aiQuickWire('wt', wtAiCtx, wtDraw);
   on('[data-wq]', (d, el) => {                        // পাতা আবার আঁকা হয় না, তাই scroll লাফায় না
     if (R.done) return;
     R.pick[d.wq] = +d.wo;
@@ -1819,7 +1853,8 @@ function wbDraw() {
         (done ? (q.w ? '<div class="qz-bad">💡 ' + esc(q.w) + '</div>' : '') + '<button class="btn" style="margin-top:14px" id="wb-next">পরেরটা</button>' : '');
     }
   } else h += WB.card ? wrCards(rows) : wrList(rows);
-  setView(h + '</div>');
+  setView(h + '</div>' + aiQuickHtml('wb', wbAiCtx()));
+  aiQuickWire('wb', wbAiCtx, wbDraw);
   const on = (sel, fn) => document.querySelectorAll('#app ' + sel).forEach(el => el.onclick = () => fn(el.dataset));
   const reset = () => { WB.i = 0; WB.flip = false; WB.q = null; wbFlush(); wbDraw(); };
   on('[data-tab]', d => { WB.tab = d.tab; reset(); });
@@ -2694,7 +2729,7 @@ function sdDayHtml(d, bl, dn, k) {
   h += sdNoteBar(d);
   h += sdContent();
   if (SD.tab !== 'mgpt' && (sdC('mgpt').length || (SD.c.qs || []).length)) h += '<button class="sdmore" data-sd="cb" data-v="mgpt"><span>🎯 Math Drill ও Mock</span><i>›</i></button>';
-  return h + sdCmdHtml() + sdAiBankHtml() + '<p class="sub center" style="font-size:12.5px"><button class="lnk" data-sd="reload">🔄 Sheet থেকে নতুন করে আনো</button></p>';
+  return h + (/^(mtogpt|agpt|mgpt)$/.test(SD.tab) ? aiQuickHtml('sd', sdAiCtx()) : '') + sdCmdHtml() + sdAiBankHtml() + '<p class="sub center" style="font-size:12.5px"><button class="lnk" data-sd="reload">🔄 Sheet থেকে নতুন করে আনো</button></p>';
 }
 function sdBankHtml(d) {
   const r = SD.r[d - 1] || {};
@@ -2715,6 +2750,7 @@ function sdDraw() {
   h += SD.sub === 'rt' ? sdRoutineHtml() : SD.sub === 'bank' ? sdBankHtml(d) : sdDayHtml(d, bl, dn, k);
   setView(h + '</div>'); $('app').onclick = sdClick; $('app').oninput = sdInput; sdDrill();
   sdReadWire(); sdRuleWire(); sdSearchWire(); sdNotePrefetch(d);
+  if (SD.sub === 'day' && /^(mtogpt|agpt|mgpt)$/.test(SD.tab)) aiQuickWire('sd', sdAiCtx, sdDraw);
   stWire();
 }
 function sdLevels() { const m = {}; (SD.c.qs || []).forEach(q => (m[q.lv] = m[q.lv] || []).push(q)); return Object.keys(m).sort().map(l => ({ n: SDLV[l] || 'Level ' + bn(l), sec: m[l][0].sec, qs: m[l], mock: m[l].length > 3, need: m[l].length > 3 ? m[l].length : Math.min(2, m[l].length) })); }
@@ -2968,6 +3004,30 @@ const AI_SUBJ = {
   sci:   { name: 'সাধারণ বিজ্ঞান', lang: 'bn', gk: 1, hint: 'পদার্থ, রসায়ন, জীববিজ্ঞান, দৈনন্দিন বিজ্ঞান, আবিষ্কার ও বিজ্ঞানী' },
   ict:   { name: 'কম্পিউটার ও ICT', lang: 'bn', gk: 1, hint: 'কম্পিউটারের মৌলিক ধারণা, হার্ডওয়্যার-সফটওয়্যার, ইন্টারনেট, নেটওয়ার্ক, নিরাপত্তা, সংখ্যা পদ্ধতি' }
 };
+/* 🏷 v10.39 — টপিক-ট্যাক্সোনমি: বিষয় → ক্যাটাগরি → টপিক। টপিক ফাঁকা/🎲 অটো থাকলে নিজে বসে (ঘুরিয়ে-ঘুরিয়ে, আগে-না-হওয়া টপিক আগে);
+   প্রতিটি প্রশ্নে AI "tp" ট্যাগ দেয় → Sheet-এ ও ফলাফলে ঐ টপিকের সেকশনে নিজে জমে। */
+const AI_TAX = {"bn_lit": [{"c": "কবি-পরিচিতি", "t": ["চর্যাপদের কবি", "মধ্যযুগের কবি", "আধুনিক যুগের কবি", "রবীন্দ্র-নজরুল কাব্য", "ত্রিশোত্তর ও পঞ্চাশের কবি", "কবি ও তাঁর কাব্যগ্রন্থ"]}, {"c": "সাহিত্যিক-পরিচিতি", "t": ["ঔপন্যাসিক ও উপন্যাস", "নাট্যকার ও নাটক", "ছোটগল্পকার ও গল্পগ্রন্থ", "প্রাবন্ধিক ও প্রবন্ধগ্রন্থ", "জীবনী-ভ্রমণ-আত্মজীবনী"]}, {"c": "ছদ্মনাম-উপাধি", "t": ["সাহিত্যিকের ছদ্মনাম", "কবি-সাহিত্যিকের উপাধি"]}, {"c": "পত্রিকা ও সংগঠন", "t": ["সাময়িকপত্র ও সম্পাদক", "সাহিত্য সংগঠন ও সংস্থা"]}, {"c": "যুগ ও ধারা", "t": ["চর্যাপদ ও প্রাচীন যুগ", "মধ্যযুগ: মঙ্গলকাব্য", "বৈষ্ণব ও শাক্ত পদাবলি", "অনুবাদ ও রোমান্টিক কাব্য", "আধুনিক যুগের বৈশিষ্ট্য"]}, {"c": "রচনা-রচয়িতা", "t": ["কোন গ্রন্থ কার রচনা", "বিখ্যাত চরিত্র ও গ্রন্থ", "সাহিত্যে প্রথম"]}], "bn_g": [{"c": "ধ্বনি ও বানান", "t": ["ধ্বনি-বর্ণ", "উচ্চারণ ও ণত্ব-ষত্ব", "শুদ্ধ বানান", "সমোচ্চারিত শব্দ"]}, {"c": "শব্দ গঠন", "t": ["সন্ধি", "সমাস", "প্রত্যয়-উপসর্গ", "দ্বিরুক্ত শব্দ"]}, {"c": "পদ ও বাক্য", "t": ["কারক-বিভক্তি", "লিঙ্গ-বচন-পদ", "কাল-পুরুষ-ক্রিয়া", "বাক্যশুদ্ধি", "বিরাম চিহ্ন"]}, {"c": "শব্দার্থ", "t": ["সমার্থক শব্দ", "বিপরীত শব্দ", "এক কথায় প্রকাশ", "বাগধারা", "প্রবাদ-প্রবচন"]}], "eng_g": [{"c": "Verb", "t": ["Subject-verb agreement", "Right form of verb", "Tense", "Voice", "Conditional sentences", "Gerund-Participle-Infinitive", "Modals & Auxiliaries"]}, {"c": "Parts of Speech", "t": ["Article", "Preposition", "Appropriate preposition", "Pronoun", "Adjective & Adverb", "Conjunction"]}, {"c": "Sentence", "t": ["Narration", "Error spotting", "Sentence correction", "Transformation", "Clause & Phrase", "Punctuation", "Parallel structure"]}], "eng_v": [{"c": "Word Meaning", "t": ["Synonym", "Antonym", "One-word substitution", "Word meaning"]}, {"c": "Phrases", "t": ["Idioms & Phrases", "Phrasal verbs", "Proverbs", "Foreign words & phrases"]}, {"c": "Usage", "t": ["Spelling", "Confusing words", "Prefix-Suffix", "Analogy"]}], "eng_l": [{"c": "Authors", "t": ["Poets & Poems", "Novelists & Novels", "Dramatists & Plays", "Essayists & Prose"]}, {"c": "Concepts", "t": ["Literary terms", "Literary periods", "Shakespeare", "Pen names & Nicknames", "Awards & Nobel Laureates"]}], "math": [{"c": "পাটিগণিত", "t": ["শতকরা", "অনুপাত-সমানুপাত", "লাভ-ক্ষতি", "সুদ", "গড়", "ল.সা.গু-গ.সা.গু", "ভগ্নাংশ-দশমিক", "সরলীকরণ"]}, {"c": "গতি ও কাজ", "t": ["গতি-দূরত্ব", "সময় ও কাজ", "নল-চৌবাচ্চা", "মিশ্রণ"]}, {"c": "বীজগণিত-জ্যামিতি", "t": ["বীজগণিত", "ক্ষেত্রফল-জ্যামিতি", "সূচক-লগারিদম", "বয়স", "বিন্যাস-সমাবেশ"]}], "reas": [{"c": "সংখ্যা-অক্ষর", "t": ["সংখ্যা/অক্ষর ধারা", "কোডিং-ডিকোডিং", "বিজোড় নির্ণয়"]}, {"c": "বিন্যাস", "t": ["রক্তসম্পর্ক", "দিক-নির্ণয়", "র‍্যাঙ্কিং", "আসন বিন্যাস"]}, {"c": "যুক্তি", "t": ["ঘড়ি-ক্যালেন্ডার", "ভেনচিত্র-সিলোজিজম", "Statement-Conclusion"]}], "gk_bd": [{"c": "ইতিহাস", "t": ["মুক্তিযুদ্ধ", "ইতিহাস"]}, {"c": "রাষ্ট্র", "t": ["সংবিধান", "সরকার ও প্রশাসন"]}, {"c": "ভূগোল ও অর্থনীতি", "t": ["ভূগোল-নদী-জেলা", "অর্থনীতি", "স্থাপনা-প্রতিষ্ঠান", "পুরস্কার-সম্মাননা", "কৃষি-শিল্প-খনিজ"]}], "gk_int": [{"c": "সংস্থা-চুক্তি", "t": ["আন্তর্জাতিক সংস্থা", "চুক্তি-সম্মেলন", "জাতিসংঘ ও অঙ্গসংস্থা"]}, {"c": "দেশ ও ভূগোল", "t": ["দেশ-রাজধানী-মুদ্রা", "বিশ্ব ভূগোল", "নদী-পর্বত-মরুভূমি"]}, {"c": "ইতিহাস", "t": ["বিশ্ব ইতিহাস", "বিখ্যাত ব্যক্তি ও পুরস্কার"]}], "sci": [{"c": "মৌলিক", "t": ["পদার্থবিজ্ঞান", "রসায়ন", "জীববিজ্ঞান"]}, {"c": "প্রয়োগ", "t": ["আবিষ্কার ও বিজ্ঞানী", "দৈনন্দিন বিজ্ঞান", "মানবদেহ ও স্বাস্থ্য", "পরিবেশ ও জলবায়ু"]}], "ict": [{"c": "মৌলিক", "t": ["হার্ডওয়্যার", "সফটওয়্যার", "সংখ্যা পদ্ধতি", "ডেটাবেজ-লজিক গেট"]}, {"c": "নেটওয়ার্ক", "t": ["ইন্টারনেট ও নেটওয়ার্ক", "নিরাপত্তা"]}]};
+Object.keys(AI_SUBJ).forEach(k => { AI_SUBJ[k].k = k; });
+const aiFlat = k => { const o = []; (AI_TAX[k] || []).forEach(c => c.t.forEach(t => o.push(t))); return o; };
+const aiTagOk = (sj, tp) => { tp = String(tp || '').replace(/\s+/g, ' ').trim().toLowerCase(); return aiFlat(sj && sj.k).find(t => t.toLowerCase() === tp) || ''; };
+function aiTagPool(sj, topic) {                   // prompt-এ কোন কোন টপিক-ট্যাগ দেওয়া যাবে
+  const all = aiFlat(sj && sj.k); if (!all.length) return [];
+  if (!topic) return all;
+  const parts = String(topic).split(/\s*,\s*/), m = all.filter(t => parts.indexOf(t) >= 0);
+  return m;                                       // নিজের লেখা টপিক হলে (মেলে না) ট্যাগ লাগে না — টপিকই ট্যাগ
+}
+function aiAutoSet(k, n, commit) {                // 🎲 আজকের টপিক: ক্যাটাগরি ঘুরিয়ে, কম/না-হওয়া টপিক আগে
+  const cats = AI_TAX[k]; if (!cats) return [];
+  const flat = aiFlat(k), cnt = Math.max(2, Math.min(6, Math.ceil((n || 10) / 4)));
+  const H = lsG('ai_tp_hist', {}), used = (H[k] || []).filter(t => flat.indexOf(t) >= 0);
+  let pool = flat.filter(t => used.indexOf(t) < 0);
+  if (pool.length < cnt) pool = pool.concat(used);          // সবগুলো একবার হয়ে গেলে সবচেয়ে পুরনোটা আগে
+  const by = cats.map(c => c.t.filter(t => pool.indexOf(t) >= 0).sort((a, b) => pool.indexOf(a) - pool.indexOf(b)));
+  const out = []; let ci = Math.floor(Date.now() / 864e5) % cats.length, g = 0;
+  while (out.length < cnt && g++ < 300) { const a = by[ci % cats.length]; if (a.length) out.push(a.shift()); ci++; }
+  if (commit) { H[k] = used.filter(t => out.indexOf(t) < 0).concat(out).slice(-flat.length); lsS('ai_tp_hist', H); }
+  return out;
+}
 const AI_SIZES = [10, 15, 20];
 const AI_SIZES_ADM = [10, 15, 20, 30, 40, 50, 75, 100];     // 👑 শুধু অ্যাডমিন
 const isAdm = () => { try { return !!((PX && PX.meta && PX.meta.adm) || (S && S.admin)); } catch (e) { return false; } };
@@ -3002,7 +3062,7 @@ const aiKey = () => { try { return localStorage.getItem('gm_key') || ''; } catch
 const aiKeySet = k => { try { if (k) localStorage.setItem('gm_key', k); else localStorage.removeItem('gm_key'); localStorage.removeItem('gm_models'); } catch (e) {} };
 
 function aiPrompt(sj, topic, n, prev, diff, note) {
-  const L = [];
+  const L = [], tags = aiTagPool(sj, topic);
   L.push('তুমি বাংলাদেশ সরকারি কর্ম কমিশন (BPSC - BCS) এবং বিআইবিএম (BIBM - Bank) নিয়োগ পরীক্ষার এক্সপার্ট মডারেটর।');
   L.push('বিষয়: ' + sj.name + '। ' + (topic ? 'নির্দিষ্ট টপিক (শুধু এই টপিক থেকে): ' + topic + '। ' : 'টপিক-পরিধি: ' + sj.hint + '। ') + 'এই বিষয় থেকে ঠিক ' + n + 'টি সর্বোচ্চ স্ট্যান্ডার্ডের MCQ তৈরি করো।');
   if (sj.lang === 'mathbi') {
@@ -3030,8 +3090,9 @@ function aiPrompt(sj, topic, n, prev, diff, note) {
   if (diff && AI_DIFF[diff]) L.push('\n🎚 [লেভেল — চূড়ান্ত, উপরের লেভেল-অনুপাত অগ্রাহ্য] ' + AI_DIFF[diff] + '।');
   if (prev && prev.length) L.push('\n⚠️ এই প্রশ্নগুলো আগে এসেছে — repeat বা প্রায়-একই প্রশ্ন করবে না:\n' + prev.slice(-(n > 15 ? 40 : 20)).map((q, i) => (i + 1) + '. ' + String(q).slice(0, 90)).join('\n'));
   if (note) L.push('\n🧩 ' + note);
+  if (tags.length) L.push('\n🏷 [টপিক ট্যাগ — বাধ্যতামূলক] প্রতিটি অবজেক্টে "tp" key-তে নিচের তালিকা থেকে ঠিক একটি টপিক হুবহু কপি করে লিখবে (প্রশ্নটি আসলে যে টপিকের সেটিই; নিজে বানাবে না; একই টপিকে সব প্রশ্ন নয় — টপিক ভাগ করে নাও):\n' + tags.join(' | '));
   L.push('\nআউটপুট: শুধু একটি JSON array (কোনো ভূমিকা/markdown/code fence নয়)। প্রতিটি অবজেক্ট ঠিক এই key-গুলোসহ, এই ক্রমে:');
-  L.push('{"q":"প্রশ্ন","o":["অপশন১","অপশন২","অপশন৩","অপশন৪"],"work":"সঠিক উত্তরে পৌঁছানোর সংক্ষিপ্ত হিসাব/যাচাই (১-২ লাইন)","a":0,"e":"✅ A: সঠিক হওয়ার মূল লজিক | ❌ B: কেন ভুল","d":"Easy|Medium|Hard"}');
+  L.push('{"q":"প্রশ্ন","o":["অপশন১","অপশন২","অপশন৩","অপশন৪"],"work":"সঠিক উত্তরে পৌঁছানোর সংক্ষিপ্ত হিসাব/যাচাই (১-২ লাইন)","a":0,"e":"✅ A: সঠিক হওয়ার মূল লজিক | ❌ B: কেন ভুল","d":"Easy|Medium|Hard"' + (tags.length ? ',"tp":"টপিক"' : '') + '}');
   L.push('"work" আগে ভালো করে হিসাব/যাচাই করে তারপর "a" (সঠিক অপশনের index: 0=A, 1=B, 2=C, 3=D) ঠিক করবে। "e"-এর ✅ এর পরের letter অবশ্যই "a"-এর letter-এর সাথে হুবহু এক হবে।');
   return L.join('\n');
 }
@@ -3157,7 +3218,7 @@ function aiClean(items, sj, got, prev) {   // বটের lbPool_/parseMCQ-এ�
     const e = aiField(it.e, false, true), em = e.match(/✅\s*([A-D])\b/i);
     if (em && em[1].toUpperCase() !== LET[a]) return;                        // ANS↔EXP না মিললে বাদ
     const sg = aiSig(q, o[a]); if (aiIsDup(seen, sg)) return; seen.push(sg);
-    out.push({ q, o, a, e });
+    out.push({ q, o, a, e, tp: aiTagOk(sj, it.tp) });
   });
   return out;
 }
@@ -3166,7 +3227,7 @@ function aiFinal(x, sj, k) {               // অপশন এলোমেলো
   if (!sj.math) for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = idx[i]; idx[i] = idx[j]; idx[j] = t; }   // idx[নতুন] = পুরনো
   const o = idx.map(p => x.o[p]), a = idx.indexOf(x.a);
   const w = x.e.replace(/([✅❌])\s*([A-D])\b/gi, (m, s, l) => s + ' ' + LET[idx.indexOf('ABCD'.indexOf(l.toUpperCase()))]);
-  return { t: '🤖 ' + sj.name, q: x.q, o, a, w, i: 'ai' + k, k: 0 };
+  return { t: '🤖 ' + sj.name, tp: x.tp || '', q: x.q, o, a, w, i: 'ai' + k, k: 0 };
 }
 
 /* ═══ v10.23 — 🔍 Cross-check: অন্য key উত্তর না দেখে solve করে; না মিললে/২টা সঠিক হলে প্রশ্ন বাদ; ব্যাখ্যাও checker লেখে ═══
@@ -3215,7 +3276,7 @@ function pxAiStart(ex) {
 }
 async function aiPoolPush(subj, topic, items) {      // পেছনে চুপচাপ: ফিল্টার-পাস প্রশ্ন সার্ভারের জমায় (একটা একটা করে, URL ছোট রাখতে)
   for (const x of items) {
-    try { await call('pxaisub', { d: aiB64({ s: subj, t: topic, items: [{ q: x.q, o: x.o, a: x.a, e: x.e }] }) }); } catch (e) {}
+    try { await call('pxaisub', { d: aiB64({ s: subj, t: x.tp || topic, items: [{ q: x.q, o: x.o, a: x.a, e: x.e }] }) }); } catch (e) {}
   }
   PX.aip = undefined;       // জমার সংখ্যা পরের বার নতুন করে আসবে
 }
@@ -3225,7 +3286,7 @@ const aiKeys=()=>{let k=lsG('gm_keys',[]);const o=aiKey();if(o&&k.indexOf(o)<0){
 const aiKeysSet=k=>{lsS('gm_keys',k);try{localStorage.removeItem('gm_key')}catch(e){}};
 const aiJobs=()=>lsG('ai_jobs',[]), aiReady=()=>lsG('ai_ready',[]);
 function aiRefresh(){if(PXON&&PX.sel&&PX.sel.mode==='ai'&&$('ai-root')&&!PX.ex)pxViewAi()}
-function aiEnqueue(s,tp,n,d,mx){const g=mx?Math.ceil(n/2):n,j={id:'j'+Date.now().toString(36),s,t:tp,n:g,N:n,d:d||'',mx:mx?1:0,st:'run',done:0,t0:Date.now(),W:0,fl:0};lsS('ai_jobs',aiJobs().concat(j));aiRun(j);aiRefresh()}
+function aiEnqueue(s,tp,n,d,mx,note,auto){const g=mx?Math.ceil(n/2):n,j={id:'j'+Date.now().toString(36),s,t:tp,n:g,N:n,d:d||'',mx:mx?1:0,st:'run',done:0,t0:Date.now(),W:0,fl:0,note:note?String(note).slice(0,1800):'',auto:Array.isArray(auto)?auto.slice(0,8):[]};lsS('ai_jobs',aiJobs().concat(j));aiRun(j);aiRefresh();return j.id}
 function aiJobSet(id,f){const L=aiJobs(),j=L.find(x=>x.id===id);if(j){f(j);lsS('ai_jobs',L)}}
 const AI_ACT={};
 /* ⚡ v10.26 — সমান্তরাল জেনারেশন: প্রতিটি key নিজের আলাদা অংশ (আলাদা টপিক/দিক) নিয়ে একসাথে চলে।
@@ -3239,7 +3300,7 @@ function aiPaint(j){                                  // পুরো view ন�
 }
 setInterval(()=>{try{aiJobs().forEach(j=>{if(j.st==='run')aiPaint(j)})}catch(e){}},1000);
 async function aiOutline(j,sj,n,ks){                  // ধাপ ১: টপিককে আলাদা-আলাদা উপ-অংশে ভাঙা (একটাই ছোট call)
-  const K=Math.min(45,Math.max(4,Math.ceil(n*1.4/3))),base=j.t?j.t:sj.name+' ('+sj.hint+')';
+  const K=Math.min(45,Math.max(4,Math.ceil(n*1.4/3))),base=j.t?j.t:(j.auto&&j.auto.length?sj.name+' — '+j.auto.join(', '):sj.name+' ('+sj.hint+')');
   const p='তুমি BCS/Bank পরীক্ষার এক্সপার্ট মডারেটর। বিষয়/টপিক: '+base+'।\nএই টপিক থেকে MCQ বানানোর জন্য ঠিক '+K+'টি আলাদা উপ-অংশ (নির্দিষ্ট নিয়ম / ধারণা / প্রশ্নের ধরন) তালিকা করো। শর্ত: একটির সাথে আরেকটি একদম মিলবে না বা একটি আরেকটির ভেতরে পড়বে না; প্রতিটি নির্দিষ্ট (৬-১৫ শব্দ) ও আসল পরীক্ষায় আসে এমন; সহজ থেকে কঠিন সব ধরন থাকবে।\nআউটপুট: শুধু একটি JSON array of strings (কোনো ভূমিকা/markdown নয়)।';
   const raw=await aiCallAny(p,false,K,t=>{const a=aiParse(t);if(a.length<3||typeof a[0]!=='string')throw 0},ks[0]);
   const seen=[],out=[];aiParse(raw).forEach(x=>{x=String(x||'').replace(/\s+/g,' ').trim();const g=aiSig(x);if(x.length>=4&&!aiIsDup(seen,g)){seen.push(g);out.push(x.slice(0,140))}});
@@ -3249,11 +3310,11 @@ function aiTaskPlan(j,sj,need,W,round,ang){           // কাজ ভাগ: �
     const K=Math.max(1,Math.min(ang.list.length,Math.ceil(need/3))),pick=[],tasks=[];
     for(let i=0;i<K;i++)pick.push(ang.list[(ang.ptr+i)%ang.list.length]);ang.ptr=(ang.ptr+K)%ang.list.length;
     const base=Math.floor(need/K),rem=need%K;let cur=[],sum=0;
-    const mk=()=>{tasks.push({q:sum,topic:j.t,exact:1,note:'কঠোর ভাগ — শুধু নিচের উপ-অংশগুলো থেকে প্রশ্ন করবে, প্রতিটির পাশে লেখা সংখ্যক। অন্য কোনো উপ-অংশে ঢুকবে না (অন্যরা সেগুলো বানাচ্ছে)। একই উপ-অংশের প্রশ্নগুলো আলাদা ধরনের/আলাদা বাক্যের হবে:\n'+cur.map((a,i)=>(i+1)+'. '+a[0]+' — '+bn(a[1])+'টি').join('\n')});cur=[];sum=0};
+    const mk=()=>{tasks.push({q:sum,topic:j.t||(j.auto||[]).join(', '),exact:1,note:'কঠোর ভাগ — শুধু নিচের উপ-অংশগুলো থেকে প্রশ্ন করবে, প্রতিটির পাশে লেখা সংখ্যক। অন্য কোনো উপ-অংশে ঢুকবে না (অন্যরা সেগুলো বানাচ্ছে)। একই উপ-অংশের প্রশ্নগুলো আলাদা ধরনের/আলাদা বাক্যের হবে:\n'+cur.map((a,i)=>(i+1)+'. '+a[0]+' — '+bn(a[1])+'টি').join('\n')});cur=[];sum=0};
     pick.forEach((a,i)=>{const c=base+(i<rem?1:0);if(!c)return;if(sum+c>15&&cur.length)mk();cur.push([a,c]);sum+=c});
     if(cur.length)mk();return tasks;}
   const size=Math.max(3,Math.min(15,Math.ceil(need/W))),cnt=Math.ceil(need/size),tasks=[];
-  const tps=j.t?[]:aiTopics(j.s);let left=need;
+  const tps=j.t?[]:(j.auto&&j.auto.length?j.auto:aiTopics(j.s));let left=need;
   for(let k=0;k<cnt;k++){
     const q=Math.min(size,left);left-=q;let topic=j.t,note='';
     if(!j.t&&tps.length>1){const T2=Math.min(cnt,tps.length),g=tps.filter((_,i)=>i%T2===(k+round)%T2);topic=g.join(', ');}
@@ -3268,7 +3329,7 @@ async function aiRun(j){                          // view-এর ওপর ন�
   try{
     aiJobSet(j.id,x=>{x.t0=x.t0||Date.now();x.done=0});j.t0=aiJobs().find(x=>x.id===j.id).t0;
     let prev=[];try{prev=(await call('pxaiprev',{s:j.s})).prev||[]}catch(e){}
-    let ang=null;if(j.n>=15){inflight=1;tick();try{ang={list:await aiOutline(j,sj,j.n,aiKeys()),ptr:0}}catch(e){}inflight=0}   // উপ-অংশ বানানো না গেলে পুরনো পদ্ধতিতেই চলবে
+    let ang=null;if(j.n>=15&&!j.note){inflight=1;tick();try{ang={list:await aiOutline(j,sj,j.n,aiKeys()),ptr:0}}catch(e){}inflight=0}   // উপ-অংশ বানানো না গেলে পুরনো পদ্ধতিতেই চলবে
     let lastErr=null,dry=0;
     for(let round=0;round<5&&got.length<j.n&&alive();round++){
       const ks=aiKeys();if(!ks.length)throw new Error('AI_KEY');
@@ -3281,7 +3342,7 @@ async function aiRun(j){                          // view-এর ওপর ন�
           const t=tasks[ti++];inflight++;tick();
           try{
             const ask=t.exact?t.q:t.q+Math.max(2,Math.ceil(t.q*.3));
-            const raw=await aiCallAny(aiPrompt(sj,t.topic,ask,prev.concat(got.map(x=>x.q)),j.d,t.note),!!sj.math,ask,x=>{if(!aiParse(x).length)throw 0},ks[wi]);
+            const raw=await aiCallAny(aiPrompt(sj,t.topic,ask,prev.concat(got.map(x=>x.q)),j.d,[t.note,j.note].filter(Boolean).join('\n')),!!sj.math,ask,x=>{if(!aiParse(x).length)throw 0},ks[wi]);
             const fresh=aiClean(aiParse(raw),sj,got,prev);                              // জমার মুহূর্তেই সবার সাথে ডুপ্লিকেট মেলানো
             if(xc){const r=await aiVerify(fresh,sj,ks,wi);got=got.concat(aiClean(r.ok,sj,got,prev));pend=pend.concat(r.pend)}else got=got.concat(fresh);
           }catch(e){lastErr=e}
@@ -3294,13 +3355,91 @@ async function aiRun(j){                          // view-এর ওপর ন�
     if(!alive()){delete AI_ACT[j.id];return}
     if(!j.t){for(let i=got.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1)),t=got[i];got[i]=got[r];got[r]=t}}   // মিশ্র হলে টপিক মিশিয়ে দাও
     got=got.slice(0,j.n);if(got.length<pxMin())throw lastErr&&got.length===0?lastErr:new Error('AI_FEW');
-    lsS('ai_ready',[{id:j.id,s:j.s,t:j.t,qs:got,pk:j.mx?Math.max(0,(j.N||j.n)-got.length):0,ts:Date.now()}].concat(aiReady()).slice(0,12));
+    lsS('ai_ready',[{id:j.id,s:j.s,t:j.t||(j.auto&&j.auto.length?'🎲 '+j.auto.slice(0,3).join(', '):''),qs:got,pk:j.mx?Math.max(0,(j.N||j.n)-got.length):0,ts:Date.now()}].concat(aiReady()).slice(0,12));
     lsS('ai_jobs',aiJobs().filter(x=>x.id!==j.id));
     aiPoolPush(j.s,j.t,got);                      // Sheet/pool-এ নিজে জমে
     toast('✅ '+sj.name+(j.t?' · '+j.t:'')+' — '+T('প্রশ্ন তৈরি','ready'),2500);
   }catch(e){aiJobSet(j.id,x=>{x.st='err';x.msg=errText(e)})}
   delete AI_ACT[j.id];aiRefresh();}
-function aiResume(){aiJobs().forEach(j=>{if(j.st==='run'&&!AI_ACT[j.id])aiRun(j)})}   // অ্যাপ আবার খুললে অসমাপ্ত জব চলে
+function aiResume(){aiJobs().forEach(j=>{if(j.st==='run'&&!AI_ACT[j.id])aiRun(j)})}
+/* 🤖 v10.37 — একই AI toggle সব জায়গায় (Word Bank · Self Test · Study Hub Math/Reasoning)। শুধু অ্যাডমিন: বিষয় + টপিক নিজে বাছো (বা প্রসঙ্গ থেকে নিজে বসে), বাছা শব্দ/অংশ থেকেই প্রশ্ন — তৈরি হলে নিজে থেকে পরীক্ষা শুরু। */
+const AIQ = {}, AIQW = {};
+const aiqS = id => AIQ[id] || (AIQ[id] = { on: 0, s: '', t: '', n: 20, d: '', w: 1 });
+const pxWmD = k => { const i = PX && PX.meta && PX.meta.wm && PX.meta.wm[k]; return (i && i.days) || (k === 'week' ? 7 : 30); };
+const pxWmLbl = k => { const i = PX && PX.meta && PX.meta.wm && PX.meta.wm[k]; return T('শেষ ' + bn(pxWmD(k)) + ' দিনের MCQ', 'Last ' + pxWmD(k) + ' days of MCQs') + (i && i.cyc === 2 ? T(' · 🔁 Cycle ২', ' · 🔁 Cycle 2') : ''); };
+function aiQuickHtml(id, c) {
+  if (!isAdm()) return '';
+  const st = aiqS(id); if (!st.s) { st.s = c.s || 'eng_v'; st.t = c.t || ''; }
+  let h = '<div class="card" style="margin-top:12px"><div class="row" style="align-items:center"><span style="flex:1"><b>🤖 AI দিয়ে বানাও</b><br><small class="sub" style="margin:0">নিজে বিষয়/টপিক বেছে নতুন MCQ</small></span>' + pill(st.on ? 'ON' : 'OFF', !!st.on, 'data-aq="' + id + '|on"') + '</div>';
+  if (st.on) {
+    h += '<p class="sub" style="margin:10px 0 4px">বিষয়</p><div class="wbf">' + Object.keys(AI_SUBJ).map(k => pill(esc(AI_SUBJ[k].name), st.s === k, 'data-aq="' + id + '|s|' + k + '"')).join('') + '</div>' +
+      '<p class="sub" style="margin:10px 0 4px">টপিক (ফাঁকা = 🎲 অটো — আজকের টপিক নিজে বসবে)</p><input class="aiin" id="aq-t-' + id + '" list="aq-dl-' + id + '" value="' + esc(st.t) + '" placeholder="লিখতে হবে না — চাইলে তালিকা থেকে বাছো" style="width:100%"><datalist id="aq-dl-' + id + '">' + aiFlat(st.s).map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>' +
+      (c.note ? '<div style="margin-top:8px">' + pill('📒 শুধু বাছা শব্দ/অংশ থেকে', !!st.w, 'data-aq="' + id + '|w"') + '</div>' : '') +
+      '<p class="sub" style="margin:10px 0 4px">কয়টা প্রশ্ন</p><div class="wbf">' + AI_SIZES_ADM.map(n => pill(bn(n), st.n === n, 'data-aq="' + id + '|n|' + n + '"')).join('') + '</div>' +
+      '<p class="sub" style="margin:10px 0 4px">লেভেল</p><div class="wbf">' + [['', 'মিশ্র'], ['e', 'Easy'], ['m', 'Medium'], ['h', 'Hard']].map(x => pill(x[1], st.d === x[0], 'data-aq="' + id + '|d|' + x[0] + '"')).join('') + '</div>' +
+      '<button class="btn" style="margin-top:12px" data-aq="' + id + '|go">✨ বানাও ও পরীক্ষা দাও</button><p class="sub" id="aq-st-' + id + '" style="margin:8px 0 0;font-size:12.5px"></p>';
+  }
+  return h + '</div>';
+}
+function aiQuickWire(id, ctx, redraw) {
+  const ti = $('aq-t-' + id); if (ti) ti.onchange = () => { aiqS(id).t = ti.value.trim(); };
+  document.querySelectorAll('#app [data-aq^="' + id + '|"]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const p = b.dataset.aq.split('|'), st = aiqS(id), a = p[1], c = ctx(), t2 = $('aq-t-' + id); if (t2) st.t = t2.value.trim();
+    if (a === 'on') { st.on = st.on ? 0 : 1; if (st.on) { st.s = c.s || st.s; st.t = c.t || ''; } }
+    else if (a === 's') st.s = p[2];
+    else if (a === 'w') st.w = st.w ? 0 : 1;
+    else if (a === 'n') st.n = +p[2];
+    else if (a === 'd') st.d = p[2];
+    else if (a === 'go') return aiQuickGo(id, c);
+    redraw();
+  });
+}
+function aiQuickGo(id, c) {
+  const st = aiqS(id), ti = $('aq-t-' + id); if (ti) st.t = ti.value.trim();
+  if (!aiKeys().length) { toast('Gemini key নেই — ⚙️ সেটিংস থেকে key বসাও', 3500); return; }
+  const noteOn = !!(st.w && c.note), jid = aiEnqueue(st.s, st.t, st.n, st.d, 0, noteOn ? c.note : '', (!st.t && !noteOn) ? aiAutoSet(st.s, st.n, 1) : null);
+  toast('🤖 বানানো শুরু — তৈরি হলে নিজে থেকে পরীক্ষা শুরু হবে', 3000);
+  clearInterval(AIQW[id]);
+  AIQW[id] = setInterval(() => {
+    const box = $('aq-st-' + id); if (!box) { clearInterval(AIQW[id]); return; }                 // অন্য পাতায় গেলে থামে — তৈরি সেট 🤖 AI ট্যাবে থাকে
+    if (aiReady().some(x => x.id === jid)) { clearInterval(AIQW[id]); if (typeof pxAiStart === 'function') aiStartReady(jid); else box.textContent = '✅ তৈরি — 🤖 AI ট্যাবে আছে'; return; }
+    const job = aiJobs().find(x => x.id === jid);
+    if (!job) { clearInterval(AIQW[id]); box.textContent = ''; return; }
+    box.textContent = job.st === 'err' ? '❌ ' + (job.msg || 'হয়নি') : '⏳ ' + bn(job.done || 0) + ' / ' + bn(job.n) + ' প্রশ্ন বানানো হচ্ছে…';
+    if (job.st === 'err') clearInterval(AIQW[id]);
+  }, 1200);
+}
+const AI_BN_KEYS = ['poribhashik', 'bnsyn', 'bnant', 'shobdartho', 'ekkotha', 'bagdhara'];
+const aiWords = items => items.slice().sort(() => Math.random() - .5).slice(0, 60).map(x => (x.w + ' = ' + x.bn + (x.en ? ' | ' + x.en : '')).slice(0, 110)).join('\n');
+function wtItems() {                                     // Self Test-এর বাছা শব্দ (ফিল্টারসহ)
+  const D = wtD(), out = [];
+  wtKeys().forEach(key => Object.keys(D.keys[key].items).forEach(n => {
+    const x = [+n].concat(D.keys[key].items[n]);
+    const tm = WT.f === 'rt' || (WT.f === 'days' ? ((!WT.d1 || x[5] + 1 >= WT.d1) && (!WT.d2 || x[5] + 1 <= WT.d2)) : (WT.f === 'all' || x[3] <= (WT.f === 'today' ? 0 : 6)));
+    if (tm && (!WT.n1 || x[0] >= WT.n1) && (!WT.n2 || x[0] <= WT.n2)) out.push({ key: key, no: x[0], w: x[1], bn: x[2], en: x[4] || '' });
+  }));
+  return out;
+}
+function wtAiCtx() {
+  const ks = wtKeys(), it = wtItems(), D = wtD(), bnOnly = ks.length && ks.every(k => AI_BN_KEYS.includes(k));
+  const t = ks.map(k => D.keys[k].name).join(' + ') + (WT.n1 || WT.n2 ? ' · নং ' + (WT.n1 || 1) + '–' + (WT.n2 || '') : '') + (WT.f === 'days' && (WT.d1 || WT.d2) ? ' · routine দিন ' + (WT.d1 || 1) + '–' + (WT.d2 || '') : '');
+  return { s: bnOnly ? 'bn_g' : 'eng_v', t: t.slice(0, 90), note: it.length ? '📒 নিচের শব্দ/অংশ থেকেই প্রশ্ন করবে (এর বাইরের কিছু নয়; প্রতিটি "শব্দ = অর্থ" আকারে):\n' + aiWords(it) : '' };
+}
+function wbAiCtx() {
+  const k = WB.d.keys[WB.key] || { name: '' }, rows = WB.tab === 'read' && WR.day !== null ? wrAll().filter(x => x[3] === WR.day) : wbList().filter(x => wbRange(x[0]) === WB.from);
+  return { s: AI_BN_KEYS.includes(WB.key) ? 'bn_g' : 'eng_v', t: (k.name + ' · ' + (WB.from || 0) + '–' + ((WB.from || 0) + 19)).slice(0, 90), note: rows.length ? '📒 নিচের শব্দ/অংশ থেকেই প্রশ্ন করবে (এর বাইরের কিছু নয়):\n' + aiWords(rows.map(x => ({ w: x[1], bn: x[2], en: x[4] || '' }))) : '' };
+}
+function pxAiCtx() {               // Self Test (দিন/সপ্তাহ/মাস) — বাছা বিষয়ের নাম দেখে AI-র বিষয় ঠিক করে
+  const sel = PX.sel || {}, k = sel.mode, nm = String((k === 'week' || k === 'month' ? (sel[k] || {}).subj : sel.subj) || '');
+  const s = /math|গণিত|অংক|পাটিগণিত/i.test(nm) ? 'math' : /reason|মানসিক|analytic/i.test(nm) ? 'reas' : /grammar|ব্যাকরণ/i.test(nm) ? (/বাংলা/.test(nm) ? 'bn_g' : 'eng_g') : /vocab|শব্দ/i.test(nm) ? 'eng_v' : /ict|কম্পিউটার/i.test(nm) ? 'ict' : /science|বিজ্ঞান/i.test(nm) ? 'sci' : /international|আন্তর্জাতিক/i.test(nm) ? 'gk_int' : /bangladesh|বাংলাদেশ/i.test(nm) ? 'gk_bd' : 'math';
+  return { s: s, t: '', note: '' };
+}
+function sdAiCtx() {
+  const r = SD.r[SD.D - 1] || {}, tb = SD.tab;
+  return tb === 'agpt' ? { s: 'reas', t: String(r.ar || '').slice(0, 90), note: '' } : (tb === 'mtogpt' || tb === 'mgpt') ? { s: 'math', t: String(r.math || '').slice(0, 90), note: '' } : { s: 'eng_g', t: '', note: '' };
+}
+   // অ্যাপ আবার খুললে অসমাপ্ত জব চলে
 async function aiBuildSet(id){                    // চূড়ান্ত সেট একবারই বানিয়ে রাখে — পরীক্ষা ও প্রকাশে একই প্রশ্ন
   const r=aiReady().find(x=>x.id===id),sj=r&&AI_SUBJ[r.s];if(!r||!sj||AI_BUSY)return null;
   if(r.fq)return r;
@@ -3337,10 +3476,11 @@ async function aiShareReady(id){
   const r=await aiBuildSet(id);if(!r)return;
   pxViewAi();const sj=AI_SUBJ[r.s];
   aiShareOpen(sj.name+(r.t?' · '+r.t:''),r.fq);}
-function aiTopics(k){const sj=AI_SUBJ[k];return sj?sj.hint.replace(/\(.*?\)/g,'').split(/\s+—\s+/)[0].split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean):[]}
-async function aiLogResult(){                     // টপিকভিত্তিক ফল → Sheet (সার্ভারে pxairesult থাকলে)
-  const ex=PX.ex;if(!ex||!ex.s)return;let ok=0,bad=0;PX.ans.forEach((x,i)=>{if(x>=0){x===ex.qs[i].a?ok++:bad++}});
-  try{await call('pxairesult',{s:ex.s,tp:ex.tp||'',n:ex.qs.length,ok,bad,m:PX.took||0})}catch(e){}}
+function aiTopics(k){const f=aiFlat(k);if(f.length)return f;const sj=AI_SUBJ[k];return sj?sj.hint.replace(/\(.*?\)/g,'').split(/\s+—\s+/)[0].split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean):[]}
+async function aiLogResult(){                     // টপিকভিত্তিক ফল → Sheet (প্রতিটি প্রশ্নের নিজের টপিক ধরে আলাদা সারি)
+  const ex=PX.ex;if(!ex||!ex.s)return;const G={};
+  PX.ans.forEach((x,i)=>{const q=ex.qs[i]||{},k=q.tp||ex.tp||'',g=G[k]||(G[k]={n:0,ok:0,bad:0});g.n++;if(x>=0){x===q.a?g.ok++:g.bad++}});
+  let first=1;for(const k of Object.keys(G)){const g=G[k];try{await call('pxairesult',{s:ex.s,tp:k,n:g.n,ok:g.ok,bad:g.bad,m:first?(PX.took||0):0})}catch(e){}first=0}}
 async function pxAiPoolRun() {                 // জমা প্রশ্ন থেকে পরীক্ষা — key/Gemini লাগে না
   if (AI_BUSY) return;
   const sel = PX.sel, sj = AI_SUBJ[sel.aiS]; if (!sj) return pxViewAi();
@@ -3479,13 +3619,15 @@ function pxViewAi() {
   const sel = PX.sel, ks = aiKeys(), rd = aiReady(), jb = aiJobs();
   if (!AI_SUBJ[sel.aiS]) sel.aiS = Object.keys(AI_SUBJ)[0];
   if (aiSizes().indexOf(sel.aiN) < 0) sel.aiN = 10;
-  const tps = aiTopics(sel.aiS), oth = sel.aiTS === '__o';
+  if (sel.aiTS === undefined) sel.aiTS = '__auto';
+  const cats = AI_TAX[sel.aiS] || [], oth = sel.aiTS === '__o', autoOn = sel.aiTS === '__auto';
   const op = (v, l, s) => '<option value="' + esc(v) + '"' + (s ? ' selected' : '') + '>' + esc(l) + '</option>';
   let h = pxModeTabs() + '<div id="ai-root" class="card gold" style="padding:16px">' +
     '<div class="row" style="align-items:center;margin-bottom:10px"><b style="flex:1">🤖 ' + T('AI প্রশ্ন', 'AI questions') + '</b><button class="kpill ' + (ks.length ? 'ok' : 'bad') + '" id="ai-set"><i class="kd"></i>' + (ks.length ? '🔑 ' + bn(ks.length) + T(' key', ' keys') : T('key নেই', 'no key')) + '</button><button class="xbtn" id="ai-x" aria-label="' + T('বন্ধ করো', 'Close') + '">✕</button></div>' +
     (ks.length ? '' : '<div class="keyneed"><p class="kn-h">🔑 ' + T('key ছাড়া AI প্রশ্ন বানানো যাবে না', 'No AI questions without a key') + '</p><p class="sub" style="margin:4px 0 0">' + T('আগে Gemini key যোগ করো — একসাথে অনেকগুলো paste করা যায়।', 'Add a Gemini key first — you can paste many at once.') + '</p>' + aiKeyBoxHtml('ak') + '</div><div style="height:10px"></div>') +
     '<div class="row"><select class="aiin" id="ai-s">' + Object.keys(AI_SUBJ).map(k => op(k, AI_SUBJ[k].name, sel.aiS === k)).join('') + '</select>' +
-    '<select class="aiin" id="ai-tp">' + op('', T('সব টপিক (মিশ্র)', 'All topics (mixed)'), !sel.aiTS) + tps.map(x => op(x, x, sel.aiTS === x)).join('') + op('__o', T('অন্য…', 'Other…'), oth) + '</select></div>' +
+    '<select class="aiin" id="ai-tp">' + op('__auto', T('🎲 অটো — আজকের টপিক নিজে বসবে', '🎲 Auto — today\u2019s topics'), autoOn) + op('', T('সব টপিক (মিশ্র)', 'All topics (mixed)'), sel.aiTS === '') + cats.map(c => '<optgroup label="' + esc(c.c) + '">' + c.t.map(x => op(x, x, sel.aiTS === x)).join('') + '</optgroup>').join('') + op('__o', T('অন্য…', 'Other…'), oth) + '</select></div>' +
+    (autoOn ? '<p class="sub" style="font-size:12px;margin:6px 0 0">🎲 ' + T('আজকের টপিক: ', 'Today: ') + esc(aiAutoSet(sel.aiS, sel.aiN).join(' · ')) + '</p>' : '') +
     (oth ? '<input class="aiin" id="ai-t" maxlength="60" style="margin-top:8px" placeholder="' + T('টপিকের নাম লেখো', 'Type the topic') + '" value="' + esc(sel.aiT || '') + '">' : '') +
     '<div class="row" style="margin-top:8px;align-items:center"><select class="aiin" id="ai-n" style="flex:none;width:90px">' + aiSizes().map(n => op(n, bn(n) + T('টি', ' Qs'), sel.aiN === n)).join('') + '</select>' +
     (ks.length ? '<button class="btn" id="ai-go">' + T('➕ বানাও (পেছনে চলবে)', '➕ Generate (runs in background)') + '</button>' : '<button class="btn" id="ai-set2">' + T(pxI('gear')+' আগে key যোগ করো', pxI('gear')+' Add a key first') + '</button>') + '</div>' +
@@ -3496,8 +3638,8 @@ function pxViewAi() {
     rd.map(r => '<div class="row" style="align-items:center;padding:6px 0;flex-wrap:wrap"><span class="sub" style="flex:3;margin:0">✅ ' + esc(AI_SUBJ[r.s].name + (r.t ? ' · ' + r.t : '')) + ' · ' + bn(r.qs.length + (r.pk || 0)) + (r.pk ? ' (📦+🆕)' : '') + '</span><button class="btn sm" style="flex:none" data-rs="' + r.id + '">▶ ' + T('শুরু', 'Start') + '</button>' + (isAdm() ? '<button class="btn ghost sm" style="flex:none" data-rp="' + r.id + '">📤 ' + T('শেয়ার', 'Share') + '</button>' : '') + '<button class="btn ghost sm" style="flex:none" data-rd="' + r.id + '">🗑 ' + T('মুছো', 'Delete') + '</button></div>').join('') + '</div>';
   h += '<p class="sub center" style="font-size:12px">' + T('⏱ টাইমার শুরু হয় ▶ চাপলে। ফল টপিক অনুযায়ী Sheet-এ জমে।', '⏱ Timer starts when you press ▶. Results are saved per topic to the Sheet.') + '</p>';
   setView(aiIc(h)); pxModeWire();
-  $('ai-s').onchange = e => { sel.aiS = e.target.value; sel.aiTS = ''; sel.aiT = ''; pxViewAi(); };
-  $('ai-tp').onchange = e => { sel.aiTS = e.target.value; sel.aiT = e.target.value === '__o' ? '' : e.target.value; pxViewAi(); };
+  $('ai-s').onchange = e => { sel.aiS = e.target.value; sel.aiTS = '__auto'; sel.aiT = ''; pxViewAi(); };
+  $('ai-tp').onchange = e => { sel.aiTS = e.target.value; sel.aiT = (e.target.value === '__o' || e.target.value === '__auto') ? '' : e.target.value; pxViewAi(); };
   $('ai-n').onchange = e => { sel.aiN = +e.target.value; };
   if ($('ai-mx')) $('ai-mx').onchange = e => { sel.aiMx = e.target.value === '1'; };
   if ($('ai-d')) $('ai-d').onchange = e => { sel.aiD = e.target.value; };
@@ -3505,13 +3647,13 @@ function pxViewAi() {
   $('ai-set').onclick = pxAiSet; if ($('ai-set2')) $('ai-set2').onclick = pxAiSet;
   $('ai-x').onclick = () => { PX.sel.mode = 'day'; PX.open = null; pxViewDay(); };
   aiKeyBoxWire('ak', () => pxViewAi());
-  const go = $('ai-go'); if (go) go.onclick = () => { const tp = String(sel.aiT || '').replace(/[\r\n"]+/g, ' ').trim().slice(0, 60); if (oth && !tp) return toast(T('টপিকের নাম লেখো', 'Type the topic'), 2000); aiEnqueue(sel.aiS, tp, sel.aiN, isAdm() ? sel.aiD : '', isAdm() && sel.aiMx); };
+  const go = $('ai-go'); if (go) go.onclick = () => { const tp = String(sel.aiT || '').replace(/[\r\n"]+/g, ' ').trim().slice(0, 60); if (oth && !tp) return toast(T('টপিকের নাম লেখো', 'Type the topic'), 2000); aiEnqueue(sel.aiS, tp, sel.aiN, isAdm() ? sel.aiD : '', isAdm() && sel.aiMx, '', (autoOn && !tp) ? aiAutoSet(sel.aiS, sel.aiN, 1) : null); };
   document.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => aiStartReady(b.dataset.rs));
   document.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => aiShareReady(b.dataset.rp));
   if ($('ai-wk')) $('ai-wk').onclick = pxAiWeak;
   document.querySelectorAll('[data-jx]').forEach(b => b.onclick = () => { lsS('ai_jobs', aiJobs().filter(x => x.id !== b.dataset.jx)); pxViewAi(); });
   document.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { lsS('ai_ready', aiReady().filter(x => x.id !== b.dataset.rd)); pxViewAi(); });
-  document.querySelectorAll('[data-jr]').forEach(b => b.onclick = () => { const j = aiJobs().find(x => x.id === b.dataset.jr); lsS('ai_jobs', aiJobs().filter(x => x.id !== b.dataset.jr)); if (j && j.st === 'err') aiEnqueue(j.s, j.t, j.N || j.n, j.d, j.mx); else pxViewAi(); });
+  document.querySelectorAll('[data-jr]').forEach(b => b.onclick = () => { const j = aiJobs().find(x => x.id === b.dataset.jr); lsS('ai_jobs', aiJobs().filter(x => x.id !== b.dataset.jr)); if (j && j.st === 'err') aiEnqueue(j.s, j.t, j.N || j.n, j.d, j.mx, '', j.auto); else pxViewAi(); });
 }
 
 /* ⚙️ স্থায়ী সেটিংস — হেডারে সব পাতায়; বর্তমান পাতা বদলায় না (modal) */
@@ -3759,8 +3901,8 @@ $('gear').onclick = openSettings;
 function pxModeTabs() { return ''; }      // মেনু এখন কার্ডের ভেতরে নয় — স্থির #pxnav-এ
 const PX_RNG = () => ({
   day:   { ic: 'cal',   c: '#ffd166', n: T('দিন', 'Day'),     h: T('একটা দিনের MCQ', 'MCQs of one day') },
-  week:  { ic: 'week',  c: '#6ee7a8', n: T('সপ্তাহ', 'Week'), h: T('শেষ ৭ দিনের MCQ', 'Last 7 days of MCQs') },
-  month: { ic: 'month', c: '#ff9ed2', n: T('মাস', 'Month'),  h: T('শেষ ৩০ দিনের MCQ', 'Last 30 days of MCQs') }
+  week:  { ic: 'week',  c: '#6ee7a8', n: T('সপ্তাহ', 'Week'), get h() { return pxWmLbl('week'); } },
+  month: { ic: 'month', c: '#ff9ed2', n: T('মাস', 'Month'),  get h() { return pxWmLbl('month'); } }
 });
 function pxModeGo(mode) {
   const y = window.scrollY || document.documentElement.scrollTop || 0;      // বদলালে পাতা লাফাবে না
@@ -3822,7 +3964,7 @@ function pxViewRange() {
   const avail = sel.subj ? info.subs[sel.subj] : info.n, sz = pxSizes(PX_RANGE_SIZES, avail);
   if (PX.open == null) PX.open = '';
   let h = pxBanner() + '<div class="card gold">' + pxChips() + '<div class="hero">' + pxI(k) + '</div><h1 class="center">' + (wk ? T('সাপ্তাহিক পরীক্ষা','Weekly Exam') : T('মাসিক পরীক্ষা','Monthly Exam')) + '</h1><p class="sub center">' +
-    (wk ? T('শেষ ৭ দিনের MCQ থেকে।','From the last 7 days of MCQs.') : T('শেষ ৩০ দিনের MCQ থেকে।','From the last 30 days of MCQs.')) + ' ' + (wm.pub ? T('সবার জন্য চালু।','Open to everyone.') : T('এখন শুধু অ্যাডমিন দেখছে।','Admin only for now.')) + '</p>' + pxModeTabs() +
+    (T('শেষ ' + bn(pxWmD(k)) + ' দিনের MCQ থেকে।', 'From the last ' + pxWmD(k) + ' days of MCQs.') + (info && info.cyc === 2 ? T(' (🔁 Cycle ২ — দুই সপ্তাহের content একই, তাই সময়সীমা দ্বিগুণ)', ' (🔁 Cycle 2 — both weeks share content, so the window doubles)') : '')) + ' ' + (wm.pub ? T('সবার জন্য চালু।','Open to everyone.') : T('এখন শুধু অ্যাডমিন দেখছে।','Admin only for now.')) + '</p>' + pxModeTabs() +
     pxFold('rs', 'book', T('বিষয়','Subject'), sel.subj ? esc(sel.subj) : T('সব বিষয়','All subjects'), pill(T('সব বিষয় · ','All subjects · ') + bn(info.n), !sel.subj, 'data-rs0="1"') +
       subs.map((s, i) => pill(esc(s.slice(0, 22)) + ' · ' + bn(info.subs[s]), sel.subj === s, 'data-rsi="' + i + '"')).join(''));
   if (avail >= pxMin()) {
@@ -3830,7 +3972,7 @@ function pxViewRange() {
     h += pxFold('rn', 'hash', T('প্রশ্ন','Questions'), bn(sel.n) + T('টি',''), sz.map(n => pill(bn(n), sel.n === n, 'data-rn="' + n + '"')).join('')) +
       '<p class="sub" style="margin-top:6px">⏱ ' + bn(Math.ceil(sel.n * 0.6)) + T(' মিনিট · ➖ ০.২৫ প্রতি ভুলে',' min · ➖ 0.25 per wrong') + '</p><button class="btn" id="px-go" style="margin-top:14px">' + T(pxI('play') + ' শুরু করো', pxI('play') + ' Start') + '</button>';
   } else h += pxWarn(avail) + pxNoGo();
-  setView(h + '</div>'); pxDashWire(); pxModeWire();
+  setView(h + '</div>' + aiQuickHtml('px', pxAiCtx())); pxDashWire(); pxModeWire(); aiQuickWire('px', pxAiCtx, pxViewDay);
   document.querySelectorAll('.pill[data-rs0]').forEach(b => b.onclick = () => { sel.subj = ''; PX.open = 'rn'; pxViewRange(); });
   document.querySelectorAll('.pill[data-rsi]').forEach(b => b.onclick = () => { sel.subj = subs[+b.dataset.rsi]; PX.open = 'rn'; pxViewRange(); });
   document.querySelectorAll('.pill[data-rn]').forEach(b => b.onclick = () => { sel.n = +b.dataset.rn; PX.open = ''; pxViewRange(); });
@@ -3889,7 +4031,7 @@ function pxViewTrap() {
   const avail = sel.ts ? ((info.subs || {})[sel.ts] || 0) : (info.n || 0), okT = avail >= pxMin(), szT = pxSizes(sizes, avail);
   if (okT && szT.indexOf(sel.n3) < 0) sel.n3 = szT[0];
   if (PX.open == null) PX.open = '';
-  const scLabel = sc === 'day' ? (dayO ? dl(dayO) : '—') : sc === 'week' ? T('শেষ ৭ দিন','Last 7 days') : sc === 'month' ? T('শেষ ৩০ দিন','Last 30 days') : T('সব সময়','All time');
+  const scLabel = sc === 'day' ? (dayO ? dl(dayO) : '—') : sc === 'week' ? T('শেষ ' + bn(pxWmD('week')) + ' দিন','Last ' + pxWmD('week') + ' days') : sc === 'month' ? T('শেষ ' + bn(pxWmD('month')) + ' দিন','Last ' + pxWmD('month') + ' days') : T('সব সময়','All time');
   h += pxFold('tc', 'target', T('সময়','Period'), scLabel,
     pill(T('🗂 সব · ','🗂 All · ') + bn(tr.n), sc === 'all', 'data-tc="all"') + pill(T('📅 দিন','📅 Day'), sc === 'day', 'data-tc="day"') +
     (wmOn ? pill(T('🗓 সপ্তাহ · ','🗓 Week · ') + bn((tr.w || empty).n), sc === 'week', 'data-tc="week"') + pill(T('📆 মাস · ','📆 Month · ') + bn((tr.m || empty).n), sc === 'month', 'data-tc="month"') : ''));
@@ -3938,7 +4080,7 @@ function pxViewDay() {
     }
     PX._subs = subs;
   } else h += '<button class="btn" disabled style="margin-top:16px">'+T('আগে একটা দিন বাছো','Pick a day first')+'</button>';
-  setView(h + '</div>'); pxDashWire(); pxModeWire();
+  setView(h + '</div>' + aiQuickHtml('px', pxAiCtx())); pxDashWire(); pxModeWire(); aiQuickWire('px', pxAiCtx, pxViewDay);
   document.querySelectorAll('.pill[data-k]').forEach(b => b.onclick = () => { PX.sel.k = +b.dataset.k; PX.sel.subj = ''; PX.open = 's'; pxViewDay(); });
   document.querySelectorAll('.pill[data-s]').forEach(b => b.onclick = () => { PX.sel.subj = ''; PX.open = 'n'; pxViewDay(); });
   document.querySelectorAll('.pill[data-si]').forEach(b => b.onclick = () => { PX.sel.subj = PX._subs[+b.dataset.si]; PX.open = 'n'; pxViewDay(); });
