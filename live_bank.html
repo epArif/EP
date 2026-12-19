@@ -6,6 +6,7 @@
 <meta name="format-detection" content="telephone=no">
 <title>Jervis Live Exam</title>
 <!-- v10.39 — 🏷 অটো টপিক + ক্যাটাগরি-ট্যাক্সোনমি (AI_TAX) -->
+<!-- v10.40 — 🏦 QBank টপিক-ভিত্তিক পরীক্ষা (Subject-wise Exam-এ সুইচ) -->
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3980,7 +3981,7 @@ function pxViewRange() {
 }
 function pxViewSubj() {
   PXRE = pxViewDay;
-  const m = PX.meta, tree = m.tree || [], sizes = m.ssizes || [10, 20, 30, 50], sel = PX.sel;
+  const m = PX.meta, sel = PX.sel, qbOn = !!(sel.qb && PX.qbm), tree = qbOn ? (PX.qbm.tree || []) : (m.tree || []), sizes = m.ssizes || [10, 20, 30, 50];
   const cur = tree.find(x => x.k === sel.m2);
   if (!cur) { sel.m2 = ''; sel.t2 = ''; }
   const topics = cur ? cur.topics : [];
@@ -3990,9 +3991,10 @@ function pxViewSubj() {
   if (PX.open == null) PX.open = '';
   const nm = x => T(x.name, x.en);
   let h = pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">📚</div><h1 class="center">'+T('বিষয়ভিত্তিক পরীক্ষা','Subject-wise Exam')+'</h1><p class="sub center">'+T('আগে প্রধান বিষয়, তারপর তার টপিক — শেষ ১৪ দিনের সব MCQ থেকে প্রশ্ন আসবে। ফল শুধু তুমি দেখবে।','Pick a subject, then a topic — questions come from all MCQs of the last 14 days. Only you will see the result.')+'</p>' + pxModeTabs();
+  h += '<div class="chips" style="margin-top:10px">' + pill(T('🕑 শেষ ১৪ দিন','🕑 Last 14 days'), !qbOn, 'data-qb="0"') + pill(T('🏦 সব জমানো (QBank)','🏦 All saved (QBank)'), qbOn, 'data-qb="1"') + '</div>';
   if (!tree.length) {
     setView(h + '<p class="sub center" style="margin-top:14px">'+T('শেষ ১৪ দিনে এখনও কোনো MCQ জমেনি।','No MCQs in the last 14 days yet.')+'</p></div>');
-    pxDashWire(); pxModeWire(); return;
+    pxDashWire(); pxModeWire(); pxQbWire(); return;
   }
   h += '<div class="pxh">'+T('১. বিষয় বাছো','1. Pick a subject')+'</div><div class="sbgrid">' +
     tree.map(x => '<button class="sbt' + (sel.m2 === x.k ? ' on' : '') + '" data-sm="' + x.k + '"><b>' + esc(nm(x)) + '</b><span>' + pxSmall(x.n) + bn(x.n) + T('টি প্রশ্ন',' questions') + ' · ' + bn(x.topics.length) + T(' টপিক',' topics') + '</span></button>').join('') + '</div>';
@@ -4011,6 +4013,20 @@ function pxViewSubj() {
   document.querySelectorAll('.pill[data-ti2]').forEach(b => b.onclick = () => { sel.t2 = topics[+b.dataset.ti2].t; PX.open = 'n2'; pxViewSubj(); });
   document.querySelectorAll('.pill[data-n2]').forEach(b => b.onclick = () => { sel.n2 = +b.dataset.n2; PX.open = ''; pxViewSubj(); });
   const go = $('px-go'); if (go) go.onclick = () => pxBegin('subj');
+  pxQbWire();
+}
+/* 🏦 v10.40 — QBank সুইচ: সব জমানো MCQ (গ্রুপ + AI) বিষয়→টপিক অনুযায়ী */
+function pxQbWire() {
+  document.querySelectorAll('.pill[data-qb]').forEach(b => b.onclick = async () => {
+    const on = b.dataset.qb === '1'; PX.sel.qb = 0;
+    if (on) {
+      try {
+        if (!PX.qbm || Date.now() - PX.qbm.ts > 6e5) { setView('<div class="spin"></div>'); PX.qbm = await call('pxqbmeta'); PX.qbm.ts = Date.now(); }
+        PX.sel.qb = 1;
+      } catch (e) { toast(errText(e), 3500); }
+    }
+    PX.sel.m2 = ''; PX.sel.t2 = ''; PX.open = ''; pxViewSubj();
+  });
 }
 function pxViewTrap() {
   PXRE = pxViewDay;
@@ -4093,7 +4109,7 @@ async function pxBegin(mode) {
   setView('<div class="spin"></div><p class="sub center">'+T('প্রশ্ন সাজানো হচ্ছে…','Preparing questions…')+'</p>');
   try {
     const cs = a => call('pxstart', Object.assign(a, admXP(mode)));
-    const ex = mode === 'week' || mode === 'month' ? await cs({ mode: mode, subj: PX.sel[mode].subj, n: PX.sel[mode].n }) : mode === 'weak' ? await cs({ mode: 'weak', n: PX.weakN }) : mode === 'trap' ? await cs({ mode: 'trap', subj: PX.sel.ts || '', n: PX.sel.n3, sc: PX.sel.sc3 || 'all', k: PX.sel.k3 || 0 }) : mode === 'subj' ? await cs({ mode: 'subj', main: PX.sel.m2, tp: PX.sel.t2 || '', n: PX.sel.n2 }) : await cs({ mode: 'day', k: PX.sel.k, subj: PX.sel.subj, n: PX.sel.n });
+    const ex = mode === 'week' || mode === 'month' ? await cs({ mode: mode, subj: PX.sel[mode].subj, n: PX.sel[mode].n }) : mode === 'weak' ? await cs({ mode: 'weak', n: PX.weakN }) : mode === 'trap' ? await cs({ mode: 'trap', subj: PX.sel.ts || '', n: PX.sel.n3, sc: PX.sel.sc3 || 'all', k: PX.sel.k3 || 0 }) : mode === 'subj' ? await cs({ mode: 'subj', main: PX.sel.m2, tp: PX.sel.t2 || '', n: PX.sel.n2, qb: PX.sel.qb ? 1 : 0 }) : await cs({ mode: 'day', k: PX.sel.k, subj: PX.sel.subj, n: PX.sel.n });
     { const xs = admXP(mode), sm = admSummary(xs); if (sm) toast('👑 ' + sm, 3000); }
     PX.ex = ex; PX.ans = ex.qs.map(() => -1); PX.idx = 0; PX.fin = false; PX.auto = false; PX.filt = 'all'; PX.note = ''; PX.nr = null; PX.streak = 0; PX.board = null; PX.tm = ex.qs.map(() => 0); PX.t0 = Date.now(); PX.cur = 0;
     PX.endTs = nowS() + ex.dur * 60;
