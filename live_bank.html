@@ -1715,7 +1715,7 @@ const wrOpen = cls => '<div class="wr wr-wrap ' + cls + (WR.lt ? ' lt' : '') + (
 const wrPart = (c, v) => v ? '<div class="' + c + '">' + esc(v) + '</div>' : '';
 const wrAll = () => Object.keys(WB.d.keys[WB.key].items).map(n => [+n].concat(WB.d.keys[WB.key].items[n])).sort((a, b) => a[0] - b[0]);
 function wrDays() {
-  const days = [...new Set(wrAll().map(x => x[3]))].sort((a, b) => a - b).slice(0, 14);
+  const days = [...new Set(wrAll().map(x => x[3]))].sort((a, b) => a - b).slice(0, 60);
   const now = new Date(Date.now() + 6 * 3600000), m = String(WB.d.ref || '').split('/').map(Number);
   const ref = m.length === 3 ? Date.UTC(m[2], m[1] - 1, m[0]) : now.getTime();    // routine শুরুর আগে server প্রথম দিনকে ref ধরে
   const live = Math.floor(ref / 864e5) === Math.floor(now.getTime() / 864e5);
