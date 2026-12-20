@@ -5,11 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="format-detection" content="telephone=no">
 <title>Jervis Live Exam</title>
+<!-- v10.41 — Word Card · Word of the Day · Hard Words polish -->
+<!-- v10.40 — প্রিমিয়াম কম্প্যাক্ট UI · AI আলাদা ট্যাব · SVG আইকন -->
 <!-- v10.39 — 🏷 অটো টপিক + ক্যাটাগরি-ট্যাক্সোনমি (AI_TAX) -->
+<link rel="preconnect" href="https://telegram.org">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(r){var c=function(){try{r.update()}catch(x){}};c();addEventListener('online',c);document.addEventListener('visibilitychange',function(){if(!document.hidden)c()})}).catch(function(){});</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;600;700&family=Literata:opsz,wght@7..72,500;7..72,700&family=Noto+Serif+Bengali:wght@500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
@@ -79,7 +83,9 @@ body{background:radial-gradient(1200px 600px at 50% -10%,rgba(255,209,102,.07),t
 .row>.sw,.row>.xbtn,.row>.badge,.row>.kdel,.row>.tile{flex:none}
 .flash{animation:flg .8s ease-out}
 @keyframes flg{0%{box-shadow:0 0 0 0 var(--gold-glow)}100%{box-shadow:0 0 0 16px transparent}}
-#stp{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+/* ── perf: instant-feel tweaks (mm-এর মতো) ── */
+html{touch-action:manipulation}
+.wr-item{content-visibility:auto;contain-intrinsic-size:auto 84px}
 button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none;touch-action:manipulation}
 
 /* ── cards ── */
@@ -129,7 +135,7 @@ h1{font-size:21px;line-height:1.5;font-weight:700}
 
 /* ── exam top bar ── */
 .top{position:sticky;top:0;z-index:20;margin:-12px -14px 14px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;
-  background:rgba(2,3,8,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  background:rgba(2,3,8,.97);border-bottom:1px solid var(--border)}
 .top .line{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
 .timer{font-family:var(--font-en);font-weight:700;font-size:18px;padding:6px 14px;border-radius:var(--radius-pill);
   background:var(--gold-glow-lg);border:1px solid var(--border-gold);color:var(--gold-1);min-width:92px;text-align:center}
@@ -142,7 +148,7 @@ h1{font-size:21px;line-height:1.5;font-weight:700}
 /* ── question + options (portal style) ── */
 .qno{font-size:13px;color:var(--text-muted);margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .qno .chip{padding:3px 10px;font-size:12px}
-.q-text{font-size:18px;line-height:1.85;font-weight:500;margin-bottom:18px;word-break:break-word}
+.q-text{font-size:18px;line-height:1.85;font-weight:500;margin-bottom:18px;word-break:break-word;white-space:pre-line}
 .options-list{display:flex;flex-direction:column;gap:10px}
 .option-label{display:flex;align-items:center;gap:14px;padding:15px 18px;background:rgba(2,3,8,.85);
   border:1.5px solid var(--border);border-radius:var(--radius-md);font-size:16px;line-height:1.65;position:relative;overflow:hidden;
@@ -172,7 +178,7 @@ h1{font-size:21px;line-height:1.5;font-weight:700}
 
 /* ── bottom nav ── */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 10px);
-  background:rgba(2,3,8,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--border)}
+  background:rgba(2,3,8,.98);border-top:1px solid var(--border)}
 .dock .in{display:flex;gap:10px;max-width:720px;margin:0 auto}
 .dock .btn{padding:13px 10px;font-size:15px}
 .dock .grid-btn{flex:0 0 58px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);font-size:20px}
@@ -663,7 +669,7 @@ body.sd-focus .cls-foot{bottom:6px}
 .sdv .rdf{padding:6px 12px;border-radius:999px;border:1px solid var(--border-hover);background:var(--gold-glow-lg);color:var(--gold-1);font:700 12.5px var(--font-bn)}
 .sdv .rdhint{margin:0 0 10px;font-size:11.5px;line-height:1.5;color:var(--text-muted)}
 .sdv .rdbody{zoom:var(--rdz,1)}
-.sdv .fcbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:20;display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 8px 7px 10px;border-radius:14px;background:rgba(8,11,22,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--border-gold)}
+.sdv .fcbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:20;display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 8px 7px 10px;border-radius:14px;background:rgba(8,11,22,.98);border:1px solid var(--border-gold)}
 .sdv .fcx{flex:none;padding:6px 11px;border-radius:999px;border:1px solid var(--border-hover);background:var(--gold-glow-lg);color:var(--gold-1);font:700 12.5px var(--font-bn)}
 .sdv .fct{flex:1;min-width:0;font-size:12.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sdv .fc-tm{flex:none;font:700 14px 'Inter',monospace;color:var(--gold-1)}
@@ -690,7 +696,7 @@ body.sd-focus .sdv .sd-read{background:transparent;border-color:transparent;box-
 .msg.trap::before{background:linear-gradient(180deg,#ff8a70,#d9432b)}
 .msg.trap .mt{color:#ff9c86;border-bottom-color:rgba(255,138,112,.35)}
 .cls-log .msg.trap:not(.open)>*:not(.mt){filter:blur(6px);opacity:.6;pointer-events:none;user-select:none;transition:filter .35s,opacity .35s}
-.cls-log .msg.trap:not(.open):not(.fold)::after{content:"🤔 আগে নিজে ভাবো · তারপর দেখো";position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 16px;border-radius:999px;background:rgba(14,18,32,.78);font:700 13px var(--font-bn);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);pointer-events:none}
+.cls-log .msg.trap:not(.open):not(.fold)::after{content:"আগে নিজে ভাবো · তারপর দেখো";position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);white-space:nowrap;padding:8px 16px;border-radius:999px;background:rgba(14,18,32,.78);font:700 13px var(--font-bn);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);pointer-events:none}
 .msg.trap.open>*:not(.mt){filter:none;opacity:1}
 :is(.cls-t,.sds,.sdn) .msg b{color:#ffe2a8}
 :is(.cls-t,.sds,.sdn) .fml{border:1.5px solid rgba(255,209,102,.5);border-radius:16px;background:linear-gradient(135deg,rgba(255,209,102,.10),rgba(255,209,102,.03));box-shadow:0 0 22px rgba(255,209,102,.10),inset 0 1px 0 rgba(255,255,255,.06);padding:14px 16px}
@@ -797,7 +803,7 @@ body.sd-focus .sdv .sd-read:has(.cls){padding-bottom:6px}
 .cls-t:not(.cur) .msg:active{opacity:1}
 .cls-t.fresh{animation:clsin .38s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes clsin{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
-#fcfab{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:40;padding:9px 15px;border-radius:999px;border:1px solid var(--border-hover);background:rgba(10,14,26,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--gold-1);font:700 13px var(--font-bn);box-shadow:0 8px 22px rgba(0,0,0,.45);opacity:0;transform:translateY(-14px) scale(.96);pointer-events:none;transition:opacity .22s,transform .22s}
+#fcfab{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:40;padding:9px 15px;border-radius:999px;border:1px solid var(--border-hover);background:rgba(10,14,26,.97);color:var(--gold-1);font:700 13px var(--font-bn);box-shadow:0 8px 22px rgba(0,0,0,.45);opacity:0;transform:translateY(-14px) scale(.96);pointer-events:none;transition:opacity .22s,transform .22s}
 #fcfab.on{opacity:1;transform:none;pointer-events:auto}
 #fcfab:active{transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){.cls-t.fresh{animation:none}#fcfab{transition:none}}
@@ -813,12 +819,251 @@ body.sd-focus .sdv .sd-read:has(.cls){padding-bottom:6px}
 @media (prefers-reduced-motion:reduce){.cls-t.fresh .msg>*{animation:none}}
 .wr-item .wr-tx{flex:1;min-width:0}
 .hd-due{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:9px;font:700 11.5px var(--font-bn);color:var(--hi);border:1px solid var(--hi)}
+
+/* v10.40 — প্রিমিয়াম কম্প্যাক্ট UI: SVG আইকন · AI আলাদা ট্যাব · ছোট ফর্ম */
+.seg3.ic button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 2px 8px;font-size:11.5px;line-height:1.2}
+.seg3.ic button .ic{width:19px;height:19px;stroke-width:1.8}
+.seg3.ic.n4{grid-template-columns:repeat(4,1fr)}
+.seg3.ic button.on{box-shadow:0 4px 14px rgba(244,168,50,.28)}
+.mgt .mgi{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:11px;background:var(--gold-glow-lg);border:1px solid var(--border-gold);color:var(--gold-1)}
+.mgt .mgi .ic{width:18px;height:18px}
+.mgd summary .ic,.mgd summary b .ic{width:15px;height:15px}
+.wbx{display:inline-flex;align-items:center;justify-content:center}.wbx .ic{width:16px;height:16px}
+.wr-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.wr-tools button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;font-size:11.5px;line-height:1.2}
+.wr-tools button .ic{width:17px;height:17px}
+.wr-item{padding:10px 12px 10px 8px;margin-bottom:6px;gap:8px;border-radius:14px}
+.wr-w{font-size:calc(18px*var(--z));line-height:1.35}
+.wr-m{font-size:calc(15.5px*var(--z));line-height:1.55}
+.wr-e{font-size:calc(12.5px*var(--z));margin-top:4px;padding-top:4px}
+.wr-wotd{padding:10px 14px;border-width:1.5px}
+.wr-wotd small .ic{width:13px;height:13px;vertical-align:-.15em}
+.wr-no{padding-top:4px}
+.aip{background:linear-gradient(160deg,var(--bg-elevated),var(--bg-surface));border:1px solid rgba(167,139,250,.32);border-radius:22px;padding:14px;margin:12px 0 0;box-shadow:0 0 26px rgba(167,139,250,.07)}
+.aip.slim{padding:0;overflow:hidden;border-color:var(--border);box-shadow:none}
+.aip-h{display:flex;align-items:center;gap:10px;min-width:0}
+.aip-h .gr{flex:1;min-width:0;text-align:left}
+.aip-h b{display:block;font-size:14.5px}
+.aip-h small{display:block;color:var(--text-muted);font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aip-t{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#d8c8ff;background:linear-gradient(135deg,rgba(167,139,250,.28),rgba(167,139,250,.07));border:1px solid rgba(167,139,250,.4);flex:none}
+.aip-t .ic{width:19px;height:19px;stroke-width:1.8}
+button.aip-tg{display:block;width:100%;padding:12px 14px;color:var(--text-primary)}
+.aip-chev{flex:none;width:8px;height:8px;border-right:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:rotate(45deg);margin:-3px 4px 0 0;transition:transform .2s}
+.aip-tg.on .aip-chev{transform:rotate(-135deg);margin-top:3px}
+.aip-b{padding:0 14px 14px}
+.fld{display:block;min-width:0}
+.fld>span{display:block;font:600 11px var(--font-bn);letter-spacing:.3px;color:var(--text-muted);margin:0 2px 4px}
+.sel{width:100%;margin:0;appearance:none;-webkit-appearance:none;padding:10px 28px 10px 12px;border-radius:12px;border:1px solid var(--border);color:var(--text-primary);font:600 13.5px var(--font-bn);min-width:0;text-overflow:ellipsis;background:var(--bg-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center/13px}
+.g1,.g2,.g3{display:grid;gap:8px;margin-top:10px}
+.g1{grid-template-columns:1fr}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+.aip .aiin,.wts .aiin{margin:0;padding:10px 12px;font-size:13.5px;border-radius:12px}
+.aip-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:13px;border-radius:14px;font:700 15px var(--font-bn);color:#1b0f3a;background:linear-gradient(135deg,#d6c4ff,#a78bfa);box-shadow:0 6px 18px rgba(167,139,250,.28)}
+.aip-go:active{transform:scale(.97)}.aip-go .ic{width:18px;height:18px}
+.aip-row{display:flex;gap:8px;align-items:center;margin-top:12px}.aip-row .aip-go{margin-top:0;flex:1}
+.ib{flex:none;width:44px;height:44px;border-radius:14px;display:inline-grid;place-items:center;background:var(--bg-surface);border:1px solid var(--border);color:var(--text-secondary)}
+.ib:active{background:var(--bg-hover)}.ib .ic{width:18px;height:18px}
+.hint{font-size:11.5px;color:var(--text-muted);margin:8px 2px 0;line-height:1.5}.hint .ic{width:13px;height:13px;vertical-align:-.15em}
+.aij{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--bg-surface);border:1px solid var(--border);margin-top:8px}
+.aij .gr{flex:1;min-width:0}
+.aij b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aij b .ic{width:15px;height:15px;color:var(--gold-1)}
+.aij small{color:var(--text-muted);font-size:11.5px}
+.aij .ib{width:36px;height:36px;border-radius:11px}
+.aij .ib.pri{background:rgba(167,139,250,.18);color:#d8c8ff;border-color:rgba(167,139,250,.45)}
+.aij .bar{height:4px;border-radius:3px;background:rgba(128,128,128,.25);margin:6px 0 3px;overflow:hidden}
+.aij .bar i{display:block;height:100%;background:linear-gradient(90deg,#a78bfa,#d6c4ff);transition:width .4s}
+.wts{padding:14px}
+.wts .btn .ic{width:18px;height:18px;vertical-align:-.28em;margin-right:4px}
+.adv{margin-top:10px;border:1px solid var(--border);border-radius:14px;background:var(--bg-surface)}
+.adv summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:13px;color:var(--text-secondary)}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary:after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:rotate(45deg);transition:transform .2s}
+.adv[open] summary:after{transform:rotate(-135deg)}
+.adv .ab{padding:0 12px 12px}
+.rng{display:flex;align-items:center;gap:8px}.rng .aiin{flex:1;min-width:0;width:auto}
+.btn.sm.tl{display:flex;width:100%;align-items:center;justify-content:center;gap:7px;padding:11px 8px;font-size:13px}
+.btn.sm.tl .ic{width:17px;height:17px}
+.btn>.ic{width:18px;height:18px;vertical-align:-.28em}
+
+/* v10.41 — Word Card (mm-style) · Word of the Day · Hard Words */
+.wr-bt{display:flex;flex-direction:column;gap:6px;flex:none}
+.hd-b.inf{display:grid;place-items:center}.hd-b .ic{width:16px;height:16px}
+.hd-b.star.on .ic,.hd-b.star.on svg{fill:currentColor}
+.wr-sf{display:grid;grid-template-columns:1fr 104px;gap:6px;margin:0 0 8px}
+.wr-s{display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-muted)}
+.wr-s .ic{width:15px;height:15px}.wr-s input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text-primary);font:500 13.5px var(--font-bn);padding:10px 0}
+.wotd{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;margin:0 0 10px;border-radius:14px;border:1px solid var(--border-gold);background:linear-gradient(135deg,rgba(255,209,102,.10),rgba(255,209,102,.02));color:var(--text-primary)}
+.wotd .tl{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--gold-1);background:var(--gold-glow-lg);border:1px solid var(--border-gold)}
+.wotd .tl .ic{width:17px;height:17px}.wotd .gr{flex:1;min-width:0}
+.wotd small{display:block;font:700 10px var(--font-en);letter-spacing:.8px;color:var(--gold-2);text-transform:uppercase}
+.wotd b{font:700 15px var(--font-en)}.wotd span.m{margin-left:8px;font-size:13px;color:var(--text-secondary)}
+.wotd .ok{color:var(--green)}.wotd .ok .ic{width:16px;height:16px}
+.wotd:after{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--text-muted);border-top:2px solid var(--text-muted);transform:rotate(45deg)}
+#wpk{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:70;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:18px;background:rgba(16,22,40,.96);border:1px solid var(--border-gold);box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 24px var(--gold-glow-lg);backdrop-filter:blur(10px);transform:translateY(-160%);transition:transform .45s var(--ease-spring)}
+#wpk.on{transform:none}#wpk .gr{flex:1;min-width:0;text-align:left}
+#wpk small{display:block;font:700 10px var(--font-en);letter-spacing:.8px;color:var(--gold-2)}
+#wpk b{font:700 16px var(--font-en)}#wpk span.m{display:block;font-size:12.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wpk .tl{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--gold-1);background:var(--gold-glow-lg);border:1px solid var(--border-gold)}
+#wpk .tl .ic{width:19px;height:19px}
+#wcs{position:fixed;inset:0;z-index:80;pointer-events:none}
+#wcs .wcb{position:absolute;inset:0;background:rgba(2,3,8,.62);opacity:0;transition:opacity .25s}
+#wcs .wcp{position:absolute;left:0;right:0;bottom:0;max-height:92vh;display:flex;flex-direction:column;border-radius:26px 26px 0 0;background:linear-gradient(180deg,#121a2e,#0a0e1a);border:1px solid var(--border-gold);border-bottom:0;transform:translateY(105%);transition:transform .35s var(--ease-smooth);max-width:620px;margin:0 auto}
+#wcs.on{pointer-events:auto}#wcs.on .wcb{opacity:1}#wcs.on .wcp{transform:none}
+.wch{padding:10px 0 4px;touch-action:none}.wch i{display:block;width:42px;height:4px;border-radius:3px;background:rgba(255,255,255,.2);margin:0 auto}
+.wcc{overflow-y:auto;padding:6px 14px 8px;-webkit-overflow-scrolling:touch}
+.wcpost{border:1px solid var(--border);border-radius:20px;padding:20px 14px 14px;background:linear-gradient(165deg,rgba(217,168,78,.08),rgba(79,167,158,.05) 60%);text-align:center}
+.wcw{font:700 31px/1.2 'Fraunces','Literata',serif;color:#f3ece0;letter-spacing:.02em;word-break:break-word}
+.wcw .rh{color:#e3a857}
+.wcpos{display:inline-block;margin-top:8px;font:700 11px var(--font-en);color:#241500;background:linear-gradient(135deg,var(--gold-1),var(--gold-2));padding:3px 14px;border-radius:999px}
+.wcm{font:600 19px var(--font-bn);color:var(--text-primary);margin-top:10px}
+.wcd{font:italic 400 13.5px/1.6 var(--font-en);color:var(--text-muted);margin-top:6px}
+.wcroot{border:1.5px dashed rgba(79,167,158,.55);border-radius:14px;padding:10px 12px;margin-top:14px;font:500 13.5px/1.6 var(--font-en)}
+.wcroot small,.wcsa small{display:flex;align-items:center;justify-content:center;gap:6px;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:1px;margin-bottom:5px}
+.wcroot small{color:#4fa79e}.wcroot small .ic{width:13px;height:13px}
+.wcg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;text-align:left}
+.wcsa{border-radius:14px;padding:9px 10px;border:1px solid}.wcsa small{justify-content:flex-start}
+.wcsa.syn{border-color:rgba(79,167,158,.5);background:rgba(79,167,158,.08)}.wcsa.syn small{color:#4fa79e}
+.wcsa.ant{border-color:rgba(255,120,90,.5);background:rgba(255,120,90,.07)}.wcsa.ant small{color:#ff8a70}
+.wcsa .d{width:8px;height:8px;border-radius:50%;background:currentColor}
+.wcch{display:inline-block;margin:0 5px 6px 0;padding:4px 11px;border-radius:999px;border:1px solid;font:500 12.5px var(--font-en);background:none}
+.syn .wcch{color:#6cc4ba;border-color:rgba(79,167,158,.55)}.ant .wcch{color:#ff8a70;border-color:rgba(255,120,90,.55)}
+.wcch:active{transform:scale(.95)}
+.wcex{margin-top:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--border-gold);font:italic 400 14px/1.6 var(--font-en)}
+.wcex b{color:var(--gold-1)}
+.wcbl{padding:12px 4px 0}.wcbl+.wcbl{margin-top:10px;border-top:1px dashed rgba(79,167,158,.4)}
+.wcbl small{display:flex;align-items:center;gap:6px;font:700 11px var(--font-bn);color:var(--gold-2);margin-bottom:4px}.wcbl small .ic{width:14px;height:14px}
+.wcbl p{font:400 14.5px/1.75 var(--font-bn);color:var(--text-primary)}
+.wca{display:flex;align-items:center;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--border);background:rgba(10,14,26,.95)}
+.wca .ib.on{color:var(--gold-1);border-color:var(--border-hover);background:var(--gold-glow)}.wca .ib.on .ic{fill:currentColor}
+.wca .sp{flex:1}
+.wca .pl{padding:11px 16px;border-radius:14px;font:700 14px var(--font-bn);border:1px solid var(--border);color:var(--text-primary);background:var(--bg-surface);display:inline-flex;gap:6px;align-items:center}
+.wca .pl.ok{background:var(--green-dim);border-color:var(--green-border);color:var(--green)}.wca .pl .ic{width:16px;height:16px}
+.wsk{height:14px;border-radius:7px;margin:12px auto 0;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05));background-size:200% 100%;animation:wsk 1.2s linear infinite}
+@keyframes wsk{to{background-position:-200% 0}}
+
+/* ═══ Study Hub v12 — compact · SVG · AI আলাদা ট্যাব ═══ */
+.sdv .sdgrid{display:grid;gap:4px;padding:4px;border-radius:16px;background:var(--bg-surface);border:1px solid var(--border);margin-bottom:12px}
+.sdv .sdgrid.c3{grid-template-columns:repeat(3,1fr)}.sdv .sdgrid.c4{grid-template-columns:repeat(4,1fr)}
+.sdv .sdgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 2px 8px;border-radius:12px;font:600 11.5px/1.2 var(--font-bn);color:var(--text-secondary);min-width:0;background:none;transition:background .2s,color .2s,transform .12s}
+.sdv .sdgrid button:active{transform:scale(.97)}
+.sdv .sdgrid button .ic{width:19px;height:19px;stroke-width:1.8}
+.sdv .sdgrid button.on{background:linear-gradient(135deg,var(--gold-1),var(--gold-2));color:#241500;box-shadow:0 4px 14px rgba(244,168,50,.28)}
+.sdv .sdgrid small{display:block;font:500 10.5px var(--font-bn);opacity:.8;margin:0}
+.sdv .sdgrid small .ic{width:11px;height:11px;stroke-width:2.4;vertical-align:-.1em}
+.sdv .sdgrid button.dn:not(.on) small{color:var(--green);opacity:1}
+.sdv .sdhero{padding:10px 12px}
+.sdv .sdnav button{display:grid;place-items:center;padding:0}.sdv .sdnav button .ic{width:16px;height:16px}
+.sdv .sdchip .ic{width:13px;height:13px;vertical-align:-.15em}
+.sdv .sdfind{margin-bottom:12px}.sdv .sdfind summary{padding:11px 14px}.sdv .sdfind .mgb{padding:2px 10px 12px;border-top:0}
+.sdv .sdfind summary span{display:inline-flex;align-items:center;gap:8px}
+.sdv .tsx button .ic{width:12px;height:12px;vertical-align:middle}.sdv .tsx>span{display:grid;place-items:center;color:var(--text-muted)}.sdv .tsx>span .ic{width:16px;height:16px}
+.sdv .sdres{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 12px;padding:10px 14px;border-radius:14px;border:1px solid var(--border-gold);background:var(--gold-glow-lg);color:var(--gold-1);font:600 13.5px var(--font-bn);text-align:left}
+.sdv .sdres span{flex:1;min-width:0}.sdv .sdres .ic{width:16px;height:16px}
+.sdv .sdbar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px}
+.sdv .sdbar .t{flex:1;min-width:0;margin:0;font-size:12.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sdv .sdbar .sdrun{display:block;font-style:normal;color:var(--gold-1)}.sdv .sdbar .sdrun .ic{width:12px;height:12px}
+.sdv .sdbar .a{flex:none;display:flex;gap:6px}
+.sdv .sdbar .a button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 13px;border-radius:12px;font:700 13px var(--font-bn)}
+.sdv .sdbar .a button .ic{width:16px;height:16px}
+.sdv .sdbar #sd-tm{font:700 13.5px 'Inter',monospace;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.sdv .sdaitab .aip-chev{display:none}.sdv .sdaitab .aip-tg{pointer-events:none}.sdv .sdaitab .aip{margin-top:0;margin-bottom:12px}
+.sdv .sdaitab .lnk .ic{width:14px;height:14px}
+.sdv .rt-top2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:2px 4px 10px;font-size:12.5px;color:var(--text-secondary)}
+.sdv .rt-top2 b{color:var(--gold-1);font-size:14px}.sdv .rt-top2 em{flex-basis:100%;font-style:normal;font-size:11.5px;display:flex;align-items:center;gap:5px}
+.rt-dots i,.rt-top2 i{--c:var(--gold-1);display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--c);box-sizing:border-box}
+.rt-dots i.a,.rt-top2 i.a{--c:#8fe3c8}.rt-dots i.w,.rt-top2 i.w{--c:var(--blue)}
+.rt-dots i.on,.rt-top2 i{background:var(--c)}.rt-top2 i{margin-left:4px}
+.rt-dots{display:flex;gap:5px;margin-left:auto;flex:none}
+.sdv .rt-wk{margin-bottom:8px;padding:0 8px}.sdv .rt-wk summary{padding:11px 4px;font-size:14px}
+.rt-d{border:1px solid var(--border);border-radius:13px;background:var(--bg-elevated);margin-bottom:6px}.rt-d.now{border:1.5px solid var(--gold-1)}
+.rt-d>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:6px 8px;cursor:pointer}.rt-d>summary::-webkit-details-marker{display:none}
+.rt-d .n{flex:none;padding:5px 11px;border-radius:10px;border:1px solid var(--border-gold);background:none;color:var(--gold-1);font:700 13px var(--font-bn)}
+.rt-d .dt{min-width:0;font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-d .bk{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-secondary)}.rt-d .bk .ic{width:15px;height:15px}
+.rt-d .rt-b{padding:0 12px 10px}
+
+/* ═══ Self Test v12 ═══ */
+.wt-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;margin:-6px -6px 0;padding:10px 12px 0;background:var(--bg-deep);border-radius:14px;font:700 14px var(--font-bn)}
+.wt-t{display:inline-flex;align-items:center;gap:6px}.wt-t b{font:700 15px 'Inter',monospace;font-variant-numeric:tabular-nums}.wt-t.low{color:var(--red)}
+.wt-pb{flex-basis:100%;height:5px;border-radius:9px;background:var(--border);overflow:hidden;margin:2px 0 8px}.wt-pb u{display:block;height:100%;background:var(--gold-1);transition:width .25s}
+.qz-o.sel{border-color:var(--gold-1);background:rgba(244,168,50,.12)}.qz-o.sel i{background:var(--gold-1);color:#241500}
+.wt-sum{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px}.wt-sum b{display:inline-flex;align-items:center;gap:5px}.wt-sum .g{color:var(--green)}.wt-sum .r{color:var(--red)}
+.wt-sum .ic,.wt-t .ic,.wr-n .ic,.qz-bad .ic{width:15px;height:15px}.wr-act button .ic{width:16px;height:16px}
+
+/* ═══ Weak v12 ═══ */
+.wkts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}.wkt{padding:10px 4px;border-radius:14px;background:var(--bg-surface);border:1px solid var(--border);text-align:center}
+.wkt b{display:block;font:700 22px 'Inter',var(--font-bn);line-height:1.2}.wkt small{color:var(--text-muted);font-size:11.5px}
+.wki{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12.5px;color:var(--text-secondary);margin:8px 2px 0}.wki span{display:inline-flex;align-items:center;gap:5px}.wki .ic{width:14px;height:14px}
+.wkseg button{display:flex;align-items:center;justify-content:center;gap:6px}.wkseg .ic{width:16px;height:16px}
+.wk-row .ic{width:14px;height:14px;vertical-align:-.15em}.wk-row .btn .ic{width:16px;height:16px}
+.logo{gap:8px}
+.logo>span:not(.langsw){white-space:nowrap;flex:none}
+.logo small#who{flex:0 1 auto;min-width:0;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logo #home{margin:0 0 0 auto}
+#gear.gbtn{flex:none;width:38px;height:38px;padding:0;display:grid;place-items:center;border:1px solid var(--border-gold);border-radius:13px;background:rgba(255,255,255,.03);color:var(--gold-1);cursor:pointer;transition:background .2s,transform .12s}
+#gear.gbtn:active{transform:scale(.92);background:rgba(255,209,102,.12)}
+.logo .langsw{margin-left:0;height:38px;border-radius:13px;align-items:stretch;background:rgba(255,255,255,.03)}
+.logo .langsw button{padding:0 11px;min-width:42px;font-size:12.5px;line-height:1}
+.logo button:focus-visible{outline:2px solid var(--gold-1);outline-offset:2px}
+@media (max-width:360px){.logo small#who{display:none}}
+/* ═══ v-premium: Word Bank polish (শুধু .wr/.qz/.wbf/.seg3.ic) ═══ */
+.wr-face{position:relative;background:linear-gradient(160deg,var(--card),color-mix(in srgb,var(--card) 90%,var(--hi)));box-shadow:0 22px 44px -22px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+.wr-face.back{box-shadow:0 22px 44px -22px rgba(0,0,0,.6),0 0 28px -8px var(--mean)}
+.wr-card{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.wr-ms{position:absolute;top:14px;left:16px;display:flex;gap:4px;align-items:center;font:700 10.5px var(--font-bn);color:var(--dim);letter-spacing:.4px}
+.wr-ms i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--dim);display:block}.wr-ms i.f{background:var(--mean);border-color:var(--mean);box-shadow:0 0 8px var(--mean)}
+.wr-bar{height:8px}.wr-bar i{background:linear-gradient(90deg,#f4a832,#ffd166 55%,#22b98b);transition:width .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 10px rgba(255,209,102,.45)}
+.wr-act button{border-radius:18px;box-shadow:0 10px 22px -10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);background:linear-gradient(180deg,#dc4a63,#b82d46);transition:transform .12s}
+.wr-act button.ok{background:linear-gradient(180deg,#1a9a73,#0c6e50)}.wr-act button:active{transform:scale(.96)}
+.wr-item{box-shadow:0 8px 20px -14px rgba(0,0,0,.5);transition:transform .15s,box-shadow .2s}.wr-item:active{transform:scale(.985)}
+.wr-tools button{transition:transform .12s,background .2s}.wr-tools button:active{transform:scale(.95)}
+.wr-tools button.on{box-shadow:0 6px 16px -6px var(--hi)}
+.qz-bar{height:8px}.qz-bar i{background:linear-gradient(90deg,var(--gold-2),var(--gold-1));transition:width .4s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 10px var(--gold-glow)}
+.qz-o{background:linear-gradient(180deg,#18203a,#121a2e);box-shadow:0 6px 16px -12px rgba(0,0,0,.7);animation:qzin .28s both}
+.qz-o:nth-of-type(2){animation-delay:.04s}.qz-o:nth-of-type(3){animation-delay:.08s}.qz-o:nth-of-type(4){animation-delay:.12s}
+.qz-o.ok{animation:qzpop .42s both;box-shadow:0 0 22px -6px #22b98b}.qz-o.no{animation:qzshake .4s both}
+.qz-combo{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;font:700 12px var(--font-bn);color:#241500;background:linear-gradient(135deg,var(--gold-1),var(--gold-2));animation:qzpop .4s both}
+.wbf .pill.on{box-shadow:0 0 0 1px var(--gold-2),0 8px 18px -8px var(--gold-glow)}
+.seg3.ic button.on{box-shadow:0 6px 18px -8px var(--gold-glow)}
+.mgd{border-radius:16px}
+@keyframes qzin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes qzpop{0%{transform:scale(.97)}55%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes qzshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.qz-o,.qz-o.ok,.qz-o.no,.qz-combo{animation:none}.wr-card,.wr-bar i,.qz-bar i{transition:none}}
+/* ═══ v-premium: গ্লোবাল পলিশ — সব পেজ (accent-aware: --gold-* ব্যবহার, sd-focus পড়ার মোড অক্ষত) ═══ */
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--gold-glow);color:#fff}
+body:not(.sd-focus){background:radial-gradient(900px 480px at 85% -8%,var(--gold-glow-lg),transparent 62%),radial-gradient(1200px 600px at 50% -10%,rgba(255,209,102,.06),transparent 60%),var(--bg-deep)}
+body:not(.sd-focus) .card{box-shadow:0 18px 40px -24px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.015),inset 0 1px 0 rgba(255,255,255,.06);transition:border-color .25s,box-shadow .25s}
+body:not(.sd-focus) .card::before{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--border-gold),transparent);opacity:.7;pointer-events:none}
+body:not(.sd-focus) .card.gold{box-shadow:0 18px 44px -22px var(--gold-glow),0 0 30px var(--gold-glow-lg),inset 0 1px 0 rgba(255,255,255,.07)}
+body:not(.sd-focus) .sec{box-shadow:0 12px 28px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05)}
+.btn:not(.ghost):not(.red){box-shadow:0 10px 24px -10px var(--gold-glow),0 2px 0 rgba(255,255,255,.18) inset,0 -2px 0 rgba(0,0,0,.12) inset;letter-spacing:.2px}
+.btn.ghost{background:linear-gradient(180deg,var(--bg-hover),var(--bg-elevated));box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.btn.ghost:active{border-color:var(--border-hover)}
+.pill{background:linear-gradient(180deg,var(--bg-hover),var(--bg-elevated));box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.pill.on{background:linear-gradient(180deg,var(--gold-glow),var(--gold-glow-lg));box-shadow:0 0 0 1px var(--border-hover),0 8px 18px -8px var(--gold-glow)}
+.chip,.badge{box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.stat{background:linear-gradient(180deg,var(--bg-surface),var(--bg-deep));box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:transform .15s,border-color .2s}.stat:active{transform:scale(.97)}
+.tile{box-shadow:0 6px 14px -8px var(--gold-glow),inset 0 1px 0 rgba(255,255,255,.08)}
+.seg3{box-shadow:inset 0 2px 8px rgba(0,0,0,.35)}
+.seg3 button.on{box-shadow:0 6px 16px -6px var(--gold-glow),inset 0 1px 0 rgba(255,255,255,.35)}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{background:var(--bg-surface);border:1px solid var(--border);border-radius:14px;color:var(--text-primary);box-shadow:inset 0 2px 6px rgba(0,0,0,.35);transition:border-color .2s,box-shadow .2s,background .2s}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,textarea:focus,select:focus{outline:none;border-color:var(--border-hover);box-shadow:0 0 0 3px var(--gold-glow-lg),inset 0 2px 6px rgba(0,0,0,.25)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--gold-1);outline-offset:2px}
+.toast{background:rgba(22,30,52,.96);border:1px solid var(--border-gold);box-shadow:0 16px 36px -12px rgba(0,0,0,.8)}
+#pxnav{box-shadow:0 -10px 30px -14px rgba(0,0,0,.7),inset 0 1px 0 var(--border-gold)}
+.msg.sir{box-shadow:0 10px 24px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.04)}
+details>summary{transition:background .2s}
+@media (hover:hover){.card.gold:hover,.sec:hover{border-color:var(--border-hover)}}
+/* mm.html-এর মতো: লম্বা তালিকার সারি স্ক্রিনে আসলে তবেই render */
+.wr-item{content-visibility:auto;contain-intrinsic-size:auto 96px}
+@media (prefers-reduced-motion:reduce){.stat,.card,.pill,.btn{transition:none}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 </head>
 <body>
 <div class="wrap">
-  <div class="logo"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#04202e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></i> <span><em class="lv">LIVE</em> EXAM</span> <small id="who"></small><button id="home" aria-label="Home" class="hbtn" style="margin-left:auto;margin-right:6px"><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3.4 10.1c-.5.4-.4 1.2.2 1.4l1.4.4V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.100l1.400-.4c.6-.2.7-1 .2-1.4L12 3.200Z" fill="currentColor"/><path d="M9.600 21v-4.600a2.4 2.4 0 0 1 4.800 0V21Z" fill="#241500"/></svg></button><button id="gear" aria-label="Settings" style="flex:none;font-size:17px;line-height:1;padding:5px 8px;border:1px solid var(--border-gold);border-radius:999px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button><span class="langsw"><button id="lg-bn">বাং</button><button id="lg-en">EN</button></span></div>
+  <div class="logo"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#04202e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></i> <span><em class="lv">LIVE</em> EXAM</span> <small id="who"></small><button id="home" aria-label="Home" class="hbtn"><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3.4 10.1c-.5.4-.4 1.2.2 1.4l1.4.4V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.100l1.400-.4c.6-.2.7-1 .2-1.4L12 3.200Z" fill="currentColor"/><path d="M9.600 21v-4.600a2.4 2.4 0 0 1 4.800 0V21Z" fill="#241500"/></svg></button><button id="gear" class="gbtn" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button><span class="langsw"><button id="lg-bn" aria-label="বাংলা" lang="bn">বাং</button><button id="lg-en" aria-label="English" lang="en">EN</button></span></div>
   <div id="admin" class="admin hide"></div>
   <div id="pxnav" class="pxnav hide"></div>
   <div id="app"><div class="skel"><i></i><i></i><i></i></div></div>
@@ -928,7 +1173,7 @@ function typeset(el) {
 }
 function splitQ(raw) {
   let q = String(raw || '').trim(), freq = '';
-  q = q.replace(/^(?:Q\s*)?[\d০-৯]+[.)।\]:\s]+\s*/i, '');
+  q = q.replace(/^(?:Q\s*[\d০-৯]+\s*[.):\]।]|[\d০-৯]+[.)।\]](?![\d০-৯]))\s*/i, '');   // শুধু আসল নম্বর (১. / ২) / Q3:) কাটে — প্রশ্নের শুরুর সংখ্যা (১২ ও ১৮ এর ল.সা.গু, ৩.৫ …) আর কাটে না
   q = q.replace(/\s*\[\s*Frequency\s*:\s*([★☆]+)\s*\]\s*/i, (m, s) => { freq = s; return ' '; }).trim();
   return { q, freq };
 }
@@ -952,7 +1197,7 @@ const PXI = {
   belloff: '<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4M3 3l18 18"/>',
   trophy: '<path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 21h8M10 18h4"/>',
   crown: '<path d="M3 7l4 4 5-7 5 7 4-4-2 12H5z"/>',
-  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/><circle cx="12" cy="12" r="7"/>'
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>'
 };
 Object.assign(PXI, {
   check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>', tick: '<path d="M20 6L9 17l-5-5"/>', cross: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -969,11 +1214,11 @@ Object.assign(PXI, {
 });
 /* পুরো অ্যাপের emoji → একই ধাঁচের SVG আইকন। প্রশ্ন, অপশন, ব্যাখ্যা ও নাম ছোঁয়া হয় না */
 Object.assign(PXI, { home: '<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>', cards: '<rect x="8" y="3" width="12" height="15" rx="2"/><path d="M5 7H4v12a2 2 0 002 2h9"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>', eyeoff: '<path d="M3 3l18 18M10 6h2c5 0 9 6 9 6a17 17 0 01-3 3.5M6 7.5C4 9 3 12 3 12s4 6 9 6c1 0 2-.2 3-.6"/>', shuffle: '<path d="M16 4h4v4M4 20L20 4M20 16v4h-4M15 15l5 5M4 4l5 5"/>', bank: '<path d="M3 9l9-6 9 6zM5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', send: '<path d="M3 11l18-8-8 18-2-8z"/>', spark: '<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>' });
-const EMO = { '⭐': 'star', '🙈': 'eyeoff', '☀': 'sun', '🌙': 'moon', '🃏': 'cards', '📒': 'book', '📈': 'chart', '✖': 'x', '🔀': 'shuffle', '🏠': 'home', '🏦': 'bank', '🗓': 'cal', '💬': 'chat', '📋': 'note', '🔎': 'search', '📣': 'send', '✨': 'spark', '✍': 'pencil', '🏁': 'flag', '✅': 'check', '✓': 'tick', '❌': 'cross', '✕': 'x', '⚠': 'warn', '⏱': 'clock', '⏰': 'alarm', '⏳': 'hourglass', '🚩': 'flag', '🗑': 'trash', '➖': 'minus', '➕': 'plus', '📌': 'pin', '🤖': 'bot', '⚔': 'swords', '📚': 'layers', '📝': 'note', '⏹': 'stop', '⏭': 'skip', '⏸': 'pause',
+const EMO = { '👨‍🏫': 'cap', '🤔': 'help', '⚡': 'bolt', '✋': 'hand', '🙋': 'hand', '👤': 'user', '🔍': 'search', '🟡': 'dot', '🕘': 'clock', '🏛': 'bank', '🚀': 'rocket', '📆': 'cal', '📘': 'book', '📤': 'up', '📄': 'note', '🎲': 'shuffle', '🎚': 'sliders', '🔓': 'key', '🧩': 'puzzle', '⭐': 'star', '🙈': 'eyeoff', '☀': 'sun', '🌙': 'moon', '🃏': 'cards', '📒': 'book', '📈': 'chart', '✖': 'x', '🔀': 'shuffle', '🏠': 'home', '🏦': 'bank', '🗓': 'cal', '💬': 'chat', '📋': 'note', '🔎': 'search', '📣': 'send', '✨': 'spark', '✍': 'pencil', '🏁': 'flag', '✅': 'check', '✓': 'tick', '❌': 'cross', '✕': 'x', '⚠': 'warn', '⏱': 'clock', '⏰': 'alarm', '⏳': 'hourglass', '🚩': 'flag', '🗑': 'trash', '➖': 'minus', '➕': 'plus', '📌': 'pin', '🤖': 'bot', '⚔': 'swords', '📚': 'layers', '📝': 'note', '⏹': 'stop', '⏭': 'skip', '⏸': 'pause',
   '🏆': 'trophy', '🧪': 'flask', '🪤': 'shield', '🎯': 'target', '📊': 'chart', '👑': 'crown', '📅': 'cal', '📦': 'box', '🔑': 'key', '✏': 'pencil', '💾': 'save', '🗂': 'layers', '🔔': 'bell', '🔕': 'belloff', '👥': 'users', '🥇': 'medal', '🥈': 'medal', '🥉': 'medal', '🔁': 'repeat', '🔄': 'repeat', '🔥': 'flame',
   '❓': 'help', '📖': 'book', '💡': 'bulb', '🎛': 'sliders', '🔗': 'link', '🔤': 'type', '☰': 'menu', '📩': 'inbox', '🐢': 'turtle', '🎉': 'party', '🚪': 'door', '🧭': 'compass', '🕊': 'moon', '🔢': 'hash', '🧠': 'brain', '⚙': 'gear', '📭': 'empty', '🎓': 'cap', '⬆': 'up', '🛠': 'tool', '▶': 'play', '🟢': 'check', '🔴': 'stop', '🔒': 'key' };
 const EMO_RE = new RegExp('(' + Object.keys(EMO).join('|') + ')\\uFE0F?', 'gu');
-const EMO_TONE = { check: 'ok', tick: 'ok', cross: 'no', warn: 'wn', flame: 'wn' };
+const EMO_TONE = { check: 'ok', tick: 'ok', cross: 'no', warn: 'wn', flame: 'wn', dot: 'wn', bolt: 'wn' };
 const EMO_SKIP = '.q-text,.options-list .t,.expl,option,select,textarea,input,script,style,svg,#who,.nm>b,.qno b';
 function emoNode(t) {
   const v = t.nodeValue, p = t.parentElement;
@@ -989,11 +1234,13 @@ function emoNode(t) {
 function emoWalk(n) {
   if (n.nodeType === 3) return emoNode(n);
   if (n.nodeType !== 1) return;
+  EMO_RE.lastIndex = 0; if (!EMO_RE.test(n.textContent)) return;
   const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), a = [];
   while (w.nextNode()) a.push(w.currentNode);
   a.forEach(emoNode);
 }
 new MutationObserver(L => L.forEach(m => m.type === 'characterData' ? emoNode(m.target) : m.addedNodes.forEach(emoWalk))).observe(document.body, { childList: true, subtree: true, characterData: true });
+Object.assign(PXI, { bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>', hand: '<path d="M8 12V6.5a1.5 1.5 0 013 0V11M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6.5a1.5 1.5 0 013 0V14c0 4-2.5 7-6 7-3 0-4.5-1.5-6-4l-1.5-3a1.5 1.5 0 012.5-1.5L8 14"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>', dot: '<circle cx="12" cy="12" r="5"/>', rocket: '<path d="M14 4c4 0 6 2 6 6-2 4-5 7-9 8l-5-5c1-4 4-7 8-9zM15 9h.01M5 15c-2 1-2 4-2 6 2 0 5 0 6-2"/>', calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>', puzzle: '<path d="M10 4a2 2 0 014 0v2h4v4h-2a2 2 0 000 4h2v6h-6v-2a2 2 0 00-4 0v2H4v-6h2a2 2 0 000-4H4V6h6z"/>', chevl: '<path d="M15 5l-7 7 7 7"/>', chevr: '<path d="M9 5l7 7-7 7"/>' });
 const pxI = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (PXI[n] || '') + '</svg>';
 const HERO = { '🧪': 'flask', '📚': 'layers', '🪤': 'shield', '🎯': 'target', '📊': 'chart', '🏆': 'trophy', '👑': 'crown' };
 function pxFold(id, icon, title, val, body) {
@@ -1011,7 +1258,7 @@ function setView(html, dock) {
   { const nv = $('pxnav'); if (nv) { nv.classList.add('hide'); nv.classList.remove('open'); } }
   html = String(html).replace(/<div class="emoji">([^<]*)<\/div>/g, (m, c) => { const k = EMO[c.replace(/\uFE0F/g, '')]; return k ? '<div class="hero">' + pxI(k) + '</div>' : m; });
   $('app').innerHTML = html;
-  const vk = html.slice(0, 60) + (/data-tab=|data-sd="sub"/.test(html) ? WB.tab + SD.sub + SD.tab : '');
+  const vk = html.slice(0, 60) + (/data-tab=|data-sd="sub"/.test(html) ? WB.tab + SD.sub + (html.indexOf('class="sdv"') < 0 ? SD.tab : '') : '');
   if (vk !== setView.k) { setView.k = vk; const a = $('app'); a.classList.remove('vin'); void a.offsetWidth; a.classList.add('vin'); }
   document.body.classList.toggle('sd-focus', !!window.SD_FOCUS && html.indexOf('sd-read') >= 0);
   document.body.classList.toggle('sd-all', !!window.SD_FOCUS && !!SD_ALL && html.indexOf('sd-read') >= 0 && html.indexOf('rdbody') >= 0);   // সব-একসাথে + Focus = শুধু পড়া   // অন্য পাতায় গেলে নিজে বন্ধ
@@ -1572,7 +1819,7 @@ function schedule() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); else tick(); });
 window.addEventListener('pagehide', saveNow);
 
-function syncLang() { $('lg-bn').classList.toggle('on', LANG === 'bn'); $('lg-en').classList.toggle('on', LANG === 'en'); document.documentElement.lang = LANG; }
+function syncLang() { $('lg-bn').classList.toggle('on', LANG === 'bn'); $('lg-en').classList.toggle('on', LANG === 'en'); $('lg-bn').setAttribute('aria-pressed', LANG === 'bn'); $('lg-en').setAttribute('aria-pressed', LANG === 'en'); document.documentElement.lang = LANG; }
 function redraw() {
   $('overlay').innerHTML = '';
   try {
@@ -1962,7 +2209,7 @@ function wtSubmit(auto) {
 function wtTick() {
   const R = WT.run; if (!R || R.done || !R.end) return clearInterval(WT.tick);
   const left = Math.max(0, Math.ceil((R.end - Date.now()) / 1000)), el = document.getElementById('wt-time');
-  if (el) el.textContent = '⏱ ' + wtClock(left);
+  if (el) { el.textContent = wtClock(left); if (el.parentNode) el.parentNode.classList.toggle('low', left <= 30); }
   if (!left) wtSubmit(true);
 }
 const wtOpt = (q, i, n, cls) => '<button class="qz-o ' + cls + '" data-wq="' + i + '" data-wo="' + n + '"><i>' + 'কখগঘ'[n] + '</i><span>' + esc(q.o[n]) + '</span></button>';
@@ -1973,25 +2220,25 @@ function wtDraw() {
   let h = '<div class="card">' + wbTabPills() + '</div><div class="card">';
   if (!R) {
     const sel = wtKeys(), total = WT.lv ? wtItems().length : wtPool().length, n = WT.n ? Math.min(WT.n, total) : total;
-    const row = (title, k, opts) => '<p class="sub" style="margin:12px 0 4px">' + title + '</p><div class="wbf">' + opts.map(o => pill(o[1], WT[k] === o[0], 'data-ws="' + k + '" data-v="' + o[0] + '"')).join('') + '</div>';
-    h += '<p class="sub" style="margin:0 0 4px">Topic (একাধিক বাছা যায়)</p><div style="display:flex;flex-wrap:wrap;gap:6px">' +
-      pill('সব topic', sel.length === Object.keys(wtD().keys).length, 'data-wt="all"') +
+    const sf = (title, k, opts) => '<label class="fld"><span>' + title + '</span><select class="sel" data-wss="' + k + '">' + opts.map(o => '<option value="' + o[0] + '"' + (WT[k] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>';
+    h = '<div class="card wts">' + wbTabPills() + '<div class="wbl">' + T('টপিক (একাধিক বাছা যায়)', 'TOPIC (multi)') + '</div><div class="wbf">' +
+      pill(T('সব', 'All'), sel.length === Object.keys(wtD().keys).length, 'data-wt="all"') +
       Object.keys(wtD().keys).map(k => pill(esc(wtD().keys[k].name), sel.includes(k), 'data-wk="' + k + '"')).join('') + '</div>' +
-      row('কোন সময়ের শব্দ', 'f', [['today', 'আজ'], ['week', 'এই সপ্তাহ'], ['all', 'সব পড়া'], ['rt', '📅 পুরো routine'], ['days', '🗓 routine দিন সীমা']]) +
-      (WT.f === 'rt' ? '<p class="sub" style="font-size:12px;margin:6px 0 0">ভবিষ্যৎ দিনের শব্দসহ শিটের সবকিছু (দিন ১ = ' + esc((wtD().start) || '') + ' থেকে দিন ' + bn(((wtD().last) || 0) + 1) + ')।</p>' : '') +
-      (WT.f === 'days' ? '<div class="row" style="margin-top:8px;align-items:center;gap:6px;flex-wrap:wrap"><span class="sub" style="margin:0">দিন</span><input class="aiin" type="number" min="0" data-wr="d1" placeholder="থেকে" value="' + (WT.d1 || '') + '" style="width:76px;flex:none"> – <input class="aiin" type="number" min="0" data-wr="d2" placeholder="পর্যন্ত" value="' + (WT.d2 || '') + '" style="width:76px;flex:none"><span class="sub" style="margin:0;font-size:12px">(দিন ১ = ' + esc((wtD().start) || '') + ' · শেষ দিন ' + bn(((wtD().last) || 0) + 1) + ')</span></div>' : '') +
-      '<p class="sub" style="margin:12px 0 4px">PDF নম্বর সীমা (ফাঁকা = সব) — যেমন Word Meaning ১–১০০</p><div class="row" style="align-items:center;gap:6px"><input class="aiin" type="number" min="0" data-wr="n1" placeholder="থেকে" value="' + (WT.n1 || '') + '" style="width:90px;flex:none"> – <input class="aiin" type="number" min="0" data-wr="n2" placeholder="পর্যন্ত" value="' + (WT.n2 || '') + '" style="width:90px;flex:none"></div>' +
-      row('কয়টা প্রশ্ন', 'n', [[10, bn(10)], [20, bn(20)], [30, bn(30)], [50, bn(50)], [0, 'সব']]) +
-      row('প্রতি প্রশ্নে সময়', 'sec', [[20, bn(20) + ' সে.'], [30, bn(30) + ' সে.'], [45, bn(45) + ' সে.'], [60, bn(60) + ' সে.'], [0, 'timer নেই']]) +
-      row('প্রতি ভুলে কাটা', 'neg', [[0, 'নেই'], [0.25, bn('0.25')], [0.5, bn('0.5')]]) +
-      row('🎚 লেভেল (❌ NOT / closest / বানান-ফাঁদ সহ)', 'lv', [['x', '🎚 মিশ্র'], ['e', '🟢 Easy'], ['m', '🟡 Medium'], ['h', '🔴 Hard'], ['', 'সাধারণ']]) +
-      (WT.lv ? '' : row('প্রশ্নের ধরন', 'dir', [['fwd', 'শব্দ → অর্থ'], ['rev', 'অর্থ → শব্দ'], ['mix', 'মিশ্র']])) +
-      '<button class="btn" style="margin-top:16px" id="wt-go"' + (n ? '' : ' disabled') + '>▶️ পরীক্ষা শুরু (' + bn(n) + 'টা প্রশ্ন' + (WT.sec ? ' · ' + wtClock(n * WT.sec) : '') + ')</button>';
-    h += '</div>' + aiQuickHtml('wt', wtAiCtx()) + '<div>';
+      '<div class="g2">' + sf(T('কোন সময়ের শব্দ', 'Words from'), 'f', [['today', 'আজ'], ['week', 'এই সপ্তাহ'], ['all', 'সব পড়া'], ['rt', 'পুরো routine'], ['days', 'routine দিন সীমা']]) +
+      sf(T('লেভেল', 'Level'), 'lv', [['x', 'মিশ্র'], ['e', 'Easy'], ['m', 'Medium'], ['h', 'Hard'], ['', 'সাধারণ']]) + '</div>' +
+      '<div class="g3">' + sf(T('প্রশ্ন', 'Qs'), 'n', [[10, bn(10)], [20, bn(20)], [30, bn(30)], [50, bn(50)], [0, 'সব']]) +
+      sf(T('সময়/প্রশ্ন', 'Time/Q'), 'sec', [[20, bn(20) + ' সে.'], [30, bn(30) + ' সে.'], [45, bn(45) + ' সে.'], [60, bn(60) + ' সে.'], [0, 'নেই']]) +
+      sf(T('ভুলে কাটা', 'Penalty'), 'neg', [[0, 'নেই'], [0.25, bn('0.25')], [0.5, bn('0.5')]]) + '</div>' +
+      (WT.lv ? '' : '<div class="g1">' + sf(T('প্রশ্নের ধরন', 'Direction'), 'dir', [['fwd', 'শব্দ → অর্থ'], ['rev', 'অর্থ → শব্দ'], ['mix', 'মিশ্র']]) + '</div>') +
+      '<details class="adv"' + (WT.n1 || WT.n2 || WT.d1 || WT.d2 || WT.f === 'days' ? ' open' : '') + '><summary>' + pxI('sliders') + ' ' + T('আরও ফিল্টার — PDF নম্বর সীমা', 'More filters — PDF number range') + '</summary><div class="ab">' +
+      (WT.f === 'days' ? '<p class="hint" style="margin:0 0 6px">' + T('routine দিন (দিন ১ = ', 'Routine days (day 1 = ') + esc((wtD().start) || '') + T(' · শেষ দিন ', ' · last day ') + bn(((wtD().last) || 0) + 1) + ')</p><div class="rng" style="margin-bottom:10px"><input class="aiin" type="number" min="0" data-wr="d1" placeholder="থেকে" value="' + (WT.d1 || '') + '"><span>–</span><input class="aiin" type="number" min="0" data-wr="d2" placeholder="পর্যন্ত" value="' + (WT.d2 || '') + '"></div>' : '') +
+      '<p class="hint" style="margin:0 0 6px">' + T('PDF নম্বর (ফাঁকা = সব) — যেমন ১–১০০', 'PDF number (blank = all) — e.g. 1–100') + '</p><div class="rng"><input class="aiin" type="number" min="0" data-wr="n1" placeholder="থেকে" value="' + (WT.n1 || '') + '"><span>–</span><input class="aiin" type="number" min="0" data-wr="n2" placeholder="পর্যন্ত" value="' + (WT.n2 || '') + '"></div></div></details>' +
+      '<button class="btn" style="margin-top:14px" id="wt-go"' + (n ? '' : ' disabled') + '>' + pxI('play') + ' ' + T('পরীক্ষা শুরু', 'Start') + ' <small style="font-weight:600;opacity:.75">· ' + bn(n) + T('টা প্রশ্ন', ' Qs') + (WT.sec ? ' · ' + wtClock(n * WT.sec) : '') + '</small></button>';
+    h += '</div><div>';
   } else if (!R.done) {
-    h += '<div class="wt-bar"><span id="wt-time">' + (R.end ? '⏱ ' + wtClock(Math.ceil((R.end - Date.now()) / 1000)) : 'timer নেই') + '</span><span id="wt-cnt">' + bn(Object.keys(R.pick).length) + ' / ' + bn(R.list.length) + '</span></div>' +
+    h += '<div class="wt-bar"><span class="wt-t">' + pxI('clock') + '<b id="wt-time">' + (R.end ? wtClock(Math.ceil((R.end - Date.now()) / 1000)) : 'timer নেই') + '</b></span><span id="wt-cnt">' + bn(Object.keys(R.pick).length) + ' / ' + bn(R.list.length) + '</span><i class="wt-pb"><u id="wt-pbu" style="width:' + Math.round(Object.keys(R.pick).length * 100 / R.list.length) + '%"></u></i></div>' +
       R.list.map((q, i) => '<p class="qz-q" style="margin-top:22px">' + bn(i + 1) + '. ' + (q.lv ? WBL_ICON[q.lv] + ' ' : '') + esc(q.q) + '</p>' + q.o.map((o, n) => wtOpt(q, i, n, '')).join('')).join('') +
-      '<button class="btn" style="margin-top:18px" id="wt-sub">✅ জমা দাও</button><button class="btn ghost" style="margin-top:10px" id="wt-quit">বাতিল</button>';
+      '<button class="btn" style="margin-top:18px" id="wt-sub">' + pxI('check') + ' জমা দাও</button><button class="btn ghost" style="margin-top:10px" id="wt-quit">বাতিল</button>';
   } else {
     let ok = 0, bad = 0;
     const miss = [];
@@ -2002,12 +2249,12 @@ function wtDraw() {
       miss.push({ q: q, p: p });
     });
     const skip = R.list.length - ok - bad, mark = Math.round((ok - bad * R.neg) * 100) / 100;
-    h += '<p class="qz-q center">নম্বর ' + bn(mark) + ' / ' + bn(R.list.length) + '</p><p class="sub center">✅ ' + bn(ok) + ' · ❌ ' + bn(bad) + ' · ⏭ ' + bn(skip) + ' · ⏱ ' + wtClock(R.took) + '</p>' +
-      (miss.length ? '<p class="sub">ভুল ও বাদ দেওয়াগুলো</p><button class="btn ghost" style="margin:4px 0 10px" data-hm="1">⭐ ' + T('ভুলগুলো Hard Words-এ রাখো', 'Save misses to Hard Words') + '</button>' + miss.map(m => '<div class="qz-bad"><small>' + esc(wtD().keys[m.q.key] ? wtD().keys[m.q.key].name : '') + '</small><br>' + (m.q.lv ? WBL_ICON[m.q.lv] + ' ' : '') + esc(m.q.q) + '<b>✅ ' + esc(m.q.a) + '</b>' + (m.p === undefined ? '⏭ উত্তর দাওনি' : '❌ ' + esc(m.q.o[m.p])) + (m.q.why ? '<small style="display:block;opacity:.75">' + esc(m.q.why) + '</small>' : '') + '</div>').join('') : '<p class="sub center">সবগুলো ঠিক 🎉</p>') +
-      (miss.length ? '<button class="btn" style="margin-top:14px" id="wt-re">🔁 শুধু এই ভুলগুলো আবার</button>' : '') + '<button class="btn ghost" style="margin-top:10px" id="wt-new">নতুন পরীক্ষা</button>';
+    const pct = Math.round(100 * ok / Math.max(1, R.list.length));
+    h += '<div class="vr" style="--p:' + pct + '"><span>' + bn(pct) + '%</span></div><p class="qz-q center" style="margin:6px 0">নম্বর ' + bn(mark) + ' / ' + bn(R.list.length) + '</p><p class="sub center wt-sum"><b class="g">' + pxI('check') + bn(ok) + '</b><b class="r">' + pxI('x') + bn(bad) + '</b><b>' + pxI('skip') + bn(skip) + '</b><b>' + pxI('clock') + wtClock(R.took) + '</b><b>গড় ' + bn(Math.round(R.took / Math.max(1, R.list.length))) + ' সে.</b></p>' +
+      (miss.length ? '<p class="sub">ভুল ও বাদ দেওয়াগুলো</p><button class="btn ghost" style="margin:4px 0 10px" data-hm="1">' + pxI('star') + ' ' + T('ভুলগুলো Hard Words-এ রাখো', 'Save misses to Hard Words') + '</button>' + miss.map(m => '<div class="qz-bad"><small>' + esc(wtD().keys[m.q.key] ? wtD().keys[m.q.key].name : '') + '</small><br>' + (m.q.lv ? WBL_ICON[m.q.lv] + ' ' : '') + esc(m.q.q) + '<b>' + pxI('check') + ' ' + esc(m.q.a) + '</b>' + (m.p === undefined ? pxI('skip') + ' উত্তর দাওনি' : pxI('x') + ' ' + esc(m.q.o[m.p])) + (m.q.why ? '<small style="display:block;opacity:.75">' + esc(m.q.why) + '</small>' : '') + '</div>').join('') : '<p class="sub center">সবগুলো ঠিক ' + pxI('party') + '</p>') +
+      (miss.length ? '<button class="btn" style="margin-top:14px" id="wt-re">' + pxI('repeat') + ' শুধু এই ভুলগুলো আবার</button>' : '') + '<button class="btn ghost" style="margin-top:10px" id="wt-new">নতুন পরীক্ষা</button>';
   }
-  setView(h + '</div>' + aiQuickHtml('wb', wbAiCtx()));
-  aiQuickWire('wb', wbAiCtx, wbDraw);
+  setView(h + '</div>');
   const on = (sel, fn) => document.querySelectorAll('#app ' + sel).forEach(el => el.onclick = () => fn(el.dataset, el));
   const set = () => { wtSave(); wtDraw(); };
   on('[data-tab]', d => { WB.tab = d.tab; WB.q = null; wbDraw(); });
@@ -2018,17 +2265,23 @@ function wtDraw() {
     set();
   });
   document.querySelectorAll('#app [data-wr]').forEach(el => el.onchange = () => { WT[el.dataset.wr] = Math.max(0, parseInt(el.value, 10) || 0); set(); });
+  document.querySelectorAll('#app select[data-wss]').forEach(s => s.onchange = async () => {
+    const k = s.dataset.wss, v = s.value;
+    WT[k] = (k === 'f' || k === 'dir' || k === 'lv') ? v : +v;
+    if (k === 'f' && (v === 'rt' || v === 'days') && !WT.ad) { toast('⏳ পুরো routine আনা হচ্ছে…', 2500); await wtLoadAll(); }
+    set();
+  });
   on('[data-wk]', d => { const k = wtKeys(); WT.keys = k.includes(d.wk) ? k.filter(x => x !== d.wk) : k.concat(d.wk); set(); });
   on('[data-wt]', () => { WT.keys = Object.keys(wtD().keys); set(); });
   on('#wt-go', wtStart);
-  if (!R) aiQuickWire('wt', wtAiCtx, wtDraw);
   on('[data-wq]', (d, el) => {                        // পাতা আবার আঁকা হয় না, তাই scroll লাফায় না
     if (R.done) return;
-    R.pick[d.wq] = +d.wo;
-    document.querySelectorAll('#app [data-wq="' + d.wq + '"]').forEach(b => { b.style.borderColor = b === el ? 'var(--gold-1)' : ''; });
-    $('wt-cnt').textContent = bn(Object.keys(R.pick).length) + ' / ' + bn(R.list.length);
-    const nq = document.querySelectorAll('#app .qz-q')[+d.wq + 1] || $('wt-sub');
-    clearTimeout(WT.sc); WT.sc = setTimeout(() => nq.scrollIntoView({ behavior: 'smooth', block: nq.id ? 'center' : 'start' }), 250);
+    const had = R.pick[d.wq] === +d.wo; if (had) delete R.pick[d.wq]; else R.pick[d.wq] = +d.wo;
+    document.querySelectorAll('#app [data-wq="' + d.wq + '"]').forEach(b => b.classList.toggle('sel', R.pick[d.wq] === +b.dataset.wo));
+    const pc = Object.keys(R.pick).length; $('wt-cnt').textContent = bn(pc) + ' / ' + bn(R.list.length); const pb = $('wt-pbu'); if (pb) pb.style.width = Math.round(pc * 100 / R.list.length) + '%';
+    if (had) return;
+    const nq = document.querySelectorAll('#app .qz-q')[+d.wq + 1] || $('wt-sub'), nr = nq.getBoundingClientRect();
+    if (nr.top > window.innerHeight * 0.7 || nr.top < 70) { clearTimeout(WT.sc); WT.sc = setTimeout(() => nq.scrollIntoView({ behavior: 'smooth', block: nq.id ? 'center' : 'start' }), 250); }
   });
   on('#wt-sub', () => { const left = R.list.length - Object.keys(R.pick).length; if (!left || confirm(bn(left) + 'টা প্রশ্ন বাকি। জমা দেবে?')) wtSubmit(); });
   on('#wt-quit', () => { if (confirm('পরীক্ষা বাতিল করবে?')) { clearInterval(WT.tick); WT.run = null; wtDraw(); } });
@@ -2039,7 +2292,7 @@ function wtDraw() {
     wtDraw(); window.scrollTo(0, 0);
   });
   if (R && !R.done) {                                  // অন্য tab থেকে ফিরলে আগের উত্তর আবার দেখাও
-    Object.keys(R.pick).forEach(i => { const b = document.querySelector('#app [data-wq="' + i + '"][data-wo="' + R.pick[i] + '"]'); if (b) b.style.borderColor = 'var(--gold-1)'; });
+    Object.keys(R.pick).forEach(i => { const b = document.querySelector('#app [data-wq="' + i + '"][data-wo="' + R.pick[i] + '"]'); if (b) b.classList.add('sel'); });
     if (R.end) WT.tick = setInterval(wtTick, 500);
   }
 }
@@ -2063,12 +2316,12 @@ function wrList(rows) {
   const all = Object.keys(WB.d.keys[WB.key].items).map(n => [+n].concat(WB.d.keys[WB.key].items[n]));
   const t = all.filter(x => x[3] === 0), pool = t.length ? t : all;
   const w = pool[Math.floor((Date.now() + 6 * 3600000) / 864e5) % pool.length];    // সারাদিন একটাই
-  return wrOpen(WR.hide ? 'mh' : '') + '<div class="wr-tools">' + wrBtn('card', '🃏 ' + T('কার্ড', 'Cards')) + wrBtn('hide', '🙈 ' + T('ঢাকো', 'Hide'), WR.hide) + wrBtn('big', '🔠 ' + T('বড়', 'Big'), WR.big) + wrBtn('lt', WR.lt ? '🌙 ' + T('ডার্ক', 'Dark') : '☀️ ' + T('লাইট', 'Light')) + '</div>' +
-    '<div class="wr-n" style="margin:0 2px 8px"><span>' + esc(WB.d.keys[WB.key].name) + '</span><span>' + bn(rows.length) + T(' টি শব্দ', ' words') + '</span></div>' + wrDays() +
-    '<div class="wr-wotd"><small>⭐ Word of the Day</small>' + wrPart('wr-w', w[1]) + wrPart('wr-m', w[2]) + wrPart('wr-e', w[4]) + '</div>' +
+  return wrOpen(WR.hide ? 'mh' : '') + '<div class="wr-tools">' + wrBtn('card', pxI('cards') + T('কার্ড', 'Cards')) + wrBtn('hide', pxI('eyeoff') + T('ঢাকো', 'Hide'), WR.hide) + wrBtn('big', pxI('type') + T('বড়', 'Big'), WR.big) + wrBtn('lt', WR.lt ? pxI('moon') + T('ডার্ক', 'Dark') : pxI('sun') + T('লাইট', 'Light')) + '</div>' +
+    wrSearch() + '<div class="wr-n" style="margin:0 2px 8px"><span>' + esc(WB.d.keys[WB.key].name) + '</span><span>' + bn(rows.length) + T(' টি শব্দ', ' words') + '</span></div>' + wrDays() +
+    wotdChip() +
     rows.slice().sort((a, b) => a[0] - b[0]).map(x => {
       const p = WB.d.prog[WB.key + '.' + x[0]];
-      return '<div class="wr-item ' + (p ? 's' + p[0] : '') + '"><div class="wr-no">' + bn(x[0]) + '</div><div class="wr-tx">' + wrPart('wr-w', x[1]) + wrPart('wr-m', x[2]) + wrPart('wr-e', x[4]) + '</div>' + whStar(WB.key + '.' + x[0]) + '</div>';
+      return '<div class="wr-item ' + (p ? 's' + p[0] : '') + '" data-f="' + wrF(WB.key + '.' + x[0], p) + '"><div class="wr-no">' + bn(x[0]) + '</div><div class="wr-tx">' + wrPart('wr-w', x[1]) + wrPart('wr-m', x[2]) + wrPart('wr-e', x[4]) + '</div><div class="wr-bt">' + wcBtn(WB.key + '.' + x[0]) + whStar(WB.key + '.' + x[0]) + '</div></div>';
     }).join('') + '</div>';
 }
 function wrNewDeck(sig, list) { WR.deck = { sig: sig, list: list, i: 0, ok: 0, bad: [] }; }
@@ -2076,20 +2329,24 @@ function wrCards(rows) {
   const sig = [WB.key, WB.from, WB.f, WR.day].join('|');
   if (!WR.deck || WR.deck.sig !== sig) wrNewDeck(sig, rows.slice().sort((a, b) => a[0] - b[0]));
   const D = WR.deck, n = D.list.length, x = D.list[D.i];
-  let h = wrOpen('') + '<div class="wr-tools">' + wrBtn('card', '☰ ' + T('তালিকা', 'List')) + wrBtn('rev', '⇄ ' + T('অর্থ→শব্দ', 'Rev')) + wrBtn('mix', '🔀 ' + T('মেশাও', 'Shuffle')) + wrBtn('lt', WR.lt ? '🌙 ' + T('ডার্ক', 'Dark') : '☀️ ' + T('লাইট', 'Light')) + '</div>' +
-    '<div class="wr-bar"><i style="width:' + Math.round(D.i / n * 100) + '%"></i></div><div class="wr-n"><span>' + bn(Math.min(D.i + 1, n)) + ' / ' + bn(n) + '</span><span>✅ ' + bn(D.ok) + ' · 🔁 ' + bn(D.bad.length) + '</span></div>';
+  let h = wrOpen('') + '<div class="wr-tools">' + wrBtn('card', pxI('menu') + T('তালিকা', 'List')) + wrBtn('rev', pxI('repeat') + T('অর্থ→শব্দ', 'Rev')) + wrBtn('mix', pxI('shuffle') + T('মেশাও', 'Shuffle')) + wrBtn('lt', WR.lt ? pxI('moon') + T('ডার্ক', 'Dark') : pxI('sun') + T('লাইট', 'Light')) + '</div>' +
+    '<div class="wr-bar"><i style="width:' + Math.round(D.i / n * 100) + '%"></i></div><div class="wr-n"><span>' + bn(Math.min(D.i + 1, n)) + ' / ' + bn(n) + '</span><span>' + pxI('check') + ' ' + bn(D.ok) + ' · ' + pxI('repeat') + ' ' + bn(D.bad.length) + '</span></div>';
   if (!x) return h + '<div class="wr-face"><div class="wr-w">' + bn(D.ok) + ' / ' + bn(n) + '</div><div class="wr-m">' + (D.bad.length ? bn(D.bad.length) + 'টা আবার দেখা দরকার' : 'সবগুলো পেরেছ 🎉') + '</div></div><div class="wr-act">' +
-    (D.bad.length ? '<button data-wr="weak">🔁 ভুলগুলো আবার</button>' : '') + '<button class="ok" data-wr="again">শুরু থেকে</button></div></div>';
+    (D.bad.length ? '<button data-wr="weak">' + pxI('repeat') + ' ভুলগুলো আবার</button>' : '') + '<button class="ok" data-wr="again">শুরু থেকে</button></div></div>';
   const word = wrPart('wr-w', x[1]), mean = wrPart('wr-m', x[2]);
-  return h + '<div class="wr-stage"><div class="wr-card"><div class="wr-face">' + (WR.rev ? mean : word) + '<div class="wr-hint">চাপলে উল্টাবে · ডানে swipe = পারি · বামে = আবার</div></div>' +
+  const pr = Math.min(3, ((WB.d.prog || {})[WB.key + '.' + x[0]] || [0])[0] | 0), ms = '<div class="wr-ms" title="mastery">' + [0, 1, 2].map(k => '<i class="' + (k < pr ? 'f' : '') + '"></i>').join('') + '</div>';
+  return h + '<div class="wr-stage"><div class="wr-card"><div class="wr-face">' + ms + (WR.rev ? mean : word) + '<div class="wr-hint">চাপলে উল্টাবে · ডানে swipe = পারি · বামে = আবার</div></div>' +
     '<div class="wr-face back">' + (WR.rev ? word + mean : mean + word) + wrPart('wr-e', x[4]) + '</div></div></div>' +
-    '<div class="wr-act"><button data-wr="no">🔁 আবার</button><button class="ok" data-wr="yes">✅ পারি</button></div></div>';
+    '<div class="wr-act"><button data-wr="no">' + pxI('repeat') + ' আবার</button><button class="ok" data-wr="yes">' + pxI('check') + ' পারি</button></div></div>';
 }
 function wrAnswer(ok) {
   const D = WR.deck, x = D.list[D.i]; if (!x) return;
   wbMark(x[0], ok); if (ok) D.ok++; else D.bad.push(x); D.i++; wbDraw();
 }
 function wrWire() {
+  wcWire(); wotdPeek();
+  document.querySelectorAll('#app [data-wotd]').forEach(b => b.onclick = wotdOpen);
+  const sq = $('wr-q'), sf = $('wr-ff'); if (sq) sq.oninput = () => { WR.q = sq.value; wrFilt(); }; if (sf) sf.onchange = () => { WR.ff = sf.value; wrFilt(); }; wrFilt();
   document.querySelectorAll('#app [data-wr]').forEach(el => el.onclick = () => {
     const k = el.dataset.wr, D = WR.deck;
     if (k === 'yes' || k === 'no') return wrAnswer(k === 'yes');
@@ -2102,7 +2359,7 @@ function wrWire() {
     wbDraw();
   });
   document.querySelectorAll('#app .wr-item').forEach(el => el.onclick = () => el.classList.toggle('show'));
-  document.querySelectorAll('#app [data-hs]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.hs, m = WH.m || (WH.m = {}); if (m[id]) { delete m[id]; whSend('del', id); } else { m[id] = [Date.now(), 0]; whSend('add', id); } whStore(); b.classList.toggle('on', !!m[id]); b.textContent = m[id] ? '★' : '☆'; });
+  document.querySelectorAll('#app [data-hs]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.hs, m = WH.m || (WH.m = {}); if (m[id]) { delete m[id]; whSend('del', id); } else { m[id] = [Date.now(), 0]; whSend('add', id); } whStore(); b.classList.toggle('on', !!m[id]); });
   if (!WH.ok && document.querySelector('#app [data-hs]')) whFetch();
   const st = document.querySelector('#app .wr-stage'); if (!st) return;
   const c = st.firstChild; let x0 = null, y0 = 0, dx = 0, t0 = 0, gone = false;
@@ -2144,24 +2401,23 @@ function wbDraw() {
     '<div class="wbl" style="margin-top:2px">' + T('বিষয়', 'TOPIC') + '</div><div class="wbf">' + Object.keys(keys).map(k => pill(esc(keys[k].name), WB.key === k, 'data-k="' + k + '"')).join('') + '</div>' +
     (ranges.length > 1 ? '<div class="wbl">' + T('রেঞ্জ', 'RANGE') + '</div><div class="wbf">' + ranges.map(r => pill(r + '–' + (r + 19), WB.from === r, 'data-r="' + r + '"')).join('') + '</div>' : '') +
     '</div><div class="card">';
-  const btns = '<div class="row"><button class="btn ghost" data-m="0">🔁 Again</button><button class="btn" data-m="1">✅ Learned</button></div>';
+  const btns = '<div class="row"><button class="btn ghost" data-m="0">' + pxI('repeat') + ' Again</button><button class="btn" data-m="1">' + pxI('check') + ' Learned</button></div>';
   if (!rows.length) h += '<p class="sub center">এই ফিল্টারে কিছু নেই।</p>';
   else if (WB.tab === 'quiz') {
     const Q = WB.q;
-    if (!Q) h += wbMcStat() + '<button class="btn" id="wb-go">▶️ শুরু করো (সর্বোচ্চ ২০ প্রশ্ন, দুর্বলগুলো আগে)</button><button class="btn ghost" style="margin-top:10px" id="wb-ai">🤖 AI questions (১০টা, উত্তর যাচাই করা নয়)</button><button class="btn ghost" style="margin-top:10px" id="wb-bb">🏦 BB AD level — রোজকার ১৫টা MCQ (আজকের শব্দ থেকে)</button>';
+    if (!Q) h += wbMcStat() + '<button class="btn" id="wb-go">' + pxI('play') + ' ' + T('শুরু করো', 'Start') + ' <small style="font-weight:600;opacity:.7">· ' + T('২০ প্রশ্ন, দুর্বল আগে', '20 Qs, weak first') + '</small></button><div class="g2"><button class="btn ghost sm tl" id="wb-ai">' + pxI('bot') + ' AI · ' + bn(10) + T('টা', ' Qs') + '</button><button class="btn ghost sm tl" id="wb-bb">' + pxI('bank') + ' BB AD · ' + bn(15) + ' MCQ</button></div><p class="hint">' + T('AI প্রশ্নের উত্তর যাচাই করা নয় · BB AD = আজকের শব্দ থেকে রোজকার ১৫টা', 'AI answers are unverified · BB AD = daily 15 from today\u2019s words') + '</p>';
     else if (Q.i >= Q.list.length) {
       const bad = Q.bad || [], pc = wbPct(Q.score, Q.list.length);
       h += '<div class="vr" style="--p:' + pc + '"><span>' + bn(pc) + '%</span></div><p class="qz-q center">' + bn(Q.score) + ' / ' + bn(Q.list.length) + ' ঠিক</p>' +
         (bad.length ? '<p class="sub">ভুলগুলো আবার দেখো</p>' + bad.map(q => '<div class="qz-bad">' + esc(q.q) + '<b>' + esc(q.a) + '</b></div>').join('') : '<p class="sub center">সবগুলো ঠিক 🎉</p>') + '<button class="btn" style="margin-top:12px" id="wb-go">আবার</button>';
     } else {
       const q = Q.list[Q.i], done = Q.pick !== null;
-      h += '<div class="qz-bar"><i style="width:' + wbPct(Q.i + (done ? 1 : 0), Q.list.length) + '%"></i></div><p class="sub">প্রশ্ন ' + bn(Q.i + 1) + '/' + bn(Q.list.length) + ' · ✅ ' + bn(Q.score) + '</p><p class="qz-q">' + esc(q.q) + '</p>' +
+      h += '<div class="qz-bar"><i style="width:' + wbPct(Q.i + (done ? 1 : 0), Q.list.length) + '%"></i></div><p class="sub">প্রশ্ন ' + bn(Q.i + 1) + '/' + bn(Q.list.length) + ' · ✅ ' + bn(Q.score) + ((Q.combo || 0) >= 3 ? '<span class="qz-combo">🔥 ' + bn(Q.combo) + '</span>' : '') + '</p><p class="qz-q">' + esc(q.q) + '</p>' +
         q.o.map((o, n) => '<button class="qz-o ' + (done ? (o === q.a ? 'ok' : Q.pick === n ? 'no' : 'dim') : '') + '" data-o="' + n + '"><i>' + 'কখগঘ'[n] + '</i><span>' + esc(o) + '</span></button>').join('') +
         (done ? (q.w ? '<div class="qz-bad">💡 ' + esc(q.w) + '</div>' : '') + '<button class="btn" style="margin-top:14px" id="wb-next">পরেরটা</button>' : '');
     }
   } else h += WB.card ? wrCards(rows) : wrList(rows);
-  setView(h + '</div>' + aiQuickHtml('wb', wbAiCtx()));
-  aiQuickWire('wb', wbAiCtx, wbDraw);
+  setView(h + '</div>');
   const on = (sel, fn) => document.querySelectorAll('#app ' + sel).forEach(el => el.onclick = () => fn(el.dataset));
   const reset = () => { WB.i = 0; WB.flip = false; WB.q = null; wbFlush(); wbDraw(); };
   on('[data-tab]', d => { WB.tab = d.tab; reset(); });
@@ -2180,7 +2436,7 @@ function wbDraw() {
   });
   on('[data-o]', d => {
     const Q = WB.q, q = Q.list[Q.i]; if (Q.pick !== null) return;
-    Q.pick = +d.o; const ok = q.o[Q.pick] === q.a; if (ok) Q.score++; else (Q.bad = Q.bad || []).push(q); if (q.no) wbMark(q.no, ok); wbDraw();
+    Q.pick = +d.o; const ok = q.o[Q.pick] === q.a; Q.combo = ok ? (Q.combo || 0) + 1 : 0; if (ok) Q.score++; else (Q.bad = Q.bad || []).push(q); if (q.no) wbMark(q.no, ok); wbDraw();
     const nx = $('wb-next'); if (nx) nx.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
   on('#wb-ai', () => wbAi(rows));
@@ -2196,21 +2452,22 @@ function wbDraw() {
 }
 
 /* ═════════ v10.28 — 🛠 Word Bank অ্যাডমিন টুলস: 📈 Coverage · ⚠️ Weak · 🚩 Flags · ⭐ Pick (সবই শুধু অ্যাডমিন; সার্ভার আবার যাচাই করে) ═════════ */
-const WB_EXTRA = ['cover', 'weak', 'flags', 'pick', 'hard'];
+const WB_EXTRA = ['cover', 'weak', 'flags', 'pick', 'hard', 'ai'];
 const WB_EN3 = { wm: 'English', syn: '≈ Synonym', ant: '↔ Antonym', idiom: 'English', spelling: 'উচ্চারণ', groupverb: 'Example' };   // তৃতীয় কলাম আছে এমন PDF
 const WB_X = { weak: null, who: 'g', flags: null, pick: {}, pq: '', busy: false };
 function wbTabPills() {
-  const main = [['read', '📒 শব্দ'], ['quiz', '🎯 Practice'], ['test', '⏱ Self Test']];
+  const main = [['read', 'book', T('শব্দ', 'Words')], ['quiz', 'target', 'Practice'], ['test', 'clock', 'Self Test']];
+  if (isAdm()) main.push(['ai', 'bot', 'AI']);
   const grp = [
-    [T('📚 নিজের পড়া', '📚 My study'), [['hard', '🎯', 'Hard Words', T('পরীক্ষার কঠিন শব্দ বেছে রাখো, ২–৩ বার পড়ো', 'Save hard exam words, revise 2–3 times'), 1]]],
-    [T('📊 বিশ্লেষণ', '📊 Insights'), [['cover', '📈', 'Coverage', T('কোন PDF কতটা পড়া', 'How much you have read')], ['weak', '⚠️', 'Weak', T('বারবার ভুল হওয়া শব্দ', 'Words you keep missing')]]],
-    [T('🛠 গ্রুপ ও ফ্ল্যাগ', '🛠 Group & flags'), [['flags', '🚩', 'Flags', T('সদস্যদের ধরা ভুল', 'Errors members reported')], ['pick', '⭐', 'Pick', T('বেছে গ্রুপে পাঠাও', 'Pick & post to group')]]]
+    [T('নিজের পড়া', 'My study'), [['hard', 'target', 'Hard Words', T('পরীক্ষার কঠিন শব্দ বেছে রাখো, ২–৩ বার পড়ো', 'Save hard exam words, revise 2–3 times'), 1]]],
+    [T('বিশ্লেষণ', 'Insights'), [['cover', 'chart', 'Coverage', T('কোন PDF কতটা পড়া', 'How much you have read')], ['weak', 'warn', 'Weak', T('বারবার ভুল হওয়া শব্দ', 'Words you keep missing')]]],
+    [T('গ্রুপ ও ফ্ল্যাগ', 'Group & flags'), [['flags', 'flag', 'Flags', T('সদস্যদের ধরা ভুল', 'Errors members reported')], ['pick', 'star', 'Pick', T('বেছে গ্রুপে পাঠাও', 'Pick & post to group')]]]
   ];
   let cur = null; grp.forEach(g => g[1].forEach(t => { if (t[0] === WB.tab) cur = t; }));
-  return '<div class="seg3">' + main.map(t => '<button class="' + (WB.tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
-    '<div class="wbtop"><details class="mgd"><summary><span>⚙️ ' + T('ম্যানেজ', 'Manage') + '</span>' + (cur ? '<b>' + cur[1] + ' ' + cur[2] + '</b>' : '') + '</summary><div class="mgb">' +
-    grp.map(g => '<div class="mgh">' + g[0] + '</div><div class="mgg">' + g[1].map(t => '<button class="mgt' + (t[4] ? ' wide' : '') + (WB.tab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '"><span class="mgi">' + t[1] + '</span><span><b>' + t[2] + '</b><small>' + t[3] + '</small></span></button>').join('') + '</div>').join('') +
-    '</div></details><button class="wbx" data-x="1" aria-label="বন্ধ">✖</button></div>';
+  return '<div class="seg3 ic ' + (main.length > 3 ? 'n4' : 'n3') + '">' + main.map(t => '<button class="' + (WB.tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + pxI(t[1]) + '<span>' + t[2] + '</span></button>').join('') + '</div>' +
+    '<div class="wbtop"><details class="mgd"><summary><span>' + pxI('gear') + ' ' + T('ম্যানেজ', 'Manage') + '</span>' + (cur ? '<b>' + pxI(cur[1]) + ' ' + cur[2] + '</b>' : '') + '</summary><div class="mgb">' +
+    grp.map(g => '<div class="mgh">' + g[0] + '</div><div class="mgg">' + g[1].map(t => '<button class="mgt' + (t[4] ? ' wide' : '') + (WB.tab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '"><span class="mgi">' + pxI(t[1]) + '</span><span><b>' + t[2] + '</b><small>' + t[3] + '</small></span></button>').join('') + '</div>').join('') +
+    '</div></details><button class="wbx" data-x="1" aria-label="বন্ধ">' + pxI('x') + '</button></div>';
 }
 const wbPct = (a, b) => b > 0 ? Math.round(100 * a / b) : 0;
 const wbBar = (p, s, col) => '<div style="height:8px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;position:relative"><div style="position:absolute;inset:0 auto 0 0;width:' + p + '%;background:' + (col || 'var(--gold-2)') + ';opacity:.45"></div><div style="position:absolute;inset:0 auto 0 0;width:' + (s || 0) + '%;background:' + (col || 'var(--gold-1)') + '"></div></div>';
@@ -2221,6 +2478,7 @@ async function wbExtra() {
     document.querySelectorAll('#app [data-tab]').forEach(el => el.onclick = () => { WB.tab = el.dataset.tab; WB.i = 0; WB.flip = false; WB.q = null; wbFlush(); wbDraw(); });
     document.querySelectorAll('#app [data-x]').forEach(el => el.onclick = () => { wbFlush(); hmOpen(); });
   };
+  if (t === 'ai') { setView(head + wbAiTabHtml()); wire(); wbAiTabWire(); return; }
   if (t === 'cover') { setView(head + wbCoverHtml()); wire(); wbCoverWire(); return; }
   if (t === 'pick') { setView(head + wbPickHtml()); wire(); wbPickWire(); return; }
   if (t === 'hard') { setView(head + whShell()); wire(); whWire(); return; }
@@ -2268,25 +2526,43 @@ function wbCoverWire() {
 
 /* ───── ⚠️ Weak words (গ্রুপ মিলিয়ে / শুধু আমার) ───── */
 function wbWeakHtml() {
-  const d = WB_X.weak, g = WB_X.who === 'g', list = g ? d.g : d.me;
-  let h = '<div class="card">' + pill('👥 ' + T('গ্রুপ', 'Group'), g, 'data-ws="g"') + pill('👤 ' + T('আমি', 'Me'), !g, 'data-ws="me"') + '</div>';
-  if (g && d.by.length) h += '<div class="card"><p class="sub" style="margin:0 0 8px">📚 ' + T('PDF অনুযায়ী ভুলের হার (Word Exam + Recall)', 'Error rate per PDF (Word Exam + Recall)') + '</p>' +
+  const d = WB_X.weak, g = WB_X.who === 'g', min = WB_X.wmin || 0, all = g ? d.g : d.me, list = all.filter(x => !min || x.wr >= min);
+  let h = '<div class="card"><div class="seg3 two wkseg"><button class="' + (g ? 'on' : '') + '" data-ws="g">' + pxI('users') + ' ' + T('গ্রুপ', 'Group') + '</button><button class="' + (!g ? 'on' : '') + '" data-ws="me">' + pxI('cap') + ' ' + T('আমি', 'Me') + '</button></div>' +
+    '<div class="wbf" style="margin-top:10px">' + [[0, T('সব', 'All')], [2, bn(2) + '+ ' + T('ভুল', 'misses')], [3, bn(3) + '+ ' + T('ভুল', 'misses')]].map(x => pill(x[1], min === x[0], 'data-wm="' + x[0] + '"')).join('') + '</div><p class="hint">' + bn(list.length) + ' / ' + bn(all.length) + T(' শব্দ', ' words') + '</p>' + (list.length >= 4 ? '<button class="btn sm" id="wbw-test" style="width:100%;margin-top:8px">' + pxI('target') + ' ' + T('এই শব্দ দিয়ে টেস্ট দাও', 'Test me on these words') + ' <small style="opacity:.75;font-weight:600">· ' + bn(Math.min(20, list.length)) + '</small></button>' : '') + '</div>';
+  if (g && d.by.length) h += '<div class="card"><p class="sub" style="margin:0 0 8px">' + pxI('book') + ' ' + T('PDF অনুযায়ী ভুলের হার (Word Exam + Recall)', 'Error rate per PDF (Word Exam + Recall)') + '</p>' +
     d.by.map(b => '<div style="margin-bottom:8px"><div class="row" style="align-items:center"><span style="flex:1;font-size:14px">' + esc(b.name) + '</span><b style="color:var(--red)">' + bn(wbPct(b.wr, b.t)) + '%</b><span class="sub" style="margin:0 0 0 8px;flex:none">' + bn(b.wr) + '/' + bn(b.t) + '</span></div>' + wbBar(wbPct(b.wr, b.t), wbPct(b.wr, b.t), 'var(--red)') + '</div>').join('') + '</div>';
   h += '<div class="card">' + (list.length ? list.map(x => {
-    const rate = g ? bn(wbPct(x.wr, x.t)) + '%' : '', cnt = g ? '❌ ' + bn(x.wr) + '/' + bn(x.t) : '❌ ' + bn(x.wr) + '×';
+    const rate = g ? bn(wbPct(x.wr, x.t)) + '%' : '', cnt = pxI('x') + ' ' + (g ? bn(x.wr) + '/' + bn(x.t) : bn(x.wr) + '×');
     const lv = g ? wbPct(x.wr, x.t) : Math.min(100, x.wr * 25);
     return '<div class="row wk-row" style="--p:' + lv + '%;--c:' + (lv >= 60 ? '#ff4d6d' : lv >= 30 ? '#f4a832' : '#22b98b') + '"><div style="flex:1;min-width:0"><b>' + esc(x.w) + '</b> <span class="sub" style="margin:0;font-size:11px">' + esc(x.pdf) + ' · ' + bn(x.no) + '</span><br><span class="sub" style="margin:0">' + esc(x.bn) + (x.en ? ' · ' + esc(x.en) : '') + '</span></div>' +
-      '<div class="center" style="flex:none"><b style="color:var(--red)">' + cnt + '</b>' + (rate ? '<br><span class="sub" style="margin:0">' + rate + '</span>' : '') + '</div><button class="btn ghost sm" data-wp="' + x.k + '.' + x.no + '" style="flex:none" title="Pick-এ যোগ">⭐</button></div>';
-  }).join('') : '<p class="sub center">' + (g ? T('এখনও যথেষ্ট ডেটা নেই — Word Exam/Recall poll-এ উত্তর জমলে এখানে আসবে (প্রতি শব্দে ন্যূনতম ৩ উত্তর)।', 'Not enough data yet — it fills as people answer Word Exam/Recall polls (min 3 answers per word).') : T('তুমি এখনও কোনো শব্দে ❌ দাওনি।', 'No ❌ marks from you yet.')) + '</p>') + '</div>';
-  if (g) h += '<button class="btn ghost sm" id="wbw-rs" style="width:100%;margin-top:4px">🧹 ' + T('গ্রুপের গণনা শূন্য করো (নতুন সাইকেল)', 'Reset group counts (new cycle)') + '</button>';
+      '<div class="center" style="flex:none"><b style="color:var(--red)">' + cnt + '</b>' + (rate ? '<br><span class="sub" style="margin:0">' + rate + '</span>' : '') + '</div><button class="btn ghost sm" data-wp="' + x.k + '.' + x.no + '" style="flex:none" aria-label="Pick">' + pxI('star') + '</button></div>';
+  }).join('') : '<p class="sub center">' + (min ? T('এই ফিল্টারে কোনো শব্দ নেই।', 'No words in this filter.') : g ? T('এখনও যথেষ্ট ডেটা নেই — Word Exam/Recall poll-এ উত্তর জমলে এখানে আসবে (প্রতি শব্দে ন্যূনতম ৩ উত্তর)।', 'Not enough data yet — it fills as people answer Word Exam/Recall polls (min 3 answers per word).') : T('তুমি এখনও কোনো শব্দে ভুল করোনি।', 'No misses from you yet.')) + '</p>') + '</div>';
+  if (g) h += '<button class="btn ghost sm" id="wbw-rs" style="width:100%;margin-top:4px">' + pxI('trash') + ' ' + T('গ্রুপের গণনা শূন্য করো (নতুন সাইকেল)', 'Reset group counts (new cycle)') + '</button>';
   return h;
+}
+function wbWeakTest() {            // Weak শব্দ → সরাসরি Self Test (ভুল option একই PDF-এর শব্দ থেকে)
+  const D = WB.d, X = WB_X.weak; if (!D || !D.keys || !X) return toast(T('একটু পরে আবার চেষ্টা করো', 'Try again in a moment'));
+  const g = WB_X.who === 'g', min = WB_X.wmin || 0, src = (g ? X.g : X.me).filter(x => !min || x.wr >= min).slice(0, 20), list = [];
+  src.forEach(x => {
+    const kd = D.keys[x.k]; if (!kd || x.k === 'bnsyn') return;
+    const pool = Object.keys(kd.items).map(n => [+n].concat(kd.items[n])), it = pool.find(p => p[0] === +x.no); if (!it) return;
+    const rev = Math.random() < .5, a = rev ? 1 : 2, q = it[rev ? 2 : 1], right = it[a]; if (!q || !right || q === right) return;
+    const wrong = wtMix([...new Set(pool.filter(p => p[rev ? 2 : 1] !== q).map(p => p[a]))].filter(v => v && v !== right)).slice(0, 3);
+    if (wrong.length === 3) list.push({ key: x.k, no: +x.no, q: q, a: right, o: wtMix(wrong.concat(right)) });
+  });
+  if (list.length < 3) return toast(T('টেস্ট বানানোর মতো যথেষ্ট শব্দ নেই', 'Not enough words for a test'));
+  WB.tab = 'test'; WT.f = 'all'; WT.lv = WT.lv || 'x';
+  WT.run = { list: wtMix(list), pick: {}, done: false, neg: WT.neg, t0: Date.now(), end: WT.sec ? Date.now() + list.length * WT.sec * 1000 : 0 };
+  wtDraw(); window.scrollTo(0, 0);
 }
 function wbWeakWire() {
   document.querySelectorAll('#app [data-ws]').forEach(el => el.onclick = () => { WB_X.who = el.dataset.ws; wbExtra(); });
+  document.querySelectorAll('#app [data-wm]').forEach(el => el.onclick = () => { WB_X.wmin = +el.dataset.wm; wbExtra(); });
   document.querySelectorAll('#app [data-wp]').forEach(el => el.onclick = () => {
     if (Object.keys(WB_X.pick).length >= 8 && !WB_X.pick[el.dataset.wp]) return toast(T('একবারে সর্বোচ্চ ৮টা', 'Max 8 at a time'));
-    WB_X.pick[el.dataset.wp] = 1; el.textContent = '✅'; toast(T('⭐ Pick-এ যোগ হয়েছে (' + bn(Object.keys(WB_X.pick).length) + ')', '⭐ Added to Pick (' + Object.keys(WB_X.pick).length + ')'));
+    WB_X.pick[el.dataset.wp] = 1; el.innerHTML = pxI('check'); toast(T('⭐ Pick-এ যোগ হয়েছে (' + bn(Object.keys(WB_X.pick).length) + ')', '⭐ Added to Pick (' + Object.keys(WB_X.pick).length + ')'));
   });
+  const wt = $('wbw-test'); if (wt) wt.onclick = wbWeakTest;
   const rs = $('wbw-rs');
   if (rs) rs.onclick = async () => {
     if (!confirm(T('গ্রুপের সব শব্দ-ভিত্তিক ভুলের গণনা শূন্য হবে। করবে?', 'All group word-error counts will be cleared. Continue?'))) return;
@@ -2340,7 +2616,7 @@ function wbPickHtml() {
   const ks = WB.d.keys, ids = Object.keys(WB_X.pick);
   let h = '<div class="card"><p class="sub" style="margin:0 0 8px">⭐ ' + T('কঠিন শব্দ বেছে (সর্বোচ্চ ৮টা) গ্রুপের 📒 Word Bank topic-এ পাঠাও। ⚠️ Weak ট্যাব থেকেও ⭐ চেপে যোগ করা যায়।', 'Pick up to 8 hard words and post them to the group’s 📒 Word Bank topic. You can also add from the ⚠️ Weak tab.') + '</p>' +
     '<div>' + Object.keys(ks).map(k => pill(esc(ks[k].name), WB.key === k, 'data-pk="' + k + '"')).join('') + '</div>' +
-    '<input class="aiin" id="wbp-q" style="margin-top:8px" placeholder="' + T('🔎 শব্দ/অর্থ খোঁজো', '🔎 Search word/meaning') + '" value="' + esc(WB_X.pq) + '"></div>' +
+    '<input class="aiin" id="wbp-q" style="margin-top:8px" placeholder="' + T('শব্দ/অর্থ খোঁজো', 'Search word/meaning') + '" value="' + esc(WB_X.pq) + '"></div>' +
     '<div class="card" id="wbp-list"></div>';
   h += '<div class="card"><p class="sub" style="margin:0 0 6px">' + T('বাছাই: ', 'Selected: ') + '<b>' + bn(ids.length) + '/৮</b></p>' +
     (ids.length ? '<div>' + ids.map(id => { const a = id.split('.'), it = ks[a[0]] && ks[a[0]].items[a[1]]; return pill(esc(it ? it[0] : id) + ' ✕', false, 'data-rm="' + id + '"'); }).join('') + '</div>' : '<p class="sub" style="margin:0">' + T('এখনও কিছু বাছোনি', 'Nothing picked yet') + '</p>') +
@@ -2382,6 +2658,154 @@ function wbPickWire() {
   };
 }
 
+
+/* ═════════ v10.41 — 🃏 Word Card (mm.html স্টাইল) · ⭐ Word of the Day · Hard toggle ═════════ */
+const WC = { c: lsG('wc_cache', {}), stack: [], busy: 0 };
+const wcSave = () => { const k = Object.keys(WC.c); if (k.length > 400) k.slice(0, k.length - 400).forEach(x => delete WC.c[x]); lsS('wc_cache', WC.c); };
+const wcNa = s => { s = String(s || '').trim(); return !s || /^প্রযোজ্য\s*নয়\.?$/.test(s); };
+const WC_LB = ['টাইপ', 'Definition', 'সংক্ষিপ্ত অর্থ', 'বিস্তারিত অর্থ', 'সমার্থক শব্দ', 'বিপরীত শব্দ', 'মনে রাখার কৌশল', 'শব্দের গঠন', 'উদাহরণ বাক্য', 'কাছাকাছি শব্দ সতর্কতা'];
+function wcParse(raw) {
+  const f = {};
+  WC_LB.forEach((l, i) => {
+    const nx = WC_LB.slice(i + 1).join('|'), m = String(raw).match(new RegExp(l + ':\\s*([\\s\\S]*?)(?=(?:' + (nx || '$') + '):|$)'));
+    f[l] = m && !wcNa(m[1]) ? m[1].trim() : '';
+  });
+  return f;
+}
+function wcPrompt(word, bnm) {
+  return 'তুমি বাংলাদেশের সরকারি চাকরির (BCS/Bank/৯ম গ্রেড) পরীক্ষার ভোকাবুলারি কোচ। এই শব্দ/টার্মটা মুখস্থ করাতে হবে: "' + word + '"' + (bnm ? ' (পরিচিত অর্থ: ' + bnm + ')' : '') + '\n' +
+    'ঠিক এই ফরম্যাটে বাংলায় উত্তর দাও (হেডিং হুবহু, ভূমিকা নয়; প্রযোজ্য না হলে শুধু "প্রযোজ্য নয়"):\n' +
+    'টাইপ: (Part of Speech, ১-২ শব্দ ইংরেজিতে; বাংলা শব্দ/বাগধারা হলে "প্রযোজ্য নয়")\nDefinition: (ইংরেজিতে ১টা ছোট dictionary-style বাক্য)\nসংক্ষিপ্ত অর্থ: (বাংলা অর্থ, ১ লাইনে)\n' +
+    'বিস্তারিত অর্থ: (২-৩ বাক্যে — কোন প্রসঙ্গে ব্যবহৃত হয়, পরীক্ষায় কীভাবে আসে)\nসমার্থক শব্দ: (৩-৪টা, শুধু কমা দিয়ে)\nবিপরীত শব্দ: (২-৩টা, শুধু কমা দিয়ে)\n' +
+    'মনে রাখার কৌশল: (১-২ লাইনের সহজ মজার mnemonic)\nশব্দের গঠন: (শুধু prefix/root/suffix ভাঙা সত্যিই কাজে লাগলে "mal(খারাপ)+practice(চর্চা) = খারাপ চর্চা" ফরম্যাটে; নইলে "প্রযোজ্য নয়")\n' +
+    'উদাহরণ বাক্য: (পরীক্ষার উপযোগী একটা ছোট ইংরেজি বাক্য)\nকাছাকাছি শব্দ সতর্কতা: (গুলিয়ে ফেলার মতো কাছাকাছি শব্দ থাকলে পার্থক্য ১ লাইনে; নইলে "প্রযোজ্য নয়")\nনোট: জরুরি শব্দ **এভাবে** bold করতে পারো।';
+}
+const wcMd = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+function wcHl(word, root) {
+  const tk = [], re = /([A-Za-z]{2,})\s*\(/g; let m; while (root && (m = re.exec(root))) tk.push(m[1]);
+  if (!tk.length) return esc(word);
+  const pat = [...new Set(tk)].sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  let hit = false; const h = String(word).split(new RegExp('(' + pat + ')', 'ig')).map((p, i) => i % 2 ? (hit = true, '<span class="rh">' + esc(p) + '</span>') : esc(p)).join('');
+  return hit ? h : esc(word);
+}
+const wcChips = (csv, cls) => csv.split(/[,،]/).map(s => s.trim()).filter(Boolean).map(x => '<button class="wcch" data-wcw="' + esc(x.replace(/\*\*/g, '')) + '">' + esc(x.replace(/\*\*/g, '')) + '</button>').join('');
+function wcHtml(cur, f) {
+  f = f || {};
+  const sa = (cls, lb, v) => '<div class="wcsa ' + cls + '"><small><i class="d"></i>' + lb + '</small>' + (v ? wcChips(v) : '<span class="hint" style="margin:0">—</span>') + '</div>';
+  let h = '<div class="wcpost"><div class="wcw">' + wcHl(cur.word, f['শব্দের গঠন']) + '</div>' + (f['টাইপ'] ? '<span class="wcpos">' + esc(f['টাইপ']) + '</span>' : '') +
+    '<div class="wcm">' + wcMd(f['সংক্ষিপ্ত অর্থ'] || cur.bnm || '') + '</div>' + (f['Definition'] ? '<div class="wcd">' + wcMd(f['Definition']) + '</div>' : '') +
+    (f['শব্দের গঠন'] ? '<div class="wcroot"><small>' + pxI('tool') + ' WORD ROOT</small>' + wcMd(f['শব্দের গঠন']) + '</div>' : '') +
+    (f['সমার্থক শব্দ'] || f['বিপরীত শব্দ'] ? '<div class="wcg">' + sa('syn', 'SYNONYMS', f['সমার্থক শব্দ']) + sa('ant', 'ANTONYMS', f['বিপরীত শব্দ']) + '</div>' : '') +
+    (f['উদাহরণ বাক্য'] ? '<div class="wcex">' + pxI('pencil') + ' ' + wcMd(f['উদাহরণ বাক্য']) + '</div>' : '') + '</div>';
+  [['বিস্তারিত অর্থ', 'search'], ['মনে রাখার কৌশল', 'bulb'], ['কাছাকাছি শব্দ সতর্কতা', 'warn']].forEach(b => { if (f[b[0]]) h += '<div class="wcbl"><small>' + pxI(b[1]) + ' ' + b[0] + '</small><p>' + wcMd(f[b[0]]) + '</p></div>'; });
+  return h;
+}
+function wcSpeak(w) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(w)); u.lang = 'en-US'; u.rate = .85; speechSynthesis.speak(u); } catch (e) { toast(T('এই ডিভাইসে উচ্চারণ চলছে না', 'Speech not available')); } }
+function whToggle(id) {
+  const m = WH.m || (WH.m = {}), on = !m[id];
+  if (on) { m[id] = [Date.now(), 0]; whSend('add', id); } else { delete m[id]; whSend('del', id); }
+  whStore(); if (!WH.ok) whFetch();
+  document.querySelectorAll('[data-hs="' + id + '"]').forEach(b => b.classList.toggle('on', on));
+  if (WB.tab === 'hard' && $('wh-list')) whFill();
+  toast(on ? T('Hard Words-এ গেল', 'Saved to Hard Words') : T('Hard Words থেকে সরানো হলো', 'Removed'), 1800); return on;
+}
+const wcCur = () => WC.stack[WC.stack.length - 1];
+function wcClose() { const s = $('wcs'); if (s) s.classList.remove('on'); WC.stack = []; WC.busy++; try { speechSynthesis.cancel(); } catch (e) {} }
+function wcOpen(word, bnm, id, o) {
+  let s = $('wcs');
+  if (!s) {
+    s = document.createElement('div'); s.id = 'wcs'; s.innerHTML = '<div class="wcb"></div><div class="wcp"><div class="wch"><i></i></div><div class="wcc"></div><div class="wca"></div></div>'; document.body.appendChild(s);
+    s.querySelector('.wcb').onclick = wcClose;
+    const hd = s.querySelector('.wch'), pn = s.querySelector('.wcp'); let y0 = null, dy = 0;
+    hd.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; dy = 0; pn.style.transition = 'none'; }, { passive: true });
+    hd.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); pn.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
+    hd.addEventListener('touchend', () => { pn.style.transition = ''; pn.style.transform = ''; if (dy > 80) wcClose(); y0 = null; });
+  }
+  WC.stack.push({ word: String(word), bnm: bnm || '', id: id || '', wotd: !!(o && o.wotd) });
+  requestAnimationFrame(() => s.classList.add('on')); wcRender();
+}
+function wcActs(cur) {
+  const a = $('wcs').querySelector('.wca'), hard = cur.id && WH.m && WH.m[cur.id];
+  a.innerHTML = (WC.stack.length > 1 ? '<button class="ib" data-wca="back" aria-label="Back">' + pxI('up') + '</button>' : '') +
+    '<button class="ib" data-wca="say" aria-label="Pronounce">' + pxI('chat') + '</button>' +
+    (cur.id ? '<button class="ib' + (hard ? ' on' : '') + '" data-wca="hard" aria-label="Hard">' + pxI('star') + '</button>' : '') +
+    '<button class="ib" data-wca="copy" aria-label="Copy">' + pxI('note') + '</button><button class="ib" data-wca="re" aria-label="Refresh">' + pxI('repeat') + '</button><span class="sp"></span>' +
+    (cur.wotd && cur.id ? '<button class="pl" data-wca="again">' + pxI('repeat') + T('আবার', 'Again') + '</button><button class="pl ok" data-wca="know">' + pxI('check') + T('জানি', 'Know') + '</button>' : '<button class="pl" data-wca="x">' + pxI('x') + T('বন্ধ', 'Close') + '</button>');
+  a.querySelectorAll('[data-wca]').forEach(b => b.onclick = () => {
+    const k = b.dataset.wca, f = WC.c[cur.word.trim().toLowerCase()] || {};
+    if (k === 'x') wcClose();
+    else if (k === 'back') { WC.stack.pop(); wcRender(); }
+    else if (k === 'say') wcSpeak(cur.word);
+    else if (k === 'hard') { b.classList.toggle('on', whToggle(cur.id)); }
+    else if (k === 're') wcRender(true);
+    else if (k === 'copy') {
+      const tx = [cur.word, f['টাইপ'] && '(' + f['টাইপ'] + ')', f['সংক্ষিপ্ত অর্থ'] || cur.bnm, f['Definition'], f['শব্দের গঠন'] && 'Root: ' + f['শব্দের গঠন'], f['সমার্থক শব্দ'] && 'Syn: ' + f['সমার্থক শব্দ'], f['বিপরীত শব্দ'] && 'Ant: ' + f['বিপরীত শব্দ'], f['উদাহরণ বাক্য'] && 'Eg: ' + f['উদাহরণ বাক্য'], f['মনে রাখার কৌশল'] && 'কৌশল: ' + f['মনে রাখার কৌশল']].filter(Boolean).join('\n');
+      const ok = () => toast(T('কপি হয়েছে', 'Copied'), 1500); try { navigator.clipboard.writeText(tx).then(ok, ok); } catch (e) { toast('Copy হয়নি'); }
+    } else if (k === 'know' || k === 'again') {
+      const p = cur.id.split('.'); wbMark(+p[1], k === 'know', p[0]); const w = lsG('wotd', {}); w.r = 1; lsS('wotd', w); toast(k === 'know' ? T('ঠিক আছে — মনে থাকবে', 'Nice') : T('আবার দেখা হবে', 'Will repeat'), 1600); wcClose(); if (WB.tab === 'read') wbDraw();
+    }
+  });
+}
+async function wcRender(force) {
+  const s = $('wcs'), cc = s.querySelector('.wcc'), cur = wcCur(); if (!cur) return;
+  const key = cur.word.trim().toLowerCase(), paint = () => { cc.innerHTML = wcHtml(cur, WC.c[key]); cc.scrollTop = 0; wcActs(cur); cc.querySelectorAll('[data-wcw]').forEach(b => b.onclick = () => wcOpen(b.dataset.wcw, '', '')); };
+  if (WC.c[key] && !force) return paint();
+  if (!aiKeys().length) { cc.innerHTML = wcHtml(cur, null) + '<p class="hint center">' + T('Gemini key বসালে পুরো কার্ড আসবে (⚙️ সেটিংস)', 'Add a Gemini key for the full card') + '</p>'; wcActs(cur); return; }
+  cc.innerHTML = '<div class="wcpost"><div class="wcw">' + esc(cur.word) + '</div><div class="wcm">' + esc(cur.bnm) + '</div><div class="wsk" style="width:80%"></div><div class="wsk" style="width:60%"></div><div class="wsk" style="width:70%"></div></div>'; wcActs(cur);
+  const my = ++WC.busy;
+  try {
+    const raw = await aiCallAny(wcPrompt(cur.word, cur.bnm), false, 1, r => { if (Object.values(wcParse(r)).filter(Boolean).length < 4) throw 0; });
+    WC.c[key] = wcParse(raw); wcSave();
+  } catch (e) {
+    if (my !== WC.busy) return;
+    cc.innerHTML = wcHtml(cur, null) + '<p class="hint center">' + esc(errText(e)) + '</p>'; wcActs(cur); return;
+  }
+  if (my !== WC.busy || wcCur() !== cur) return; paint();
+}
+function wcFromEl(b) {
+  const p = String(b.dataset.wc).split('.'), it = WB.d.keys[p[0]] && WB.d.keys[p[0]].items[p[1]]; if (!it) return;
+  wcOpen(it[0], it[1], b.dataset.wc);
+}
+const wcBtn = id => '<button class="hd-b inf" data-wc="' + id + '" aria-label="Word card">' + pxI('spark') + '</button>';
+function wcWire() { document.querySelectorAll('#app [data-wc]').forEach(b => b.onclick = e => { e.stopPropagation(); wcFromEl(b); }); }
+
+const wotdDay = () => new Date(Date.now() + 6 * 36e5).toISOString().slice(0, 10);
+function wotdPick() {
+  if (!WB.d || !WB.d.keys) return null;
+  const dk = wotdDay(), sv = lsG('wotd', null), ks = WB.d.keys;
+  const ok = id => { const p = String(id || '').split('.'); return ks[p[0]] && ks[p[0]].items[p[1]]; };
+  if (sv && sv.d === dk && ok(sv.id)) return sv;
+  const rows = []; Object.keys(ks).forEach(k => { if (AI_BN_KEYS.includes(k)) return; Object.keys(ks[k].items).forEach(n => { const v = ks[k].items[n]; if (/^[A-Za-z][A-Za-z' -]*$/.test(String(v[0]).trim())) rows.push({ id: k + '.' + n, a: v[2] || 0, p: WB.d.prog[k + '.' + n] }); }); });
+  if (!rows.length) return null;
+  const hd = rows.filter(r => WH.m && WH.m[r.id] && whDue(WH.m[r.id])), tw = rows.filter(r => r.a === 0 && (!r.p || r.p[0] < 2)), wk = rows.filter(r => !r.p || r.p[0] < 2);
+  const pool = hd.length ? hd : tw.length ? tw : wk.length ? wk : rows, seed = Math.floor((Date.now() + 6 * 36e5) / 864e5);
+  const pk = { d: dk, id: pool[seed % pool.length].id, r: 0 }; lsS('wotd', pk); return pk;
+}
+function wotdInfo() { const w = wotdPick(); if (!w) return null; const p = w.id.split('.'), it = WB.d.keys[p[0]].items[p[1]]; return { w: w, word: it[0], bn: it[1] }; }
+function wotdChip() {
+  const x = wotdInfo(); if (!x) return '';
+  return '<button class="wotd" data-wotd="1"><span class="tl">' + pxI('spark') + '</span><span class="gr"><small>Word of the Day</small><b>' + esc(x.word) + '</b><span class="m">' + esc(x.bn) + '</span></span>' + (x.w.r ? '<span class="ok">' + pxI('check') + '</span>' : '') + '</button>';
+}
+function wotdOpen() { const x = wotdInfo(); if (x) wcOpen(x.word, x.bn, x.w.id, { wotd: !x.w.r }); }
+function wotdPeek() {
+  const dk = wotdDay(); if (lsG('wotd_seen', '') === dk || WB.tab !== 'read') return;
+  const x = wotdInfo(); if (!x || x.w.r) return; lsS('wotd_seen', dk);
+  let e = $('wpk'); if (!e) { e = document.createElement('div'); e.id = 'wpk'; document.body.appendChild(e); }
+  e.innerHTML = '<span class="tl">' + pxI('spark') + '</span><span class="gr"><small>' + T('আজকের শব্দ', 'WORD OF THE DAY') + '</small><b>' + esc(x.word) + '</b><span class="m">' + esc(x.bn) + '</span></span><button class="ib" aria-label="Close" style="width:36px;height:36px">' + pxI('x') + '</button>';
+  const hide = () => { e.classList.remove('on'); clearTimeout(e._t); };
+  e.querySelector('.gr').onclick = () => { hide(); wotdOpen(); }; e.querySelector('.ib').onclick = e2 => { e2.stopPropagation(); hide(); };
+  setTimeout(() => e.classList.add('on'), 700); e._t = setTimeout(hide, 9000);
+}
+const wrF = (id, p) => ((WH.m && WH.m[id]) ? 'h ' : '') + (!p ? 'n ' : '') + (p && p[0] < 2 ? 'w' : '');
+function wrSearch() {
+  return '<div class="wr-sf"><label class="wr-s">' + pxI('search') + '<input id="wr-q" placeholder="' + T('শব্দ/অর্থ খোঁজো', 'Search') + '" value="' + esc(WR.q || '') + '"></label><select class="sel" id="wr-ff">' +
+    [['', T('সব', 'All')], ['h', 'Hard'], ['w', T('দুর্বল', 'Weak')], ['n', T('নতুন', 'New')]].map(o => '<option value="' + o[0] + '"' + ((WR.ff || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>';
+}
+function wrFilt() {
+  const q = String(WR.q || '').trim().toLowerCase(), f = WR.ff || '';
+  document.querySelectorAll('#app .wr-item[data-f]').forEach(el => { el.style.display = ((!f || (' ' + el.dataset.f).indexOf(' ' + f) >= 0) && (!q || el.textContent.toLowerCase().indexOf(q) >= 0)) ? '' : 'none'; });
+}
+
 /* ═════════ v10.42 — 🎯 Hard Words: পরীক্ষার জন্য জরুরি অথচ কম-চেনা শব্দ বিষয়ভিত্তিক বেছে রাখো, ২–৩ বার আলাদা পড়ো (শুধু অ্যাডমিন; সার্ভারে WBH:) ═════════ */
 const WH = { m: null, ok: false, mode: 'pick', f: 'all', q: '', rk: '*', todo: false, lim: 30 };
 try { WH.m = JSON.parse(localStorage.getItem('wb_hard')) || null; } catch (e) {}
@@ -2394,18 +2818,18 @@ async function whFetch() {
 function whSend(op, id) { call('wbhard', { op: op, i: id }).catch(() => toast(T('Save হয়নি — নেট দেখে আবার চাপো', 'Not saved — check your network'), 3000)); }
 function whShell() {
   const pick = WH.mode === 'pick';
-  return '<div id="wh-root"><div class="card"><div class="seg3 two"><button class="' + (pick ? 'on' : '') + '" data-h="mode:pick">⭐ ' + T('বাছাই', 'Pick') + '</button><button class="' + (pick ? '' : 'on') + '" data-h="mode:rev">📖 ' + T('রিভিশন', 'Revise') + ' <span id="wh-n"></span></button></div>' +
+  return '<div id="wh-root"><div class="card"><div class="seg3 two"><button class="' + (pick ? 'on' : '') + '" data-h="mode:pick">' + pxI('star') + ' ' + T('বাছাই', 'Pick') + '</button><button class="' + (pick ? '' : 'on') + '" data-h="mode:rev">' + pxI('book') + ' ' + T('রিভিশন', 'Revise') + ' <span id="wh-n"></span></button></div>' +
     '<p class="sub" style="margin:10px 2px 0;font-size:12.5px;line-height:1.6">' + (pick ? T('বিষয় বেছে ⭐ চাপো — পরীক্ষায় জরুরি অথচ আমরা কম ব্যবহার করি এমন শব্দ জমা হবে।', 'Choose a topic and tap ⭐ — save the exam-important words you rarely use.') : T('জমানো শব্দ ২–৩ বার পড়ো — প্রতিবার পড়ার পর ✓ চাপো, তিনবারে সবুজ।', 'Revise saved words 2–3 times — tap ✓ after each read; green at three.')) + '</p>' +
-    '<div id="wh-chips"></div>' + (pick ? '<input class="aiin" id="wh-q" style="margin-top:10px" placeholder="' + T('🔎 শব্দ/অর্থ খোঁজো', '🔎 Search word/meaning') + '" value="' + esc(WH.q) + '">' : '') + '</div>' +
+    '<div id="wh-chips"></div>' + (pick ? '<input class="aiin" id="wh-q" style="margin-top:10px" placeholder="' + T('শব্দ/অর্থ খোঁজো', 'Search word/meaning') + '" value="' + esc(WH.q) + '">' : '') + '</div>' +
     '<div id="wh-list" class="wr wr-wrap' + (WR.lt ? ' lt' : '') + (WR.big ? ' bg' : '') + '"></div></div>';
 }
 const whStale = s => !!s[2] && Date.now() - s[2] > 7 * 864e5, whDue = s => (s[1] || 0) < 3 || whStale(s);
 function whRows(k) { const it = WB.d.keys[k] ? WB.d.keys[k].items : {}; return Object.keys(it).map(n => [+n].concat(it[n])); }
 function whItem(k, x) {
   const id = k + '.' + x[0], s = WH.m[id], body = '<div class="wr-tx">' + wrPart('wr-w', x[1]) + wrPart('wr-m', x[2]) + wrPart('wr-e', x[4]) + '</div>';
-  if (WH.mode === 'pick') return '<div class="wr-item hd' + (s ? ' sv' : '') + '"><div class="wr-no">' + bn(x[0]) + '</div>' + body + '<button class="hd-b star' + (s ? ' on' : '') + '" data-h="star:' + id + '">' + (s ? '★' : '☆') + '</button></div>';
+  if (WH.mode === 'pick') return '<div class="wr-item hd' + (s ? ' sv' : '') + '"><div class="wr-no">' + bn(x[0]) + '</div>' + body + '<div class="wr-bt">' + wcBtn(id) + '<button class="hd-b star' + (s ? ' on' : '') + '" data-h="star:' + id + '">' + pxI('star') + '</button></div></div>';
   const stale = whStale(s), r = stale ? 0 : (s[1] || 0);
-  return '<div class="wr-item hd ' + (r >= 3 ? 's3' : r > 0 ? 's2' : 's1') + '"><div class="wr-no">' + bn(x[0]) + '</div>' + body.replace(/<\/div>$/, (stale ? '<div class="hd-due">🔁 ' + T('৭ দিন পর আবার', 'Revisit') + '</div>' : '') + '</div>') + '<div class="hd-side"><div class="hd-dots">' + [1, 2, 3].map(i => '<i class="' + (r >= i ? 'on' : '') + '"></i>').join('') + '</div><button class="hd-b ok" data-h="read:' + id + '">✓</button><button class="hd-b del" data-h="del:' + id + '">✕</button></div></div>';
+  return '<div class="wr-item hd ' + (r >= 3 ? 's3' : r > 0 ? 's2' : 's1') + '"><div class="wr-no">' + bn(x[0]) + '</div>' + body.replace(/<\/div>$/, (stale ? '<div class="hd-due">' + pxI('repeat') + ' ' + T('৭ দিন পর আবার', 'Revisit') + '</div>' : '') + '</div>') + '<div class="hd-side"><div class="hd-dots">' + [1, 2, 3].map(i => '<i class="' + (r >= i ? 'on' : '') + '"></i>').join('') + '</div>' + wcBtn(id) + '<button class="hd-b ok" data-h="read:' + id + '">' + pxI('check') + '</button><button class="hd-b del" data-h="del:' + id + '">' + pxI('x') + '</button></div></div>';
 }
 function whFill() {
   const chips = $('wh-chips'), list = $('wh-list'); if (!chips || !list) return;
@@ -2413,7 +2837,7 @@ function whFill() {
   const ks = WB.d.keys, cnt = {}; let total = 0, solid = 0;
   Object.keys(WH.m).forEach(id => { const a = id.split('.'); if (!(ks[a[0]] && ks[a[0]].items[a[1]])) return; cnt[a[0]] = (cnt[a[0]] || 0) + 1; total++; if ((WH.m[id][1] || 0) >= 3 && !whStale(WH.m[id])) solid++; });
   const nEl = $('wh-n'); if (nEl) nEl.textContent = '(' + bn(total) + ')';
-  const tools = '<div class="wr-tools">' + (WH.mode === 'pick' ? '' : wrBtn('hide', '🙈 ' + T('অর্থ ঢাকো', 'Hide meaning'), WR.hide).replace('data-wr', 'data-h') .replace('"hide"', '"hide"')) + '<button data-h="lt">' + (WR.lt ? '🌙 ' + T('ডার্ক', 'Dark') : '☀️ ' + T('লাইট', 'Light')) + '</button><button data-h="big" class="' + (WR.big ? 'on' : '') + '">🔠 ' + T('বড়', 'Big') + '</button></div>';
+  const tools = '<div class="wr-tools">' + (WH.mode === 'pick' ? '' : wrBtn('hide', pxI('eyeoff') + ' ' + T('অর্থ ঢাকো', 'Hide meaning'), WR.hide).replace('data-wr', 'data-h') .replace('"hide"', '"hide"')) + '<button data-h="lt">' + (WR.lt ? pxI('moon') + T('ডার্ক', 'Dark') : pxI('sun') + T('লাইট', 'Light')) + '</button><button data-h="big" class="' + (WR.big ? 'on' : '') + '">' + pxI('type') + T('বড়', 'Big') + '</button></div>';
   list.className = 'wr wr-wrap' + (WR.lt ? ' lt' : '') + (WR.big ? ' bg' : '') + (WH.mode === 'rev' && WR.hide ? ' mh' : '');
   if (WH.mode === 'pick') {
     const key = ks[WB.key] ? WB.key : Object.keys(ks)[0];
@@ -2423,13 +2847,13 @@ function whFill() {
     let rows = whRows(key).filter(x => (WH.f === 'today' ? x[3] <= 0 : WH.f === 'week' ? x[3] <= 6 : true) && (!q || (x[1] + ' ' + x[2] + ' ' + (x[4] || '')).toLowerCase().indexOf(q) >= 0));
     rows.sort((a, b) => a[3] - b[3] || a[0] - b[0]);
     const n = rows.length;
-    list.innerHTML = tools + '<div class="wr-n"><span>' + esc(ks[key] ? ks[key].name : '') + '</span><span>⭐ ' + bn(cnt[key] || 0) + T(' জমা · ', ' saved · ') + bn(n) + T(' টি শব্দ', ' words') + '</span></div>' +
+    list.innerHTML = tools + '<div class="wr-n"><span>' + esc(ks[key] ? ks[key].name : '') + '</span><span>' + pxI('star') + ' ' + bn(cnt[key] || 0) + T(' জমা · ', ' saved · ') + bn(n) + T(' টি শব্দ', ' words') + '</span></div>' +
       (n ? rows.slice(0, WH.lim).map(x => whItem(key, x)).join('') + (n > WH.lim ? '<button class="btn ghost" style="width:100%;margin-top:6px" data-h="more">' + T('আরও দেখাও (' + bn(n - WH.lim) + ')', 'Show more (' + (n - WH.lim) + ')') + '</button>' : '') : '<p class="sub center" style="color:var(--dim)">' + T('এই ফিল্টারে কিছু নেই।', 'Nothing here.') + '</p>');
     return;
   }
   const rk = WH.rk !== '*' && cnt[WH.rk] ? WH.rk : '*';
   chips.innerHTML = (total ? '<div class="wbl">' + T('প্রগ্রেস', 'PROGRESS') + '</div><div class="wr-bar" style="background:var(--border)"><i style="width:' + wbPct(solid, total) + '%"></i></div><div class="wr-n" style="margin:4px 0 0"><span>' + T('৩ বার পড়া', 'Read 3×') + ' ' + bn(solid) + '/' + bn(total) + '</span><span>' + bn(wbPct(solid, total)) + '%</span></div>' : '') +
-    '<div class="wbl">' + T('বিষয়', 'TOPIC') + '</div><div class="wbf">' + pill(T('সব', 'All') + ' · ' + bn(total), rk === '*', 'data-h="rk:*"') + Object.keys(ks).filter(k => cnt[k]).map(k => pill(esc(ks[k].name) + ' · ' + bn(cnt[k]), rk === k, 'data-h="rk:' + k + '"')).join('') + pill('🔁 ' + T('বাকি / আবার', 'Due'), WH.todo, 'data-h="todo"') + '</div>' + (total ? '<div class="row" style="margin-top:12px"><button class="btn ghost" data-h="copy">📋 ' + T('টেবিল কপি', 'Copy table') + '</button><button class="btn" data-h="quiz">🎯 ' + T('কুইজ', 'Quiz') + '</button></div>' : '');
+    '<div class="wbl">' + T('বিষয়', 'TOPIC') + '</div><div class="wbf">' + pill(T('সব', 'All') + ' · ' + bn(total), rk === '*', 'data-h="rk:*"') + Object.keys(ks).filter(k => cnt[k]).map(k => pill(esc(ks[k].name) + ' · ' + bn(cnt[k]), rk === k, 'data-h="rk:' + k + '"')).join('') + pill(pxI('repeat') + ' ' + T('বাকি / আবার', 'Due'), WH.todo, 'data-h="todo"') + '</div>' + (total ? '<div class="row" style="margin-top:12px"><button class="btn ghost" data-h="copy">' + pxI('note') + ' ' + T('টেবিল কপি', 'Copy table') + '</button><button class="btn" data-h="quiz">' + pxI('target') + ' ' + T('কুইজ', 'Quiz') + '</button></div>' : '');
   let out = '';
   Object.keys(ks).forEach(k => {
     if (rk !== '*' && rk !== k) return;
@@ -2439,7 +2863,7 @@ function whFill() {
   });
   list.innerHTML = tools + (out || '<p class="sub center" style="color:var(--dim);padding:14px 4px">' + (total ? T('সব ৩ বার পড়া হয়ে গেছে 🎉', 'All read 3 times 🎉') : T('এখনও কিছু জমানো নেই — ⭐ বাছাই ট্যাব থেকে শুরু করো।', 'Nothing saved yet — start from the ⭐ Pick tab.')) + '</p>');
 }
-function whStar(id) { const on = !!(WH.m && WH.m[id]); return '<button class="hd-b star' + (on ? ' on' : '') + '" data-hs="' + id + '">' + (on ? '★' : '☆') + '</button>'; }
+function whStar(id) { const on = !!(WH.m && WH.m[id]); return '<button class="hd-b star' + (on ? ' on' : '') + '" data-hs="' + id + '" aria-label="Hard">' + pxI('star') + '</button>'; }
 function whAdd(ids) {
   const m = WH.m || (WH.m = {}), fresh = [...new Set(ids)].filter(id => !m[id]); if (!fresh.length) return toast(T('সবই আগে থেকে জমানো', 'Already saved'));
   fresh.forEach(id => { m[id] = [Date.now(), 0]; }); whStore();
@@ -2476,6 +2900,7 @@ function wbMcStat() {       // 🏦 আজকের ১৫ MCQ তৈরি আ�
 function whWire() {
   const root = $('wh-root'); if (!root) return;
   root.onclick = e => {
+    const wb = e.target.closest('[data-wc]'); if (wb) { e.stopPropagation(); wcFromEl(wb); return; }
     const b = e.target.closest('[data-h]');
     if (!b) { const it = e.target.closest('.wr-item'); if (it) it.classList.toggle('show'); return; }
     const d = b.dataset.h, i = d.indexOf(':'), c = i < 0 ? d : d.slice(0, i), v = i < 0 ? '' : d.slice(i + 1), m = WH.m || (WH.m = {});
@@ -2593,7 +3018,7 @@ function sdAiAll(day) {                       // সেভ করা সব AI �
 }
 function sdAiBankHtml() {
   const mine = sdAiAll(SD.D); if (!mine.length) return '';
-  return '<div class="card"><button class="btn ghost" data-sd="aibk">' + (SD.aiOpen ? '▲ বন্ধ করো' : '🤖 সেভ করা AI প্রশ্ন (' + bn(mine.length) + ')') + '</button>' +
+  return '<div class="card"><button class="btn ghost" data-sd="aibk">' + (SD.aiOpen ? pxI('up') + ' বন্ধ করো' : pxI('bot') + ' সেভ করা AI প্রশ্ন (' + bn(mine.length) + ')') + '</button>' +
     (SD.aiOpen ? mine.map((x, i) => sdGenItem(x.q, i)).join('') : '') + '</div>';
 }
 const sdPlain = h => String(h == null ? '' : h).replace(/<br\s*\/?>/gi, '\n').replace(/<\/(tr|p|li|div)>/gi, '\n').replace(/<\/t[dh]>/gi, ' | ').replace(/<sup>(.*?)<\/sup>/gi, '^$1').replace(/<sub>(.*?)<\/sub>/gi, '_$1').replace(/<\/?[a-z][^>]*>/gi, '');
@@ -2618,7 +3043,7 @@ async function sdAIRace(prompt, deep, num, ok) {
 const sdTa = 'width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit;margin-top:8px';
 const sdBtn = (a, k, label, extra) => '<button class="btn ghost sm" style="margin-top:8px" data-sd="' + a + '" data-k="' + esc(k) + '" ' + (extra || '') + '>' + label + '</button>';
 const sdWait = (t, st) => '<div class="sdn"' + (st ? ' data-tk="' + Date.now() + '" data-st="' + esc(st.join('|')) + '"' : '') + '>⏳ ' + t + '</div>';
-setInterval(() => document.querySelectorAll('[data-tk]').forEach(e => { const s = Math.floor((Date.now() - +e.dataset.tk) / 1000), a = e.dataset.st.split('|'); e.textContent = '⏳ ' + a[Math.min(a.length - 1, Math.floor(s / 3))] + ' (' + bn(s) + ' সেকেন্ড)' + (typeof AI_ST === 'string' && AI_ST ? ' · ' + AI_ST : ''); }), 1000);
+setInterval(() => document.hidden || document.querySelectorAll('[data-tk]').forEach(e => { const s = Math.floor((Date.now() - +e.dataset.tk) / 1000), a = e.dataset.st.split('|'); e.textContent = '⏳ ' + a[Math.min(a.length - 1, Math.floor(s / 3))] + ' (' + bn(s) + ' সেকেন্ড)' + (typeof AI_ST === 'string' && AI_ST ? ' · ' + AI_ST : ''); }), 1000);
 const sdRv = t => { const ch = []; String(t).split('\n').forEach(l => { const c = ch[ch.length - 1]; if (c != null && (c.match(/\$\$/g) || []).length % 2) ch[ch.length - 1] = c + '\n' + l; else if (l.trim()) ch.push(l); }); return ch.length < 2 ? sdSafe(t) : ch.map(c => '<div class="rv" style="display:none">' + sdSafe(c) + '</div>').join(''); };
 function sdRvRun(k) {            // নতুন উত্তর এক লাইন করে ফুটিয়ে তোলে; ট্যাপ করলে পুরোটা
   const s = sdSt(k), m = s.log[s.log.length - 1]; if (m) m.fresh = 0;
@@ -3027,7 +3452,7 @@ const SD_NOTE_DAYS = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 17, 25, 27, 28
 function sdNoteBar(d) {
   const rev = d % 6 === 0 && d <= 42;
   const L = rev ? [d - 5, d - 4, d - 3, d - 2, d - 1].filter(x => SD_NOTE_DAYS.includes(x)) : (SD_NOTE_DAYS.includes(d) ? [d] : []);
-  return L.map(x => '<button class="sdmore" data-sd="note" data-v="' + x + '"><span>📖 ' + (rev ? 'Day ' + bn(x) + '-এর note' : 'আজকের note — আগে নিজে করো') + '</span><i>›</i></button>').join('');
+  return L.map(x => '<button class="sdmore" data-sd="note" data-v="' + x + '"><span>' + pxI('book') + ' ' + (rev ? 'Day ' + bn(x) + '-এর note' : 'আজকের note — আগে নিজে করো') + '</span><i>›</i></button>').join('');
 }
 function sdNoteOpen(d, why, c, ix) {
   let q = '';
@@ -3158,45 +3583,69 @@ function sdContent() {
 function sdStep(d, mid) {
   return '<div class="sdstep"><button data-sd="step" data-v="-1" aria-label="prev">−</button><b>' + mid + '</b><button data-sd="step" data-v="1" aria-label="next">+</button></div>';
 }
+function sdResume() {
+  const cb = SD.tab, list = sdC(cb); if (!list.length || SD_ALL) return '';
+  const turns = clsTurns(list), st = sdG('cls|' + SD.D + '|' + cb);
+  if (!st || st.sig !== turns.length + '|' + JSON.stringify(list).length) return '';
+  const p = turns[st.n - 1] && turns[st.n - 1].k !== 'read' && st.a[st.n - 1] === undefined;
+  if (st.n >= turns.length && !p) return '';
+  return '<button class="sdres" data-sd="resume">' + pxI('play') + '<span>ধাপ ' + bn(st.n) + '/' + bn(turns.length) + ' থেকে চালিয়ে যাও</span>' + pxI('chevr') + '</button>';
+}
 function sdDayHtml(d, bl, dn, k) {
-  const r = SD.r[d - 1] || {}, rev = d % 6 === 0 && d <= 42, C = 2 * Math.PI * 34, tot = Math.max(1, bl.length);
-  const status = SD.n < 1 ? '<span class="sdchip">⏳ Day ১ শুরু ২০/১২ · আর ' + bn(1 - SD.n) + ' দিন</span>' : d === SD.n ? '<span class="sdchip ok">📌 আজকের দিন</span>' : '';
-  const C2 = 2 * Math.PI * 20, pe = (SD.pend || []).map(Number), tdy = d === SD.n ? ' · 📌 আজ' : '';
-  let h = '<div class="card sdhero"><div class="sdtop"><div class="sdring sm"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5"/><circle cx="23" cy="23" r="20" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + C2 + '" stroke-dashoffset="' + C2 * (1 - k / tot) + '"/></svg><span>' + bn(k) + '/' + bn(tot) + '</span></div>' +
-    '<div class="sdtt"><b>Day ' + bn(d) + '</b><small>' + (SD.n < 1 ? '⏳ Day ১ শুরু ২০/১২ · আর ' + bn(1 - SD.n) + ' দিন' : bn(r.date || '') + (rev ? ' · 🔁 Revision' : '') + tdy) + '</small></div>' +
-    (pe.length ? '<button class="sdchip bad" data-sd="go" data-v="' + pe[0] + '">⚠️ ' + bn(pe.length) + ' বাকি</button>' : '') +
-    '<div class="sdnav"><button data-sd="step" data-v="-1" aria-label="prev">‹</button><button data-sd="step" data-v="1" aria-label="next">›</button></div></div>' +
-    sdRuler(d) +
-    '<div class="tsx"><span>🔍</span><input id="sd-ts" type="search" autocomplete="off" placeholder="Topic খোঁজো — percentage, লাভ, ল.সা.গু…"><button hidden aria-label="clear">✕</button></div><div id="sd-tr" class="tsr"></div></div>';
-  h += '<div class="seg3 sdseg">' + bl.map((b, i) => '<button class="' + (SD.tab === b[0] ? 'on' : '') + '" data-sd="cb" data-v="' + b[0] + '">' + ['🧮 Math', '🧩 Reasoning', '✍️ Writing'][i] + '<small>' + (dn[b[0]] ? '✓ শেষ' : bn(b[2]) + ' মিনিট') + '</small></button>').join('') + '</div>';
-  const b = bl.find(x => x[0] === SD.tab);
-  if (b) h += '<div class="card sdact"><div class="t">' + esc(b[4] || b[1]) + '</div><div class="a"><button class="go" data-sd="tm" data-v="' + b[0] + '">' + (SD.tb === b[0] ? '⏸ থামাও' : '▶ পড়া শুরু') + '</button><button class="' + (dn[b[0]] ? 'ok' : '') + '" data-sd="ck" data-v="' + b[0] + '">' + (dn[b[0]] ? '✓ শেষ হয়েছে' : 'শেষ করেছি') + '</button></div>' +
-    (SD.tb ? '<div class="sdtm" id="sd-tm">' + sdFmt(SD.left) + '</div>' : '') + '</div>';
+  const r = SD.r[d - 1] || {}, rev = d % 6 === 0 && d <= 42, C2 = 2 * Math.PI * 20, tot = Math.max(1, bl.length), pe = (SD.pend || []).map(Number);
+  const sub = SD.n < 1 ? 'Day ১ শুরু ২০/১২ · আর ' + bn(1 - SD.n) + ' দিন' : bn(r.date || '') + (rev ? ' · Revision' : '') + (d === SD.n ? ' · আজ' : '');
+  let h = '<div class="card sdhero"><div class="sdtop"><div class="sdring sm"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5"/><circle cx="23" cy="23" r="20" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + C2 + '" stroke-dashoffset="' + C2 * (1 - k / tot) + '"/></svg>' + '<span>' + bn(k) + '/' + bn(tot) + '</span></div>' +
+    '<div class="sdtt"><b>Day ' + bn(d) + '</b><small>' + sub + '</small></div>' +
+    (pe.length ? '<button class="sdchip bad" data-sd="go" data-v="' + pe[0] + '">' + pxI('warn') + ' ' + bn(pe.length) + ' বাকি</button>' : '') +
+    '<div class="sdnav"><button data-sd="step" data-v="-1" aria-label="prev">' + pxI('chevl') + '</button><button data-sd="step" data-v="1" aria-label="next">' + pxI('chevr') + '</button></div></div></div>';
+  h += '<details class="mgd sdfind"' + (SD.find ? ' open' : '') + '><summary><span>' + pxI('search') + ' খোঁজো / দিনে যাও</span></summary><div class="mgb">' + sdRuler(d) +
+    '<div class="tsx"><span>' + pxI('search') + '</span><input id="sd-ts" type="search" autocomplete="off" placeholder="Topic খোঁজো — percentage, লাভ, ল.সা.গু…"><button hidden aria-label="clear">' + pxI('x') + '</button></div><div id="sd-tr" class="tsr"></div></div></details>';
+  h += '<div class="sdgrid c3">' + bl.map((b, i) => '<button class="' + (SD.tab === b[0] ? 'on' : '') + (dn[b[0]] ? ' dn' : '') + '" data-sd="cb" data-v="' + b[0] + '">' + pxI(['calc', 'puzzle', 'pencil'][i]) + '<span>' + ['Math', 'Reasoning', 'Writing'][i] + '</span><small>' + (dn[b[0]] ? pxI('check') + ' শেষ' : bn(b[2]) + ' মিনিট') + '</small></button>').join('') + '</div>';
+  h += sdResume();
+  const b = bl.find(x => x[0] === SD.tab), isDn = b && dn[b[0]];
+  if (b) h += '<div class="card sdact sdbar"><div class="t">' + esc(b[4] || b[1]) + (SD.tb && SD.tb !== b[0] ? '<em class="sdrun">' + pxI('clock') + ' <span id="sd-tm">' + sdFmt(SD.left) + '</span></em>' : '') + '</div><div class="a"><button class="go" data-sd="tm" data-v="' + b[0] + '">' +
+    (SD.tb === b[0] ? pxI('pause') + '<span id="sd-tm">' + sdFmt(SD.left) + '</span>' : pxI('play') + '<span>' + bn(b[2]) + ' মি</span>') + '</button><button class="' + (isDn ? 'ok' : '') + '" data-sd="ck" data-v="' + b[0] + '" aria-label="' + (isDn ? 'শেষ হয়েছে' : 'শেষ করেছি') + '">' + pxI('check') + '<span>' + (isDn ? 'হয়েছে' : 'শেষ') + '</span></button></div></div>';
   h += sdNoteBar(d);
   h += sdContent();
-  if (SD.tab !== 'mgpt' && (sdC('mgpt').length || (SD.c.qs || []).length)) h += '<button class="sdmore" data-sd="cb" data-v="mgpt"><span>🎯 Math Drill ও Mock</span><i>›</i></button>';
-  return h + (/^(mtogpt|agpt|mgpt)$/.test(SD.tab) ? aiQuickHtml('sd', sdAiCtx()) : '') + sdCmdHtml() + sdAiBankHtml() + '<p class="sub center" style="font-size:12.5px"><button class="lnk" data-sd="reload">🔄 Sheet থেকে নতুন করে আনো</button></p>';
+  if (SD.tab !== 'mgpt' && (sdC('mgpt').length || (SD.c.qs || []).length)) h += '<button class="sdmore" data-sd="cb" data-v="mgpt"><span>' + pxI('target') + ' Math Drill ও Mock</span><i>›</i></button>';
+  return h;
+}
+function sdAiTabHtml() {
+  const q = aiqS('sd'), key = SD.D + '|' + SD.tab;
+  if (SD._aiK !== key) { SD._aiK = key; const c = sdAiCtx(); q.s = c.s; q.t = c.t; }
+  q.on = 1;
+  return '<div class="sdaitab">' + aiQuickHtml('sd', sdAiCtx()) + sdCmdHtml() + sdAiBankHtml() + '<p class="sub center" style="font-size:12.5px"><button class="lnk" data-sd="reload">' + pxI('repeat') + ' Sheet থেকে নতুন করে আনো</button></p></div>';
 }
 function sdBankHtml(d) {
   const r = SD.r[d - 1] || {};
-  return '<div class="card">' + sdStep(d, 'Day ' + bn(d)) + '<div class="sdmeta"><b>' + esc(r.math || '') + '</b><br>' + esc(r.ar || '') + '</div></div><div class="card"><div class="sdh">🏦 QB</div><div id="sd-dr"></div></div>' + sdAiBankHtml();
+  return '<div class="card">' + sdStep(d, 'Day ' + bn(d)) + '<div class="sdmeta"><b>' + esc(r.math || '') + '</b><br>' + esc(r.ar || '') + '</div></div><div class="card"><div class="sdh">' + pxI('bank') + ' QB</div><div id="sd-dr"></div></div>' + sdAiBankHtml();
 }
+document.addEventListener('toggle', e => {           // Routine-এ খোলা সপ্তাহ/Day redraw-এর পরেও খোলা থাকে
+  const d = e.target; if (!d || !d.dataset) return;
+  if (d.dataset.rw !== undefined) (SD.rtw = SD.rtw || {})[d.dataset.rw] = d.open;
+  else if (d.dataset.rd !== undefined) (SD.rtd = SD.rtd || {})[d.dataset.rd] = d.open;
+}, true);
 function sdRoutineHtml() {
   const W = { wgpt: 'Writing Upgrade', fgpt: 'Focus Writing', tgpt: 'Translation' }, cur = Math.ceil(Math.max(1, SD.n) / 7), weeks = {};
   SD.r.forEach(r => (weeks[Math.ceil(r.d / 7)] = weeks[Math.ceil(r.d / 7)] || []).push(r));
   const line = (c, l, v) => '<p class="rt-l ' + c + '"><i>' + l + '</i><span>' + esc(v || '—') + '</span></p>';
-  return '<div class="card rt-top"><b>Day ১ শুরু: রবিবার ২০/১২</b><p>প্রতিদিন রাত ১২টায় নতুন Day · মোট ' + bn(SD.r.length) + ' দিন<br>Math ৬০ মি + Reasoning ৩০ মি + Writing ৩০ মি</p></div>' +
-    Object.keys(weeks).map(w => '<details class="rt-wk"' + (+w === cur ? ' open' : '') + '><summary>সপ্তাহ ' + bn(w) + '<small>Day ' + bn(weeks[w][0].d) + '–' + bn(weeks[w][weeks[w].length - 1].d) + '</small></summary>' +
-      weeks[w].map(r => '<div class="rt-day' + (r.d === SD.n ? ' now' : '') + '"><div class="rt-h"><button class="n" data-sd="go" data-v="' + r.d + '">Day ' + bn(r.d) + '</button><span>' + bn(r.date || '') + (sdFull(r.d) ? ' ✅' : '') + '</span><button class="bk" data-sd="gb" data-v="' + r.d + '" aria-label="QB">🏦</button></div>' +
-        line('m', 'Math', r.math) + line('a', 'Reasoning', r.ar) + line('w', W[r.wid] || 'Writing', r.topic) + '</div>').join('') + '</details>').join('');
+  const dots = d => { const dn = SD.done[d] || {}; return '<span class="rt-dots">' + sdBl(d).map((b, i) => '<i class="' + 'maw'[i] + (dn[b[0]] ? ' on' : '') + '"></i>').join('') + '</span>'; };
+  return '<div class="rt-top2"><b>Day ১ শুরু: রবিবার ২০/১২</b><span>রাত ১২টায় নতুন Day · মোট ' + bn(SD.r.length) + ' দিন</span><em><i class="m"></i>Math <i class="a"></i>Reasoning <i class="w"></i>Writing</em></div>' +
+    Object.keys(weeks).map(w => '<details class="rt-wk" data-rw="' + w + '"' + ((SD.rtw && w in SD.rtw ? SD.rtw[w] : +w === cur) ? ' open' : '') + '><summary>সপ্তাহ ' + bn(w) + '<small>Day ' + bn(weeks[w][0].d) + '–' + bn(weeks[w][weeks[w].length - 1].d) + ' · ' + bn(weeks[w].filter(r => sdFull(r.d)).length) + '/' + bn(weeks[w].length) + '</small></summary>' +
+      weeks[w].map(r => '<details class="rt-d' + (r.d === SD.n ? ' now' : '') + '" data-rd="' + r.d + '"' + (SD.rtd && SD.rtd[r.d] ? ' open' : '') + '><summary><button class="n" data-sd="go" data-v="' + r.d + '">Day ' + bn(r.d) + '</button><span class="dt">' + bn(r.date || '') + (r.d % 6 === 0 && r.d <= 42 ? ' · Rev' : '') + '</span>' + dots(r.d) + '<button class="bk" data-sd="gb" data-v="' + r.d + '" aria-label="QB">' + pxI('bank') + '</button></summary><div class="rt-b">' +
+        line('m', 'Math', r.math) + line('a', 'Reasoning', r.ar) + line('w', W[r.wid] || 'Writing', r.topic) + '</div></details>').join('') + '</details>').join('');
 }
 function sdDraw() {
   const d = SD.D, bl = sdBl(d), dn = SD.done[d] || {}, k = bl.filter(b => dn[b[0]]).length;
-  let h = '<div class="sdv"><div class="sdtabs">' + [['day', '📅 Day'], ['bank', '🏦 QB'], ['rt', '🗓 Routine']].map(x => '<button class="' + (SD.sub === x[0] ? 'on' : '') + '" data-sd="sub" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
-  h += SD.sub === 'rt' ? sdRoutineHtml() : SD.sub === 'bank' ? sdBankHtml(d) : sdDayHtml(d, bl, dn, k);
+  const was = sdShown(), y = window.scrollY, same = SD._sub === SD.sub;
+  let h = '<div class="sdv"><div class="sdgrid c4 sdsub">' + [['day', 'cal', 'Day'], ['bank', 'bank', 'QB'], ['rt', 'week', 'Routine'], ['ai', 'bot', 'AI']].map(x => '<button class="' + (SD.sub === x[0] ? 'on' : '') + '" data-sd="sub" data-v="' + x[0] + '">' + pxI(x[1]) + '<span>' + x[2] + '</span></button>').join('') + '</div>';
+  h += SD.sub === 'rt' ? sdRoutineHtml() : SD.sub === 'bank' ? sdBankHtml(d) : SD.sub === 'ai' ? sdAiTabHtml() : sdDayHtml(d, bl, dn, k);
   setView(h + '</div>'); $('app').onclick = sdClick; $('app').oninput = sdInput; sdDrill();
+  SD._sub = SD.sub; if (was) window.scrollTo(0, same ? y : 0);
   sdReadWire(); sdRuleWire(); sdSearchWire(); sdNotePrefetch(d);
-  if (SD.sub === 'day' && /^(mtogpt|agpt|mgpt)$/.test(SD.tab)) aiQuickWire('sd', sdAiCtx, sdDraw);
+  const fd = document.querySelector('#app .sdfind');
+  if (fd) fd.ontoggle = () => { SD.find = fd.open; if (fd.open) requestAnimationFrame(() => { const x = fd.querySelector('.rlx'), on = x && x.querySelector('.rl.on'); if (on) { x.dataset.p = '1'; x.scrollLeft = on.offsetLeft - x.clientWidth / 2 + on.offsetWidth / 2; setTimeout(() => { x.dataset.p = ''; }, 500); } }); };
+  if (SD.sub === 'ai') aiQuickWire('sd', sdAiCtx, sdDraw);
   stWire();
 }
 function sdLevels() { const m = {}; (SD.c.qs || []).forEach(q => (m[q.lv] = m[q.lv] || []).push(q)); return Object.keys(m).sort().map(l => ({ n: SDLV[l] || 'Level ' + bn(l), sec: m[l][0].sec, qs: m[l], mock: m[l].length > 3, need: m[l].length > 3 ? m[l].length : Math.min(2, m[l].length) })); }
@@ -3281,7 +3730,7 @@ async function sdGen(b) {
 const SD_CHIPS = ['আজকের Math সহজ করে বুঝাও', 'এই topic-এ ৫টা MCQ দাও', '৩০ সেকেন্ডের shortcut শেখাও'];
 function sdCmdHtml() {
   const v = sdG('cmd|' + SD.D), busy = SD.busy === 'cmd|' + SD.D;
-  return '<div class="card sdcmd"><div class="sdh">✨ Dev Sir-কে বলো, এখানেই বানিয়ে দেবে</div><textarea rows="2" data-sdcmd placeholder="যেমন: percentage-এর ৫টা কঠিন MCQ দাও">' + esc(SD.cmd || '') + '</textarea>' +
+  return '<div class="card sdcmd"><div class="sdh">' + pxI('spark') + ' Dev Sir-কে বলো, এখানেই বানিয়ে দেবে</div><textarea rows="2" data-sdcmd placeholder="যেমন: percentage-এর ৫টা কঠিন MCQ দাও">' + esc(SD.cmd || '') + '</textarea>' +
     '<div class="chips2">' + SD_CHIPS.map((c, i) => '<button data-sd="cmdq" data-v="' + i + '">' + c + '</button>').join('') + '</div>' +
     '<button class="btn" data-sd="cmd"' + (SD.busy ? ' disabled' : '') + '>বানাও</button>' + (SD.gErr && SD.gErr.k === 'cmd|' + SD.D ? sdErrBox(SD.gErr.m) : '') +
     (busy ? sdSkel('বানাচ্ছে…') : v ? '<div class="cmdout"><p class="sub">“' + esc(v.q) + '”</p>' + v.cards.map(sdItem).join('') + '</div>' : '') + '</div>';
@@ -3305,7 +3754,8 @@ async function sdClick(ev) {
   if (a === 'back') { clearInterval(PX.t); return hmOpen(); }
   if (a === 'sub') { SD.sub = v; return sdDraw(); }
   if (a === 'step') return load(Math.max(1, Math.min(70, D + +v)));
-  if (a === 'go' || a === 'gb') { SD.sub = a === 'go' ? 'day' : 'bank'; return load(+v); }
+  if (a === 'go' || a === 'gb') { SD.sub = a === 'go' ? 'day' : 'bank'; if (t.closest('#sd-tr')) SD.find = false; return load(+v); }
+  if (a === 'resume') { if (window.__clsGo && document.querySelector('#app .cls-t')) window.__clsGo(); else sdScroll('.sd-read'); return; }
   if (a === 'cb') { SD.tab = v; sdDraw(); if (v === 'mgpt') sdScroll('.sd-read'); return; }
   if (a === 'note') return sdNoteOpen(t.dataset.v, t.dataset.q);
   if (a === 'tpc') {
@@ -3413,14 +3863,17 @@ function pill(label, on, attr, dis) { return '<button class="pill' + (on ? ' on'
 
 function pxViewWeak() {
   PXRE = pxViewWeak;
-  const w = PX.meta.weak, sizes = PX.meta.sizes || [10, 15, 20];
-  if (!w) { setView(pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🎯</div><h1 class="center">Weak-Spot Test</h1><p class="sub center">'+T('তোমার Weaklist এখন খালি। MCQ-তে ভুল করলে প্রশ্ন নিজে এখানে জমবে; রাতের প্র্যাকটিসে 📌 চাপলেও জমে।','Your Weaklist is empty. Questions you get wrong in MCQs will collect here; tapping 📌 in night practice also adds them.')+'</p>' + '</div>'); pxDashWire(); return; }
+  const w = PX.meta.weak, sizes = PX.meta.sizes || [10, 15, 20], due = PX.meta.due || 0;
+  const hero = '<div class="emoji">🎯</div><h1 class="center">Weak-Spot Test</h1>';
+  if (!w) { setView(pxBanner() + '<div class="card gold">' + pxChips() + hero + '<p class="sub center">' + T('তোমার Weaklist এখন খালি। MCQ-তে ভুল করলে প্রশ্ন নিজে এখানে জমবে; রাতের প্র্যাকটিসে ', 'Your Weaklist is empty. Questions you get wrong in MCQs collect here; tapping ') + pxI('pin') + T(' চাপলেও জমে।', ' in night practice also adds them.') + '</p></div>'); pxDashWire(); return; }
   if (sizes.indexOf(PX.weakN) < 0) PX.weakN = sizes[0];
-  setView(pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">🎯</div><h1 class="center">Weak-Spot Test</h1>' +
-    '<p class="sub center">'+T('তোমার Weaklist-এ ','Your Weaklist has ')+'<b style="color:var(--gold-1)">' + bn(w) + '</b>'+T('টি প্রশ্ন আছে।',' questions.')+'' + (PX.meta.due ? ''+T(' এর মধ্যে ',' Of these, ')+'<b style="color:var(--gold-1)">' + bn(PX.meta.due) + '</b>'+T('টির রিভিউর সময় হয়েছে — আগে সেগুলোই আসবে।',' are due for review — they come first.')+'' : ''+T(' আজ কোনোটাই due নয়, তবে চাইলে অনুশীলন করতে পারো।',' None are due today, but you can still practice if you like.')+'') + ''+T(' ফল শুধু তুমি দেখবে।',' Only you can see the result.')+'</p>' +
-    '<div class="pxh">'+T('কয়টি প্রশ্ন?','How many questions?')+'</div><div>' + sizes.map(n => pill(bn(n) + ''+T('টি','')+'', PX.weakN === n, 'data-n="' + n + '"')).join('') + '</div>' +
-    '<p class="sub" style="margin-top:6px">⏱ ' + bn(Math.ceil(Math.min(PX.weakN, w) * 0.6)) + ''+T(' মিনিট · ➖ ০.২৫ প্রতি ভুলে',' min · ➖ 0.25 per wrong')+'' + (w < PX.weakN ? ''+T(' · মাত্র ',' · only ')+'' + bn(w) + ''+T('টি আছে',' available')+'' : '') + '</p>' +
-    '<button class="btn" id="px-go" style="margin-top:14px">'+T(pxI('play')+' শুরু করো',pxI('play')+' Start')+'</button>' + '</div>');
+  const n = Math.min(PX.weakN, w), tile = (v, l, c) => '<div class="wkt"><b' + (c ? ' style="color:' + c + '"' : '') + '>' + bn(v) + '</b><small>' + l + '</small></div>';
+  setView(pxBanner() + '<div class="card gold">' + pxChips() + hero +
+    '<div class="wkts">' + tile(w, 'Weaklist') + tile(due, T('এখন due', 'Due now'), due ? 'var(--gold-1)' : '') + tile(n, T('এই পরীক্ষায়', 'This test')) + '</div>' +
+    '<p class="sub center" style="margin:8px 0 0">' + (due ? T('Due গুলো আগে আসবে।', 'Due ones come first.') : T('আজ কোনোটাই due নয়, তবে চাইলে অনুশীলন করতে পারো।', 'None due today, but you can still practice.')) + T(' ফল শুধু তুমি দেখবে।', ' Only you see the result.') + '</p>' +
+    '<div class="pxh">' + T('কয়টি প্রশ্ন?', 'How many questions?') + '</div><div>' + sizes.map(k => pill(bn(k) + T('টি', ''), PX.weakN === k, 'data-n="' + k + '"')).join('') + '</div>' +
+    '<p class="wki"><span>' + pxI('clock') + bn(Math.ceil(n * 0.6)) + T(' মিনিট', ' min') + '</span><span>' + pxI('minus') + T('০.২৫ প্রতি ভুলে', '0.25 per wrong') + '</span>' + (w < PX.weakN ? '<span>' + pxI('warn') + T('মাত্র ', 'only ') + bn(w) + T('টি আছে', ' available') + '</span>' : '') + '</p>' +
+    '<button class="btn" id="px-go" style="margin-top:14px">' + pxI('play') + ' ' + T('শুরু করো', 'Start') + ' <small style="font-weight:600;opacity:.75">· ' + bn(n) + T('টা প্রশ্ন', ' Qs') + '</small></button></div>');
   document.querySelectorAll('.pill[data-n]').forEach(b => b.onclick = () => { PX.weakN = +b.dataset.n; pxViewWeak(); });
   $('px-go').onclick = () => pxBegin('weak'); pxDashWire();
 }
@@ -3739,7 +4192,7 @@ const lsG=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){ret
 const aiKeys=()=>{let k=lsG('gm_keys',[]);const o=aiKey();if(o&&k.indexOf(o)<0){k.push(o);lsS('gm_keys',k)}return k};
 const aiKeysSet=k=>{lsS('gm_keys',k);try{localStorage.removeItem('gm_key')}catch(e){}};
 const aiJobs=()=>lsG('ai_jobs',[]), aiReady=()=>lsG('ai_ready',[]);
-function aiRefresh(){if(PXON&&PX.sel&&PX.sel.mode==='ai'&&$('ai-root')&&!PX.ex)pxViewAi()}
+function aiRefresh(){if(PXON&&PX.sel&&PX.sel.mode==='ai'&&$('ai-root')&&!PX.ex)pxViewAi();else if(typeof WB!=='undefined'&&WB.tab==='ai'&&$('wb-ai-root')&&!(PX&&PX.ex))wbDraw()}
 function aiEnqueue(s,tp,n,d,mx,note,auto){const g=mx?Math.ceil(n/2):n,j={id:'j'+Date.now().toString(36),s,t:tp,n:g,N:n,d:d||'',mx:mx?1:0,st:'run',done:0,t0:Date.now(),W:0,fl:0,note:note?String(note).slice(0,1800):'',auto:Array.isArray(auto)?auto.slice(0,8):[]};lsS('ai_jobs',aiJobs().concat(j));aiRun(j);aiRefresh();return j.id}
 function aiJobSet(id,f){const L=aiJobs(),j=L.find(x=>x.id===id);if(j){f(j);lsS('ai_jobs',L)}}
 const AI_ACT={};
@@ -3752,7 +4205,7 @@ function aiPaint(j){                                  // পুরো view ন�
   if(b)b.style.width=pc+'%';
   if(t)t.textContent=bn(d)+'/'+bn(n)+' · '+bn(pc)+'%'+(j.W?' · 🔑×'+bn(j.W):'')+' · '+bn(sec)+T('s','s')+(j.fl?' · '+T('AI লিখছে…','AI writing…'):'');
 }
-setInterval(()=>{try{aiJobs().forEach(j=>{if(j.st==='run')aiPaint(j)})}catch(e){}},1000);
+setInterval(()=>{if(document.hidden)return;try{aiJobs().forEach(j=>{if(j.st==='run')aiPaint(j)})}catch(e){}},1000);
 async function aiOutline(j,sj,n,ks){                  // ধাপ ১: টপিককে আলাদা-আলাদা উপ-অংশে ভাঙা (একটাই ছোট call)
   const K=Math.min(45,Math.max(4,Math.ceil(n*1.4/3))),base=j.t?j.t:(j.auto&&j.auto.length?sj.name+' — '+j.auto.join(', '):sj.name+' ('+sj.hint+')');
   const p='তুমি BCS/Bank পরীক্ষার এক্সপার্ট মডারেটর। বিষয়/টপিক: '+base+'।\nএই টপিক থেকে MCQ বানানোর জন্য ঠিক '+K+'টি আলাদা উপ-অংশ (নির্দিষ্ট নিয়ম / ধারণা / প্রশ্নের ধরন) তালিকা করো। শর্ত: একটির সাথে আরেকটি একদম মিলবে না বা একটি আরেকটির ভেতরে পড়বে না; প্রতিটি নির্দিষ্ট (৬-১৫ শব্দ) ও আসল পরীক্ষায় আসে এমন; সহজ থেকে কঠিন সব ধরন থাকবে।\nআউটপুট: শুধু একটি JSON array of strings (কোনো ভূমিকা/markdown নয়)।';
@@ -3821,21 +4274,62 @@ const AIQ = {}, AIQW = {};
 const aiqS = id => AIQ[id] || (AIQ[id] = { on: 0, s: '', t: '', n: 20, d: '', w: 1 });
 const pxWmD = k => { const i = PX && PX.meta && PX.meta.wm && PX.meta.wm[k]; return (i && i.days) || (k === 'week' ? 7 : 30); };
 const pxWmLbl = k => { const i = PX && PX.meta && PX.meta.wm && PX.meta.wm[k]; return T('শেষ ' + bn(pxWmD(k)) + ' দিনের MCQ', 'Last ' + pxWmD(k) + ' days of MCQs') + (i && i.cyc === 2 ? T(' · 🔁 Cycle ২', ' · 🔁 Cycle 2') : ''); };
-function aiQuickHtml(id, c) {
+function aiQuickHtml(id, c, o) {
   if (!isAdm()) return '';
-  const st = aiqS(id); if (!st.s) { st.s = c.s || 'eng_v'; st.t = c.t || ''; }
-  let h = '<div class="card" style="margin-top:12px"><div class="row" style="align-items:center"><span style="flex:1"><b>🤖 AI দিয়ে বানাও</b><br><small class="sub" style="margin:0">নিজে বিষয়/টপিক বেছে নতুন MCQ</small></span>' + pill(st.on ? 'ON' : 'OFF', !!st.on, 'data-aq="' + id + '|on"') + '</div>';
-  if (st.on) {
-    h += '<p class="sub" style="margin:10px 0 4px">বিষয়</p><div class="wbf">' + Object.keys(AI_SUBJ).map(k => pill(esc(AI_SUBJ[k].name), st.s === k, 'data-aq="' + id + '|s|' + k + '"')).join('') + '</div>' +
-      '<p class="sub" style="margin:10px 0 4px">টপিক (ফাঁকা = 🎲 অটো — আজকের টপিক নিজে বসবে)</p><input class="aiin" id="aq-t-' + id + '" list="aq-dl-' + id + '" value="' + esc(st.t) + '" placeholder="লিখতে হবে না — চাইলে তালিকা থেকে বাছো" style="width:100%"><datalist id="aq-dl-' + id + '">' + aiFlat(st.s).map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>' +
-      (c.note ? '<div style="margin-top:8px">' + pill('📒 শুধু বাছা শব্দ/অংশ থেকে', !!st.w, 'data-aq="' + id + '|w"') + '</div>' : '') +
-      '<p class="sub" style="margin:10px 0 4px">কয়টা প্রশ্ন</p><div class="wbf">' + AI_SIZES_ADM.map(n => pill(bn(n), st.n === n, 'data-aq="' + id + '|n|' + n + '"')).join('') + '</div>' +
-      '<p class="sub" style="margin:10px 0 4px">লেভেল</p><div class="wbf">' + [['', 'মিশ্র'], ['e', 'Easy'], ['m', 'Medium'], ['h', 'Hard']].map(x => pill(x[1], st.d === x[0], 'data-aq="' + id + '|d|' + x[0] + '"')).join('') + '</div>' +
-      '<button class="btn" style="margin-top:12px" data-aq="' + id + '|go">✨ বানাও ও পরীক্ষা দাও</button><p class="sub" id="aq-st-' + id + '" style="margin:8px 0 0;font-size:12.5px"></p>';
-  }
-  return h + '</div>';
+  o = o || {};
+  const st = aiqS(id);
+  if (o.tab) { st.on = 1; st.s = c.s; st.t = c.t || ''; } else if (!st.s) { st.s = c.s || 'eng_v'; st.t = c.t || ''; }
+  const opt = (v, l, s) => '<option value="' + esc(String(v)) + '"' + (s ? ' selected' : '') + '>' + esc(l) + '</option>';
+  const fld = (l, x) => '<label class="fld"><span>' + l + '</span>' + x + '</label>';
+  const head = '<div class="aip-h"><span class="aip-t">' + pxI('bot') + '</span><span class="gr"><b>' + T('AI দিয়ে বানাও', 'AI generate') + '</b><small>' + (o.tab ? esc(c.t || '') : T('বিষয়/টপিক বেছে নতুন MCQ', 'Pick subject/topic → new MCQs')) + '</small></span>' + (o.tab ? '' : '<span class="aip-chev"></span>') + '</div>';
+  if (!o.tab && !st.on) return '<div class="aip slim"><button class="aip-tg" data-aq="' + id + '|on">' + head + '</button></div>';
+  const nSel = '<select class="sel" data-aqs="' + id + '|n">' + AI_SIZES_ADM.map(n => opt(n, bn(n), st.n === n)).join('') + '</select>';
+  const dSel = '<select class="sel" data-aqs="' + id + '|d">' + [['', 'মিশ্র'], ['e', 'Easy'], ['m', 'Medium'], ['h', 'Hard']].map(x => opt(x[0], x[1], st.d === x[0])).join('') + '</select>';
+  const wSel = c.note ? fld(T('উৎস', 'Source'), '<select class="sel" data-aqs="' + id + '|w">' + opt(1, T('বাছা শব্দ', 'Picked words'), !!st.w) + opt(0, T('সাধারণ', 'General'), !st.w) + '</select>') : '';
+  let b = '';
+  if (o.tab) b = '<div class="g2">' + o.fields + '</div>';
+  else b = '<div class="g1">' + fld(T('বিষয়', 'Subject'), '<select class="sel" data-aqs="' + id + '|s">' + Object.keys(AI_SUBJ).map(k => opt(k, AI_SUBJ[k].name, st.s === k)).join('') + '</select>') + '</div>' +
+    '<div class="g1">' + fld(T('টপিক (ফাঁকা = অটো)', 'Topic (blank = auto)'), '<input class="aiin" id="aq-t-' + id + '" list="aq-dl-' + id + '" value="' + esc(st.t) + '" placeholder="' + T('তালিকা থেকে বাছো বা লেখো', 'Pick or type') + '"><datalist id="aq-dl-' + id + '">' + aiFlat(st.s).map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>') + '</div>';
+  b += '<div class="' + (c.note ? 'g3' : 'g2') + '">' + fld(T('সংখ্যা', 'Count'), nSel) + fld(T('লেভেল', 'Level'), dSel) + wSel + '</div>' +
+    '<button class="aip-go" data-aq="' + id + '|go">' + pxI('spark') + ' ' + T('বানাও ও পরীক্ষা দাও', 'Generate & start') + '</button><p class="hint" id="aq-st-' + id + '"></p>';
+  if (o.tab) return '<div class="aip">' + head + b + '</div>';
+  return '<div class="aip"><button class="aip-tg on" style="padding:0" data-aq="' + id + '|on">' + head + '</button>' + b + '</div>';
+}
+function aiListHtml() {
+  const jb = aiJobs(), rd = aiReady(); if (!jb.length && !rd.length) return '';
+  const nm = x => esc((AI_SUBJ[x.s] ? AI_SUBJ[x.s].name : x.s) + (x.t ? ' · ' + x.t : ''));
+  return '<div class="aip-l">' + jb.map(j => '<div class="aij"><div class="gr"><b>' + (j.st === 'err' ? pxI('warn') : pxI('hourglass')) + ' ' + nm(j) + '</b>' +
+    (j.st === 'err' ? '<small>' + esc(j.msg || '') + '</small>' : '<div class="bar"><i data-jb="' + j.id + '" style="width:' + Math.round(Math.min(j.done || 0, j.n) * 100 / (j.n || 1)) + '%"></i></div><small data-jt="' + j.id + '">' + bn(j.done || 0) + '/' + bn(j.n) + '</small>') + '</div>' +
+    (j.st === 'err' ? '<button class="ib" data-jr="' + j.id + '" aria-label="Retry">' + pxI('repeat') + '</button><button class="ib" data-jx="' + j.id + '" aria-label="Delete">' + pxI('trash') + '</button>' : '<button class="ib" data-jr="' + j.id + '" aria-label="Stop">' + pxI('stop') + '</button>') + '</div>').join('') +
+    rd.map(r => '<div class="aij"><div class="gr"><b>' + pxI('check') + ' ' + nm(r) + '</b><small>' + bn(r.qs.length + (r.pk || 0)) + T(' প্রশ্ন', ' Qs') + (r.pk ? ' · ' + T('জমা+নতুন', 'saved+new') : '') + '</small></div><button class="ib pri" data-rs="' + r.id + '" aria-label="Start">' + pxI('play') + '</button>' +
+      (isAdm() ? '<button class="ib" data-rp="' + r.id + '" aria-label="Share">' + pxI('send') + '</button>' : '') + '<button class="ib" data-rd="' + r.id + '" aria-label="Delete">' + pxI('trash') + '</button></div>').join('') + '</div>';
+}
+function aiListWire(redraw) {
+  document.querySelectorAll('#app [data-rs]').forEach(b => b.onclick = () => aiStartReady(b.dataset.rs));
+  document.querySelectorAll('#app [data-rp]').forEach(b => b.onclick = () => aiShareReady(b.dataset.rp));
+  document.querySelectorAll('#app [data-jx]').forEach(b => b.onclick = () => { lsS('ai_jobs', aiJobs().filter(x => x.id !== b.dataset.jx)); redraw(); });
+  document.querySelectorAll('#app [data-rd]').forEach(b => b.onclick = () => { lsS('ai_ready', aiReady().filter(x => x.id !== b.dataset.rd)); redraw(); });
+  document.querySelectorAll('#app [data-jr]').forEach(b => b.onclick = () => { const j = aiJobs().find(x => x.id === b.dataset.jr); lsS('ai_jobs', aiJobs().filter(x => x.id !== b.dataset.jr)); if (j && j.st === 'err') aiEnqueue(j.s, j.t, j.N || j.n, j.d, j.mx, '', j.auto); else redraw(); });
+}
+function wbAiTabHtml() {
+  const keys = WB.d.keys, list = wbList(), ranges = [...new Set(list.map(x => wbRange(x[0])))].sort((a, b) => a - b);
+  if (!ranges.includes(WB.from)) WB.from = ranges[0] || 0;
+  const fields = '<label class="fld"><span>' + T('টপিক', 'Topic') + '</span><select class="sel" data-wbk="1">' + Object.keys(keys).map(k => '<option value="' + k + '"' + (WB.key === k ? ' selected' : '') + '>' + esc(keys[k].name) + '</option>').join('') + '</select></label>' +
+    '<label class="fld"><span>' + T('রেঞ্জ', 'Range') + '</span><select class="sel" data-wbr="1">' + (ranges.length ? ranges : [0]).map(r => '<option value="' + r + '"' + (WB.from === r ? ' selected' : '') + '>' + r + '–' + (r + 19) + '</option>').join('') + '</select></label>';
+  return '<div id="wb-ai-root">' + aiQuickHtml('wb', wbAiCtx(), { tab: 1, fields: fields }) + aiListHtml() + '</div>';
+}
+function wbAiTabWire() {
+  aiQuickWire('wb', wbAiCtx, wbDraw); aiListWire(wbDraw);
+  const k = document.querySelector('#app [data-wbk]'), r = document.querySelector('#app [data-wbr]');
+  if (k) k.onchange = () => { WB.key = k.value; WB.from = null; wbDraw(); };
+  if (r) r.onchange = () => { WB.from = +r.value; wbDraw(); };
 }
 function aiQuickWire(id, ctx, redraw) {
+  document.querySelectorAll('#app select[data-aqs^="' + id + '|"]').forEach(s => s.onchange = () => {
+    const p = s.dataset.aqs.split('|'), st = aiqS(id), a = p[1];
+    if (a === 'n') st.n = +s.value; else if (a === 'd') st.d = s.value; else if (a === 'w') st.w = +s.value;
+    else if (a === 's') { st.s = s.value; st.t = ''; redraw(); }
+  });
   const ti = $('aq-t-' + id); if (ti) ti.onchange = () => { aiqS(id).t = ti.value.trim(); };
   document.querySelectorAll('#app [data-aq^="' + id + '|"]').forEach(b => b.onclick = e => {
     e.stopPropagation();
@@ -4076,20 +4570,23 @@ function pxViewAi() {
   if (sel.aiTS === undefined) sel.aiTS = '__auto';
   const cats = AI_TAX[sel.aiS] || [], oth = sel.aiTS === '__o', autoOn = sel.aiTS === '__auto';
   const op = (v, l, s) => '<option value="' + esc(v) + '"' + (s ? ' selected' : '') + '>' + esc(l) + '</option>';
-  let h = pxModeTabs() + '<div id="ai-root" class="card gold" style="padding:16px">' +
-    '<div class="row" style="align-items:center;margin-bottom:10px"><b style="flex:1">🤖 ' + T('AI প্রশ্ন', 'AI questions') + '</b><button class="kpill ' + (ks.length ? 'ok' : 'bad') + '" id="ai-set"><i class="kd"></i>' + (ks.length ? '🔑 ' + bn(ks.length) + T(' key', ' keys') : T('key নেই', 'no key')) + '</button><button class="xbtn" id="ai-x" aria-label="' + T('বন্ধ করো', 'Close') + '">✕</button></div>' +
-    (ks.length ? '' : '<div class="keyneed"><p class="kn-h">🔑 ' + T('key ছাড়া AI প্রশ্ন বানানো যাবে না', 'No AI questions without a key') + '</p><p class="sub" style="margin:4px 0 0">' + T('আগে Gemini key যোগ করো — একসাথে অনেকগুলো paste করা যায়।', 'Add a Gemini key first — you can paste many at once.') + '</p>' + aiKeyBoxHtml('ak') + '</div><div style="height:10px"></div>') +
-    '<div class="row"><select class="aiin" id="ai-s">' + Object.keys(AI_SUBJ).map(k => op(k, AI_SUBJ[k].name, sel.aiS === k)).join('') + '</select>' +
-    '<select class="aiin" id="ai-tp">' + op('__auto', T('🎲 অটো — আজকের টপিক নিজে বসবে', '🎲 Auto — today\u2019s topics'), autoOn) + op('', T('সব টপিক (মিশ্র)', 'All topics (mixed)'), sel.aiTS === '') + cats.map(c => '<optgroup label="' + esc(c.c) + '">' + c.t.map(x => op(x, x, sel.aiTS === x)).join('') + '</optgroup>').join('') + op('__o', T('অন্য…', 'Other…'), oth) + '</select></div>' +
-    (autoOn ? '<p class="sub" style="font-size:12px;margin:6px 0 0">🎲 ' + T('আজকের টপিক: ', 'Today: ') + esc(aiAutoSet(sel.aiS, sel.aiN).join(' · ')) + '</p>' : '') +
+  const fl = (l, x) => '<label class="fld"><span>' + l + '</span>' + x + '</label>';
+  let h = pxModeTabs() + '<div id="ai-root" class="aip">' +
+    '<div class="aip-h"><span class="aip-t">' + pxI('bot') + '</span><span class="gr"><b>' + T('AI প্রশ্ন', 'AI questions') + '</b><small>' + esc(AI_SUBJ[sel.aiS].name) + '</small></span><button class="kpill ' + (ks.length ? 'ok' : 'bad') + '" id="ai-set"><i class="kd"></i>' + (ks.length ? bn(ks.length) + T(' key', ' keys') : T('key নেই', 'no key')) + '</button><button class="ib" id="ai-x" aria-label="' + T('বন্ধ করো', 'Close') + '" style="width:38px;height:38px">' + pxI('x') + '</button></div>' +
+    (ks.length ? '' : '<div class="keyneed" style="margin-top:10px"><p class="kn-h">' + pxI('key') + ' ' + T('key ছাড়া AI প্রশ্ন বানানো যাবে না', 'No AI questions without a key') + '</p><p class="sub" style="margin:4px 0 0">' + T('আগে Gemini key যোগ করো — একসাথে অনেকগুলো paste করা যায়।', 'Add a Gemini key first — you can paste many at once.') + '</p>' + aiKeyBoxHtml('ak') + '</div>') +
+    '<div class="g2">' + fl(T('বিষয়', 'Subject'), '<select class="sel" id="ai-s">' + Object.keys(AI_SUBJ).map(k => op(k, AI_SUBJ[k].name, sel.aiS === k)).join('') + '</select>') +
+    fl(T('টপিক', 'Topic'), '<select class="sel" id="ai-tp">' + op('__auto', T('অটো — আজকের টপিক', 'Auto — today\u2019s topics'), autoOn) + op('', T('সব টপিক (মিশ্র)', 'All topics (mixed)'), sel.aiTS === '') + cats.map(c => '<optgroup label="' + esc(c.c) + '">' + c.t.map(x => op(x, x, sel.aiTS === x)).join('') + '</optgroup>').join('') + op('__o', T('অন্য…', 'Other…'), oth) + '</select>') + '</div>' +
+    (autoOn ? '<p class="hint">' + pxI('shuffle') + ' ' + T('আজকের টপিক: ', 'Today: ') + esc(aiAutoSet(sel.aiS, sel.aiN).join(' · ')) + '</p>' : '') +
     (oth ? '<input class="aiin" id="ai-t" maxlength="60" style="margin-top:8px" placeholder="' + T('টপিকের নাম লেখো', 'Type the topic') + '" value="' + esc(sel.aiT || '') + '">' : '') +
-    '<div class="row" style="margin-top:8px;align-items:center"><select class="aiin" id="ai-n" style="flex:none;width:90px">' + aiSizes().map(n => op(n, bn(n) + T('টি', ' Qs'), sel.aiN === n)).join('') + '</select>' +
-    (ks.length ? '<button class="btn" id="ai-go">' + T('➕ বানাও (পেছনে চলবে)', '➕ Generate (runs in background)') + '</button>' : '<button class="btn" id="ai-set2">' + T(pxI('gear')+' আগে key যোগ করো', pxI('gear')+' Add a key first') + '</button>') + '</div>' +
-    (isAdm() ? '<div class="row" style="margin-top:8px"><select class="aiin" id="ai-mx">' + op('0', T('🆕 শুধু নতুন', '🆕 New only'), !sel.aiMx) + op('1', T('📦 জমা + 🆕 নতুন (৫০:৫০)', '📦 Saved + 🆕 New (50:50)'), !!sel.aiMx) + '</select><select class="aiin" id="ai-d">' + op('', T('লেভেল: মিশ্র', 'Level: mixed'), !sel.aiD) + op('e', 'Easy', sel.aiD === 'e') + op('m', 'Medium', sel.aiD === 'm') + op('h', 'Hard', sel.aiD === 'h') + '</select></div><p class="sub" style="font-size:12px;margin:6px 0 0">👑 ' + T('অ্যাডমিন: ১০০টি পর্যন্ত · জমা প্রশ্নের সাথে মিশিয়ে, repeat ছাড়া', 'Admin: up to 100 · mixed with saved questions, no repeats') + '</p><button class="btn ghost sm" id="ai-wk" style="margin-top:8px">' + T('🎯 দুর্বল টপিক থেকে বানাও', '🎯 Generate from weak topics') + '</button>' : '') +
+    (isAdm() ? '<div class="g3">' + fl(T('সংখ্যা', 'Count'), '<select class="sel" id="ai-n">' + aiSizes().map(n => op(n, bn(n), sel.aiN === n)).join('') + '</select>') +
+      fl(T('লেভেল', 'Level'), '<select class="sel" id="ai-d">' + op('', T('মিশ্র', 'Mixed'), !sel.aiD) + op('e', 'Easy', sel.aiD === 'e') + op('m', 'Medium', sel.aiD === 'm') + op('h', 'Hard', sel.aiD === 'h') + '</select>') +
+      fl(T('ধরন', 'Mode'), '<select class="sel" id="ai-mx">' + op('0', T('শুধু নতুন', 'New only'), !sel.aiMx) + op('1', T('জমা+নতুন', 'Saved+New'), !!sel.aiMx) + '</select>') + '</div>'
+      : '<div class="g1">' + fl(T('সংখ্যা', 'Count'), '<select class="sel" id="ai-n">' + aiSizes().map(n => op(n, bn(n) + T('টি', ' Qs'), sel.aiN === n)).join('') + '</select>') + '</div>') +
+    '<div class="aip-row">' + (ks.length ? '<button class="aip-go" id="ai-go">' + pxI('spark') + ' ' + T('বানাও (পেছনে চলবে)', 'Generate (background)') + '</button>' : '<button class="aip-go" id="ai-set2">' + pxI('gear') + ' ' + T('আগে key যোগ করো', 'Add a key first') + '</button>') +
+    (isAdm() ? '<button class="ib" id="ai-wk" aria-label="' + T('দুর্বল টপিক থেকে বানাও', 'From weak topics') + '">' + pxI('target') + '</button>' : '') + '</div>' +
+    (isAdm() ? '<p class="hint">' + pxI('crown') + ' ' + T('১০০টি পর্যন্ত · জমা প্রশ্নের সাথে মিশিয়ে, repeat ছাড়া · 🎯 = দুর্বল টপিক থেকে', 'Up to 100 · mixed with saved, no repeats · target = weak topics') + '</p>' : '') +
     '</div>';
-  if (jb.length || rd.length) h += '<div class="card" style="padding:12px 16px">' +
-    jb.map(j => '<div class="row" style="align-items:center;padding:6px 0;flex-wrap:wrap"><span class="sub" style="flex:3;margin:0">' + (j.st === 'err' ? '⚠️' : '<span class="pulse">⏳</span>') + ' ' + esc(AI_SUBJ[j.s].name + (j.t ? ' · ' + j.t : '')) + ' · ' + bn(j.N || j.n) + (j.mx ? ' (📦+🆕)' : '') + (j.st === 'err' ? '<br><small>' + esc(j.msg || '') + '</small>' : '<div style="height:6px;border-radius:4px;background:rgba(128,128,128,.25);margin:6px 0 3px;overflow:hidden"><div data-jb="' + j.id + '" style="height:100%;width:' + Math.round(Math.min(j.done || 0, j.n) * 100 / (j.n || 1)) + '%;background:linear-gradient(90deg,#d4a017,#f5d061);transition:width .4s"></div></div><small data-jt="' + j.id + '">' + bn(j.done || 0) + '/' + bn(j.n) + '</small>') + '</span>' + (j.st === 'err' ? '<button class="btn ghost sm" style="flex:none" data-jr="' + j.id + '">↻ ' + T('আবার', 'Retry') + '</button><button class="btn ghost sm" style="flex:none" data-jx="' + j.id + '">🗑 ' + T('মুছো', 'Delete') + '</button>' : '<button class="btn ghost sm" style="flex:none" data-jr="' + j.id + '">⏹ ' + T('থামাও', 'Stop') + '</button>') + '</div>').join('') +
-    rd.map(r => '<div class="row" style="align-items:center;padding:6px 0;flex-wrap:wrap"><span class="sub" style="flex:3;margin:0">✅ ' + esc(AI_SUBJ[r.s].name + (r.t ? ' · ' + r.t : '')) + ' · ' + bn(r.qs.length + (r.pk || 0)) + (r.pk ? ' (📦+🆕)' : '') + '</span><button class="btn sm" style="flex:none" data-rs="' + r.id + '">▶ ' + T('শুরু', 'Start') + '</button>' + (isAdm() ? '<button class="btn ghost sm" style="flex:none" data-rp="' + r.id + '">📤 ' + T('শেয়ার', 'Share') + '</button>' : '') + '<button class="btn ghost sm" style="flex:none" data-rd="' + r.id + '">🗑 ' + T('মুছো', 'Delete') + '</button></div>').join('') + '</div>';
+  h += aiListHtml();
   h += '<p class="sub center" style="font-size:12px">' + T('⏱ টাইমার শুরু হয় ▶ চাপলে। ফল টপিক অনুযায়ী Sheet-এ জমে।', '⏱ Timer starts when you press ▶. Results are saved per topic to the Sheet.') + '</p>';
   setView(aiIc(h)); pxModeWire();
   $('ai-s').onchange = e => { sel.aiS = e.target.value; sel.aiTS = '__auto'; sel.aiT = ''; pxViewAi(); };
@@ -4102,12 +4599,8 @@ function pxViewAi() {
   $('ai-x').onclick = () => { PX.sel.mode = 'day'; PX.open = null; pxViewDay(); };
   aiKeyBoxWire('ak', () => pxViewAi());
   const go = $('ai-go'); if (go) go.onclick = () => { const tp = String(sel.aiT || '').replace(/[\r\n"]+/g, ' ').trim().slice(0, 60); if (oth && !tp) return toast(T('টপিকের নাম লেখো', 'Type the topic'), 2000); aiEnqueue(sel.aiS, tp, sel.aiN, isAdm() ? sel.aiD : '', isAdm() && sel.aiMx, '', (autoOn && !tp) ? aiAutoSet(sel.aiS, sel.aiN, 1) : null); };
-  document.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => aiStartReady(b.dataset.rs));
-  document.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => aiShareReady(b.dataset.rp));
   if ($('ai-wk')) $('ai-wk').onclick = pxAiWeak;
-  document.querySelectorAll('[data-jx]').forEach(b => b.onclick = () => { lsS('ai_jobs', aiJobs().filter(x => x.id !== b.dataset.jx)); pxViewAi(); });
-  document.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { lsS('ai_ready', aiReady().filter(x => x.id !== b.dataset.rd)); pxViewAi(); });
-  document.querySelectorAll('[data-jr]').forEach(b => b.onclick = () => { const j = aiJobs().find(x => x.id === b.dataset.jr); lsS('ai_jobs', aiJobs().filter(x => x.id !== b.dataset.jr)); if (j && j.st === 'err') aiEnqueue(j.s, j.t, j.N || j.n, j.d, j.mx, '', j.auto); else pxViewAi(); });
+  aiListWire(pxViewAi);
 }
 
 /* ⚙️ স্থায়ী সেটিংস — হেডারে সব পাতায়; বর্তমান পাতা বদলায় না (modal) */
@@ -4426,7 +4919,7 @@ function pxViewRange() {
     h += pxFold('rn', 'hash', T('প্রশ্ন','Questions'), bn(sel.n) + T('টি',''), sz.map(n => pill(bn(n), sel.n === n, 'data-rn="' + n + '"')).join('')) +
       '<p class="sub" style="margin-top:6px">⏱ ' + bn(Math.ceil(sel.n * 0.6)) + T(' মিনিট · ➖ ০.২৫ প্রতি ভুলে',' min · ➖ 0.25 per wrong') + '</p><button class="btn" id="px-go" style="margin-top:14px">' + T(pxI('play') + ' শুরু করো', pxI('play') + ' Start') + '</button>';
   } else h += pxWarn(avail) + pxNoGo();
-  setView(h + '</div>' + aiQuickHtml('px', pxAiCtx())); pxDashWire(); pxModeWire(); aiQuickWire('px', pxAiCtx, pxViewDay);
+  setView(h + '</div>'); pxDashWire(); pxModeWire();
   document.querySelectorAll('.pill[data-rs0]').forEach(b => b.onclick = () => { sel.subj = ''; PX.open = 'rn'; pxViewRange(); });
   document.querySelectorAll('.pill[data-rsi]').forEach(b => b.onclick = () => { sel.subj = subs[+b.dataset.rsi]; PX.open = 'rn'; pxViewRange(); });
   document.querySelectorAll('.pill[data-rn]').forEach(b => b.onclick = () => { sel.n = +b.dataset.rn; PX.open = ''; pxViewRange(); });
@@ -4534,7 +5027,7 @@ function pxViewDay() {
     }
     PX._subs = subs;
   } else h += '<button class="btn" disabled style="margin-top:16px">'+T('আগে একটা দিন বাছো','Pick a day first')+'</button>';
-  setView(h + '</div>' + aiQuickHtml('px', pxAiCtx())); pxDashWire(); pxModeWire(); aiQuickWire('px', pxAiCtx, pxViewDay);
+  setView(h + '</div>'); pxDashWire(); pxModeWire();
   document.querySelectorAll('.pill[data-k]').forEach(b => b.onclick = () => { PX.sel.k = +b.dataset.k; PX.sel.subj = ''; PX.open = 's'; pxViewDay(); });
   document.querySelectorAll('.pill[data-s]').forEach(b => b.onclick = () => { PX.sel.subj = ''; PX.open = 'n'; pxViewDay(); });
   document.querySelectorAll('.pill[data-si]').forEach(b => b.onclick = () => { PX.sel.subj = PX._subs[+b.dataset.si]; PX.open = 'n'; pxViewDay(); });
@@ -4825,7 +5318,7 @@ const hmTile = (go, ic, ttl, sub, cls) => '<button class="hmt ' + (cls || '') + 
 function hmHtml() {
   const on = S.ls && (S.ls.st === 'ready' || S.ls.st === 'running'), adm = hmAdm();
   const liveSub = on ? '<b style="color:var(--green)">' + T('পরীক্ষা চলছে / আসছে — এখনই ঢোকো', 'Exam running / starting — join now') + '</b>' : S.ls && S.ls.st === 'done' ? T('শেষ পরীক্ষার ফল', 'Last exam result') : T('এখন কোনো পরীক্ষা নেই', 'No exam right now');
-  return '<div id="hm">' +
+  return '<div id="hm">' + (PX.meta && (PX.meta.streak || PX.meta.due) ? pxChips() : '') +
     (on ? '<div class="hmg" style="margin-bottom:12px">' + hmTile('live', '🔴', 'Live Exam', liveSub, 'wide live') + '</div>' : '') +
     '<div class="hmg">' +
     hmTile('me', '🧪', 'Self Test', T('বিষয় বেছে নিজে পরীক্ষা', 'Pick subjects, test yourself'), 'gd') +
@@ -4947,7 +5440,7 @@ document.addEventListener('click',function(e){
   var fab=document.createElement('button');fab.id='fcfab';fab.type='button';fab.textContent='🎯 Focus';B.appendChild(fab);
   fab.onclick=function(){var b=document.querySelector('#app [data-sdx=focus]');if(b)b.click();};
   function fabUpd(){var bar=document.querySelector('#app .rdbar');fab.classList.toggle('on',!!bar&&!B.classList.contains('sd-focus')&&bar.getBoundingClientRect().bottom<-8);}
-  setInterval(fabUpd,500);
+  setInterval(function(){if(!document.hidden)fabUpd()},500);
   try{if(localStorage.getItem('sd_paper')==='1')B.classList.add('sd-paper')}catch(e){}
   document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.fcth');if(!t)return;
     var on=B.classList.toggle('sd-paper');try{localStorage.setItem('sd_paper',on?'1':'0')}catch(x){}});
