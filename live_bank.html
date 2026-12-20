@@ -6,7 +6,6 @@
 <meta name="format-detection" content="telephone=no">
 <title>Jervis Live Exam</title>
 <!-- v10.39 — 🏷 অটো টপিক + ক্যাটাগরি-ট্যাক্সোনমি (AI_TAX) -->
-<!-- v10.40 — 🏦 QBank টপিক-ভিত্তিক পরীক্ষা (Subject-wise Exam-এ সুইচ) -->
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -505,6 +504,36 @@ body.sd-focus .logo,body.sd-focus #admin,body.sd-focus #pxnav,body.sd-focus .sdv
 .wbtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:8px}
 .mg{flex:1;min-width:0}.mg summary{list-style:none;cursor:pointer;color:var(--text-secondary);font-size:13px;padding:7px 4px}.mg summary::-webkit-details-marker{display:none}
 .mg>div{padding-top:8px}
+/* v10.42 — Word Bank UI গোছানো + 🎯 Hard Words */
+.seg3.two{grid-template-columns:repeat(2,1fr)}
+.seg3.sm{margin-bottom:12px}.seg3.sm button{padding:9px 2px;font-size:13px}
+.wbl{font:600 11.5px var(--font-bn);letter-spacing:.3px;color:var(--text-muted);margin:14px 2px 6px}
+.wbf .pill{margin:0;padding:8px 13px;font-size:13px;border-radius:12px}
+.mgd{flex:1;min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--bg-surface);overflow:hidden}
+.mgd summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:13px;color:var(--text-secondary)}
+.mgd summary::-webkit-details-marker{display:none}
+.mgd summary b{margin-left:auto;font-weight:600;color:var(--gold-1);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgd summary:after{content:"▾";flex:none;color:var(--text-muted);font-size:12px;transition:transform .2s}
+.mgd[open] summary:after{transform:rotate(180deg)}
+.mgb{padding:0 10px 12px;border-top:1px solid var(--border)}
+.mgh{font:700 11px var(--font-bn);letter-spacing:.4px;color:var(--text-muted);margin:12px 2px 6px}
+.mgg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mgt{display:flex;gap:10px;align-items:center;text-align:left;padding:11px 12px;border-radius:14px;border:1px solid var(--border);background:var(--bg-elevated);color:var(--text-primary);min-width:0}
+.mgt.on{border-color:var(--border-hover);background:var(--gold-glow)}
+.mgt.wide{grid-column:1/-1}
+.mgt .mgi{flex:none;font-size:20px;line-height:1}
+.mgt b{display:block;font-size:13.5px;font-weight:700}
+.mgt small{display:block;color:var(--text-muted);font-size:11.5px;line-height:1.4;margin-top:1px}
+.wr-tools button{white-space:nowrap;font-size:12.5px;padding:9px 2px}
+.wr-item.hd .wr-tx{flex:1}
+.wr-item.hd.sv{border-left-color:var(--hi)}
+.hd-b{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:17px;line-height:1}
+.hd-b.star{align-self:flex-start;font-size:22px;color:var(--dim)}
+.hd-b.star.on{color:var(--hi);border-color:var(--hi);background:rgba(255,209,102,.12)}
+.hd-b.ok{color:#22b98b;border-color:rgba(34,185,139,.5)}.hd-b.del{color:#ff6b81;font-size:14px}
+.hd-side{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.hd-dots{display:flex;gap:4px;padding:2px 0}.hd-dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.hd-dots i.on{background:#22b98b}
+.hd-g{display:flex;justify-content:space-between;color:var(--hi);font:700 12.5px var(--font-bn);margin:14px 2px 8px}
 .wbx{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);color:var(--text-secondary)}
 .sdseg{margin-bottom:12px}.sdseg small{display:block;font:500 11px var(--font-bn);opacity:.75;margin-top:2px}
 .sdv .sdact{padding:14px}.sdact .t{font-size:14.5px;color:var(--text-secondary);margin-bottom:10px;line-height:1.6}
@@ -759,6 +788,31 @@ body.sd-focus.sd-all #rdprog{height:2px;opacity:.7}
 body.sd-focus .cls-t{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 62px)}
 .cls-t .msg.sir{margin-bottom:14px}
 @media (prefers-reduced-motion:reduce){.msg.trap:not(.open)>*:not(.mt),.msg.sir .mt::after{transition:none}}
+/* ═══ v10.42 — ক্লাস: চ্যাটের মতো নিচ থেকে সাজানো (নতুন ধাপ বাটনের ঠিক ওপরে, আগের ধাপ ওপরে দেখা যায়) + ভাসমান 🎯 Focus ═══ */
+.cls-log{padding-bottom:6px}
+body.sd-focus .sdv .sd-read:has(.cls){padding-bottom:6px}
+.cls-t::before{content:attr(data-lab);display:block;margin:2px 6px 7px;font:600 11px var(--font-bn);letter-spacing:.06em;color:var(--text-muted);transition:color .3s}
+.cls-t.cur::before{color:var(--gold-1)}
+.cls-t:not(.cur) .msg{opacity:.78;transition:opacity .3s}
+.cls-t:not(.cur) .msg:active{opacity:1}
+.cls-t.fresh{animation:clsin .38s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes clsin{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+#fcfab{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:40;padding:9px 15px;border-radius:999px;border:1px solid var(--border-hover);background:rgba(10,14,26,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--gold-1);font:700 13px var(--font-bn);box-shadow:0 8px 22px rgba(0,0,0,.45);opacity:0;transform:translateY(-14px) scale(.96);pointer-events:none;transition:opacity .22s,transform .22s}
+#fcfab.on{opacity:1;transform:none;pointer-events:auto}
+#fcfab:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){.cls-t.fresh{animation:none}#fcfab{transition:none}}
+/* v10.46 — ক্লাস: ধাপ-রেল (ট্যাপে ফিরে যাও) · স্মুথ ঢোকা · Hard Words ⭐/due */
+.cls-bar{display:flex;gap:3px;height:auto;margin:0 0 7px;background:none;border-radius:0;overflow:visible}
+.cls-bar b{flex:1;height:5px;border-radius:3px;background:var(--border);cursor:pointer;position:relative;transition:background .3s,transform .2s}
+.cls-bar b:before{content:"";position:absolute;inset:-9px 0}
+.cls-bar b.d{background:var(--gold-3)}.cls-bar b.ok{background:#22b98b}.cls-bar b.no{background:#ff4d6d}.cls-bar b.q{background:#f4a832}.cls-bar b.c{background:var(--gold-1);transform:scaleY(1.7)}
+.cls-who{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cls-t.fresh .msg>*{animation:clsin2 .45s cubic-bezier(.2,.8,.2,1) backwards}
+.cls-t.fresh .msg>:nth-child(2){animation-delay:.07s}.cls-t.fresh .msg>:nth-child(3){animation-delay:.14s}.cls-t.fresh .msg>:nth-child(4){animation-delay:.21s}.cls-t.fresh .msg>:nth-child(n+5){animation-delay:.28s}
+@keyframes clsin2{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.cls-t.fresh .msg>*{animation:none}}
+.wr-item .wr-tx{flex:1;min-width:0}
+.hd-due{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:9px;font:700 11.5px var(--font-bn);color:var(--hi);border:1px solid var(--hi)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 </head>
@@ -1609,16 +1663,259 @@ async function wbAi(rows) {
   } catch (e) { toast(errText(e), 3500); }
   if (PXON) wbDraw();
 }
+/* ═══════════════════════════════════════════════════════════════════
+   v10.40 — 🎚 WORD BANK LEVEL ENGINE  (🟢 Easy · 🟡 Medium · 🔴 Hard)
+   একই কোড bank.gs ও live_bank.html দুই জায়গাতেই — আইটেম = { key, no, w, bn, en }
+   pool = { <key>: [item, …] }   (সব key-র শব্দ; ভুল option ও trap এখান থেকেই)
+
+   ✦ Easy   = সোজা প্রশ্ন, ভুল option এলোমেলো
+   ✦ Medium = ভুল option দেখতে সঠিকটার মতো (দৈর্ঘ্য/শুরু/শেষ মেলানো); synonym-এ "closest in meaning"
+   ✦ Hard   = ফাঁদ —  সমার্থক (বাংলা): "সমার্থক নয়" · English synonym: বিপরীত শব্দ trap ·
+              antonym: সমার্থক trap · অন্যগুলো: উল্টো প্রশ্ন (অর্থ → শব্দ) · spelling: শুদ্ধ বানান বাছো
+   ✦ প্রশ্নের ভাষা real পরীক্ষার মতো সাদামাটা — কোনো emoji বা বিশেষ চিহ্ন নেই
+   ═══════════════════════════════════════════════════════════════════ */
+var WBL_ICON = { e: '🟢', m: '🟡', h: '🔴' };
+var WBL_NAME = { e: 'Easy', m: 'Medium', h: 'Hard' };
+var WBL_MIX  = { e: 30, m: 40, h: 30 };          // ডিফল্ট অনুপাত (%)
+
+function wblC_(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+function wblSh_(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function wblList_(s, bnList) { return wblC_(s).split(bnList ? /[,،;、]/ : /[\/,،;、]/).map(wblC_).filter(Boolean); }
+function wblLc_(s) { return wblC_(s).toLowerCase(); }
+
+// দুই স্ট্রিং কতটা দেখতে এক রকম (০–১) — দৈর্ঘ্য + শুরু + শেষ + একই শব্দ
+function wblSim_(a, b) {
+  a = wblLc_(a); b = wblLc_(b);
+  var la = a.length, lb = b.length, s = 0;
+  s += 0.35 * (1 - Math.min(1, Math.abs(la - lb) / Math.max(la, lb, 1)));
+  var p = 0; while (p < 3 && a.charAt(p) && a.charAt(p) === b.charAt(p)) p++; s += 0.15 * p / 3;
+  var q = 0; while (q < 3 && a.charAt(la - 1 - q) && a.charAt(la - 1 - q) === b.charAt(lb - 1 - q)) q++; s += 0.2 * q / 3;
+  var ta = a.split(' '), tb = b.split(' '), sh = 0;
+  ta.forEach(function (t) { if (t.length > 2 && tb.indexOf(t) >= 0) sh++; });
+  s += 0.3 * Math.min(1, sh / Math.max(1, ta.length));
+  return s;
+}
+// প্রায় একই (একটা অন্যটার ভেতরে / ৭৫%+ শব্দ মেলে) — দুটো option একসাথে থাকলে ধোঁয়াশা হয়
+function wblDup_(a, b) {
+  a = wblLc_(a); b = wblLc_(b);
+  if (a === b) return true;
+  if (a.length >= 3 && b.length >= 3 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0)) return true;
+  var ta = a.split(/[\s\/,]+/).filter(Boolean), tb = b.split(/[\s\/,]+/).filter(Boolean), sh = 0;
+  if (ta.length < 2 || tb.length < 2) return false;
+  ta.forEach(function (t) { if (tb.indexOf(t) >= 0) sh++; });
+  return sh / Math.max(ta.length, tb.length) >= 0.75;
+}
+// cands থেকে n টা ভুল option; near=true হলে সঠিকটার সাথে মিল বেশি যেগুলোর (কিন্তু একই নয়)
+function wblDistract_(cands, right, n, near, exclude) {
+  var seen = {}, out = [], list = []; seen[wblLc_(right)] = 1;
+  cands.forEach(function (c) {
+    c = wblC_(c); var k = c.toLowerCase();
+    if (!c || c.length > 95 || seen[k] || (exclude && exclude[k]) || wblDup_(c, right)) return;
+    seen[k] = 1; list.push(c);
+  });
+  if (near) {
+    list = list.map(function (c) { return [wblSim_(c, right) + Math.random() * 0.22, c]; })
+      .sort(function (x, y) { return y[0] - x[0]; }).map(function (x) { return x[1]; });
+  } else wblSh_(list);
+  for (var i = 0; i < list.length && out.length < n; i++) {
+    var bad = false; for (var j = 0; j < out.length; j++) if (wblDup_(list[i], out[j])) { bad = true; break; }
+    if (!bad) out.push(list[i]);
+  }
+  return out.length === n ? out : null;
+}
+function wblOpts_(right, wrong) { var o = wblSh_([right].concat(wrong)); return { opts: o, ans: o.indexOf(right) }; }
+function wblPoolBy_(pool, key, skipNo) { return (pool[key] || []).filter(function (x) { return x.no !== skipNo; }); }
+function wblFind_(pool, key, w) { var k = wblLc_(w), a = pool[key] || []; for (var i = 0; i < a.length; i++) if (wblLc_(a[i].w) === k) return a[i]; return null; }
+
+// ── শুদ্ধ/ভুল বানান বানানো (spelling key) ─────────────────────────
+function wblMut_(word) {
+  var w = wblC_(word), out = {}, fill = {}, lw = w.toLowerCase();
+  if (!/^[A-Za-z]{5,}$/.test(w)) return [];
+  function add(x) { if (x && x !== w && x.toLowerCase() !== lw) out[x] = 1; }
+  function addF(x) { if (x && x !== w && x.toLowerCase() !== lw && !out[x]) fill[x] = 1; }
+  var m;
+  // double ↔ single
+  var re = /([bcdfglmnprst])\1/g;
+  while ((m = re.exec(w))) add(w.slice(0, m.index) + m[1] + w.slice(m.index + 2));
+  re = /([aeiou])([bcdfglmnprt])([aeiou])/g;
+  while ((m = re.exec(w))) add(w.slice(0, m.index + 2) + m[2] + w.slice(m.index + 2));
+  // ie ↔ ei · ance/ence · able/ible · ant/ent · ous/eous · ph/f · ce/se
+  [['ie', 'ei'], ['ei', 'ie'], ['ance', 'ence'], ['ence', 'ance'], ['able', 'ible'], ['ible', 'able'], ['ant', 'ent'], ['ent', 'ant'],
+   ['ary', 'ery'], ['ery', 'ary'], ['ise', 'ize'], ['tion', 'sion'], ['sion', 'tion'], ['cc', 'c'], ['ph', 'f'], ['ck', 'k']].forEach(function (p) {
+    var i = lw.indexOf(p[0]); if (i >= 0) add(w.slice(0, i) + p[1] + w.slice(i + p[0].length));
+  });
+  // পাশাপাশি দুই অক্ষর অদলবদল (মাঝখানে) / স্বরবর্ণ বদল
+  // বাস্তবসম্মত ভুল না পেলে ভরাট: অক্ষর অদলবদল / স্বরবর্ণ বদল (শেষ ভরসা)
+  for (var i = 2; i < w.length - 2; i++) if (w.charAt(i) !== w.charAt(i + 1)) addF(w.slice(0, i) + w.charAt(i + 1) + w.charAt(i) + w.slice(i + 2));
+  for (var j = 1; j < w.length - 1; j++) {
+    var c = w.charAt(j); if ('aeiou'.indexOf(c) >= 0) { 'aeiou'.split('').forEach(function (v) { if (v !== c) addF(w.slice(0, j) + v + w.slice(j + 1)); }); break; }
+  }
+  var rules = wblSh_(Object.keys(out)), res = rules.concat(wblSh_(Object.keys(fill)));
+  res.nr = rules.length;       // nr = বাস্তবসম্মত (নিয়ম-ভিত্তিক) ভুল বানানের সংখ্যা
+  return res;
+}
+
+// ── মূল ফাংশন ───────────────────────────────────────────────────────
+// it = { key, no, w, bn, en } · lv = 'e' | 'm' | 'h' · ফেরত: { q, opts, ans, why, key, no, lv, kind } বা null
+var WBL_STEM = {          // key → [ forward(Easy/Medium) , reverse(Hard) ]  ({w}=শব্দ, {b}=অর্থ)
+  wm:          ['Word meaning: "{w}" — সঠিক অর্থ কোনটি?', '"{b}" — এই অর্থের শব্দ কোনটি?', 'bn', 'w'],
+  idiom:       ['Idiom/Phrase: "{w}" — অর্থ কী?', 'যে Idiom/Phrase-এর অর্থ "{b}" সেটি কোনটি?', 'bn', 'w'],
+  ow:          ['One word substitution: "{w}"', 'One word "{b}" — কোন বাক্যাংশের প্রতিশব্দ?', 'bn', 'w'],
+  prov:        ['প্রবাদ: "{w}" — এর ইংরেজি রূপ কোনটি?', '"{b}" — এর বাংলা প্রবাদ কোনটি?', 'bn', 'w'],
+  groupverb:   ['Group verb: "{w}" — অর্থ কী?', '"{b}" — এই অর্থের Group verb কোনটি?', 'bn', 'w'],
+  poribhashik: ['পারিভাষিক শব্দ: "{w}" এর বাংলা কী?', '"{b}" — এর পারিভাষিক শব্দ (ইংরেজি) কোনটি?', 'bn', 'w'],
+  bnant:       ['"{w}" — এর বিপরীত শব্দ কোনটি?', null, 'bn', 'w'],
+  shobdartho:  ['"{w}" শব্দের অর্থ কী?', 'যে শব্দের অর্থ "{b}" সেটি কোনটি?', 'bn', 'w'],
+  ekkotha:     ['"{w}" — এক কথায় প্রকাশ কোনটি?', 'এক কথায় "{b}" — কোন বাক্যাংশের?', 'bn', 'w'],
+  bagdhara:    ['বাগধারা "{w}" এর অর্থ কী?', 'যে বাগধারার অর্থ "{b}" সেটি কোনটি?', 'bn', 'w'],
+  spelling:    ['Spelling: "{w}" — বাংলা অর্থ কী?', null, 'bn', 'w']
+};
+function wblQ_(s, w, b) { return s.replace('{w}', w).replace('{b}', b); }
+function wblWhy_(it) { return wblC_(it.w + ' = ' + it.bn + (it.en ? ' | ' + it.en : '')).slice(0, 190); }
+
+function wblMakeOne_(it, pool, lv) {
+  var key = it.key, w = wblC_(it.w), ok = function (o, k) { o.key = key; o.no = it.no; o.lv = lv; o.kind = k; return o; };
+  if (!w) return null;
+
+  // 🧵 বাংলা সমার্থক শব্দ ───────────────────────────────
+  if (key === 'bnsyn') {
+    var own = wblList_(it.bn, true); if (own.length < 1) return null;
+    var ownSet = {}; own.forEach(function (x) { ownSet[x.toLowerCase()] = 1; });
+    var others = []; wblPoolBy_(pool, key, it.no).forEach(function (x) { wblList_(x.bn, true).forEach(function (v) { if (!ownSet[v.toLowerCase()]) others.push(v); }); });
+    if (lv === 'h' && own.length >= 3) {            // NOT synonym — ৩টা সমার্থক + ১টা ভিন্ন শব্দ
+      var good = wblSh_(own.slice()).slice(0, 3);
+      var odd = wblDistract_(others, good[0], 1, true, ownSet); if (!odd) return null;
+      var oo = wblOpts_(odd[0], good);
+      return ok({ q: 'নিচের কোনটি "' + w + '" এর সমার্থক শব্দ নয়?', opts: oo.opts, ans: oo.ans, why: wblC_(w + ' = ' + own.join(', ')).slice(0, 190) + ' | ' + odd[0] + ' ≠ সমার্থক' }, 'not');
+    }
+    var right = wblSh_(own.slice())[0], wr = wblDistract_(others, right, 3, lv === 'm', ownSet); if (!wr) return null;
+    var o2 = wblOpts_(right, wr);
+    return ok({ q: '"' + w + '" — এর সমার্থক শব্দ কোনটি?', opts: o2.opts, ans: o2.ans, why: wblC_(w + ' = ' + own.join(', ')).slice(0, 190) }, 'dir');
+  }
+
+  // 🔗 English Synonym ─────────────────────────────────
+  if (key === 'syn') {
+    var sy = wblList_(it.en); if (!sy.length) return null;
+    var sySet = {}; sy.forEach(function (x) { sySet[x.toLowerCase()] = 1; }); sySet[w.toLowerCase()] = 1;
+    var cand = []; wblPoolBy_(pool, 'syn', it.no).forEach(function (x) { wblList_(x.en).forEach(function (v) { if (!sySet[v.toLowerCase()]) cand.push(v); }); });
+    var rs = wblSh_(sy.slice())[0], wr3, stem, kind = 'dir';
+    if (lv === 'h') {
+      var trap = []; var an = wblFind_(pool, 'ant', w);
+      if (an) wblList_(an.en).forEach(function (v) { if (!sySet[v.toLowerCase()]) trap.push(v); });
+      var tr1 = trap.length ? wblSh_(trap)[0] : null, rest = wblDistract_(cand, rs, tr1 ? 2 : 3, true, tr1 ? (function () { var e = {}; for (var k in sySet) e[k] = 1; e[tr1.toLowerCase()] = 1; return e; })() : sySet);
+      if (!rest) return null;
+      wr3 = tr1 ? rest.concat([tr1]) : rest; stem = 'Which word is closest in meaning to "' + w + '"?'; kind = tr1 ? 'trap' : 'closest';
+    } else if (lv === 'm') {
+      wr3 = wblDistract_(cand, rs, 3, true, sySet); stem = 'Choose the word closest in meaning to "' + w + '".'; kind = 'closest';
+    } else { wr3 = wblDistract_(cand, rs, 3, false, sySet); stem = 'Synonym of "' + w + '" কোনটি?'; }
+    if (!wr3) return null;
+    var o3 = wblOpts_(rs, wr3);
+    return ok({ q: stem, opts: o3.opts, ans: o3.ans, why: wblC_(w + ' = ' + sy.join(' / ') + (it.bn ? ' | ' + it.bn : '')).slice(0, 190) }, kind);
+  }
+
+  // ↔️ English Antonym ─────────────────────────────────
+  if (key === 'ant') {
+    var an2 = wblList_(it.en); if (!an2.length) return null;
+    var anSet = {}; an2.forEach(function (x) { anSet[x.toLowerCase()] = 1; }); anSet[w.toLowerCase()] = 1;
+    var cand2 = []; wblPoolBy_(pool, 'ant', it.no).forEach(function (x) { wblList_(x.en).forEach(function (v) { if (!anSet[v.toLowerCase()]) cand2.push(v); }); });
+    var ra = wblSh_(an2.slice())[0], wr4, stem2, kind2 = 'dir';
+    if (lv === 'h') {
+      var sw = wblFind_(pool, 'syn', w), trap2 = [];
+      if (sw) wblList_(sw.en).forEach(function (v) { if (!anSet[v.toLowerCase()]) trap2.push(v); });
+      var t2 = trap2.length ? wblSh_(trap2)[0] : null, ex2 = {}; for (var k2 in anSet) ex2[k2] = 1; if (t2) ex2[t2.toLowerCase()] = 1;
+      var rest2 = wblDistract_(cand2, ra, t2 ? 2 : 3, true, ex2); if (!rest2) return null;
+      wr4 = t2 ? rest2.concat([t2]) : rest2; stem2 = 'Which word is opposite in meaning to "' + w + '"?'; kind2 = t2 ? 'trap' : 'opp';
+    } else if (lv === 'm') { wr4 = wblDistract_(cand2, ra, 3, true, anSet); stem2 = 'Choose the opposite of "' + w + '".'; kind2 = 'opp'; }
+    else { wr4 = wblDistract_(cand2, ra, 3, false, anSet); stem2 = 'Antonym of "' + w + '" কোনটি?'; }
+    if (!wr4) return null;
+    var o4 = wblOpts_(ra, wr4);
+    return ok({ q: stem2, opts: o4.opts, ans: o4.ans, why: wblC_(w + ' ↔ ' + an2.join(' / ') + (it.bn ? ' | ' + it.bn : '')).slice(0, 190) }, kind2);
+  }
+
+  // ✍️ Spelling ───────────────────────────────────────
+  if (key === 'spelling') {
+    var muts = wblMut_(w);
+    if (lv !== 'e' && muts.length >= 3 && (muts.nr || 0) >= (lv === 'h' ? 2 : 1)) {
+      if (lv === 'h') {                              // শুদ্ধ বানান বাছো (অর্থ দেওয়া)
+        var o5 = wblOpts_(w, muts.slice(0, 3));
+        return ok({ q: 'Choose the correctly spelled word.', opts: o5.opts, ans: o5.ans, why: wblC_('শুদ্ধ: ' + w + (it.bn ? ' = ' + it.bn : '')).slice(0, 190) }, 'spell');
+      }
+      var three = wblDistract_(wblPoolBy_(pool, key, it.no).map(function (x) { return x.w; }).filter(function (x) { return /^[A-Za-z]{4,}$/.test(x); }), w, 3, true, null);
+      if (three) {                                   // ❌ ভুল বানান কোনটি — ৩টা শুদ্ধ + ১টা ভুল
+        var o6 = wblOpts_(muts[0], three);
+        return ok({ q: 'Choose the misspelled word.', opts: o6.opts, ans: o6.ans, why: wblC_('ভুল: ' + muts[0] + ' → শুদ্ধ: ' + w).slice(0, 190) }, 'not');
+      }
+    }
+    // Easy: শুদ্ধ বানানের অর্থ
+  }
+
+  // 🔤 বাকি সব (শব্দ ↔ অর্থ) ─────────────────────────────
+  var st = WBL_STEM[key]; if (!st) return null;
+  var fwd = st[0], rev = st[1], ans = wblC_(it[st[2]]), wd = w;
+  var useRev = lv === 'h' && rev;
+  var stemTxt = useRev ? wblQ_(rev, '', ans) : wblQ_(fwd, wd, ans);
+  var rightV = useRev ? wd : ans, field = useRev ? st[3] : st[2];
+  if (!rightV || !ans || rightV.length > 95 || stemTxt.length > 270) return useRev ? wblMakeOne_(it, pool, 'm') : null;
+  var cd = wblPoolBy_(pool, key, it.no).map(function (x) { return x[field]; });
+  var wr5 = wblDistract_(cd, rightV, 3, lv !== 'e', null);
+  if (!wr5) return useRev ? wblMakeOne_(it, pool, 'm') : null;
+  var o7 = wblOpts_(rightV, wr5);
+  return ok({ q: stemTxt, opts: o7.opts, ans: o7.ans, why: wblWhy_(it) }, useRev ? 'rev' : 'dir');
+}
+
+// ফেরত না এলে একধাপ নিচের লেভেলে চেষ্টা (h → m → e)
+function wblMake_(it, pool, lv) {
+  var order = lv === 'h' ? ['h', 'm', 'e'] : lv === 'm' ? ['m', 'e'] : ['e'];
+  for (var i = 0; i < order.length; i++) {
+    var q = null; try { q = wblMakeOne_(it, pool, order[i]); } catch (e) { q = null; }
+    if (q && q.q && q.q.length <= 270 && q.opts && q.opts.length === 4 && q.ans >= 0) return q;
+  }
+  return null;
+}
+// n টা প্রশ্নের লেভেল-তালিকা (mix = {e,m,h} শতাংশ; একটা লেভেল চাইলে 'e'|'m'|'h')
+function wblPlan_(n, mix) {
+  var m = (typeof mix === 'string' && WBL_ICON[mix]) ? { e: mix === 'e' ? 100 : 0, m: mix === 'm' ? 100 : 0, h: mix === 'h' ? 100 : 0 } : (mix || WBL_MIX);
+  var tot = (m.e || 0) + (m.m || 0) + (m.h || 0) || 1;
+  var ne = Math.round(n * (m.e || 0) / tot), nh = Math.round(n * (m.h || 0) / tot), nm = n - ne - nh, out = [], i;
+  if (nm < 0) { nh += nm; nm = 0; }
+  for (i = 0; i < ne; i++) out.push('e'); for (i = 0; i < nm; i++) out.push('m'); for (i = 0; i < nh; i++) out.push('h');
+  return wblSh_(out);
+}
+
 /* ═════════ ⏱ Word Bank Self Test — topic বেছে timer + negative সহ ═════════ */
-const WT = { keys: null, f: 'all', n: 20, sec: 30, neg: 0.5, dir: 'mix', n1: 0, n2: 0, d1: 0, d2: 0, ad: null, run: null, tick: 0 };
+const WT = { lv: 'x', keys: null, f: 'all', n: 20, sec: 30, neg: 0.5, dir: 'mix', n1: 0, n2: 0, d1: 0, d2: 0, ad: null, run: null, tick: 0 };
 try { Object.assign(WT, JSON.parse(localStorage.getItem('wt_pref')) || {}); } catch (e) {}
-const wtSave = () => { try { localStorage.setItem('wt_pref', JSON.stringify({ keys: WT.keys, f: WT.f === 'rt' || WT.f === 'days' ? 'all' : WT.f, n: WT.n, sec: WT.sec, neg: WT.neg, dir: WT.dir, n1: WT.n1, n2: WT.n2, d1: WT.d1, d2: WT.d2 })); } catch (e) {} };
+const wtSave = () => { try { localStorage.setItem('wt_pref', JSON.stringify({ lv: WT.lv, keys: WT.keys, f: WT.f === 'rt' || WT.f === 'days' ? 'all' : WT.f, n: WT.n, sec: WT.sec, neg: WT.neg, dir: WT.dir, n1: WT.n1, n2: WT.n2, d1: WT.d1, d2: WT.d2 })); } catch (e) {} };
 const wtMix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 const wtD = () => ((WT.f === 'rt' || WT.f === 'days') && WT.ad) ? WT.ad : WB.d;             // 📅 routine / দিন-সীমা = ভবিষ্যৎ দিনসহ পুরো শিট (অ্যাডমিন)
 const wtKeys = () => { const D = wtD(), k = (WT.keys || []).filter(x => D.keys[x]); return k.length ? k : [WB.key].filter(x => D.keys[x]); };
 async function wtLoadAll() { if (WT.ad) return; try { WT.ad = await call('wbdata', { all: '1' }); } catch (e) { toast(errText(e), 3000); WT.f = 'all'; } }
 const wtSyn = s => String(s || '').split(/[,،;、]/).map(x => x.trim()).filter(Boolean);
 const wtClock = s => bn(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
+function wtItems() {                               // 🎚 ফিল্টার-পাশ শব্দ (প্রশ্ন এখনো বানানো হয়নি — লেভেল-ইঞ্জিন লাগবে ধীরে)
+  const D = wtD(), out = [];
+  wtKeys().forEach(key => {
+    const all = Object.keys(D.keys[key].items).map(n => [+n].concat(D.keys[key].items[n]));
+    const inT = x => WT.f === 'rt' || (WT.f === 'days' ? ((!WT.d1 || x[5] + 1 >= WT.d1) && (!WT.d2 || x[5] + 1 <= WT.d2)) : (WT.f === 'all' || x[3] <= (WT.f === 'today' ? 0 : 6)));
+    all.filter(x => inT(x) && (!WT.n1 || x[0] >= WT.n1) && (!WT.n2 || x[0] <= WT.n2)).forEach(it => out.push({ key: key, no: it[0], it: it }));
+  });
+  return out;
+}
+function wtEP() {                                    // লেভেল-ইঞ্জিনের pool: key → [{key,no,w,bn,en}]
+  const D = wtD(); if (D._ep) return D._ep;
+  const ep = {}; Object.keys(D.keys).forEach(k => { ep[k] = Object.keys(D.keys[k].items).map(n => { const v = D.keys[k].items[n]; return { key: k, no: +n, w: v[0], bn: v[1], en: v[3] }; }); });
+  D._ep = ep; return ep;
+}
+function wtLvList(want) {
+  const its = wtMix(wtItems()).map(x => [wbRank(x.no, x.key), x]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1]).map(x => x[1]);
+  const plan = wblPlan_((want || its.length) + 10, WT.lv === 'x' ? null : WT.lv), ep = wtEP(), list = [];
+  for (const x of its) {
+    if (want && list.length >= want) break;
+    const q = wblMake_({ key: x.key, no: x.no, w: x.it[1], bn: x.it[2], en: x.it[4] }, ep, plan[list.length % plan.length]);
+    if (q) list.push({ key: x.key, no: x.no, q: q.q, a: q.opts[q.ans], o: q.opts, lv: q.lv, kind: q.kind, why: q.why });
+  }
+  return list;
+}
 function wtPool() {                                  // বাছা topic-গুলোর সব প্রশ্ন (ভুল option একই topic থেকে)
   const D = wtD(), out = [];
   wtKeys().forEach(key => {
@@ -1642,10 +1939,14 @@ function wtPool() {                                  // বাছা topic-গ�
   return out;
 }
 function wtStart() {
-  const pool = wtPool();
-  if (!pool.length) { toast('এই বাছাইয়ে প্রশ্ন বানানোর মতো যথেষ্ট শব্দ নেই'); return; }
-  const due = wtMix(pool).map(x => [wbRank(x.no, x.key), x]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1]).map(x => x[1]);
-  const list = wtMix(WT.n ? due.slice(0, WT.n) : due);
+  let list;
+  if (WT.lv) list = wtMix(wtLvList(WT.n));
+  else {
+    const pool = wtPool();
+    const due = wtMix(pool).map(x => [wbRank(x.no, x.key), x]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1]).map(x => x[1]);
+    list = wtMix(WT.n ? due.slice(0, WT.n) : due);
+  }
+  if (!list.length) { toast('এই বাছাইয়ে প্রশ্ন বানানোর মতো যথেষ্ট শব্দ নেই'); return; }
   WT.run = { list: list, pick: {}, done: false, neg: WT.neg, t0: Date.now(), end: WT.sec ? Date.now() + list.length * WT.sec * 1000 : 0 };
   wtDraw(); window.scrollTo(0, 0);
 }
@@ -1671,7 +1972,7 @@ function wtDraw() {
   if (R && !R.done && R.end && Date.now() >= R.end) return wtSubmit(true);
   let h = '<div class="card">' + wbTabPills() + '</div><div class="card">';
   if (!R) {
-    const sel = wtKeys(), total = wtPool().length, n = WT.n ? Math.min(WT.n, total) : total;
+    const sel = wtKeys(), total = WT.lv ? wtItems().length : wtPool().length, n = WT.n ? Math.min(WT.n, total) : total;
     const row = (title, k, opts) => '<p class="sub" style="margin:12px 0 4px">' + title + '</p><div class="wbf">' + opts.map(o => pill(o[1], WT[k] === o[0], 'data-ws="' + k + '" data-v="' + o[0] + '"')).join('') + '</div>';
     h += '<p class="sub" style="margin:0 0 4px">Topic (একাধিক বাছা যায়)</p><div style="display:flex;flex-wrap:wrap;gap:6px">' +
       pill('সব topic', sel.length === Object.keys(wtD().keys).length, 'data-wt="all"') +
@@ -1683,12 +1984,13 @@ function wtDraw() {
       row('কয়টা প্রশ্ন', 'n', [[10, bn(10)], [20, bn(20)], [30, bn(30)], [50, bn(50)], [0, 'সব']]) +
       row('প্রতি প্রশ্নে সময়', 'sec', [[20, bn(20) + ' সে.'], [30, bn(30) + ' সে.'], [45, bn(45) + ' সে.'], [60, bn(60) + ' সে.'], [0, 'timer নেই']]) +
       row('প্রতি ভুলে কাটা', 'neg', [[0, 'নেই'], [0.25, bn('0.25')], [0.5, bn('0.5')]]) +
-      row('প্রশ্নের ধরন', 'dir', [['fwd', 'শব্দ → অর্থ'], ['rev', 'অর্থ → শব্দ'], ['mix', 'মিশ্র']]) +
+      row('🎚 লেভেল (❌ NOT / closest / বানান-ফাঁদ সহ)', 'lv', [['x', '🎚 মিশ্র'], ['e', '🟢 Easy'], ['m', '🟡 Medium'], ['h', '🔴 Hard'], ['', 'সাধারণ']]) +
+      (WT.lv ? '' : row('প্রশ্নের ধরন', 'dir', [['fwd', 'শব্দ → অর্থ'], ['rev', 'অর্থ → শব্দ'], ['mix', 'মিশ্র']])) +
       '<button class="btn" style="margin-top:16px" id="wt-go"' + (n ? '' : ' disabled') + '>▶️ পরীক্ষা শুরু (' + bn(n) + 'টা প্রশ্ন' + (WT.sec ? ' · ' + wtClock(n * WT.sec) : '') + ')</button>';
     h += '</div>' + aiQuickHtml('wt', wtAiCtx()) + '<div>';
   } else if (!R.done) {
     h += '<div class="wt-bar"><span id="wt-time">' + (R.end ? '⏱ ' + wtClock(Math.ceil((R.end - Date.now()) / 1000)) : 'timer নেই') + '</span><span id="wt-cnt">' + bn(Object.keys(R.pick).length) + ' / ' + bn(R.list.length) + '</span></div>' +
-      R.list.map((q, i) => '<p class="qz-q" style="margin-top:22px">' + bn(i + 1) + '. ' + esc(q.q) + '</p>' + q.o.map((o, n) => wtOpt(q, i, n, '')).join('')).join('') +
+      R.list.map((q, i) => '<p class="qz-q" style="margin-top:22px">' + bn(i + 1) + '. ' + (q.lv ? WBL_ICON[q.lv] + ' ' : '') + esc(q.q) + '</p>' + q.o.map((o, n) => wtOpt(q, i, n, '')).join('')).join('') +
       '<button class="btn" style="margin-top:18px" id="wt-sub">✅ জমা দাও</button><button class="btn ghost" style="margin-top:10px" id="wt-quit">বাতিল</button>';
   } else {
     let ok = 0, bad = 0;
@@ -1701,7 +2003,7 @@ function wtDraw() {
     });
     const skip = R.list.length - ok - bad, mark = Math.round((ok - bad * R.neg) * 100) / 100;
     h += '<p class="qz-q center">নম্বর ' + bn(mark) + ' / ' + bn(R.list.length) + '</p><p class="sub center">✅ ' + bn(ok) + ' · ❌ ' + bn(bad) + ' · ⏭ ' + bn(skip) + ' · ⏱ ' + wtClock(R.took) + '</p>' +
-      (miss.length ? '<p class="sub">ভুল ও বাদ দেওয়াগুলো</p>' + miss.map(m => '<div class="qz-bad"><small>' + esc(wtD().keys[m.q.key] ? wtD().keys[m.q.key].name : '') + '</small><br>' + esc(m.q.q) + '<b>✅ ' + esc(m.q.a) + '</b>' + (m.p === undefined ? '⏭ উত্তর দাওনি' : '❌ ' + esc(m.q.o[m.p])) + '</div>').join('') : '<p class="sub center">সবগুলো ঠিক 🎉</p>') +
+      (miss.length ? '<p class="sub">ভুল ও বাদ দেওয়াগুলো</p><button class="btn ghost" style="margin:4px 0 10px" data-hm="1">⭐ ' + T('ভুলগুলো Hard Words-এ রাখো', 'Save misses to Hard Words') + '</button>' + miss.map(m => '<div class="qz-bad"><small>' + esc(wtD().keys[m.q.key] ? wtD().keys[m.q.key].name : '') + '</small><br>' + (m.q.lv ? WBL_ICON[m.q.lv] + ' ' : '') + esc(m.q.q) + '<b>✅ ' + esc(m.q.a) + '</b>' + (m.p === undefined ? '⏭ উত্তর দাওনি' : '❌ ' + esc(m.q.o[m.p])) + (m.q.why ? '<small style="display:block;opacity:.75">' + esc(m.q.why) + '</small>' : '') + '</div>').join('') : '<p class="sub center">সবগুলো ঠিক 🎉</p>') +
       (miss.length ? '<button class="btn" style="margin-top:14px" id="wt-re">🔁 শুধু এই ভুলগুলো আবার</button>' : '') + '<button class="btn ghost" style="margin-top:10px" id="wt-new">নতুন পরীক্ষা</button>';
   }
   setView(h + '</div>' + aiQuickHtml('wb', wbAiCtx()));
@@ -1711,7 +2013,7 @@ function wtDraw() {
   on('[data-tab]', d => { WB.tab = d.tab; WB.q = null; wbDraw(); });
   on('[data-x]', () => { clearInterval(WT.tick); wbFlush(); hmOpen(); });
   on('[data-ws]', async d => {
-    WT[d.ws] = d.ws === 'f' || d.ws === 'dir' ? d.v : +d.v;
+    WT[d.ws] = d.ws === 'f' || d.ws === 'dir' || d.ws === 'lv' ? d.v : +d.v;
     if (d.ws === 'f' && (d.v === 'rt' || d.v === 'days') && !WT.ad) { toast('⏳ পুরো routine আনা হচ্ছে…', 2500); await wtLoadAll(); }
     set();
   });
@@ -1761,11 +2063,12 @@ function wrList(rows) {
   const all = Object.keys(WB.d.keys[WB.key].items).map(n => [+n].concat(WB.d.keys[WB.key].items[n]));
   const t = all.filter(x => x[3] === 0), pool = t.length ? t : all;
   const w = pool[Math.floor((Date.now() + 6 * 3600000) / 864e5) % pool.length];    // সারাদিন একটাই
-  return wrOpen(WR.hide ? 'mh' : '') + '<div class="wr-tools">' + wrBtn('card', '🃏 Flashcard') + wrBtn('hide', '🙈 অর্থ ঢাকো', WR.hide) + wrBtn('big', 'বড় লেখা', WR.big) + wrBtn('lt', WR.lt ? '🌙' : '☀️') + '</div>' + wrDays() +
+  return wrOpen(WR.hide ? 'mh' : '') + '<div class="wr-tools">' + wrBtn('card', '🃏 ' + T('কার্ড', 'Cards')) + wrBtn('hide', '🙈 ' + T('ঢাকো', 'Hide'), WR.hide) + wrBtn('big', '🔠 ' + T('বড়', 'Big'), WR.big) + wrBtn('lt', WR.lt ? '🌙 ' + T('ডার্ক', 'Dark') : '☀️ ' + T('লাইট', 'Light')) + '</div>' +
+    '<div class="wr-n" style="margin:0 2px 8px"><span>' + esc(WB.d.keys[WB.key].name) + '</span><span>' + bn(rows.length) + T(' টি শব্দ', ' words') + '</span></div>' + wrDays() +
     '<div class="wr-wotd"><small>⭐ Word of the Day</small>' + wrPart('wr-w', w[1]) + wrPart('wr-m', w[2]) + wrPart('wr-e', w[4]) + '</div>' +
     rows.slice().sort((a, b) => a[0] - b[0]).map(x => {
       const p = WB.d.prog[WB.key + '.' + x[0]];
-      return '<div class="wr-item ' + (p ? 's' + p[0] : '') + '"><div class="wr-no">' + bn(x[0]) + '</div><div class="wr-tx">' + wrPart('wr-w', x[1]) + wrPart('wr-m', x[2]) + wrPart('wr-e', x[4]) + '</div></div>';
+      return '<div class="wr-item ' + (p ? 's' + p[0] : '') + '"><div class="wr-no">' + bn(x[0]) + '</div><div class="wr-tx">' + wrPart('wr-w', x[1]) + wrPart('wr-m', x[2]) + wrPart('wr-e', x[4]) + '</div>' + whStar(WB.key + '.' + x[0]) + '</div>';
     }).join('') + '</div>';
 }
 function wrNewDeck(sig, list) { WR.deck = { sig: sig, list: list, i: 0, ok: 0, bad: [] }; }
@@ -1773,7 +2076,7 @@ function wrCards(rows) {
   const sig = [WB.key, WB.from, WB.f, WR.day].join('|');
   if (!WR.deck || WR.deck.sig !== sig) wrNewDeck(sig, rows.slice().sort((a, b) => a[0] - b[0]));
   const D = WR.deck, n = D.list.length, x = D.list[D.i];
-  let h = wrOpen('') + '<div class="wr-tools">' + wrBtn('card', '☰ তালিকা') + wrBtn('rev', 'অর্থ → শব্দ', WR.rev) + wrBtn('mix', '🔀 Shuffle') + wrBtn('lt', WR.lt ? '🌙' : '☀️') + '</div>' +
+  let h = wrOpen('') + '<div class="wr-tools">' + wrBtn('card', '☰ ' + T('তালিকা', 'List')) + wrBtn('rev', '⇄ ' + T('অর্থ→শব্দ', 'Rev')) + wrBtn('mix', '🔀 ' + T('মেশাও', 'Shuffle')) + wrBtn('lt', WR.lt ? '🌙 ' + T('ডার্ক', 'Dark') : '☀️ ' + T('লাইট', 'Light')) + '</div>' +
     '<div class="wr-bar"><i style="width:' + Math.round(D.i / n * 100) + '%"></i></div><div class="wr-n"><span>' + bn(Math.min(D.i + 1, n)) + ' / ' + bn(n) + '</span><span>✅ ' + bn(D.ok) + ' · 🔁 ' + bn(D.bad.length) + '</span></div>';
   if (!x) return h + '<div class="wr-face"><div class="wr-w">' + bn(D.ok) + ' / ' + bn(n) + '</div><div class="wr-m">' + (D.bad.length ? bn(D.bad.length) + 'টা আবার দেখা দরকার' : 'সবগুলো পেরেছ 🎉') + '</div></div><div class="wr-act">' +
     (D.bad.length ? '<button data-wr="weak">🔁 ভুলগুলো আবার</button>' : '') + '<button class="ok" data-wr="again">শুরু থেকে</button></div></div>';
@@ -1799,6 +2102,8 @@ function wrWire() {
     wbDraw();
   });
   document.querySelectorAll('#app .wr-item').forEach(el => el.onclick = () => el.classList.toggle('show'));
+  document.querySelectorAll('#app [data-hs]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.hs, m = WH.m || (WH.m = {}); if (m[id]) { delete m[id]; whSend('del', id); } else { m[id] = [Date.now(), 0]; whSend('add', id); } whStore(); b.classList.toggle('on', !!m[id]); b.textContent = m[id] ? '★' : '☆'; });
+  if (!WH.ok && document.querySelector('#app [data-hs]')) whFetch();
   const st = document.querySelector('#app .wr-stage'); if (!st) return;
   const c = st.firstChild; let x0 = null, y0 = 0, dx = 0, t0 = 0, gone = false;
   try { tg.disableVerticalSwipes(); } catch (e) {}       // Telegram যেন swipe কেড়ে না নেয়
@@ -1834,15 +2139,16 @@ function wbDraw() {
   const keys = WB.d.keys, list = wbList(), ranges = [...new Set(list.map(x => wbRange(x[0])))].sort((a, b) => a - b);
   if (!ranges.includes(WB.from)) WB.from = ranges[0] || 0;
   const rows = WB.tab === 'read' && WR.day !== null && WB.d.keys[WB.key] ? wrAll().filter(x => x[3] === WR.day) : list.filter(x => wbRange(x[0]) === WB.from);
-  let h = '<div class="card">' + wbTabPills() +
-    '<div class="wbf">' + [['today', 'আজ'], ['week', 'এই সপ্তাহ'], ['all', 'সব পড়া']].map(f => pill(f[1], WB.f === f[0], 'data-f="' + f[0] + '"')).join('') + '</div>' +
-    '<div class="wbf">' + Object.keys(keys).map(k => pill(esc(keys[k].name), WB.key === k, 'data-k="' + k + '"')).join('') + '</div>' +
-    '<div class="wbf">' + ranges.map(r => pill(r + '-' + (r + 19), WB.from === r, 'data-r="' + r + '"')).join('') + '</div></div><div class="card">';
+  let h = '<div class="card">' + wbTabPills() + '</div><div class="card">' +
+    '<div class="seg3 sm">' + [['today', T('আজ', 'Today')], ['week', T('এই সপ্তাহ', 'This week')], ['all', T('সব পড়া', 'All')]].map(f => '<button class="' + (WB.f === f[0] ? 'on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>' +
+    '<div class="wbl" style="margin-top:2px">' + T('বিষয়', 'TOPIC') + '</div><div class="wbf">' + Object.keys(keys).map(k => pill(esc(keys[k].name), WB.key === k, 'data-k="' + k + '"')).join('') + '</div>' +
+    (ranges.length > 1 ? '<div class="wbl">' + T('রেঞ্জ', 'RANGE') + '</div><div class="wbf">' + ranges.map(r => pill(r + '–' + (r + 19), WB.from === r, 'data-r="' + r + '"')).join('') + '</div>' : '') +
+    '</div><div class="card">';
   const btns = '<div class="row"><button class="btn ghost" data-m="0">🔁 Again</button><button class="btn" data-m="1">✅ Learned</button></div>';
   if (!rows.length) h += '<p class="sub center">এই ফিল্টারে কিছু নেই।</p>';
   else if (WB.tab === 'quiz') {
     const Q = WB.q;
-    if (!Q) h += '<button class="btn" id="wb-go">▶️ শুরু করো (সর্বোচ্চ ২০ প্রশ্ন, দুর্বলগুলো আগে)</button><button class="btn ghost" style="margin-top:10px" id="wb-ai">🤖 AI questions (১০টা, উত্তর যাচাই করা নয়)</button><button class="btn ghost" style="margin-top:10px" id="wb-bb">🏦 BB AD level — রোজকার MCQ (আজকের শব্দ থেকে)</button>';
+    if (!Q) h += wbMcStat() + '<button class="btn" id="wb-go">▶️ শুরু করো (সর্বোচ্চ ২০ প্রশ্ন, দুর্বলগুলো আগে)</button><button class="btn ghost" style="margin-top:10px" id="wb-ai">🤖 AI questions (১০টা, উত্তর যাচাই করা নয়)</button><button class="btn ghost" style="margin-top:10px" id="wb-bb">🏦 BB AD level — রোজকার ১৫টা MCQ (আজকের শব্দ থেকে)</button>';
     else if (Q.i >= Q.list.length) {
       const bad = Q.bad || [], pc = wbPct(Q.score, Q.list.length);
       h += '<div class="vr" style="--p:' + pc + '"><span>' + bn(pc) + '%</span></div><p class="qz-q center">' + bn(Q.score) + ' / ' + bn(Q.list.length) + ' ঠিক</p>' +
@@ -1890,14 +2196,21 @@ function wbDraw() {
 }
 
 /* ═════════ v10.28 — 🛠 Word Bank অ্যাডমিন টুলস: 📈 Coverage · ⚠️ Weak · 🚩 Flags · ⭐ Pick (সবই শুধু অ্যাডমিন; সার্ভার আবার যাচাই করে) ═════════ */
-const WB_EXTRA = ['cover', 'weak', 'flags', 'pick'];
+const WB_EXTRA = ['cover', 'weak', 'flags', 'pick', 'hard'];
 const WB_EN3 = { wm: 'English', syn: '≈ Synonym', ant: '↔ Antonym', idiom: 'English', spelling: 'উচ্চারণ', groupverb: 'Example' };   // তৃতীয় কলাম আছে এমন PDF
 const WB_X = { weak: null, who: 'g', flags: null, pick: {}, pq: '', busy: false };
 function wbTabPills() {
   const main = [['read', '📒 শব্দ'], ['quiz', '🎯 Practice'], ['test', '⏱ Self Test']];
-  const mg = [['cover', '📈 Coverage'], ['weak', '⚠️ Weak'], ['flags', '🚩 Flags'], ['pick', '⭐ Pick']], inMg = mg.some(t => t[0] === WB.tab);
+  const grp = [
+    [T('📚 নিজের পড়া', '📚 My study'), [['hard', '🎯', 'Hard Words', T('পরীক্ষার কঠিন শব্দ বেছে রাখো, ২–৩ বার পড়ো', 'Save hard exam words, revise 2–3 times'), 1]]],
+    [T('📊 বিশ্লেষণ', '📊 Insights'), [['cover', '📈', 'Coverage', T('কোন PDF কতটা পড়া', 'How much you have read')], ['weak', '⚠️', 'Weak', T('বারবার ভুল হওয়া শব্দ', 'Words you keep missing')]]],
+    [T('🛠 গ্রুপ ও ফ্ল্যাগ', '🛠 Group & flags'), [['flags', '🚩', 'Flags', T('সদস্যদের ধরা ভুল', 'Errors members reported')], ['pick', '⭐', 'Pick', T('বেছে গ্রুপে পাঠাও', 'Pick & post to group')]]]
+  ];
+  let cur = null; grp.forEach(g => g[1].forEach(t => { if (t[0] === WB.tab) cur = t; }));
   return '<div class="seg3">' + main.map(t => '<button class="' + (WB.tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
-    '<div class="wbtop"><details class="mg"' + (inMg ? ' open' : '') + '><summary>⚙️ ম্যানেজ</summary><div>' + mg.map(t => pill(t[1], WB.tab === t[0], 'data-tab="' + t[0] + '"')).join('') + '</div></details><button class="wbx" data-x="1" aria-label="বন্ধ">✖</button></div>';
+    '<div class="wbtop"><details class="mgd"><summary><span>⚙️ ' + T('ম্যানেজ', 'Manage') + '</span>' + (cur ? '<b>' + cur[1] + ' ' + cur[2] + '</b>' : '') + '</summary><div class="mgb">' +
+    grp.map(g => '<div class="mgh">' + g[0] + '</div><div class="mgg">' + g[1].map(t => '<button class="mgt' + (t[4] ? ' wide' : '') + (WB.tab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '"><span class="mgi">' + t[1] + '</span><span><b>' + t[2] + '</b><small>' + t[3] + '</small></span></button>').join('') + '</div>').join('') +
+    '</div></details><button class="wbx" data-x="1" aria-label="বন্ধ">✖</button></div>';
 }
 const wbPct = (a, b) => b > 0 ? Math.round(100 * a / b) : 0;
 const wbBar = (p, s, col) => '<div style="height:8px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;position:relative"><div style="position:absolute;inset:0 auto 0 0;width:' + p + '%;background:' + (col || 'var(--gold-2)') + ';opacity:.45"></div><div style="position:absolute;inset:0 auto 0 0;width:' + (s || 0) + '%;background:' + (col || 'var(--gold-1)') + '"></div></div>';
@@ -1910,6 +2223,7 @@ async function wbExtra() {
   };
   if (t === 'cover') { setView(head + wbCoverHtml()); wire(); wbCoverWire(); return; }
   if (t === 'pick') { setView(head + wbPickHtml()); wire(); wbPickWire(); return; }
+  if (t === 'hard') { setView(head + whShell()); wire(); whWire(); return; }
   setView(head + '<div class="card"><div class="spin"></div></div>'); wire();
   try {
     if (t === 'weak') { if (!WB_X.weak) WB_X.weak = await call('wbweak'); }
@@ -2066,6 +2380,121 @@ function wbPickWire() {
     catch (e) { toast(errText(e), 3500); }
     WB_X.busy = false; wbExtra();
   };
+}
+
+/* ═════════ v10.42 — 🎯 Hard Words: পরীক্ষার জন্য জরুরি অথচ কম-চেনা শব্দ বিষয়ভিত্তিক বেছে রাখো, ২–৩ বার আলাদা পড়ো (শুধু অ্যাডমিন; সার্ভারে WBH:) ═════════ */
+const WH = { m: null, ok: false, mode: 'pick', f: 'all', q: '', rk: '*', todo: false, lim: 30 };
+try { WH.m = JSON.parse(localStorage.getItem('wb_hard')) || null; } catch (e) {}
+const whStore = () => { try { localStorage.setItem('wb_hard', JSON.stringify(WH.m || {})); } catch (e) {} };
+async function whFetch() {
+  WH.ok = true;
+  try { const r = await call('wbhard'); WH.m = r.m || {}; whStore(); } catch (e) { if (WB.tab === 'hard') toast(errText(e), 3000); return; }
+  if (WB.tab === 'hard' && $('wh-list')) whFill();
+}
+function whSend(op, id) { call('wbhard', { op: op, i: id }).catch(() => toast(T('Save হয়নি — নেট দেখে আবার চাপো', 'Not saved — check your network'), 3000)); }
+function whShell() {
+  const pick = WH.mode === 'pick';
+  return '<div id="wh-root"><div class="card"><div class="seg3 two"><button class="' + (pick ? 'on' : '') + '" data-h="mode:pick">⭐ ' + T('বাছাই', 'Pick') + '</button><button class="' + (pick ? '' : 'on') + '" data-h="mode:rev">📖 ' + T('রিভিশন', 'Revise') + ' <span id="wh-n"></span></button></div>' +
+    '<p class="sub" style="margin:10px 2px 0;font-size:12.5px;line-height:1.6">' + (pick ? T('বিষয় বেছে ⭐ চাপো — পরীক্ষায় জরুরি অথচ আমরা কম ব্যবহার করি এমন শব্দ জমা হবে।', 'Choose a topic and tap ⭐ — save the exam-important words you rarely use.') : T('জমানো শব্দ ২–৩ বার পড়ো — প্রতিবার পড়ার পর ✓ চাপো, তিনবারে সবুজ।', 'Revise saved words 2–3 times — tap ✓ after each read; green at three.')) + '</p>' +
+    '<div id="wh-chips"></div>' + (pick ? '<input class="aiin" id="wh-q" style="margin-top:10px" placeholder="' + T('🔎 শব্দ/অর্থ খোঁজো', '🔎 Search word/meaning') + '" value="' + esc(WH.q) + '">' : '') + '</div>' +
+    '<div id="wh-list" class="wr wr-wrap' + (WR.lt ? ' lt' : '') + (WR.big ? ' bg' : '') + '"></div></div>';
+}
+const whStale = s => !!s[2] && Date.now() - s[2] > 7 * 864e5, whDue = s => (s[1] || 0) < 3 || whStale(s);
+function whRows(k) { const it = WB.d.keys[k] ? WB.d.keys[k].items : {}; return Object.keys(it).map(n => [+n].concat(it[n])); }
+function whItem(k, x) {
+  const id = k + '.' + x[0], s = WH.m[id], body = '<div class="wr-tx">' + wrPart('wr-w', x[1]) + wrPart('wr-m', x[2]) + wrPart('wr-e', x[4]) + '</div>';
+  if (WH.mode === 'pick') return '<div class="wr-item hd' + (s ? ' sv' : '') + '"><div class="wr-no">' + bn(x[0]) + '</div>' + body + '<button class="hd-b star' + (s ? ' on' : '') + '" data-h="star:' + id + '">' + (s ? '★' : '☆') + '</button></div>';
+  const stale = whStale(s), r = stale ? 0 : (s[1] || 0);
+  return '<div class="wr-item hd ' + (r >= 3 ? 's3' : r > 0 ? 's2' : 's1') + '"><div class="wr-no">' + bn(x[0]) + '</div>' + body.replace(/<\/div>$/, (stale ? '<div class="hd-due">🔁 ' + T('৭ দিন পর আবার', 'Revisit') + '</div>' : '') + '</div>') + '<div class="hd-side"><div class="hd-dots">' + [1, 2, 3].map(i => '<i class="' + (r >= i ? 'on' : '') + '"></i>').join('') + '</div><button class="hd-b ok" data-h="read:' + id + '">✓</button><button class="hd-b del" data-h="del:' + id + '">✕</button></div></div>';
+}
+function whFill() {
+  const chips = $('wh-chips'), list = $('wh-list'); if (!chips || !list) return;
+  if (!WH.m) WH.m = {};
+  const ks = WB.d.keys, cnt = {}; let total = 0, solid = 0;
+  Object.keys(WH.m).forEach(id => { const a = id.split('.'); if (!(ks[a[0]] && ks[a[0]].items[a[1]])) return; cnt[a[0]] = (cnt[a[0]] || 0) + 1; total++; if ((WH.m[id][1] || 0) >= 3 && !whStale(WH.m[id])) solid++; });
+  const nEl = $('wh-n'); if (nEl) nEl.textContent = '(' + bn(total) + ')';
+  const tools = '<div class="wr-tools">' + (WH.mode === 'pick' ? '' : wrBtn('hide', '🙈 ' + T('অর্থ ঢাকো', 'Hide meaning'), WR.hide).replace('data-wr', 'data-h') .replace('"hide"', '"hide"')) + '<button data-h="lt">' + (WR.lt ? '🌙 ' + T('ডার্ক', 'Dark') : '☀️ ' + T('লাইট', 'Light')) + '</button><button data-h="big" class="' + (WR.big ? 'on' : '') + '">🔠 ' + T('বড়', 'Big') + '</button></div>';
+  list.className = 'wr wr-wrap' + (WR.lt ? ' lt' : '') + (WR.big ? ' bg' : '') + (WH.mode === 'rev' && WR.hide ? ' mh' : '');
+  if (WH.mode === 'pick') {
+    const key = ks[WB.key] ? WB.key : Object.keys(ks)[0];
+    chips.innerHTML = '<div class="wbl">' + T('বিষয়', 'TOPIC') + '</div><div class="wbf">' + Object.keys(ks).map(k => pill(esc(ks[k].name) + (cnt[k] ? ' · ' + bn(cnt[k]) : ''), key === k, 'data-h="k:' + k + '"')).join('') + '</div>' +
+      '<div class="wbl">' + T('কোন দিনের পড়া থেকে', 'FROM') + '</div><div class="seg3 sm" style="margin-bottom:0">' + [['today', T('আজ', 'Today')], ['week', T('এই সপ্তাহ', 'This week')], ['all', T('সব পড়া', 'All')]].map(f => '<button class="' + (WH.f === f[0] ? 'on' : '') + '" data-h="f:' + f[0] + '">' + f[1] + '</button>').join('') + '</div>';
+    const q = WH.q.trim().toLowerCase();
+    let rows = whRows(key).filter(x => (WH.f === 'today' ? x[3] <= 0 : WH.f === 'week' ? x[3] <= 6 : true) && (!q || (x[1] + ' ' + x[2] + ' ' + (x[4] || '')).toLowerCase().indexOf(q) >= 0));
+    rows.sort((a, b) => a[3] - b[3] || a[0] - b[0]);
+    const n = rows.length;
+    list.innerHTML = tools + '<div class="wr-n"><span>' + esc(ks[key] ? ks[key].name : '') + '</span><span>⭐ ' + bn(cnt[key] || 0) + T(' জমা · ', ' saved · ') + bn(n) + T(' টি শব্দ', ' words') + '</span></div>' +
+      (n ? rows.slice(0, WH.lim).map(x => whItem(key, x)).join('') + (n > WH.lim ? '<button class="btn ghost" style="width:100%;margin-top:6px" data-h="more">' + T('আরও দেখাও (' + bn(n - WH.lim) + ')', 'Show more (' + (n - WH.lim) + ')') + '</button>' : '') : '<p class="sub center" style="color:var(--dim)">' + T('এই ফিল্টারে কিছু নেই।', 'Nothing here.') + '</p>');
+    return;
+  }
+  const rk = WH.rk !== '*' && cnt[WH.rk] ? WH.rk : '*';
+  chips.innerHTML = (total ? '<div class="wbl">' + T('প্রগ্রেস', 'PROGRESS') + '</div><div class="wr-bar" style="background:var(--border)"><i style="width:' + wbPct(solid, total) + '%"></i></div><div class="wr-n" style="margin:4px 0 0"><span>' + T('৩ বার পড়া', 'Read 3×') + ' ' + bn(solid) + '/' + bn(total) + '</span><span>' + bn(wbPct(solid, total)) + '%</span></div>' : '') +
+    '<div class="wbl">' + T('বিষয়', 'TOPIC') + '</div><div class="wbf">' + pill(T('সব', 'All') + ' · ' + bn(total), rk === '*', 'data-h="rk:*"') + Object.keys(ks).filter(k => cnt[k]).map(k => pill(esc(ks[k].name) + ' · ' + bn(cnt[k]), rk === k, 'data-h="rk:' + k + '"')).join('') + pill('🔁 ' + T('বাকি / আবার', 'Due'), WH.todo, 'data-h="todo"') + '</div>' + (total ? '<div class="row" style="margin-top:12px"><button class="btn ghost" data-h="copy">📋 ' + T('টেবিল কপি', 'Copy table') + '</button><button class="btn" data-h="quiz">🎯 ' + T('কুইজ', 'Quiz') + '</button></div>' : '');
+  let out = '';
+  Object.keys(ks).forEach(k => {
+    if (rk !== '*' && rk !== k) return;
+    const rows = whRows(k).filter(x => WH.m[k + '.' + x[0]] && (!WH.todo || whDue(WH.m[k + '.' + x[0]])));
+    rows.sort((a, b) => (WH.m[k + '.' + a[0]][1] || 0) - (WH.m[k + '.' + b[0]][1] || 0) || WH.m[k + '.' + b[0]][0] - WH.m[k + '.' + a[0]][0]);
+    if (rows.length) out += '<div class="hd-g"><span>' + esc(ks[k].name) + '</span><span>' + bn(rows.length) + '</span></div>' + rows.map(x => whItem(k, x)).join('');
+  });
+  list.innerHTML = tools + (out || '<p class="sub center" style="color:var(--dim);padding:14px 4px">' + (total ? T('সব ৩ বার পড়া হয়ে গেছে 🎉', 'All read 3 times 🎉') : T('এখনও কিছু জমানো নেই — ⭐ বাছাই ট্যাব থেকে শুরু করো।', 'Nothing saved yet — start from the ⭐ Pick tab.')) + '</p>');
+}
+function whStar(id) { const on = !!(WH.m && WH.m[id]); return '<button class="hd-b star' + (on ? ' on' : '') + '" data-hs="' + id + '">' + (on ? '★' : '☆') + '</button>'; }
+function whAdd(ids) {
+  const m = WH.m || (WH.m = {}), fresh = [...new Set(ids)].filter(id => !m[id]); if (!fresh.length) return toast(T('সবই আগে থেকে জমানো', 'Already saved'));
+  fresh.forEach(id => { m[id] = [Date.now(), 0]; }); whStore();
+  for (let i = 0; i < fresh.length; i += 60) whSend('add', fresh.slice(i, i + 60).join(','));
+  toast('⭐ ' + bn(fresh.length) + T('টি শব্দ Hard Words-এ গেল', ' words saved to Hard Words'));
+}
+document.addEventListener('click', e => {     // Self Test-এর ভুলগুলো এক চাপে Hard Words-এ
+  const b = e.target.closest('[data-hm]'), R = WT.run; if (!b || !R || !R.list) return;
+  whAdd(R.list.filter((q, i) => q.key && q.no && (R.pick[i] === undefined || q.o[R.pick[i]] !== q.a)).map(q => q.key + '.' + q.no)); b.disabled = true;
+});
+function whCopy() {
+  const ks = WB.d.keys, rows = [['বিষয়', 'শব্দ', 'অর্থ', 'English', 'পড়া']];
+  Object.keys(ks).forEach(k => whRows(k).forEach(x => { const s = WH.m && WH.m[k + '.' + x[0]]; if (s) rows.push([ks[k].name, x[1], x[2], x[4] || '', String(s[1] || 0)]); }));
+  if (rows.length < 2) return toast(T('কিছু জমানো নেই', 'Nothing saved'));
+  const txt = rows.map(r => '| ' + r.map(c => String(c || '').replace(/\s*\|\s*/g, '/').replace(/\s+/g, ' ')).join(' | ') + ' |').join('\n').replace('\n', '\n|' + rows[0].map(() => '---').join('|') + '|\n');
+  const done = () => toast('✅ ' + T('টেবিল কপি হয়েছে (' + bn(rows.length - 1) + 'টি শব্দ)', 'Copied')), fb = () => { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Copy হয়নি'); } t.remove(); };
+  try { navigator.clipboard.writeText(txt).then(done, fb); } catch (e) { fb(); }
+}
+function whQuiz() {         // জমানো শব্দ থেকে লেভেল-ইঞ্জিনের MCQ (Easy/Medium/Hard মিশ্র)
+  const ks = WB.d.keys, ep = {}, its = [];
+  Object.keys(ks).forEach(k => { ep[k] = Object.keys(ks[k].items).map(n => { const v = ks[k].items[n]; return { key: k, no: +n, w: v[0], bn: v[1], en: v[3] }; }); });
+  Object.keys(WH.m || {}).forEach(id => { const a = id.split('.'), v = ks[a[0]] && ks[a[0]].items[a[1]]; if (v) its.push({ key: a[0], no: +a[1], w: v[0], bn: v[1], en: v[3] }); });
+  const plan = wblPlan_(its.length, null), list = [];
+  wblSh_(its).forEach((it, i) => { const q = wblMake_(it, ep, plan[i]); if (q) list.push({ no: 0, q: q.q, o: q.opts, a: q.opts[q.ans], w: q.why }); });
+  if (!list.length) return toast(T('প্রশ্ন বানানো গেল না', 'Could not build questions'));
+  WB.q = { list: list.slice(0, 20), i: 0, score: 0, pick: null }; WB.tab = 'quiz'; wbDraw(); window.scrollTo(0, 0);
+}
+function wbMcStat() {       // 🏦 আজকের ১৫ MCQ তৈরি আছে কিনা (কিছু বানায় না)
+  if (WB.mc === undefined) { WB.mc = null; call('wbmcq', { chk: 1 }).then(r => { WB.mc = r; if (WB.tab === 'quiz' && !WB.q) wbDraw(); }).catch(() => { WB.mc = false; }); }
+  const r = WB.mc; if (!r || !r.need) return '';
+  const ok = r.n >= r.need;
+  return '<p class="sub" style="margin:0 0 10px;padding:8px 12px;border-radius:12px;border:1px solid ' + (ok ? 'rgba(34,185,139,.45)' : 'var(--border-gold)') + '">🏦 ' + T('আজকের BB AD MCQ: ', "Today's BB AD MCQ: ") + (ok ? '✅ ' : '⏳ ') + bn(r.n) + '/' + bn(r.need) + (ok ? '' : T(' — 🏦 বাটন চাপলে বাকিটা বানাবে', ' — tap 🏦 to build the rest')) + '</p>';
+}
+function whWire() {
+  const root = $('wh-root'); if (!root) return;
+  root.onclick = e => {
+    const b = e.target.closest('[data-h]');
+    if (!b) { const it = e.target.closest('.wr-item'); if (it) it.classList.toggle('show'); return; }
+    const d = b.dataset.h, i = d.indexOf(':'), c = i < 0 ? d : d.slice(0, i), v = i < 0 ? '' : d.slice(i + 1), m = WH.m || (WH.m = {});
+    if (c === 'mode') { WH.mode = v; WH.lim = 30; return wbExtra(); }
+    if (c === 'star') { if (m[v]) { delete m[v]; whSend('del', v); } else { m[v] = [Date.now(), 0]; whSend('add', v); } whStore(); }
+    else if (c === 'read') { if (m[v]) { m[v][1] = Math.min(9, (m[v][1] || 0) + 1); m[v][2] = Date.now(); whSend('read', v); whStore(); } }
+    else if (c === 'del') { if (m[v]) { delete m[v]; whSend('del', v); whStore(); } }
+    else if (c === 'k') { WB.key = v; WH.lim = 30; }
+    else if (c === 'f') { WH.f = v; WH.lim = 30; }
+    else if (c === 'rk') WH.rk = v;
+    else if (c === 'todo') WH.todo = !WH.todo;
+    else if (c === 'more') WH.lim += 30;
+    else if (c === 'copy') return whCopy();
+    else if (c === 'quiz') return whQuiz();
+    else if (c === 'hide' || c === 'lt' || c === 'big') { WR[c] = !WR[c]; wrSave(); }
+    whFill();
+  };
+  const q = $('wh-q'); if (q) q.oninput = () => { WH.q = q.value; WH.lim = 30; whFill(); };
+  whFill(); if (!WH.ok) whFetch();
 }
 
 /* ═════════ 📅 STUDY DAY + 🏦 QB — Routine/Content/Prosno Sheet theke ase (shudhu admin; server jachai kore) ═════════ */
@@ -2465,7 +2894,7 @@ function visHtml(v) {
 function clsTurnHtml(t, i, st) {
   const a = st.a[i], head = t.t ? '<b class="mt">' + t.t + '</b>' : '', say = t.say ? '<p>' + t.say + '</p>' : '';
   let h = '';
-  if (t.k === 'read') h = clsMsg(0, head + say + '<div>' + clsTidy(t.h) + '</div>' + visHtml(t.vis) + sdExtra({ chips: t.chips }), t.trap ? 'trap' : '');
+  if (t.k === 'read') h = clsMsg(0, (t.trap ? '' : head) + say + '<div>' + clsTidy(t.h) + '</div>' + visHtml(t.vis) + sdExtra({ chips: t.chips }), t.trap ? 'trap' : '');
   else if (t.k === 'mcq') {
     h = clsMsg(0, '<span class="turn">✋ তোমার পালা</span>' + head + say + '<div class="q">' + t.q + '</div>' + t.o.map((o, n) => '<button class="qz-o ' + (a === undefined ? '' : n === t.a ? 'ok' : n === a ? 'no' : 'dim') + '" data-co="' + n + '" data-i="' + i + '"><i>' + 'কখগঘ'[n] + '</i><span>' + o + '</span></button>').join(''), 'ask');
     if (a !== undefined) h += clsMsg(0, '<b class="' + (a === t.a ? 'good">✅ একদম ঠিক!' : 'bad">❌ হয়নি। সঠিক উত্তর ' + 'কখগঘ'[t.a] + ')') + '</b>' + (a !== t.a && t.why && t.why[a] ? '<p>' + t.why[a] + '</p>' : '') + (t.e ? '<p>' + t.e + '</p>' : ''));
@@ -2482,34 +2911,42 @@ function clsMount() {
   const sig = turns.length + '|' + JSON.stringify(sdC(cb)).length;
   let st = sdG('cls|' + key); if (!st || st.sig !== sig) st = { sig: sig, n: 1, a: {}, x: {} };
   const save = () => sdS('cls|' + key, st);
-  host.innerHTML = '<div class="cls-bar"><i></i></div><div class="cls-log"></div><div class="cls-foot"><div class="cls-who"></div><div class="cls-btns"></div>' +
+  host.innerHTML = '<div class="cls-log"></div><div class="cls-foot"><div class="cls-bar"></div><div class="cls-who"></div><div class="cls-btns"></div>' +
     '<div class="cls-in"><textarea rows="1"></textarea><button data-c="send" aria-label="পাঠাও">➤</button></div></div>';
   const log = host.querySelector('.cls-log'), inp = host.querySelector('textarea');
   const cur = () => turns[st.n - 1], pending = () => cur().k !== 'read' && st.a[st.n - 1] === undefined;
-  const block = i => { const d = document.createElement('div'); d.className = 'cls-t'; d.dataset.t = i; d.innerHTML = clsTurnHtml(turns[i], i, st); return d; };
+  const block = i => { const d = document.createElement('div'); d.className = 'cls-t'; d.dataset.t = i; d.dataset.lab = 'ধাপ ' + bn(i + 1) + ' / ' + bn(turns.length); d.innerHTML = clsTurnHtml(turns[i], i, st); return d; };
+  const place = (el, smooth) => {         // চ্যাটের নিয়মে: ছোট ধাপ হলে তার নিচ বাটন-বারের ঠিক ওপরে বসে (আগের ধাপ ওপরে দেখা যায়); লম্বা হলে মাথা থেকে পড়া শুরু
+    const ft = host.querySelector('.cls-foot'); if (!ft || !el || !el.isConnected) return;
+    const fb = document.querySelector('.fcbar'), top = (fb ? fb.getBoundingClientRect().bottom : 56) + 12, bot = ft.getBoundingClientRect().top - 12;
+    const r = el.getBoundingClientRect(), dy = r.height <= bot - top ? r.bottom - bot : r.top - top;
+    if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: smooth === false ? 'auto' : 'smooth' });
+  };
   const to = el => {
-    if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!el) return; place(el);
     clearTimeout(to.t); to.t = setTimeout(() => {          // KaTeX/font বসার পর জায়গা সরে গেলে আবার ঠিক করে (ছাত্র নিজে স্ক্রল করলে ছোঁয় না)
       if (!el.isConnected || Date.now() - (window.__ut || 0) < 700) return;
-      const mt = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-      if (Math.abs(el.getBoundingClientRect().top - mt) > 10) el.scrollIntoView({ block: 'start' });
+      place(el, false);
     }, 650);
   };
+  const markCur = () => { const L = log.querySelectorAll('.cls-t'); L.forEach((x, i) => x.classList.toggle('cur', i === L.length - 1)); };
+  const mk = i => { const t = turns[i], a = st.a[i]; return t.k === 'mcq' && typeof a === 'number' && a >= 0 ? (a === t.a ? 'ok' : 'no') : (st.x[i] && st.x[i].length ? 'q' : ''); };   // ok = ঠিক · no = ভুল · q = Sir-কে জিজ্ঞেস করেছ
   const foot = () => {
     const p = pending(), end = st.n >= turns.length && !p, busy = !!CLSB[key];
+    const nt = turns[st.n], nx = nt ? String(nt.t || nt.q || nt.h || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 28) : '';
     const tb = log.querySelector('[data-t="' + (st.n - 1) + '"] .msg.trap'), lock = !p && !end && !!tb && !tb.classList.contains('open');
-    host.querySelector('.cls-bar i').style.width = Math.round(100 * (st.n - (p ? 1 : 0)) / turns.length) + '%';
+    const dn = st.n - (p ? 1 : 0); host.querySelector('.cls-bar').innerHTML = turns.map((_, i) => '<b class="' + (i === st.n - 1 ? 'c ' : i < dn ? 'd ' : '') + mk(i) + '" data-j="' + i + '"></b>').join('');
     const who = host.querySelector('.cls-who');
     who.className = 'cls-who' + (p ? ' you' : '');
-    who.textContent = busy ? '👨‍🏫 Sir লিখছেন…' : lock ? '🧠 আগে নিজে ভাবো, তারপর দেখাও' : p ? (cur().k === 'mcq' ? '✋ তোমার পালা: একটা অপশন চাপো' : '✍️ তোমার পালা: নিচে লিখে ➤ চাপো') : end ? '🎉 এই অংশের ক্লাস শেষ' : '📖 পড়ো · বুঝলে পরেরটা চাপো';
+    who.textContent = busy ? '👨‍🏫 Sir লিখছেন…' : lock ? '🧠 আগে নিজে ভাবো, তারপর দেখাও' : p ? (cur().k === 'mcq' ? '✋ তোমার পালা: একটা অপশন চাপো' : '✍️ তোমার পালা: নিচে লিখে ➤ চাপো') : end ? '🎉 শেষ · ✅ ' + bn(turns.filter((_, i) => mk(i) === 'ok').length) + ' · ❌ ' + bn(turns.filter((_, i) => mk(i) === 'no').length) + ' · 🤔 ' + bn(turns.filter((_, i) => mk(i) === 'q').length) : '📖 ধাপ ' + bn(st.n) + '/' + bn(turns.length) + ' · ' + (nx ? 'এরপর: ' + nx : 'বুঝলে পরেরটা চাপো');
     if (p && cur().k === 'wr') host.querySelector('.cls-foot').classList.add('open');
     host.querySelector('.cls-btns').innerHTML = '<button class="ask" data-c="ask" aria-label="Sir-কে জিজ্ঞেস করো">💬</button><button data-c="help"' + (busy ? ' disabled' : '') + '>' + (p ? '💡 একটু ইঙ্গিত' : '🤔 বুঝিনি') + '</button>' +
-      (end ? '<button class="go" data-c="again">↺ আবার ক্লাস</button>' : p ? '<button data-c="skip">পরে দেব, এগোও</button>' : lock ? '<button class="go" data-c="reveal">🤔 ভেবেছি, দেখাও</button>' : '<button class="go" data-c="next">বুঝেছি, পরেরটা →</button>');
+      (end ? (turns.some((_, i) => mk(i) === 'no' || mk(i) === 'q') ? '<button data-c="rv">🔁 ভুল/বুঝিনি</button>' : '') + '<button class="go" data-c="again">↺ আবার ক্লাস</button>' : p ? '<button data-c="skip">পরে দেব, এগোও</button>' : lock ? '<button class="go" data-c="reveal">🤔 ভেবেছি, দেখাও</button>' : '<button class="go" data-c="next">বুঝেছি, পরেরটা →</button>');
     inp.placeholder = p && cur().k === 'wr' ? 'তোমার উত্তর লেখো…' : 'Sir-কে কিছু জিজ্ঞেস করো…';
   };
-  const redo = i => { const old = log.querySelector('[data-t="' + i + '"]'), d = block(i); if (old.querySelector('.msg.trap.open')) d.querySelectorAll('.msg.trap').forEach(m => m.classList.add('open')); log.replaceChild(d, old); typeset(d); return d; };
-  const push = () => { const d = block(st.n - 1); d.classList.add('fresh'); log.appendChild(d); typeset(d); save(); foot(); to(d); };
-  const dots = () => { const d = document.createElement('div'); d.className = 'msg sir dots'; d.innerHTML = '<u></u><u></u><u></u>'; log.appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+  const redo = i => { const old = log.querySelector('[data-t="' + i + '"]'), d = block(i); if (old.querySelector('.msg.trap.open')) d.querySelectorAll('.msg.trap').forEach(m => m.classList.add('open')); if (old.classList.contains('cur')) d.classList.add('cur'); log.replaceChild(d, old); typeset(d); return d; };
+  const push = () => { const d = block(st.n - 1); d.classList.add('fresh'); log.appendChild(d); markCur(); typeset(d); save(); foot(); to(d); };
+  const dots = () => { const d = document.createElement('div'); d.className = 'msg sir dots'; d.innerHTML = '<u></u><u></u><u></u>'; log.appendChild(d); place(d); };
   const ask = async (text, grade) => {                  // grade = লিখিত উত্তর যাচাই
     if (CLSB[key]) return;
     const i = st.n - 1, t = turns[i], msgs = st.x[i] || (st.x[i] = []);
@@ -2532,15 +2969,22 @@ function clsMount() {
   };
   st.n = Math.max(1, Math.min(st.n, turns.length));
   for (let i = 0; i < st.n; i++) log.appendChild(block(i));
-  typeset(log); foot();
+  typeset(log); markCur(); foot();
+  window.__clsGo = () => { const L = log.querySelectorAll('.cls-t'); setTimeout(() => place(L[L.length - 1], false), 80); };
+  if (window.SD_FOCUS && st.n > 1) window.__clsGo();
   log.addEventListener('trapopen', foot);
   if (CLSB[key]) dots();
+  let sx = 0, sy = 0;     // বামে swipe = পরের ধাপ (টেবিল/সমীকরণ/লেখার ঘরে নয়)
+  host.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  host.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (dx < -80 && Math.abs(dy) < 45 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest('textarea,table,.katex-display,pre')) { const nb = host.querySelector('.cls-btns [data-c="next"]'); if (nb) nb.click(); } }, { passive: true });
   host.onclick = e => {
+    const j = e.target.closest('[data-j]'); if (j) { const el = log.querySelector('[data-t="' + j.dataset.j + '"]'); if (el) place(el); return; }
     const b = e.target.closest('[data-c],[data-co],[data-cshow]'); if (!b) return;
     if (b.dataset.co !== undefined) { const i = +b.dataset.i; if (st.a[i] !== undefined) return; st.a[i] = +b.dataset.co; buzz(); save(); const d = redo(i); foot(); to(d.querySelectorAll('.msg')[1]); return; }
     if (b.dataset.cshow !== undefined) { const i = +b.dataset.cshow; st.a[i] = ''; save(); const d = redo(i); foot(); to(d.querySelectorAll('.msg')[1]); return; }
     const c = b.dataset.c;
-    if (c === 'reveal') { log.querySelectorAll('[data-t="' + (st.n - 1) + '"] .msg.trap').forEach(m => m.classList.add('open')); foot(); }
+    if (c === 'rv') { const w = turns.map((_, i) => i).filter(i => mk(i) === 'no' || mk(i) === 'q'); if (w.length) { st.rv = (st.rv || 0) % w.length; const el = log.querySelector('[data-t="' + w[st.rv] + '"]'); st.rv++; if (el) place(el); } }
+    else if (c === 'reveal') { log.querySelectorAll('[data-t="' + (st.n - 1) + '"] .msg.trap').forEach(m => m.classList.add('open')); foot(); }
     else if (c === 'next' || c === 'skip') { if (st.n < turns.length) { st.n++; push(); } else { st.a[st.n - 1] = cur().k === 'wr' ? '' : -1; redo(st.n - 1); save(); foot(); } }
     else if (c === 'again') { st = { sig: sig, n: 1, a: {}, x: {} }; save(); clsMount(); to(host); }
     else if (c === 'ask') { const ft = host.querySelector('.cls-foot'); ft.classList.toggle('open'); if (ft.classList.contains('open')) setTimeout(() => inp.focus(), 60); }
@@ -2668,7 +3112,8 @@ function sdReadWire() {
   document.querySelectorAll('#app [data-sdx=focus]').forEach(b => b.onclick = () => {
     window.SD_FOCUS = !window.SD_FOCUS;
     if (window.SD_FOCUS) { try { localStorage.setItem('sd_fc_n', String((+localStorage.getItem('sd_fc_n') || 0) + 1)); } catch (e) {} }
-    sdDraw(); const c = document.querySelector('#app .sd-read'); if (c) c.scrollIntoView();
+    sdDraw(); const c = document.querySelector('#app .sd-read');
+    if (window.SD_FOCUS && window.__clsGo && document.querySelector('#app .cls-t')) window.__clsGo(); else if (c) c.scrollIntoView();
   });
   document.querySelectorAll('#app [data-sdx=mode]').forEach(b => b.onclick = () => {
     SD_ALL = b.dataset.v === 'all'; sdDraw(); const m = document.querySelector('#app .sd-read'); if (m) m.scrollIntoView({ behavior: 'smooth' });
@@ -2956,6 +3401,14 @@ async function pxMenu() {
   if (PX.tab === 'weak') pxViewWeak(); else pxViewDay();
 }
 
+// 🎚 Self Test লেভেল বাছাই (মিশ্র / Easy / Medium / Hard) — শুরু বোতামের ঠিক আগে বসে
+function pxLvInject() {
+  const go = $('px-go'); if (!go || $('px-lv')) return;
+  const d = document.createElement('div'); d.id = 'px-lv'; d.style.marginTop = '10px';
+  d.innerHTML = '<p class="sub" style="margin:0 0 4px">🎚 ' + T('লেভেল', 'Level') + '</p><div>' + [['', T('মিশ্র', 'Mixed')], ['Easy', '🟢 Easy'], ['Medium', '🟡 Medium'], ['Hard', '🔴 Hard']].map(x => pill(x[1], (PX.lv || '') === x[0], 'data-lv="' + x[0] + '"')).join('') + '</div>';
+  go.parentNode.insertBefore(d, go);
+  d.querySelectorAll('.pill[data-lv]').forEach(b => b.onclick = () => { PX.lv = b.dataset.lv; d.querySelectorAll('.pill[data-lv]').forEach(x => x.classList.toggle('on', x === b)); });
+}
 function pill(label, on, attr, dis) { return '<button class="pill' + (on ? ' on' : '') + '" ' + attr + (dis ? ' disabled' : '') + '>' + label + '</button>'; }
 
 function pxViewWeak() {
@@ -3977,11 +4430,11 @@ function pxViewRange() {
   document.querySelectorAll('.pill[data-rs0]').forEach(b => b.onclick = () => { sel.subj = ''; PX.open = 'rn'; pxViewRange(); });
   document.querySelectorAll('.pill[data-rsi]').forEach(b => b.onclick = () => { sel.subj = subs[+b.dataset.rsi]; PX.open = 'rn'; pxViewRange(); });
   document.querySelectorAll('.pill[data-rn]').forEach(b => b.onclick = () => { sel.n = +b.dataset.rn; PX.open = ''; pxViewRange(); });
-  const go = $('px-go'); if (go) go.onclick = () => pxBegin(k);
+  const go = $('px-go'); if (go) go.onclick = () => pxBegin(k); pxLvInject();
 }
 function pxViewSubj() {
   PXRE = pxViewDay;
-  const m = PX.meta, sel = PX.sel, qbOn = !!(sel.qb && PX.qbm), tree = qbOn ? (PX.qbm.tree || []) : (m.tree || []), sizes = m.ssizes || [10, 20, 30, 50];
+  const m = PX.meta, tree = m.tree || [], sizes = m.ssizes || [10, 20, 30, 50], sel = PX.sel;
   const cur = tree.find(x => x.k === sel.m2);
   if (!cur) { sel.m2 = ''; sel.t2 = ''; }
   const topics = cur ? cur.topics : [];
@@ -3991,10 +4444,9 @@ function pxViewSubj() {
   if (PX.open == null) PX.open = '';
   const nm = x => T(x.name, x.en);
   let h = pxBanner() + '<div class="card gold">' + pxChips() + '<div class="emoji">📚</div><h1 class="center">'+T('বিষয়ভিত্তিক পরীক্ষা','Subject-wise Exam')+'</h1><p class="sub center">'+T('আগে প্রধান বিষয়, তারপর তার টপিক — শেষ ১৪ দিনের সব MCQ থেকে প্রশ্ন আসবে। ফল শুধু তুমি দেখবে।','Pick a subject, then a topic — questions come from all MCQs of the last 14 days. Only you will see the result.')+'</p>' + pxModeTabs();
-  h += '<div class="chips" style="margin-top:10px">' + pill(T('🕑 শেষ ১৪ দিন','🕑 Last 14 days'), !qbOn, 'data-qb="0"') + pill(T('🏦 সব জমানো (QBank)','🏦 All saved (QBank)'), qbOn, 'data-qb="1"') + '</div>';
   if (!tree.length) {
     setView(h + '<p class="sub center" style="margin-top:14px">'+T('শেষ ১৪ দিনে এখনও কোনো MCQ জমেনি।','No MCQs in the last 14 days yet.')+'</p></div>');
-    pxDashWire(); pxModeWire(); pxQbWire(); return;
+    pxDashWire(); pxModeWire(); return;
   }
   h += '<div class="pxh">'+T('১. বিষয় বাছো','1. Pick a subject')+'</div><div class="sbgrid">' +
     tree.map(x => '<button class="sbt' + (sel.m2 === x.k ? ' on' : '') + '" data-sm="' + x.k + '"><b>' + esc(nm(x)) + '</b><span>' + pxSmall(x.n) + bn(x.n) + T('টি প্রশ্ন',' questions') + ' · ' + bn(x.topics.length) + T(' টপিক',' topics') + '</span></button>').join('') + '</div>';
@@ -4012,21 +4464,7 @@ function pxViewSubj() {
   document.querySelectorAll('.pill[data-tp]').forEach(b => b.onclick = () => { sel.t2 = ''; PX.open = 'n2'; pxViewSubj(); });
   document.querySelectorAll('.pill[data-ti2]').forEach(b => b.onclick = () => { sel.t2 = topics[+b.dataset.ti2].t; PX.open = 'n2'; pxViewSubj(); });
   document.querySelectorAll('.pill[data-n2]').forEach(b => b.onclick = () => { sel.n2 = +b.dataset.n2; PX.open = ''; pxViewSubj(); });
-  const go = $('px-go'); if (go) go.onclick = () => pxBegin('subj');
-  pxQbWire();
-}
-/* 🏦 v10.40 — QBank সুইচ: সব জমানো MCQ (গ্রুপ + AI) বিষয়→টপিক অনুযায়ী */
-function pxQbWire() {
-  document.querySelectorAll('.pill[data-qb]').forEach(b => b.onclick = async () => {
-    const on = b.dataset.qb === '1'; PX.sel.qb = 0;
-    if (on) {
-      try {
-        if (!PX.qbm || Date.now() - PX.qbm.ts > 6e5) { setView('<div class="spin"></div>'); PX.qbm = await call('pxqbmeta'); PX.qbm.ts = Date.now(); }
-        PX.sel.qb = 1;
-      } catch (e) { toast(errText(e), 3500); }
-    }
-    PX.sel.m2 = ''; PX.sel.t2 = ''; PX.open = ''; pxViewSubj();
-  });
+  const go = $('px-go'); if (go) go.onclick = () => pxBegin('subj'); pxLvInject();
 }
 function pxViewTrap() {
   PXRE = pxViewDay;
@@ -4064,7 +4502,7 @@ function pxViewTrap() {
   document.querySelectorAll('.pill[data-ta]').forEach(b => b.onclick = () => { sel.ts = ''; PX.open = 'n3'; pxViewTrap(); });
   document.querySelectorAll('.pill[data-ti]').forEach(b => b.onclick = () => { sel.ts = PX._ts[+b.dataset.ti]; PX.open = 'n3'; pxViewTrap(); });
   document.querySelectorAll('.pill[data-n3]').forEach(b => b.onclick = () => { sel.n3 = +b.dataset.n3; PX.open = ''; pxViewTrap(); });
-  const goT = $('px-go'); if (goT) goT.onclick = () => pxBegin('trap');
+  const goT = $('px-go'); if (goT) goT.onclick = () => pxBegin('trap'); pxLvInject();
 }
 function pxDayLabel(d) { return (d.k === 0 ? ''+T('আজ','Today')+'' : d.k === 1 ? ''+T('গতকাল','Yesterday')+'' : d.d.slice(0, 5)) + ' · ' + bn(d.n); }
 function pxViewDay() {
@@ -4102,14 +4540,14 @@ function pxViewDay() {
   document.querySelectorAll('.pill[data-si]').forEach(b => b.onclick = () => { PX.sel.subj = PX._subs[+b.dataset.si]; PX.open = 'n'; pxViewDay(); });
   document.querySelectorAll('.pill[data-n]').forEach(b => b.onclick = () => { PX.sel.n = +b.dataset.n; PX.open = ''; pxViewDay(); });
   document.querySelectorAll('.pill[data-jump]').forEach(b => b.onclick = () => { PX.sel.mode = 'subj'; const g = ((PX.meta && PX.meta.tree) || []).find(x => (x.subs || []).indexOf(PX.sel.subj) >= 0); PX.sel.m2 = g ? g.k : ''; PX.sel.t2 = ''; PX.open = null; pxViewDay(); });
-  const go = $('px-go'); if (go) go.onclick = () => pxBegin('day');
+  const go = $('px-go'); if (go) go.onclick = () => pxBegin('day'); pxLvInject();
 }
 
 async function pxBegin(mode) {
   setView('<div class="spin"></div><p class="sub center">'+T('প্রশ্ন সাজানো হচ্ছে…','Preparing questions…')+'</p>');
   try {
-    const cs = a => call('pxstart', Object.assign(a, admXP(mode)));
-    const ex = mode === 'week' || mode === 'month' ? await cs({ mode: mode, subj: PX.sel[mode].subj, n: PX.sel[mode].n }) : mode === 'weak' ? await cs({ mode: 'weak', n: PX.weakN }) : mode === 'trap' ? await cs({ mode: 'trap', subj: PX.sel.ts || '', n: PX.sel.n3, sc: PX.sel.sc3 || 'all', k: PX.sel.k3 || 0 }) : mode === 'subj' ? await cs({ mode: 'subj', main: PX.sel.m2, tp: PX.sel.t2 || '', n: PX.sel.n2, qb: PX.sel.qb ? 1 : 0 }) : await cs({ mode: 'day', k: PX.sel.k, subj: PX.sel.subj, n: PX.sel.n });
+    const cs = a => call('pxstart', Object.assign(a, admXP(mode), (PX.lv && mode !== 'weak') ? { lv: PX.lv } : {}));
+    const ex = mode === 'week' || mode === 'month' ? await cs({ mode: mode, subj: PX.sel[mode].subj, n: PX.sel[mode].n }) : mode === 'weak' ? await cs({ mode: 'weak', n: PX.weakN }) : mode === 'trap' ? await cs({ mode: 'trap', subj: PX.sel.ts || '', n: PX.sel.n3, sc: PX.sel.sc3 || 'all', k: PX.sel.k3 || 0 }) : mode === 'subj' ? await cs({ mode: 'subj', main: PX.sel.m2, tp: PX.sel.t2 || '', n: PX.sel.n2 }) : await cs({ mode: 'day', k: PX.sel.k, subj: PX.sel.subj, n: PX.sel.n });
     { const xs = admXP(mode), sm = admSummary(xs); if (sm) toast('👑 ' + sm, 3000); }
     PX.ex = ex; PX.ans = ex.qs.map(() => -1); PX.idx = 0; PX.fin = false; PX.auto = false; PX.filt = 'all'; PX.note = ''; PX.nr = null; PX.streak = 0; PX.board = null; PX.tm = ex.qs.map(() => 0); PX.t0 = Date.now(); PX.cur = 0;
     PX.endTs = nowS() + ex.dur * 60;
@@ -4136,7 +4574,7 @@ function pxExam() {
     '<div class="top"><div class="line"><div class="timer' + (left <= 60 ? ' low' : '') + '" id="ptm">' + fmt(left) + '</div>' +
     '<div class="cnt">'+T('উত্তর ','Answered ')+'<b>' + bn(pxAnswered()) + '</b>/' + bn(n) + '</div><button class="btn sm" id="pfin">'+T('জমা দিন','Submit')+'</button></div>' +
     '<div class="bar"><i style="width:' + (pxAnswered() / n * 100) + '%"></i></div></div>' +
-    '<div class="card"><div class="qno"><span>'+T('প্রশ্ন ','Question ')+'' + bn(PX.idx + 1) + ' / ' + bn(n) + '</span>' + (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + '</div>' +
+    '<div class="card"><div class="qno"><span>'+T('প্রশ্ন ','Question ')+'' + bn(PX.idx + 1) + ' / ' + bn(n) + '</span>' + (q.l ? '<span class="chip">' + ({ Easy: '🟢', Medium: '🟡', Hard: '🔴' }[q.l] || '') + ' ' + q.l + '</span>' : '') + (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + '</div>' +
     '<div class="q-text">' + esc(sp.q) + '</div><div class="options-list" id="pol">' + opts + '</div></div>',
     '<div class="in"><button class="btn ghost" id="ppv"' + (PX.idx === 0 ? ' disabled' : '') + '>'+T('← আগের','← Prev')+'</button><button class="grid-btn" id="pgr">▦</button>' +
     '<button class="btn" id="pnx">' + (PX.idx === n - 1 ? ''+T('শেষ ✓','Finish ✓')+'' : ''+T('পরের →','Next →')+'') + '</button></div>');
@@ -4506,6 +4944,10 @@ document.addEventListener('click',function(e){
 (function(){
   var B=document.body,last=0,tk=0;
   var pr=document.createElement('div');pr.id='rdprog';B.appendChild(pr);
+  var fab=document.createElement('button');fab.id='fcfab';fab.type='button';fab.textContent='🎯 Focus';B.appendChild(fab);
+  fab.onclick=function(){var b=document.querySelector('#app [data-sdx=focus]');if(b)b.click();};
+  function fabUpd(){var bar=document.querySelector('#app .rdbar');fab.classList.toggle('on',!!bar&&!B.classList.contains('sd-focus')&&bar.getBoundingClientRect().bottom<-8);}
+  setInterval(fabUpd,500);
   try{if(localStorage.getItem('sd_paper')==='1')B.classList.add('sd-paper')}catch(e){}
   document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.fcth');if(!t)return;
     var on=B.classList.toggle('sd-paper');try{localStorage.setItem('sd_paper',on?'1':'0')}catch(x){}});
@@ -4517,7 +4959,7 @@ document.addEventListener('click',function(e){
       if(B.classList.contains('sd-focus')){
         if(y>last+6&&y>120)B.classList.add('sd-hideui');else if(y<last-6||y<80)B.classList.remove('sd-hideui');
       }else B.classList.remove('sd-hideui');
-      last=y;});
+      last=y;fabUpd();});
   },{passive:true});
 })();
 </script>
