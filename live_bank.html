@@ -821,10 +821,10 @@ body.sd-focus .sdv .sd-read:has(.cls){padding-bottom:6px}
 .hd-due{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:9px;font:700 11.5px var(--font-bn);color:var(--hi);border:1px solid var(--hi)}
 
 /* v10.40 — প্রিমিয়াম কম্প্যাক্ট UI: SVG আইকন · AI আলাদা ট্যাব · ছোট ফর্ম */
-.seg3.ic button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 2px 8px;font-size:11.5px;line-height:1.2}
-.seg3.ic button .ic{width:19px;height:19px;stroke-width:1.8}
-.seg3.ic.n4{grid-template-columns:repeat(4,1fr)}
-.seg3.ic button.on{box-shadow:0 4px 14px rgba(244,168,50,.28)}
+.seg3.icx button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 2px 8px;font-size:11.5px;line-height:1.2}
+.seg3.icx button .ic{width:19px;height:19px;stroke-width:1.8}
+.seg3.icx.n4{grid-template-columns:repeat(4,1fr)}
+.seg3.icx button.on{box-shadow:0 4px 14px rgba(244,168,50,.28)}
 .mgt .mgi{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:11px;background:var(--gold-glow-lg);border:1px solid var(--border-gold);color:var(--gold-1)}
 .mgt .mgi .ic{width:18px;height:18px}
 .mgd summary .ic,.mgd summary b .ic{width:15px;height:15px}
@@ -888,7 +888,7 @@ button.aip-tg{display:block;width:100%;padding:12px 14px;color:var(--text-primar
 .wr-bt{display:flex;flex-direction:column;gap:6px;flex:none}
 .hd-b.inf{display:grid;place-items:center}.hd-b .ic{width:16px;height:16px}
 .hd-b.star.on .ic,.hd-b.star.on svg{fill:currentColor}
-.wr-sf{display:grid;grid-template-columns:1fr 104px;gap:6px;margin:0 0 8px}
+.wr-sf{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:6px;margin:0 0 8px}
 .wr-s{display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-muted)}
 .wr-s .ic{width:15px;height:15px}.wr-s input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text-primary);font:500 13.5px var(--font-bn);padding:10px 0}
 .wotd{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;margin:0 0 10px;border-radius:14px;border:1px solid var(--border-gold);background:linear-gradient(135deg,rgba(255,209,102,.10),rgba(255,209,102,.02));color:var(--text-primary)}
@@ -1005,7 +1005,7 @@ button.aip-tg{display:block;width:100%;padding:12px 14px;color:var(--text-primar
 .logo .langsw button{padding:0 11px;min-width:42px;font-size:12.5px;line-height:1}
 .logo button:focus-visible{outline:2px solid var(--gold-1);outline-offset:2px}
 @media (max-width:360px){.logo small#who{display:none}}
-/* ═══ v-premium: Word Bank polish (শুধু .wr/.qz/.wbf/.seg3.ic) ═══ */
+/* ═══ v-premium: Word Bank polish (শুধু .wr/.qz/.wbf/.seg3.icx) ═══ */
 .wr-face{position:relative;background:linear-gradient(160deg,var(--card),color-mix(in srgb,var(--card) 90%,var(--hi)));box-shadow:0 22px 44px -22px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
 .wr-face.back{box-shadow:0 22px 44px -22px rgba(0,0,0,.6),0 0 28px -8px var(--mean)}
 .wr-card{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
@@ -1023,7 +1023,7 @@ button.aip-tg{display:block;width:100%;padding:12px 14px;color:var(--text-primar
 .qz-o.ok{animation:qzpop .42s both;box-shadow:0 0 22px -6px #22b98b}.qz-o.no{animation:qzshake .4s both}
 .qz-combo{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;font:700 12px var(--font-bn);color:#241500;background:linear-gradient(135deg,var(--gold-1),var(--gold-2));animation:qzpop .4s both}
 .wbf .pill.on{box-shadow:0 0 0 1px var(--gold-2),0 8px 18px -8px var(--gold-glow)}
-.seg3.ic button.on{box-shadow:0 6px 18px -8px var(--gold-glow)}
+.seg3.icx button.on{box-shadow:0 6px 18px -8px var(--gold-glow)}
 .mgd{border-radius:16px}
 @keyframes qzin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes qzpop{0%{transform:scale(.97)}55%{transform:scale(1.03)}100%{transform:scale(1)}}
@@ -1058,6 +1058,16 @@ details>summary{transition:background .2s}
 /* mm.html-এর মতো: লম্বা তালিকার সারি স্ক্রিনে আসলে তবেই render */
 .wr-item{content-visibility:auto;contain-intrinsic-size:auto 96px}
 @media (prefers-reduced-motion:reduce){.stat,.card,.pill,.btn{transition:none}}
+/* Word of the Day — বড় শিট + কতবার দেখা */
+#wcs.big .wcp{min-height:80vh}
+#wcs.big .wcc{flex:1}
+#wcs.big .wcw{font-size:40px}
+#wcs.big .wcm{font-size:22px}
+/* নিচের বাটন সারি ফোনের চওড়ায় ডানে কেটে যেত — ছোট করে ঠিক করা */
+.wca{gap:6px;padding-left:10px;padding-right:10px;min-width:0;overflow:hidden}
+.wca .ib{flex:none;width:40px;height:40px}
+.wca .sp{display:none}
+.wca .pl{flex:1 1 0;min-width:0;justify-content:center;padding:10px 6px;white-space:nowrap;overflow:hidden}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 </head>
@@ -2346,7 +2356,7 @@ function wrAnswer(ok) {
   wbMark(x[0], ok); if (ok) D.ok++; else D.bad.push(x); D.i++; wbDraw();
 }
 function wrWire() {
-  wcWire(); wotdPeek();
+  wcWire(); wotdPeek(); wotdWarm();
   document.querySelectorAll('#app [data-wotd]').forEach(b => b.onclick = wotdOpen);
   const sq = $('wr-q'), sf = $('wr-ff'); if (sq) sq.oninput = () => { WR.q = sq.value; wrFilt(); }; if (sf) sf.onchange = () => { WR.ff = sf.value; wrFilt(); }; wrFilt();
   document.querySelectorAll('#app [data-wr]').forEach(el => el.onclick = () => {
@@ -2466,7 +2476,7 @@ function wbTabPills() {
     [T('গ্রুপ ও ফ্ল্যাগ', 'Group & flags'), [['flags', 'flag', 'Flags', T('সদস্যদের ধরা ভুল', 'Errors members reported')], ['pick', 'star', 'Pick', T('বেছে গ্রুপে পাঠাও', 'Pick & post to group')]]]
   ];
   let cur = null; grp.forEach(g => g[1].forEach(t => { if (t[0] === WB.tab) cur = t; }));
-  return '<div class="seg3 ic ' + (main.length > 3 ? 'n4' : 'n3') + '">' + main.map(t => '<button class="' + (WB.tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + pxI(t[1]) + '<span>' + t[2] + '</span></button>').join('') + '</div>' +
+  return '<div class="seg3 icx ' + (main.length > 3 ? 'n4' : 'n3') + '">' + main.map(t => '<button class="' + (WB.tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + pxI(t[1]) + '<span>' + t[2] + '</span></button>').join('') + '</div>' +
     '<div class="wbtop"><details class="mgd"><summary><span>' + pxI('gear') + ' ' + T('ম্যানেজ', 'Manage') + '</span>' + (cur ? '<b>' + pxI(cur[1]) + ' ' + cur[2] + '</b>' : '') + '</summary><div class="mgb">' +
     grp.map(g => '<div class="mgh">' + g[0] + '</div><div class="mgg">' + g[1].map(t => '<button class="mgt' + (t[4] ? ' wide' : '') + (WB.tab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '"><span class="mgi">' + pxI(t[1]) + '</span><span><b>' + t[2] + '</b><small>' + t[3] + '</small></span></button>').join('') + '</div>').join('') +
     '</div></details><button class="wbx" data-x="1" aria-label="বন্ধ">' + pxI('x') + '</button></div>';
@@ -2662,7 +2672,7 @@ function wbPickWire() {
 
 
 /* ═════════ v10.41 — 🃏 Word Card (mm.html স্টাইল) · ⭐ Word of the Day · Hard toggle ═════════ */
-const WC = { c: lsG('wc_cache', {}), stack: [], busy: 0 };
+const WC = { c: lsG('wc_cache', {}), stack: [], busy: 0, p: {} };
 const wcSave = () => { const k = Object.keys(WC.c); if (k.length > 400) k.slice(0, k.length - 400).forEach(x => delete WC.c[x]); lsS('wc_cache', WC.c); };
 const wcNa = s => { s = String(s || '').trim(); return !s || /^প্রযোজ্য\s*নয়\.?$/.test(s); };
 const WC_LB = ['টাইপ', 'Definition', 'সংক্ষিপ্ত অর্থ', 'বিস্তারিত অর্থ', 'সমার্থক শব্দ', 'বিপরীত শব্দ', 'মনে রাখার কৌশল', 'শব্দের গঠন', 'উদাহরণ বাক্য', 'কাছাকাছি শব্দ সতর্কতা'];
@@ -2702,6 +2712,15 @@ function wcHtml(cur, f) {
   [['বিস্তারিত অর্থ', 'search'], ['মনে রাখার কৌশল', 'bulb'], ['কাছাকাছি শব্দ সতর্কতা', 'warn']].forEach(b => { if (f[b[0]]) h += '<div class="wcbl"><small>' + pxI(b[1]) + ' ' + b[0] + '</small><p>' + wcMd(f[b[0]]) + '</p></div>'; });
   return h;
 }
+function wcFetch(word, bnm, force) {            // একই শব্দের AI কল একটাই চলবে (আগে-থেকে বানানো আর ক্লিক — দুটো ভাগ করে)
+  const key = String(word).trim().toLowerCase();
+  if (!force && WC.c[key]) return Promise.resolve(WC.c[key]);
+  if (!force && WC.p[key]) return WC.p[key];
+  const p = aiCallAny(wcPrompt(word, bnm), false, 1, r => { if (Object.values(wcParse(r)).filter(Boolean).length < 4) throw 0; })
+    .then(raw => { WC.c[key] = wcParse(raw); wcSave(); return WC.c[key]; })
+    .finally(() => { if (WC.p[key] === p) delete WC.p[key]; });
+  WC.p[key] = p; return p;
+}
 function wcSpeak(w) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(w)); u.lang = 'en-US'; u.rate = .85; speechSynthesis.speak(u); } catch (e) { toast(T('এই ডিভাইসে উচ্চারণ চলছে না', 'Speech not available')); } }
 function whToggle(id) {
   const m = WH.m || (WH.m = {}), on = !m[id];
@@ -2723,7 +2742,7 @@ function wcOpen(word, bnm, id, o) {
     hd.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); pn.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
     hd.addEventListener('touchend', () => { pn.style.transition = ''; pn.style.transform = ''; if (dy > 80) wcClose(); y0 = null; });
   }
-  WC.stack.push({ word: String(word), bnm: bnm || '', id: id || '', wotd: !!(o && o.wotd) });
+  WC.stack.push({ word: String(word), bnm: bnm || '', id: id || '', wotd: !!(o && o.wotd), big: o ? !!o.big : !!(wcCur() && wcCur().big) });
   requestAnimationFrame(() => s.classList.add('on')); wcRender();
 }
 function wcActs(cur) {
@@ -2750,14 +2769,14 @@ function wcActs(cur) {
 }
 async function wcRender(force) {
   const s = $('wcs'), cc = s.querySelector('.wcc'), cur = wcCur(); if (!cur) return;
+  s.classList.toggle('big', !!cur.big);
   const key = cur.word.trim().toLowerCase(), paint = () => { cc.innerHTML = wcHtml(cur, WC.c[key]); cc.scrollTop = 0; wcActs(cur); cc.querySelectorAll('[data-wcw]').forEach(b => b.onclick = () => wcOpen(b.dataset.wcw, '', '')); };
   if (WC.c[key] && !force) return paint();
   if (!aiKeys().length) { cc.innerHTML = wcHtml(cur, null) + '<p class="hint center">' + T('Gemini key বসালে পুরো কার্ড আসবে (⚙️ সেটিংস)', 'Add a Gemini key for the full card') + '</p>'; wcActs(cur); return; }
   cc.innerHTML = '<div class="wcpost"><div class="wcw">' + esc(cur.word) + '</div><div class="wcm">' + esc(cur.bnm) + '</div><div class="wsk" style="width:80%"></div><div class="wsk" style="width:60%"></div><div class="wsk" style="width:70%"></div></div>'; wcActs(cur);
   const my = ++WC.busy;
   try {
-    const raw = await aiCallAny(wcPrompt(cur.word, cur.bnm), false, 1, r => { if (Object.values(wcParse(r)).filter(Boolean).length < 4) throw 0; });
-    WC.c[key] = wcParse(raw); wcSave();
+    await wcFetch(cur.word, cur.bnm, force);
   } catch (e) {
     if (my !== WC.busy) return;
     cc.innerHTML = wcHtml(cur, null) + '<p class="hint center">' + esc(errText(e)) + '</p>'; wcActs(cur); return;
@@ -2784,14 +2803,25 @@ function wotdPick() {
   const pk = { d: dk, id: pool[seed % pool.length].id, r: 0 }; lsS('wotd', pk); return pk;
 }
 function wotdInfo() { const w = wotdPick(); if (!w) return null; const p = w.id.split('.'), it = WB.d.keys[p[0]].items[p[1]]; return { w: w, word: it[0], bn: it[1] }; }
+function wotdWarm() {                            // আজকের শব্দের কার্ড আগে থেকেই বানিয়ে রাখো — ক্লিক করলেই সাথে সাথে
+  try {
+    if (!aiKeys().length) return;
+    let tmp = false;
+    if (!WB.d) { const d = JSON.parse(localStorage.getItem('wb_data') || 'null'); if (!d || !d.keys) return; WB.d = d; tmp = true; }
+    let x = null; try { x = wotdInfo(); } finally { if (tmp) WB.d = null; }
+    if (!x || WC.c[String(x.word).trim().toLowerCase()]) return;
+    wcFetch(x.word, x.bn).catch(() => {});
+  } catch (e) {}
+}
 function wotdChip() {
   const x = wotdInfo(); if (!x) return '';
   return '<button class="wotd" data-wotd="1"><span class="tl">' + pxI('spark') + '</span><span class="gr"><small>Word of the Day</small><b>' + esc(x.word) + '</b><span class="m">' + esc(x.bn) + '</span></span>' + (x.w.r ? '<span class="ok">' + pxI('check') + '</span>' : '') + '</button>';
 }
-function wotdOpen() { const x = wotdInfo(); if (x) wcOpen(x.word, x.bn, x.w.id, { wotd: !x.w.r }); }
+function wotdOpen() { const x = wotdInfo(); if (x) wcOpen(x.word, x.bn, x.w.id, { wotd: !x.w.r, big: 1 }); }
+let WP_SEEN = false;                              // অ্যাপ প্রতিবার নতুন করে খুললে একবার; না কেটে থাকলে আর আসবে না
 function wotdPeek() {
-  const dk = wotdDay(); if (lsG('wotd_seen', '') === dk || WB.tab !== 'read') return;
-  const x = wotdInfo(); if (!x || x.w.r) return; lsS('wotd_seen', dk);
+  if (WP_SEEN || WB.tab !== 'read') return;
+  const x = wotdInfo(); if (!x || x.w.r) return; WP_SEEN = true;
   let e = $('wpk'); if (!e) { e = document.createElement('div'); e.id = 'wpk'; document.body.appendChild(e); }
   e.innerHTML = '<span class="tl">' + pxI('spark') + '</span><span class="gr"><small>' + T('আজকের শব্দ', 'WORD OF THE DAY') + '</small><b>' + esc(x.word) + '</b><span class="m">' + esc(x.bn) + '</span></span><button class="ib" aria-label="Close" style="width:36px;height:36px">' + pxI('x') + '</button>';
   const hide = () => { e.classList.remove('on'); clearTimeout(e._t); };
@@ -5385,7 +5415,7 @@ function hmPrefetch() {                        // Word Bank ও Study Hub চা
   const hub = [call('pxsdget').then(p => { sdS('st', p); sdStamp('st'); }, () => {}),
     call('pxsdroutine').then(x => { if (x.routine && x.routine.length) { sdS('r', x.routine); sdStamp('r'); } }, () => {}),
     (!sdG('d' + n) || sdAge('d' + n) > 216e5) ? call('pxsdday', { d: n }).then(c => sdKeep(n, c), () => {}) : null];
-  if (sdAge('wb') > 36e5) call('wbdata').then(d => { try { localStorage.setItem('wb_data', JSON.stringify(d)); sdStamp('wb'); } catch (e) {} }, () => {});
+  if (sdAge('wb') > 36e5) call('wbdata').then(d => { try { localStorage.setItem('wb_data', JSON.stringify(d)); sdStamp('wb'); } catch (e) {} wotdWarm(); }, () => {});
   Promise.all(hub).then(() => sdNotePrefetch(n));
 }
 function hmOpen(launch) {
@@ -5431,6 +5461,7 @@ if (!API || API.indexOf('PASTE_') === 0) {
     else PRE = call('result').catch(() => null);
   }
   tick().then(schedule);
+  setTimeout(wotdWarm, 2500);
 }
 </script>
 <script>
