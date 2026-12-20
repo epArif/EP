@@ -4772,7 +4772,13 @@ async function openSettings(tab) {
   const bx = document.createElement('div'); bx.id = 'stp';
   bx.style.cssText = 'position:fixed;inset:0;z-index:55;background:rgba(2,3,8,.82);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 56px) 14px 40px';
   document.body.appendChild(bx); bx.onclick = e => { if (e.target === bx) stClose(); };
-  if (!PX.meta) { try { PX.meta = await call('pxmeta', langSet() ? { lg: LANG } : {}); } catch (e) {} }
+  if (!PX.meta) {
+    /* ডেটা আসার আগেই বন্ধ-বাটনসহ খোলস দেখাও — সার্ভার ধীর হলেও যেন আটকে না যাই */
+    bx.innerHTML = '<div class="card gold" style="width:100%;max-width:520px;padding:16px;margin:0"><div class="row" style="align-items:center;margin-bottom:10px"><b style="flex:1;font-size:17px">' + pxI('gear') + ' ' + T('সেটিংস', 'Settings') + '</b><button class="xbtn xl" id="st-x0" aria-label="' + T('বন্ধ করো', 'Close') + '">✕ ' + T('বন্ধ', 'Close') + '</button></div><div class="skel" role="status"><p>' + T('লোড হচ্ছে…', 'Loading…') + '</p><i></i><i></i><i></i></div></div>';
+    $('st-x0').onclick = () => { if (BK.length && BK.indexOf(bx) >= 0) history.back(); else stClose(); };
+    try { PX.meta = await call('pxmeta', langSet() ? { lg: LANG } : {}); } catch (e) {}
+    if (!bx.isConnected) return;                 // লোড হওয়ার সময় ইউজার বন্ধ করে দিলে আর আঁকবো না
+  }
   const ks = aiKeys(), busy = stBusy(), adm = isAdm() && !!PX.meta; if (!adm) STAB = 'gen';
   const bdg = k => ({ ok: '✅ ' + T('চালু', 'works'), limit: '⚠️ ' + T('limit শেষ', 'limit hit'), bad: '❌ ' + T('ভুল key', 'invalid'), err: '⚠️ ' + T('সমস্যা', 'error'), chk: '⏳' })[AI_KST[k]] || '';
   const hasBad = ks.some(k => AI_KST[k] === 'bad');
