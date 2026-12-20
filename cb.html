@@ -1146,7 +1146,7 @@ body { background: var(--bgimg), var(--bg); }
   }
   /* July and December salary comes on the 20th; every other month uses the plan's start day (25) */
   var SPECIAL_START = { 7: 20, 12: 20 };
-  function startOf(y, m) { var b = new Date(y, m, 1); return new Date(b.getFullYear(), b.getMonth(), SPECIAL_START[b.getMonth() + 1] || SD()); }
+  function startOf(y, m) { var b = new Date(y, m, 1); return new Date(b.getFullYear(), b.getMonth(), (SD() === 25 && SPECIAL_START[b.getMonth() + 1]) || SD()); }
   function cycleStart(d) { var y = d.getFullYear(), m = d.getMonth(), s = startOf(y, m); return d >= s ? s : startOf(y, m - 1); }
   function cycleEnd(s) { var n = startOf(s.getFullYear(), s.getMonth() + 1); return new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1); }
   function todayCycle() { return dstr(cycleStart(new Date())); }
@@ -2098,7 +2098,7 @@ body { background: var(--bgimg), var(--bg); }
 
   /* ---------- recurring, month close, chart ---------- */
   function recPending() { var r = plan.rec || []; return r.length > 0 && (plan.applied || []).indexOf(viewStart) < 0 && viewStart <= todayCycle(); }
-  function recDate(day) { var s0 = parseDate(viewStart), d = new Date(s0.getFullYear(), s0.getMonth(), day); if (d < s0) d = new Date(s0.getFullYear(), s0.getMonth() + 1, day); return dstr(d); }
+  function recDate(day) { var s0 = parseDate(viewStart), d = new Date(s0.getFullYear(), s0.getMonth(), day); if (d < s0) d = new Date(s0.getFullYear(), s0.getMonth() + 1, day); var pe0 = cycleEnd(s0); if (d > pe0) d = pe0; return dstr(d); }
   function recRow(r) {
     var opts = PL().items.filter(function (i) { return i.id !== 'save'; }).map(function (i) { return '<option value="' + esc(i.id) + '"' + (i.id === r.cat ? ' selected' : '') + '>' + esc(cn(i)) + '</option>'; }).join('');
     return '<div class="rc-row" data-rid="' + esc(r.id) + '"><select class="rc-cat" aria-label="Category">' + opts + '</select>' +
@@ -2122,6 +2122,32 @@ body { background: var(--bgimg), var(--bg); }
       });
     });
   }
+  /* Auto salary: on salary day at 6:00 PM the plan's regular salary is added to Bank. Skipped if you already added a salary this period,
+     or already got one auto-added (so deleting it does not bring it back). Set prefs.autoSal = false to turn it off.
+     The page has to be open (or opened later): it then adds it with the 6 PM time of salary day. */
+  var autoSalBusy = false;
+  function autoSal() {
+    if (autoSalBusy || prefs.autoSal === false || !seenInit.e) return;
+    try {
+      var ps = todayCycle(), when = parseDate(ps); when.setHours(18, 0, 0, 0);
+      if (new Date() < when) return;
+      var done = Array.isArray(prefs.autoSalDone) ? prefs.autoSalDone : [];
+      if (done.indexOf(ps) >= 0) return;
+      var pe = dstr(cycleEnd(parseDate(ps)));
+      if (entries.some(function (e) { return e.type === 'in' && e.cat === 'salary' && e.date >= ps && e.date <= pe; })) return;
+      var amt = Number(planAt(ps).salary);
+      if (!(amt > 0) || !(entries.length || lsGet('cb-onboarded') || lsGet('cb-plan'))) return;
+      autoSalBusy = true;
+      var en = { id: 'sal_' + ps.replace(/-/g, ''), type: 'in', amount: amt, cat: 'salary', note: 'Salary', date: ps, ts: when.getTime(), acc: 'bank' };
+      prefs.autoSalDone = done.concat([ps]).slice(-24);
+      Promise.resolve(saveEntry(en, '')).then(function () {
+        autoSalBusy = false; savePrefs(); vib();
+        toast(T('স্যালারি অটো যোগ হয়েছে ' + fmt(amt), 'Salary added automatically ' + fmt(amt)), function () { removeEntry(en.id, ''); });
+      }, function () { autoSalBusy = false; prefs.autoSalDone = done; });
+    } catch (e) { autoSalBusy = false; }
+  }
+  setInterval(autoSal, 15000); setTimeout(autoSal, 2500);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(autoSal, 800); });
   function closeMonth() {
     var t = totals(), bal = Math.round((t.tin - t.tout) * 100) / 100, p = P();
     if (!(bal > 0)) return;
