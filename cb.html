@@ -84,6 +84,7 @@ button:disabled { opacity: .35; cursor: default; }
 .balance { padding: 0; overflow: hidden; }
 .balance-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 16px 16px 14px; }
 .label { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.bal-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
 .big { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
 .badge { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 5px 11px; background: var(--surface2); color: var(--muted); white-space: nowrap; }
 .badge.pos { background: var(--in-bg); color: var(--in); }
@@ -623,6 +624,11 @@ body { background: var(--bgimg), var(--bg); }
 .wal-list { display: flex; flex-direction: column; }
 .wal-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: 13px; }
 .wal-row .wr-l { flex: 1; min-width: 0; }
+.wal-more > summary { cursor: pointer; list-style: none; padding: 9px 2px; border-top: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.wal-more > summary::-webkit-details-marker { display: none; }
+.wal-more > summary::before { content: '▸ '; }
+.wal-more[open] > summary::before { content: '▾ '; }
+.wal-scroll { max-height: 220px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .wal-row .wr-d { color: var(--muted); font-size: 12px; }
 .wal-row .x { width: 28px; height: 28px; border-radius: 8px; color: var(--muted); font-size: 18px; line-height: 1; }
 .wal-fix summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); padding: 4px 0; font-family: var(--font-bn); }
@@ -660,6 +666,7 @@ body { background: var(--bgimg), var(--bg); }
         <div>
           <div class="label">Net cash balance</div>
           <div class="big num" id="bal">৳0</div>
+          <div class="bal-sub" id="bal-sub" hidden></div>
         </div>
         <div class="bh-r"><button type="button" class="wal-btn" data-act="wallet" id="wal-btn" aria-label="Cash in hand ও Bank" title="Cash / Bank"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a1 1 0 0 1 1 1v2"/><path d="M3 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-3"/><path d="M21 9.5v5h-4a2.5 2.5 0 0 1 0-5z"/></svg><i class="wal-dot" id="wal-dot" hidden></i></button><span class="badge" id="bal-badge">Balanced</span></div>
       </div>
@@ -1401,10 +1408,14 @@ body { background: var(--bgimg), var(--bg); }
     $('wal-cash').textContent = signed(b.cash); $('wal-cash').className = 'num wv ' + walLvl(b);
     $('wal-bank').textContent = signed(b.bank); $('wal-bank').className = 'num wv' + (b.bank < 0 ? ' neg' : '');
     $('wal-tot').textContent = T('মোট ', 'Total ') + signed(b.cash + b.bank) + (b.cash <= 0 && b.bank > 0 ? T(' · Cash শেষ, Bank থেকে তুলে নাও', ' · out of cash, withdraw from Bank') : '');
-    var rows = w.xf.slice().sort(function (a, c) { return (c.u || 0) - (a.u || 0); }).slice(0, 6);
-    $('wal-list').innerHTML = rows.map(function (x) {
+    var rows = w.xf.slice().sort(function (a, c) { return (c.u || 0) - (a.u || 0); });
+    var rowH = function (x) {
       return '<div class="wal-row"><div class="wr-l">' + (x.k === 'w' ? T('↓ Bank থেকে Cash', '↓ Bank to Cash') : T('↑ Cash থেকে Bank', '↑ Cash to Bank')) + ' <span class="wr-d">· ' + esc(longDate(x.d)) + '</span></div><b class="num">' + fmt(x.a) + '</b><button type="button" class="x" data-act="wal-del" data-id="' + esc(x.id) + '" aria-label="Delete">×</button></div>';
-    }).join('');
+    };
+    /* only the latest 2 show; the rest sit in a collapsed, scrollable list (stays open across re-renders) */
+    var oldMore = $('wal-list').querySelector('.wal-more'), keepOpen = !!(oldMore && oldMore.open);
+    $('wal-list').innerHTML = rows.slice(0, 2).map(rowH).join('') + (rows.length > 2
+      ? '<details class="wal-more"' + (keepOpen ? ' open' : '') + '><summary>' + T('আরও ' + (rows.length - 2) + 'টা দেখো', 'Show ' + (rows.length - 2) + ' more') + '</summary><div class="wal-scroll">' + rows.slice(2).map(rowH).join('') + '</div></details>' : '');
   }
   function walAdd(k, val) {
     var v = val != null ? Number(val) : num($('wal-amt').value);
@@ -1528,10 +1539,13 @@ body { background: var(--bgimg), var(--bg); }
   function renderBook() {
     ensureView();
     var p = P(), t = totals(), bal = t.tin - t.tout, cur = curEntries();
-    anim($('bal'), bal, signed); anim($('tin'), t.tin, fmt); anim($('tout'), t.tout, fmt);
+    /* Home shows the REAL total (Cash + Bank, previous leftover included) for the running period; the wallet icon splits it. Past/future periods stay period-only. */
+    var wb = (p.s === todayCycle()) ? walBal() : null, shown = wb ? wb.cash + wb.bank : bal, carry = wb ? Math.round((shown - bal) * 100) / 100 : 0, bsub = $('bal-sub');
+    anim($('bal'), shown, signed); anim($('tin'), t.tin, fmt); anim($('tout'), t.tout, fmt);
+    if (bsub) { if (carry) { bsub.hidden = false; bsub.textContent = T('এই পিরিয়ড ', 'This period ') + signed(bal) + (carry > 0 ? ' + ' : ' − ') + T('আগের বাকি ', 'carried over ') + fmt(Math.abs(carry)); } else bsub.hidden = true; }
     var b = $('bal-badge');
-    b.className = 'badge' + (bal > 0 ? ' pos' : bal < 0 ? ' neg' : '');
-    b.textContent = bal === 0 ? 'Balanced' : bal > 0 ? 'In hand' : 'Overspent';
+    b.className = 'badge' + (shown > 0 ? ' pos' : shown < 0 ? ' neg' : '');
+    b.textContent = shown === 0 ? 'Balanced' : shown > 0 ? 'In hand' : 'Overspent';
 
     // period + days
     $('p-range').textContent = longDate(p.s) + ' → ' + longDate(p.e);
