@@ -1147,6 +1147,8 @@ function toast(t, ms) {
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el);
   setTimeout(() => el.remove(), ms || 2200);
 }
+/* localStorage helpers — সবার আগে define (WC ইত্যাদি top-level-এ লাগে) */
+const lsG=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}, lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function buzz(k) { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(k || 'light'); } catch (e) {} }
 
 /* ── প্রশ্নপ্রতি সময় (সেকেন্ড) ── */
@@ -4188,7 +4190,6 @@ async function aiPoolPush(subj, topic, items) {      // পেছনে চু�
   PX.aip = undefined;       // জমার সংখ্যা পরের বার নতুন করে আসবে
 }
 /* ═══ v10.21 — একাধিক key + ব্যাকগ্রাউন্ড জব + Ready তালিকা ═══ */
-const lsG=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}, lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const aiKeys=()=>{let k=lsG('gm_keys',[]);const o=aiKey();if(o&&k.indexOf(o)<0){k.push(o);lsS('gm_keys',k)}return k};
 const aiKeysSet=k=>{lsS('gm_keys',k);try{localStorage.removeItem('gm_key')}catch(e){}};
 const aiJobs=()=>lsG('ai_jobs',[]), aiReady=()=>lsG('ai_ready',[]);
