@@ -1859,7 +1859,8 @@ const PX = { tab: 'live', meta: null, sel: { k: null, subj: '', n: 10 }, weakN: 
 
 function pxTabs() {}   // ট্যাব বাদ — topic-এর বাটন থেকেই সরাসরি খোলে
 /* ═════════ 📒 Word Bank + 🎯 Practice (শুধু অ্যাডমিন; সার্ভার যাচাই করে) ═════════ */
-const WB = { d: null, tab: 'read', key: '', from: 0, f: 'all', card: false, i: 0, flip: false, q: null, pend: [], busy: false };
+const wbToday = () => Math.floor((Date.now() + 6 * 36e5) / 864e5);
+const WB = { dd: 0, d: null, tab: 'read', key: '', from: 0, f: 'all', card: false, i: 0, flip: false, q: null, pend: [], busy: false };
 async function wbFlush() {
   if (WB.busy || !WB.pend.length) return;
   WB.busy = true; const b = WB.pend.slice(0, 40);
@@ -1875,15 +1876,17 @@ function wbMark(no, ok, key) {
 }
 async function wbOpen(tab, key, from) {
   PXON = true; WB.tab = tab; setView('<div class="spin"></div>');
-  let old = WB.d; try { old = old || JSON.parse(localStorage.getItem('wb_data')); } catch (e) {}
-  const get = async () => { await wbFlush(); const d = await call('wbdata'); try { localStorage.setItem('wb_data', JSON.stringify(d)); sdStamp('wb'); } catch (e) {} return d; };
+  const td = wbToday(); let ldy = 0, any = WB.d, old = null;      // ঢাকার তারিখ বদলালে আগের দিনের cache দেখাবে না
+  try { ldy = +localStorage.getItem('wb_day') || 0; any = any || JSON.parse(localStorage.getItem('wb_data')); } catch (e) {}
+  if (WB.d && WB.dd === td) old = WB.d; else if (ldy === td) { try { old = JSON.parse(localStorage.getItem('wb_data')); } catch (e) {} }
+  const get = async () => { await wbFlush(); const d = await call('wbdata'); try { localStorage.setItem('wb_data', JSON.stringify(d)); localStorage.setItem('wb_day', String(td)); sdStamp('wb'); } catch (e) {} return d; };
   if (old && old.keys) {                              // আগের শব্দ সাথে সাথে, নতুনটা পিছনে
-    WB.d = old;
+    WB.d = old; WB.dd = td;
     if (sdAge('wb') > 36e5) get().then(d => {
       if (WB.pend.length || WB.q || JSON.stringify(d.keys) + d.ref === JSON.stringify(old.keys) + old.ref) return;
-      WB.d = d; if (!d.keys[WB.key]) WB.key = Object.keys(d.keys)[0] || '';
+      WB.d = d; WB.dd = td; if (!d.keys[WB.key]) WB.key = Object.keys(d.keys)[0] || '';
     }, () => {});
-  } else try { WB.d = await get(); } catch (e) { pxErrCard(e); return; }
+  } else try { WB.d = await get(); WB.dd = td; } catch (e) { if (any && any.keys) WB.d = any; else { pxErrCard(e); return; } }
   WB.key = WB.d.keys[key] ? key : (Object.keys(WB.d.keys)[0] || '');
   WB.from = from ? Math.floor((from - 1) / 20) * 20 + 1 : 0; WB.i = 0; WB.q = null;
   wbDraw();
@@ -5415,7 +5418,7 @@ function hmPrefetch() {                        // Word Bank ও Study Hub চা
   const hub = [call('pxsdget').then(p => { sdS('st', p); sdStamp('st'); }, () => {}),
     call('pxsdroutine').then(x => { if (x.routine && x.routine.length) { sdS('r', x.routine); sdStamp('r'); } }, () => {}),
     (!sdG('d' + n) || sdAge('d' + n) > 216e5) ? call('pxsdday', { d: n }).then(c => sdKeep(n, c), () => {}) : null];
-  if (sdAge('wb') > 36e5) call('wbdata').then(d => { try { localStorage.setItem('wb_data', JSON.stringify(d)); sdStamp('wb'); } catch (e) {} wotdWarm(); }, () => {});
+  if (sdAge('wb') > 36e5 || (+localStorage.getItem('wb_day') || 0) !== wbToday()) call('wbdata').then(d => { try { localStorage.setItem('wb_data', JSON.stringify(d)); localStorage.setItem('wb_day', String(wbToday())); sdStamp('wb'); } catch (e) {} wotdWarm(); }, () => {});
   Promise.all(hub).then(() => sdNotePrefetch(n));
 }
 function hmOpen(launch) {

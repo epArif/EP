@@ -192,6 +192,7 @@ if('serviceWorker' in navigator){
   .chk.bn:checked::after{ border-color:#0C1F1D; }
   .chk.mini{ width:19px; height:19px; }
 
+  html,body{ overflow-anchor:none; }
   .word-table{ display:none; margin-top:8px; border-top:1px dashed var(--border); padding-top:6px; }
   .word-table.open{ display:block; }
   .word-row{ display:grid; grid-template-columns: 28px 1fr 1fr auto; gap:8px; align-items:center; padding:5px 2px; border-bottom:1px solid var(--panel-2); }
@@ -4468,6 +4469,28 @@ let lastPoppedKey = null;
 // block open at a time; clicking a new one auto-closes the previous. ----
 let openBlocks = new Set();
 
+// ---- accordion scroll fix ----
+// একটা expandable খুললে আগেরটা বন্ধ হয় (উপরের কন্টেন্ট ছোট হয়) → ক্লিক করা হেডার উপরে
+// উঠে যেত / নতুনটার নিচের অংশ দেখা যেত। এখানে: (১) টগলের আগে-পরে হেডারের স্ক্রিন-পজিশন
+// মিলিয়ে দিই (jump বন্ধ), (২) খোলা হলে হেডারটাকে স্ক্রিনের উপরের দিকে smooth স্ক্রল করে আনি।
+function toggleKeepAnchored(head, mutate, opening){
+  const top0 = head.getBoundingClientRect().top;
+  mutate();
+  const top1 = head.getBoundingClientRect().top;
+  if(Math.abs(top1 - top0) > 0.5) window.scrollBy(0, top1 - top0);
+  if(opening){
+    requestAnimationFrame(()=>{
+      const r = head.getBoundingClientRect();
+      const target = 10; // হেডার স্ক্রিনের উপর থেকে ~10px নিচে বসবে
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      // হেডার যদি আগে থেকেই উপরের দিকে ঠিক জায়গায় থাকে তবে নড়াব না
+      if(r.top < target - 2 || r.top > vh * 0.25){
+        window.scrollTo({ top: window.pageYOffset + r.top - target, behavior:'smooth' });
+      }
+    });
+  }
+}
+
 // ---- weekly/monthly progress trend, bucketed by SCHEDULE's own dates so gaps in the calendar don't matter ----
 let trendMode = 'weekly';
 function dayCompletion(day){
@@ -4685,6 +4708,11 @@ function render(){
   if(filter === 'note') days = days.filter(d=>d.items.some(it=>it.note));
   if(filter === 'pending') days = days.filter(isPendingDay);
 
+  // render() পুরো লিস্ট নতুন করে বানায় → স্ক্রল জাম্প করত (চেকবক্স টিক দিলে পেন্ডিং বদলালে ইত্যাদি)।
+  // তাই আগে স্ক্রিনে সবচেয়ে উপরের দৃশ্যমান কার্ড ও তার অফসেট মনে রাখি, শেষে সেটাকে একই জায়গায় ফিরিয়ে আনি।
+  let _anchorDate = null, _anchorTop = 0;
+  { const cards = wrap.querySelectorAll('.day-card[data-date]');
+    for(const c of cards){ const r = c.getBoundingClientRect(); if(r.bottom > 0){ _anchorDate = c.dataset.date; _anchorTop = r.top; break; } } }
   wrap.innerHTML = days.map(day=>{
     const isToday = day.date === CONTENT_TODAY;
     const isTomorrow = day.date === CONTENT_TOMORROW;
@@ -4771,6 +4799,10 @@ function render(){
     const poppedEl = wrap.querySelector(`.chk[data-key="${lastPoppedKey}"], .chk[data-wkey="${lastPoppedKey}"]`);
     if(poppedEl) poppedEl.classList.add('pop');
     lastPoppedKey = null;
+  }
+  if(_anchorDate){
+    const a = wrap.querySelector(`.day-card[data-date="${_anchorDate}"]`);
+    if(a){ const dy = a.getBoundingClientRect().top - _anchorTop; if(Math.abs(dy) > 0.5) window.scrollBy(0, dy); }
   }
 
 
@@ -4864,15 +4896,17 @@ function afterDayCheck(cb){
     if((el = t.closest('[data-toggle]'))){
       const id = el.dataset.toggle;
       const wasOpen = openBlocks.has(id);
-      wrap.querySelectorAll('.word-table.open').forEach(closeDayBlock);
-      wrap.querySelectorAll('.item-head > .caret.open').forEach(c=>c.classList.remove('open'));
-      openBlocks.clear();
-      if(!wasOpen){
-        openBlocks.add(id);
-        const body = document.getElementById(id), car = document.getElementById('caret-'+id);
-        if(body){ fillDayBlock(body); body.classList.add('open'); }
-        if(car) car.classList.add('open');
-      }
+      toggleKeepAnchored(el, ()=>{
+        wrap.querySelectorAll('.word-table.open').forEach(closeDayBlock);
+        wrap.querySelectorAll('.item-head > .caret.open').forEach(c=>c.classList.remove('open'));
+        openBlocks.clear();
+        if(!wasOpen){
+          openBlocks.add(id);
+          const body = document.getElementById(id), car = document.getElementById('caret-'+id);
+          if(body){ fillDayBlock(body); body.classList.add('open'); }
+          if(car) car.classList.add('open');
+        }
+      }, !wasOpen);
     }
   });
 })();
@@ -5047,9 +5081,11 @@ function setExtraOpen(id, open){
     if((el = t.closest('.item-head[data-toggle]'))){
       const id = el.dataset.toggle;
       const wasOpen = openExtraBlocks.has(id);
-      openExtraBlocks.forEach(pid=>setExtraOpen(pid, false));
-      openExtraBlocks.clear();
-      if(!wasOpen){ openExtraBlocks.add(id); setExtraOpen(id, true); }
+      toggleKeepAnchored(el, ()=>{
+        openExtraBlocks.forEach(pid=>setExtraOpen(pid, false));
+        openExtraBlocks.clear();
+        if(!wasOpen){ openExtraBlocks.add(id); setExtraOpen(id, true); }
+      }, !wasOpen);
     }
   });
 })();
