@@ -84,6 +84,7 @@ button:disabled { opacity: .35; cursor: default; }
 .balance { padding: 0; overflow: hidden; }
 .balance-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 16px 16px 14px; }
 .label { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.bal-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
 .big { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
 .badge { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 5px 11px; background: var(--surface2); color: var(--muted); white-space: nowrap; }
 .badge.pos { background: var(--in-bg); color: var(--in); }
@@ -623,6 +624,11 @@ body { background: var(--bgimg), var(--bg); }
 .wal-list { display: flex; flex-direction: column; }
 .wal-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: 13px; }
 .wal-row .wr-l { flex: 1; min-width: 0; }
+.wal-more > summary { cursor: pointer; list-style: none; padding: 9px 2px; border-top: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.wal-more > summary::-webkit-details-marker { display: none; }
+.wal-more > summary::before { content: '▸ '; }
+.wal-more[open] > summary::before { content: '▾ '; }
+.wal-scroll { max-height: 220px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .wal-row .wr-d { color: var(--muted); font-size: 12px; }
 .wal-row .x { width: 28px; height: 28px; border-radius: 8px; color: var(--muted); font-size: 18px; line-height: 1; }
 .wal-fix summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); padding: 4px 0; font-family: var(--font-bn); }
@@ -660,6 +666,7 @@ body { background: var(--bgimg), var(--bg); }
         <div>
           <div class="label">Net cash balance</div>
           <div class="big num" id="bal">৳0</div>
+          <div class="bal-sub" id="bal-sub" hidden></div>
         </div>
         <div class="bh-r"><button type="button" class="wal-btn" data-act="wallet" id="wal-btn" aria-label="Cash in hand ও Bank" title="Cash / Bank"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a1 1 0 0 1 1 1v2"/><path d="M3 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-3"/><path d="M21 9.5v5h-4a2.5 2.5 0 0 1 0-5z"/></svg><i class="wal-dot" id="wal-dot" hidden></i></button><span class="badge" id="bal-badge">Balanced</span></div>
       </div>
@@ -1144,12 +1151,15 @@ body { background: var(--bgimg), var(--bg); }
     h.forEach(function (x) { if (x.from < first.from) first = x; if (x.from <= viewStart && (!best || x.from >= best.from)) best = x; });
     return best || first;
   }
-  function cycleStart(d) { var y = d.getFullYear(), m = d.getMonth(); return d.getDate() >= SD() ? new Date(y, m, SD()) : new Date(y, m - 1, SD()); }
-  function cycleEnd(s) { return new Date(s.getFullYear(), s.getMonth() + 1, SD() - 1); }
+  /* July and December salary comes on the 20th; every other month uses the plan's start day (25) */
+  var SPECIAL_START = { 7: 20, 12: 20 };
+  function startOf(y, m) { var b = new Date(y, m, 1); return new Date(b.getFullYear(), b.getMonth(), (SD() === 25 && SPECIAL_START[b.getMonth() + 1]) || SD()); }
+  function cycleStart(d) { var y = d.getFullYear(), m = d.getMonth(), s = startOf(y, m); return d >= s ? s : startOf(y, m - 1); }
+  function cycleEnd(s) { var n = startOf(s.getFullYear(), s.getMonth() + 1); return new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1); }
   function todayCycle() { return dstr(cycleStart(new Date())); }
   function ensureView() { if (!viewStart) viewStart = todayCycle(); }
   function P() { ensureView(); return { s: viewStart, e: dstr(cycleEnd(parseDate(viewStart))) }; }
-  function shiftView(n) { ensureView(); var d = parseDate(viewStart); viewStart = dstr(new Date(d.getFullYear(), d.getMonth() + n, SD())); confirmId = null; render(); }
+  function shiftView(n) { ensureView(); var d = parseDate(viewStart); viewStart = dstr(startOf(d.getFullYear(), d.getMonth() + n)); confirmId = null; render(); }
   function todayClamped() { var p = P(), t = dstr(new Date()); return t < p.s ? p.s : (t > p.e ? p.e : t); }
   function curEntries() { var p = P(); return entries.filter(function (e) { return e.date >= p.s && e.date <= p.e; }); }
 
@@ -1270,12 +1280,13 @@ body { background: var(--bgimg), var(--bg); }
   function accOf(e) { if (e && e.type !== 'in') return 'cash'; if (e && e.acc === 'cash') return 'cash'; return 'bank'; }
   /* Total = the running period's balance on the home screen (In - Out). Cash = what is physically in hand; Bank = Total - Cash.
      Spending lowers Cash only. Withdraw moves Bank -> Cash, Deposit moves Cash -> Bank (Total never changes). */
-  function walSim(w, c0) {
-    var ts = todayCycle(), te = dstr(cycleEnd(parseDate(ts))), ev = [];
+  function walSim(w, c0, ps, a0) {
+    var ts = ps || todayCycle(), te = dstr(cycleEnd(parseDate(ts))), ev = [];
+    if (a0 == null) a0 = w.a;
     entries.forEach(function (e) { if (e.date >= ts && e.date <= te) ev.push({ d: e.date, u: e.ts || 0, e: e }); });
-    w.xf.forEach(function (x) { ev.push({ d: x.d || '', u: x.u || 0, x: x }); });
+    w.xf.forEach(function (x) { if ((x.d || '') >= ts && (x.d || '') <= te) ev.push({ d: x.d || '', u: x.u || 0, x: x }); });
     ev.sort(function (p, q) { return p.d < q.d ? -1 : p.d > q.d ? 1 : p.u - q.u; });
-    var cash = c0, bank = w.a - c0;
+    var cash = c0, bank = a0 - c0;
     ev.forEach(function (v) {
       var amt, take;
       if (v.e) {
@@ -1287,8 +1298,20 @@ body { background: var(--bgimg), var(--bg); }
     });
     return { cash: cash, bank: bank };
   }
+  /* Carry forward: the saved opening cash/bank belongs to period w.p. Each finished period's closing cash and bank becomes the next period's opening,
+     so what is left on salary day stays split the same way (cash stays cash, bank stays bank) and the new salary is added on top. */
+  function walStart0(w) {
+    if (w.p) return w.p;
+    var d = new Date(), y = d.getFullYear(), m = d.getMonth();
+    return dstr(d.getDate() >= SD() ? new Date(y, m, SD()) : new Date(y, m - 1, SD()));
+  }
+  function walOpen(w) {
+    var cur = todayCycle(), p = walStart0(w), c = w.c, a = w.a, r, g = 0;
+    while (p < cur && g++ < 60) { r = walSim(w, c, p, a); a = r.cash + r.bank; c = r.cash; p = shiftStart(p, 1); }
+    return { p: cur, c: c, a: a };
+  }
   function walBal() {
-    var w = wal(), r = walSim(w, w.c);
+    var w = wal(), o = walOpen(w), r = walSim(w, o.c, o.p, o.a);
     return { cash: Math.round(r.cash * 100) / 100, bank: Math.round(r.bank * 100) / 100 };
   }
   /* Cash colour: red under 300 (withdraw now), yellow under 500 (withdraw soon), else green. Only matters while the bank can refill it. */
@@ -1385,10 +1408,14 @@ body { background: var(--bgimg), var(--bg); }
     $('wal-cash').textContent = signed(b.cash); $('wal-cash').className = 'num wv ' + walLvl(b);
     $('wal-bank').textContent = signed(b.bank); $('wal-bank').className = 'num wv' + (b.bank < 0 ? ' neg' : '');
     $('wal-tot').textContent = T('মোট ', 'Total ') + signed(b.cash + b.bank) + (b.cash <= 0 && b.bank > 0 ? T(' · Cash শেষ, Bank থেকে তুলে নাও', ' · out of cash, withdraw from Bank') : '');
-    var rows = w.xf.slice().sort(function (a, c) { return (c.u || 0) - (a.u || 0); }).slice(0, 6);
-    $('wal-list').innerHTML = rows.map(function (x) {
+    var rows = w.xf.slice().sort(function (a, c) { return (c.u || 0) - (a.u || 0); });
+    var rowH = function (x) {
       return '<div class="wal-row"><div class="wr-l">' + (x.k === 'w' ? T('↓ Bank থেকে Cash', '↓ Bank to Cash') : T('↑ Cash থেকে Bank', '↑ Cash to Bank')) + ' <span class="wr-d">· ' + esc(longDate(x.d)) + '</span></div><b class="num">' + fmt(x.a) + '</b><button type="button" class="x" data-act="wal-del" data-id="' + esc(x.id) + '" aria-label="Delete">×</button></div>';
-    }).join('');
+    };
+    /* only the latest 2 show; the rest sit in a collapsed, scrollable list (stays open across re-renders) */
+    var oldMore = $('wal-list').querySelector('.wal-more'), keepOpen = !!(oldMore && oldMore.open);
+    $('wal-list').innerHTML = rows.slice(0, 2).map(rowH).join('') + (rows.length > 2
+      ? '<details class="wal-more"' + (keepOpen ? ' open' : '') + '><summary>' + T('আরও ' + (rows.length - 2) + 'টা দেখো', 'Show ' + (rows.length - 2) + ' more') + '</summary><div class="wal-scroll">' + rows.slice(2).map(rowH).join('') + '</div></details>' : '');
   }
   function walAdd(k, val) {
     var v = val != null ? Number(val) : num($('wal-amt').value);
@@ -1425,6 +1452,7 @@ body { background: var(--bgimg), var(--bg); }
     if (!cv && !bv) { $('wal-err').textContent = T('অন্তত একটা অংক দাও।', 'Enter at least one amount.'); return; }
     if (cv) { c = num(cv); if (!isFinite(c)) { $('wal-err').textContent = T('Cash এর অংক ঠিক নয়।', 'Cash amount is not valid.'); return; } }
     if (bv) { d = num(bv); if (!isFinite(d)) { $('wal-err').textContent = T('Bank এর অংক ঠিক নয়।', 'Bank amount is not valid.'); return; } }
+    var o = walOpen(w); w.p = o.p; w.c = o.c; w.a = o.a;   /* re-base the opening balances to this period before matching */
     var nc = cv ? c : b.cash, nb = bv ? d : b.bank, i;
     w.a = Math.round((w.a + (nc + nb) - (b.cash + b.bank)) * 100) / 100;
     for (i = 0; i < 12; i++) { var cur = walSim(w, w.c).cash; if (Math.abs(cur - nc) < 0.005) break; w.c += nc - cur; }
@@ -1511,10 +1539,13 @@ body { background: var(--bgimg), var(--bg); }
   function renderBook() {
     ensureView();
     var p = P(), t = totals(), bal = t.tin - t.tout, cur = curEntries();
-    anim($('bal'), bal, signed); anim($('tin'), t.tin, fmt); anim($('tout'), t.tout, fmt);
+    /* Home shows the REAL total (Cash + Bank, previous leftover included) for the running period; the wallet icon splits it. Past/future periods stay period-only. */
+    var wb = (p.s === todayCycle()) ? walBal() : null, shown = wb ? wb.cash + wb.bank : bal, carry = wb ? Math.round((shown - bal) * 100) / 100 : 0, bsub = $('bal-sub');
+    anim($('bal'), shown, signed); anim($('tin'), t.tin, fmt); anim($('tout'), t.tout, fmt);
+    if (bsub) { if (carry) { bsub.hidden = false; bsub.textContent = T('এই পিরিয়ড ', 'This period ') + signed(bal) + (carry > 0 ? ' + ' : ' − ') + T('আগের বাকি ', 'carried over ') + fmt(Math.abs(carry)); } else bsub.hidden = true; }
     var b = $('bal-badge');
-    b.className = 'badge' + (bal > 0 ? ' pos' : bal < 0 ? ' neg' : '');
-    b.textContent = bal === 0 ? 'Balanced' : bal > 0 ? 'In hand' : 'Overspent';
+    b.className = 'badge' + (shown > 0 ? ' pos' : shown < 0 ? ' neg' : '');
+    b.textContent = shown === 0 ? 'Balanced' : shown > 0 ? 'In hand' : 'Overspent';
 
     // period + days
     $('p-range').textContent = longDate(p.s) + ' → ' + longDate(p.e);
@@ -2081,7 +2112,7 @@ body { background: var(--bgimg), var(--bg); }
 
   /* ---------- recurring, month close, chart ---------- */
   function recPending() { var r = plan.rec || []; return r.length > 0 && (plan.applied || []).indexOf(viewStart) < 0 && viewStart <= todayCycle(); }
-  function recDate(day) { var s0 = parseDate(viewStart), d = new Date(s0.getFullYear(), s0.getMonth(), day); if (d < s0) d = new Date(s0.getFullYear(), s0.getMonth() + 1, day); return dstr(d); }
+  function recDate(day) { var s0 = parseDate(viewStart), d = new Date(s0.getFullYear(), s0.getMonth(), day); if (d < s0) d = new Date(s0.getFullYear(), s0.getMonth() + 1, day); var pe0 = cycleEnd(s0); if (d > pe0) d = pe0; return dstr(d); }
   function recRow(r) {
     var opts = PL().items.filter(function (i) { return i.id !== 'save'; }).map(function (i) { return '<option value="' + esc(i.id) + '"' + (i.id === r.cat ? ' selected' : '') + '>' + esc(cn(i)) + '</option>'; }).join('');
     return '<div class="rc-row" data-rid="' + esc(r.id) + '"><select class="rc-cat" aria-label="Category">' + opts + '</select>' +
@@ -2105,6 +2136,32 @@ body { background: var(--bgimg), var(--bg); }
       });
     });
   }
+  /* Auto salary: on salary day at 6:00 PM the plan's regular salary is added to Bank. Skipped if you already added a salary this period,
+     or already got one auto-added (so deleting it does not bring it back). Set prefs.autoSal = false to turn it off.
+     The page has to be open (or opened later): it then adds it with the 6 PM time of salary day. */
+  var autoSalBusy = false;
+  function autoSal() {
+    if (autoSalBusy || prefs.autoSal === false || !seenInit.e) return;
+    try {
+      var ps = todayCycle(), when = parseDate(ps); when.setHours(18, 0, 0, 0);
+      if (new Date() < when) return;
+      var done = Array.isArray(prefs.autoSalDone) ? prefs.autoSalDone : [];
+      if (done.indexOf(ps) >= 0) return;
+      var pe = dstr(cycleEnd(parseDate(ps)));
+      if (entries.some(function (e) { return e.type === 'in' && e.cat === 'salary' && e.date >= ps && e.date <= pe; })) return;
+      var amt = Number(planAt(ps).salary);
+      if (!(amt > 0) || !(entries.length || lsGet('cb-onboarded') || lsGet('cb-plan'))) return;
+      autoSalBusy = true;
+      var en = { id: 'sal_' + ps.replace(/-/g, ''), type: 'in', amount: amt, cat: 'salary', note: 'Salary', date: ps, ts: when.getTime(), acc: 'bank' };
+      prefs.autoSalDone = done.concat([ps]).slice(-24);
+      Promise.resolve(saveEntry(en, '')).then(function () {
+        autoSalBusy = false; savePrefs(); vib();
+        toast(T('স্যালারি অটো যোগ হয়েছে ' + fmt(amt), 'Salary added automatically ' + fmt(amt)), function () { removeEntry(en.id, ''); });
+      }, function () { autoSalBusy = false; prefs.autoSalDone = done; });
+    } catch (e) { autoSalBusy = false; }
+  }
+  setInterval(autoSal, 15000); setTimeout(autoSal, 2500);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(autoSal, 800); });
   function closeMonth() {
     var t = totals(), bal = Math.round((t.tin - t.tout) * 100) / 100, p = P();
     if (!(bal > 0)) return;
@@ -2193,7 +2250,7 @@ body { background: var(--bgimg), var(--bg); }
     if (!BNRE.test(b) && (m = EN2BN[b.toLowerCase()])) return m;
     return b;
   }
-  function shiftStart(s, k) { var d = parseDate(s); return dstr(new Date(d.getFullYear(), d.getMonth() + k, SD())); }
+  function shiftStart(s, k) { var d = parseDate(s); return dstr(startOf(d.getFullYear(), d.getMonth() + k)); }
   function shortD(s) { return parseDate(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
   function fk(v) { var x = Math.abs(v); return (v < 0 ? '−' : '') + (x >= 1000 ? (Math.round(x / 100) / 10) + 'k' : Math.round(x)); }
   function planAt(s) {
@@ -2941,14 +2998,14 @@ body { background: var(--bgimg), var(--bg); }
   /* PDF range: the period you are viewing, the last 3 periods together, or any one of the last 12 periods */
   function pdfStarts() {
     var v = ($('pdf-range') && $('pdf-range').value) || 'view', now = parseDate(todayCycle()), out = [], k;
-    if (v === 'last3') { for (k = 2; k >= 0; k--) out.push(dstr(new Date(now.getFullYear(), now.getMonth() - k, SD()))); return out; }
+    if (v === 'last3') { for (k = 2; k >= 0; k--) out.push(dstr(startOf(now.getFullYear(), now.getMonth() - k))); return out; }
     return [v === 'view' ? P().s : v];
   }
   function pdfRange() { var st = pdfStarts(); return { s: st[0], e: dstr(cycleEnd(parseDate(st[st.length - 1]))), n: st.length }; }
   function fillPdfRange() {
     var sel = $('pdf-range'); if (!sel) return;
     var keep = sel.value || 'view', now = parseDate(todayCycle()), h = '<option value="view">' + T('এই পিরিয়ড', 'This period') + '</option><option value="last3">' + T('শেষ ৩ পিরিয়ড একসাথে', 'Last 3 periods together') + '</option>', k, d, s0;
-    for (k = 0; k < 12; k++) { d = new Date(now.getFullYear(), now.getMonth() - k, SD()); s0 = dstr(d); h += '<option value="' + s0 + '">' + shortD(s0) + ' – ' + shortD(dstr(cycleEnd(d))) + '</option>'; }
+    for (k = 0; k < 12; k++) { d = startOf(now.getFullYear(), now.getMonth() - k); s0 = dstr(d); h += '<option value="' + s0 + '">' + shortD(s0) + ' – ' + shortD(dstr(cycleEnd(d))) + '</option>'; }
     sel.innerHTML = h; sel.value = keep; if (sel.value !== keep) sel.value = 'view';
   }
   function exportName(ext) { var p = ext === 'pdf' ? pdfRange() : P(); return 'cash-book_' + p.s + '_to_' + p.e + '.' + ext; }
