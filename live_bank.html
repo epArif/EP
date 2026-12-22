@@ -757,6 +757,10 @@ body.sd-focus.sd-all #rdprog{height:2px;opacity:.7}
 body.sd-focus .cls-t{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 62px)}
 .cls-t .msg.sir{margin-bottom:14px}
 @media (prefers-reduced-motion:reduce){.msg.trap:not(.open)>*:not(.mt),.msg.sir .mt::after{transition:none}}
+/* smooth */
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+button,[data-tab],summary{touch-action:manipulation}
+.wr-item{content-visibility:auto;contain-intrinsic-size:auto 90px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 </head>
@@ -1547,10 +1551,25 @@ function wbMark(no, ok, key) {
   WB.pend.push(k + '.' + (ok ? 1 : 0)); buzz();
   if (WB.pend.length >= 10) wbFlush();
 }
+const wbIdb = (mode, fn) => new Promise(res => {
+  try {
+    const o = indexedDB.open('wbcache', 1);
+    o.onupgradeneeded = () => o.result.createObjectStore('s');
+    o.onerror = () => res(null);
+    o.onsuccess = () => { try { const r = fn(o.result.transaction('s', mode).objectStore('s')); r.onsuccess = () => { res(r.result); o.result.close(); }; r.onerror = () => res(null); } catch (e) { res(null); } };
+  } catch (e) { res(null); }
+});
+function wbKeep(d) {
+  wbIdb('readwrite', st => st.put(d, 'data'));
+  try { localStorage.setItem('wb_data', JSON.stringify(d)); } catch (e) { try { localStorage.removeItem('wb_data'); } catch (x) {} }
+  sdStamp('wb');
+}
+const wbCached = wbIdb('readonly', st => st.get('data')).then(d => { if (d && d.keys && !WB.d) WB.d = d; }, () => {});
 async function wbOpen(tab, key, from) {
   PXON = true; WB.tab = tab; setView('<div class="spin"></div>');
+  if (!WB.d) await Promise.race([wbCached, new Promise(r => setTimeout(r, 800))]);
   let old = WB.d; try { old = old || JSON.parse(localStorage.getItem('wb_data')); } catch (e) {}
-  const get = async () => { await wbFlush(); const d = await call('wbdata'); try { localStorage.setItem('wb_data', JSON.stringify(d)); sdStamp('wb'); } catch (e) {} return d; };
+  const get = async () => { await wbFlush(); const d = await call('wbdata'); wbKeep(d); return d; };
   if (old && old.keys) {                              // আগের শব্দ সাথে সাথে, নতুনটা পিছনে
     WB.d = old;
     if (sdAge('wb') > 36e5) get().then(d => {
@@ -1994,6 +2013,7 @@ function wbPickHtml() {
     '<div class="card" id="wbp-list"></div>';
   h += '<div class="card"><p class="sub" style="margin:0 0 6px">' + T('বাছাই: ', 'Selected: ') + '<b>' + bn(ids.length) + '/৮</b></p>' +
     (ids.length ? '<div>' + ids.map(id => { const a = id.split('.'), it = ks[a[0]] && ks[a[0]].items[a[1]]; return pill(esc(it ? it[0] : id) + ' ✕', false, 'data-rm="' + id + '"'); }).join('') + '</div>' : '<p class="sub" style="margin:0">' + T('এখনও কিছু বাছোনি', 'Nothing picked yet') + '</p>') +
+    '<button class="btn" id="wbp-auto" style="width:100%;margin-top:8px">🤖 ' + T('কঠিন শব্দ নিজে বেছে দাও', 'Auto-pick hard words') + '</button>' +
     '<input class="aiin" id="wbp-m" maxlength="120" style="margin-top:8px" placeholder="' + T('ছোট নোট (ঐচ্ছিক) — যেমন: এটা আগের পরীক্ষায় এসেছে', 'Short note (optional)') + '">' +
     '<button class="btn" id="wbp-go" style="width:100%;margin-top:10px"' + (ids.length ? '' : ' disabled') + '>📣 ' + T('গ্রুপে পাঠাও', 'Send to group') + '</button></div>';
   return h;
@@ -2012,14 +2032,32 @@ function wbPickFill() {
   }).join('') + (rows.length > 40 ? '<p class="sub center" style="margin:8px 0 0">' + T('আরও ' + bn(rows.length - 40) + 'টি — খুঁজে বের করো', bn(rows.length - 40) + ' more — use search') + '</p>' : '') : '<p class="sub center">' + T('কিছু পাওয়া যায়নি', 'Nothing found') + '</p>';
   el.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => {
     const id = b.dataset.pt;
+    WB_X.touched = true;
     if (WB_X.pick[id]) delete WB_X.pick[id]; else { if (Object.keys(WB_X.pick).length >= 8) return toast(T('একবারে সর্বোচ্চ ৮টা', 'Max 8 at a time')); WB_X.pick[id] = 1; }
     const m = ($('wbp-m') || {}).value; wbExtra(); setTimeout(() => { const e2 = $('wbp-m'); if (e2) e2.value = m || ''; }, 0);
   });
 }
+async function wbAutoPick(force) {
+  if (WB_X.auto && !force) return;
+  WB_X.auto = true;
+  if (force) toast('⏳ কঠিন শব্দ খোঁজা হচ্ছে…');
+  const [h, w] = await Promise.all([call('wbhard', { op: 'get' }).catch(() => null), WB_X.weak || call('wbweak').catch(() => null)]);
+  if (w) WB_X.weak = w;
+  if (!force && (WB_X.touched || Object.keys(WB_X.pick).length)) return;
+  const ok = id => { const a = id.split('.'), k = WB.d.keys[a[0]]; return !!(k && k.items[a[1]]); };
+  const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+  const top = list => mix((list || []).slice(0, 16).map(x => x.k + '.' + x.no));
+  const ids = [...new Set([].concat(mix(Object.keys((h && h.m) || {})).slice(0, 4), top(w && w.g), top(w && w.me), mix(Object.keys((h && h.m) || {}))))].filter(ok).slice(0, 8);
+  if (!ids.length) { if (force) toast('এখনও কোনো কঠিন/ভুল শব্দের তথ্য নেই'); return; }
+  WB_X.pick = {}; ids.forEach(id => { WB_X.pick[id] = 1; });
+  if (WB.tab === 'pick' && $('wbp-list')) { const m = ($('wbp-m') || {}).value || ''; await wbExtra(); if ($('wbp-m')) $('wbp-m').value = m; }
+}
 function wbPickWire() {
   wbPickFill();
+  const au = $('wbp-auto'); if (au) au.onclick = () => wbAutoPick(true);
+  wbAutoPick(false);
   document.querySelectorAll('#app [data-pk]').forEach(el => el.onclick = () => { WB.key = el.dataset.pk; wbExtra(); });
-  document.querySelectorAll('#app [data-rm]').forEach(el => el.onclick = () => { delete WB_X.pick[el.dataset.rm]; wbExtra(); });
+  document.querySelectorAll('#app [data-rm]').forEach(el => el.onclick = () => { WB_X.touched = true; delete WB_X.pick[el.dataset.rm]; wbExtra(); });
   const q = $('wbp-q'); if (q) q.oninput = () => { WB_X.pq = q.value; wbPickFill(); };
   const go = $('wbp-go');
   if (go) go.onclick = async () => {
@@ -4289,7 +4327,7 @@ function hmPrefetch() {                        // Word Bank ও Study Hub চা
   const hub = [call('pxsdget').then(p => { sdS('st', p); sdStamp('st'); }, () => {}),
     call('pxsdroutine').then(x => { if (x.routine && x.routine.length) { sdS('r', x.routine); sdStamp('r'); } }, () => {}),
     (!sdG('d' + n) || sdAge('d' + n) > 216e5) ? call('pxsdday', { d: n }).then(c => sdKeep(n, c), () => {}) : null];
-  if (sdAge('wb') > 36e5) call('wbdata').then(d => { try { localStorage.setItem('wb_data', JSON.stringify(d)); sdStamp('wb'); } catch (e) {} }, () => {});
+  if (sdAge('wb') > 36e5) call('wbdata').then(d => { wbKeep(d); }, () => {});
   Promise.all(hub).then(() => sdNotePrefetch(n));
 }
 function hmOpen(launch) {
