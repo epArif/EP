@@ -5511,9 +5511,33 @@ function hmHtml() {
     '<div class="hmlbl">' + T('আরও', 'MORE') + '</div><div class="hmg">' +
     (adm ? hmTile('nt', '📖', 'Notes', T('সব chapter · topic খুঁজে পড়ো', 'All chapters · search any topic'), 'wide tl') : '') +
     hmTile('dash', '📊', 'Dashboard', T('তোমার ফল', 'Your results'), 'wide') +
-    hmTile('portal', '📝', 'Exam Portal', T('সাপ্তাহিক exam · আলাদা অ্যাপে খুলবে', 'Weekly exams · opens separately'), 'wide tl') +
+    hmTile('portal', '📝', 'Exam Portal', T('সপ্তাহ বেছে exam দাও', 'Pick a week and take the exam'), 'wide tl') +
     (on ? '' : hmTile('live', '🔴', 'Live Exam', liveSub, 'wide live')) +
     '</div></div>';
+}
+// 📝 Exam Portal: সপ্তাহ বেছে index.html?w=weekN খোলে (ফাইল-তালিকা চাপ দিলে তবেই দেখা হয়)
+let PW_LIST = null;
+async function portalPick() {
+  const draw = body => {
+    setView('<div id="pw"><div class="hmlbl">📝 Exam Portal — ' + T('কোন সপ্তাহ?', 'Which week?') + '</div>' + body +
+      '<button class="hmt wide" data-pw="home" style="margin-top:12px"><div><b>← Home</b></div></button></div>');
+    $('pw').onclick = e => {
+      const t = e.target.closest('[data-pw]'); if (!t) return;
+      if (t.dataset.pw === 'home') { hmPaint.k = null; return hmPaint(); }
+      const u = new URL('index.html?w=week' + t.dataset.pw, location.href).href;
+      if (tg && tg.openLink) tg.openLink(u); else location.href = u;
+    };
+    window.scrollTo(0, 0);
+  };
+  const list = () => '<div class="hmg">' + PW_LIST.map(n => '<button class="hmt tl" style="min-height:0;padding:14px 16px" data-pw="' + n + '"><div><b>Week ' + n + '</b></div></button>').join('') + '</div>';
+  if (PW_LIST) return draw(list());
+  draw('<p>' + T('খোঁজা হচ্ছে…', 'Loading…') + '</p>');
+  const nums = Array.from({ length: 20 }, (_, i) => i + 1);
+  const ok = await Promise.all(nums.map(n => fetch('https://raw.githubusercontent.com/EParif/EP/main/week' + n + '.json', { method: 'HEAD', cache: 'no-store' }).then(r => r.ok, () => false)));
+  if (!$('pw')) return;
+  const found = nums.filter((n, i) => ok[i]);
+  if (found.length) PW_LIST = found;
+  draw(found.length ? list() : '<p>' + T('week ফাইল পাওয়া যায়নি। Internet দেখে আবার চেষ্টা করুন।', 'No week files found. Check your internet and retry.') + '</p>');
 }
 function hmPaint() {
   const h = hmHtml(), shown = !!$('hm');
@@ -5524,7 +5548,7 @@ function hmPaint() {
   $('hm').onclick = e => {
     const t = e.target.closest('[data-hm]'); if (!t) return; const g = t.dataset.hm;
     if (g === 'day' || g === 'bank' || g === 'rt') return sdOpen(undefined, g);
-    if (g === 'portal') { const u = new URL('index.html', location.href).href; if (tg && tg.openLink) tg.openLink(u); else location.href = u; return; }
+    if (g === 'portal') return portalPick();
     if (g === 'wb') return wbOpen('read');
     if (g === 'nt') return ntOpen();
     if (g === 'live') { PXON = true; return pxGo('live'); }
