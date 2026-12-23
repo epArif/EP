@@ -4537,7 +4537,7 @@ function aiQuickGo(id, c) {
 }
 const AI_BN_KEYS = ['poribhashik', 'bnsyn', 'bnant', 'shobdartho', 'ekkotha', 'bagdhara'];
 const aiWords = items => items.slice().sort(() => Math.random() - .5).slice(0, 60).map(x => (x.w + ' = ' + x.bn + (x.en ? ' | ' + x.en : '')).slice(0, 110)).join('\n');
-function wtItems() {                                     // Self Test-এর বাছা শব্দ (ফিল্টারসহ)
+function wtAiItems() {                                   // AI-এর জন্য বাছা শব্দ (ফিল্টারসহ)
   const D = wtD(), out = [];
   wtKeys().forEach(key => Object.keys(D.keys[key].items).forEach(n => {
     const x = [+n].concat(D.keys[key].items[n]);
@@ -4547,7 +4547,7 @@ function wtItems() {                                     // Self Test-এর ব
   return out;
 }
 function wtAiCtx() {
-  const ks = wtKeys(), it = wtItems(), D = wtD(), bnOnly = ks.length && ks.every(k => AI_BN_KEYS.includes(k));
+  const ks = wtKeys(), it = wtAiItems(), D = wtD(), bnOnly = ks.length && ks.every(k => AI_BN_KEYS.includes(k));
   const t = ks.map(k => D.keys[k].name).join(' + ') + (WT.n1 || WT.n2 ? T(' · নং ', ' · No. ') + (WT.n1 || 1) + '–' + (WT.n2 || '') : '') + (WT.f === 'days' && (WT.d1 || WT.d2) ? T(' · routine দিন ', ' · routine day ') + (WT.d1 || 1) + '–' + (WT.d2 || '') : '');
   return { s: bnOnly ? 'bn_g' : 'eng_v', t: t.slice(0, 90), note: it.length ? '📒 নিচের শব্দ/অংশ থেকেই প্রশ্ন করবে (এর বাইরের কিছু নয়; প্রতিটি "শব্দ = অর্থ" আকারে):\n' + aiWords(it) : '' };
 }
@@ -5516,7 +5516,38 @@ function hmHtml() {
     '</div></div>';
 }
 // 📝 Exam Portal: সপ্তাহ বেছে index.html?w=weekN খোলে (ফাইল-তালিকা চাপ দিলে তবেই দেখা হয়)
-let PW_LIST = null;
+let PW_LIST = null; try { const v = JSON.parse(localStorage.getItem('lx_pw')); if (Array.isArray(v) && v.length) PW_LIST = v; } catch (e) {}
+function pwBack(on) {                              // ফোনের Back / Telegram Back → Home
+  const e = document.getElementById('bk-pw');
+  if (on && !e) { const d = document.createElement('div'); d.id = 'bk-pw'; d.style.cssText = 'position:fixed;top:0;left:0;z-index:50;width:0;height:0;pointer-events:none'; document.body.appendChild(d); }
+  else if (!on && e) e.remove();
+}
+window.addEventListener('popstate', () => setTimeout(() => { if ($('pw') && !$('bk-pw')) { hmPaint.k = null; hmPaint(); } }, 0));
+async function pwMonths() {                        // monthN.json (প্রতি ৪ সপ্তাহে একটা)
+  const out = [];
+  for (let n = 1; n <= 60; n++) {
+    const ok = await fetch('https://raw.githubusercontent.com/EParif/EP/main/month' + n + '.json', { method: 'HEAD', cache: 'no-store' }).then(r => r.ok, () => false);
+    if (!ok) break;
+    out.push('m' + n);
+  }
+  return out;
+}
+async function pwFind() {                          // ১০টা করে খোঁজে; পুরো ব্যাচ ফাঁকা হলে থামে (২০-এর সীমা নেই)
+  const found = []; let shaky = false;
+  for (let from = 1; from <= 191; from += 10) {
+    const nums = Array.from({ length: 10 }, (_, i) => from + i);
+    const ok = await Promise.all(nums.map(n => fetch('https://raw.githubusercontent.com/EParif/EP/main/week' + n + '.json', { method: 'HEAD', cache: 'no-store' }).then(r => r.ok, () => { shaky = true; return false; })));
+    const hit = nums.filter((n, i) => ok[i]);
+    if (!hit.length) break;
+    found.push(...hit);
+  }
+  // নেট আটকালে আগের জানা সপ্তাহগুলো হারায় না
+  const weeks = shaky ? [...new Set(found.concat((PW_LIST || []).filter(x => typeof x === 'number')))].sort((a, b) => a - b) : found;
+  let months = await pwMonths();
+  const old = (PW_LIST || []).filter(x => typeof x === 'string');
+  if (old.length > months.length && shaky) months = old;
+  return weeks.concat(months);
+}
 async function portalPick() {
   const draw = body => {
     setView('<div id="pw"><div class="hmlbl">📝 Exam Portal — ' + T('কোন সপ্তাহ?', 'Which week?') + '</div>' + body +
@@ -5524,22 +5555,22 @@ async function portalPick() {
     $('pw').onclick = e => {
       const t = e.target.closest('[data-pw]'); if (!t) return;
       if (t.dataset.pw === 'home') { hmPaint.k = null; return hmPaint(); }
-      const u = new URL('index.html?w=week' + t.dataset.pw, location.href).href;
+      const k = t.dataset.pw, u = new URL('index.html?w=' + (k[0] === 'm' ? 'month' + k.slice(1) : 'week' + k), location.href).href;
       if (tg && tg.openLink) tg.openLink(u); else location.href = u;
     };
-    window.scrollTo(0, 0);
   };
-  const list = () => '<div class="hmg">' + PW_LIST.map(n => '<button class="hmt tl" style="min-height:0;padding:14px 16px" data-pw="' + n + '"><div><b>Week ' + n + '</b></div></button>').join('') + '</div>';
-  if (PW_LIST) return draw(list());
-  draw('<p>' + T('খোঁজা হচ্ছে…', 'Loading…') + '</p>');
-  const nums = Array.from({ length: 20 }, (_, i) => i + 1);
-  const ok = await Promise.all(nums.map(n => fetch('https://raw.githubusercontent.com/EParif/EP/main/week' + n + '.json', { method: 'HEAD', cache: 'no-store' }).then(r => r.ok, () => false)));
-  if (!$('pw')) return;
-  const found = nums.filter((n, i) => ok[i]);
-  if (found.length) PW_LIST = found;
-  draw(found.length ? list() : '<p>' + T('week ফাইল পাওয়া যায়নি। Internet দেখে আবার চেষ্টা করুন।', 'No week files found. Check your internet and retry.') + '</p>');
+  const list = () => '<div class="hmg">' + PW_LIST.map(n => '<button class="hmt tl" style="min-height:0;padding:14px 16px" data-pw="' + n + '"><div><b>' + (typeof n === 'string' ? '📅 Month ' + n.slice(1) : 'Week ' + n) + '</b></div></button>').join('') + '</div>';
+  pwBack(true);
+  const had = PW_LIST && PW_LIST.join();
+  draw(PW_LIST ? list() : '<p>' + T('খোঁজা হচ্ছে…', 'Loading…') + '</p>');   // আগের তালিকা সাথে সাথে, পেছনে নতুনটা খোঁজে
+  window.scrollTo(0, 0);
+  const found = await pwFind();
+  if (found.length) { PW_LIST = found; try { localStorage.setItem('lx_pw', JSON.stringify(found)); } catch (e) {} }
+  if (!$('pw') || (had && had === PW_LIST.join())) return;
+  draw(PW_LIST ? list() : '<p>' + T('week ফাইল পাওয়া যায়নি। Internet দেখে আবার চেষ্টা করুন।', 'No week files found. Check your internet and retry.') + '</p>');
 }
 function hmPaint() {
+  pwBack(false);
   const h = hmHtml(), shown = !!$('hm');
   if (shown && hmPaint.k === h) return;          // কিছু না বদলালে আবার আঁকে না (ঝিলিক বন্ধ)
   hmPaint.k = h; setView(h);
