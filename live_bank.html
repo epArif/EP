@@ -1145,10 +1145,24 @@ async function callNet(action, extra) {
     catch (e) { last = e; }
     clearTimeout(to);
   }
+  if (!j && (action === 'pxchget' || action === 'state') && last && last.name === 'TypeError') {
+    try { j = await jsonp(u); } catch (e) {}   // fetch আটকালে <script> দিয়ে চেষ্টা
+  }
   if (!j) throw last || new Error('NET');
   if (j.now) S.offset = j.now - Math.floor(Date.now() / 1000);
   if (!j.ok) { const er = new Error(j.err || 'ERR'); er.dbg = j.dbg || ''; er.action = action; throw er; }
   return j;
+}
+function jsonp(u) {
+  return new Promise((res, rej) => {
+    const cb = 'jx' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), s = document.createElement('script');
+    const end = () => { clearTimeout(to); s.remove(); window[cb] = () => {}; };
+    const to = setTimeout(() => { end(); rej(new Error('NET')); }, 25000);
+    window[cb] = d => { end(); res(d); };
+    s.onerror = () => { end(); rej(new Error('NET')); };
+    const v = new URL(u); v.searchParams.set('callback', cb); s.src = v.toString();
+    document.head.appendChild(s);
+  });
 }
 const nowS = () => Math.floor(Date.now() / 1000) + S.offset;
 const mkERR = () => ({
@@ -5450,7 +5464,7 @@ async function pxChOpen(code) {
     const b = document.createElement('button'); b.className = 'btn'; b.style.marginTop = '14px'; b.textContent = T('আবার চেষ্টা করো', 'Try again'); b.onclick = () => pxChOpen(code);
     const card = document.querySelector('#view .card') || [...document.querySelectorAll('.card')].pop(); if (card) card.appendChild(b);
     const d = document.createElement('p'); d.className = 'sub center'; d.style.cssText = 'font-size:11px;opacity:.7;word-break:break-word';
-    d.textContent = 'v3 · pxchget · ' + code + ' · ' + ((err && err.name) || '') + ': ' + String((err && err.message) || err).slice(0, 120); if (card) card.appendChild(d);
+    d.textContent = 'v4 · pxchget · ' + code + ' · ' + ((err && err.name) || '') + ': ' + String((err && err.message) || err).slice(0, 120); if (card) card.appendChild(d);
     call('state').then(() => { d.textContent += ' · state: OK'; }).catch(e => { d.textContent += ' · state: ' + String((e && e.message) || e).slice(0, 60); });
     return;
   }
