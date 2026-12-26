@@ -1406,9 +1406,10 @@ function viewExam() {
     '<button class="btn" id="nx">' + (S.idx === n - 1 ? ''+T('শেষ ✓','Finish ✓')+'' : ''+T('পরের →','Next →')+'') + '</button></div>');
   $('ol').onclick = e => {
     const b = e.target.closest('.option-label'); if (!b) return;
-    const i = +b.dataset.i;
+    const i = +b.dataset.i, first = !(S.ans[S.idx] >= 0);
     S.ans[S.idx] = (S.ans[S.idx] === i) ? -1 : i;      // আবার চাপলে উত্তর মুছে যায়
     S.dirty = true; buzz(); queueSave(); tapPaint(S.ans, S.idx, n);
+    autoNext($('nx'), first && S.idx < n - 1);
   };
   $('pv').onclick = () => { if (S.idx > 0) { S.idx--; viewExam(); window.scrollTo(0, 0); } };
   $('nx').onclick = () => { if (S.idx < n - 1) { S.idx++; viewExam(); window.scrollTo(0, 0); } else confirmSubmit(); };
@@ -1417,6 +1418,25 @@ function viewExam() {
   $('lxm').onclick = () => lxModeSet('s');
 }
 
+/* ⏭ প্রথমবার উত্তর দিলে একটু পরে নিজে পরের প্রশ্ন। শেষ প্রশ্নে না; আগে/পরে চাপলে বা কোনো পাতা-ঢাকা খোলা থাকলে বাতিল */
+function autoNext(btn, go) {
+  clearTimeout(autoNext.t);
+  if (!go || !btn || !anOn()) return;
+  autoNext.t = setTimeout(() => { if (btn.isConnected && !$('overlay').innerHTML) { btn.click(); } }, 450);
+}
+function anOn() { try { return localStorage.getItem('lx_autonext') !== '0'; } catch (e) { return true; } }
+function anChip() {          // ▦ তালিকার মাথায় ছোট চিপ — পরীক্ষার পাতায় কোনো জায়গা নেয় না
+  const h = document.querySelector('#overlay .sheet h3'); if (!h) return;
+  const b = document.createElement('button'), paint = () => { b.textContent = '⏭ Auto ' + (anOn() ? 'ON' : 'OFF'); };
+  b.className = 'chip'; b.style.cssText = 'margin-left:auto;margin-right:6px;cursor:pointer'; paint();
+  b.onclick = () => { try { localStorage.setItem('lx_autonext', anOn() ? '0' : '1'); } catch (e) {} clearTimeout(autoNext.t); paint(); };
+  h.insertBefore(b, h.lastElementChild);
+}
+function skipBtn(btn, ans, jump) {   // জমার বাক্সে বাকি থাকলে "ফিরে যাই" সোজা প্রথম বাকি প্রশ্নে নেয়
+  const k = ans.findIndex(x => !(x >= 0)); if (!btn || k < 0) return;
+  btn.textContent = T('বাকিতে যাও', 'Go to skipped');
+  btn.onclick = () => { $('overlay').innerHTML = ''; jump(k); };
+}
 function tapPaint(ans, idx, n) {          // অপশন চাপলে শুধু হাইলাইট, গণনা ও বার বদলায়
   document.querySelectorAll('#app .options-list .option-label').forEach((b, i) => b.classList.toggle('sel', ans[idx] === i));
   const a = ans.filter(x => x >= 0).length, c = document.querySelector('#app .top .cnt b'), f = document.querySelector('#app .top .bar>i');
@@ -1427,6 +1447,7 @@ function openNav() {
   let d = '';
   for (let i = 0; i < n; i++) d += '<div class="dot' + (S.ans[i] >= 0 ? ' a' : '') + (i === S.idx ? ' cur' : '') + '" data-i="' + i + '">' + bn(i + 1) + '</div>';
   $('overlay').innerHTML = '<div class="sheet" id="sh"><div class="p"><h3><span>'+T('প্রশ্ন তালিকা','Questions')+'</span><span class="chip">' + bn(answeredCount()) + '/' + bn(n) + '</span></h3><div class="dots" id="dts">' + d + '</div></div></div>';
+  anChip();
   $('sh').onclick = e => { if (e.target.id === 'sh') $('overlay').innerHTML = ''; };
   $('dts').onclick = e => { const x = e.target.closest('.dot'); if (!x) return; S.idx = +x.dataset.i; $('overlay').innerHTML = ''; if (lxScrollOn()) return lxJump(S.idx); viewExam(); window.scrollTo(0, 0); };
 }
@@ -1438,6 +1459,7 @@ function confirmSubmit() {
     '<div class="row"><button class="btn ghost" id="mc">'+T('ফিরে যাই','Go back')+'</button><button class="btn" id="mo">'+T('জমা দিন','Submit')+'</button></div></div></div>';
   $('mc').onclick = () => { $('overlay').innerHTML = ''; };
   $('mo').onclick = () => { $('overlay').innerHTML = ''; doSubmit(); };
+  skipBtn($('mc'), S.ans, k => { S.idx = k; if (lxScrollOn()) return lxJump(k); viewExam(); window.scrollTo(0, 0); });
 }
 
 function queueSave() { clearTimeout(S.saveT); S.saveT = setTimeout(saveNow, 1500); persist(); }
@@ -2336,6 +2358,19 @@ function wtTick() {
   if (!left) wtSubmit(true);
 }
 const wtOpt = (q, i, n, cls) => '<button class="qz-o ' + cls + '" data-wq="' + i + '" data-wo="' + n + '"><i>' + T('কখগঘ', 'ABCD')[n] + '</i><span>' + esc(q.o[n]) + '</span></button>';
+/* ⏬ উত্তর দিলে পরের প্রশ্ন সবসময় একই জায়গায় (টাইমার-বারের ঠিক নিচে) আসে; এর মধ্যে আঙুল দিলে বাতিল */
+function wtNext(i) {
+  const stop = () => clearTimeout(WT.sc);
+  ['touchstart', 'wheel'].forEach(ev => window.addEventListener(ev, stop, { once: true, passive: true }));
+  WT.sc = setTimeout(() => {
+    const nq = document.querySelectorAll('#app .qz-q')[i + 1], el = nq || $('wt-sub'), bar = document.querySelector('#app .wt-bar');
+    if (!el) return;
+    const head = bar ? (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight : 0, r = el.getBoundingClientRect();
+    const dy = nq ? r.top - head - 12 : r.bottom - window.innerHeight + 24;
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollBy({ top: dy, behavior: calm ? 'auto' : 'smooth' });
+  }, 320);
+}
 function wtDraw() {
   clearInterval(WT.tick);
   const R = WT.run;
@@ -2399,12 +2434,11 @@ function wtDraw() {
   on('#wt-go', wtStart);
   on('[data-wq]', (d, el) => {                        // পাতা আবার আঁকা হয় না, তাই scroll লাফায় না
     if (R.done) return;
-    const had = R.pick[d.wq] === +d.wo; if (had) delete R.pick[d.wq]; else R.pick[d.wq] = +d.wo;
+    const first = R.pick[d.wq] === undefined, had = R.pick[d.wq] === +d.wo; if (had) delete R.pick[d.wq]; else R.pick[d.wq] = +d.wo;
     document.querySelectorAll('#app [data-wq="' + d.wq + '"]').forEach(b => b.classList.toggle('sel', R.pick[d.wq] === +b.dataset.wo));
     const pc = Object.keys(R.pick).length; $('wt-cnt').textContent = bn(pc) + ' / ' + bn(R.list.length); const pb = $('wt-pbu'); if (pb) pb.style.width = Math.round(pc * 100 / R.list.length) + '%';
-    if (had) return;
-    const nq = document.querySelectorAll('#app .qz-q')[+d.wq + 1] || $('wt-sub'), nr = nq.getBoundingClientRect();
-    if (nr.top > window.innerHeight * 0.7 || nr.top < 70) { clearTimeout(WT.sc); WT.sc = setTimeout(() => nq.scrollIntoView({ behavior: 'smooth', block: nq.id ? 'center' : 'start' }), 250); }
+    clearTimeout(WT.sc);
+    if (first) wtNext(+d.wq);                // প্রথমবার উত্তর দিলেই পরেরটায়; উত্তর বদলালে পাতা নড়ে না
   });
   on('#wt-sub', () => { const left = R.list.length - Object.keys(R.pick).length; if (!left || confirm(bn(left) + T('টা প্রশ্ন বাকি। জমা দেবে?', ' questions left. Submit?'))) wtSubmit(); });
   on('#wt-quit', () => { if (confirm(T('পরীক্ষা বাতিল করবে?', 'Cancel the test?'))) { clearInterval(WT.tick); WT.run = null; wtDraw(); } });
@@ -4856,16 +4890,19 @@ function admMine() {           // 👤 শুধু অ্যাডমিনে�
 async function admPdfLoad() {
   let d; try { d = await call('pdfweeks'); } catch (e) { const b0 = $('ad-pdf'); if (b0) b0.innerHTML = '<p class="sub">' + esc(errText(e)) + '</p>'; return; }
   const box = $('ad-pdf'); if (!box) return;
-  const sv = lsG('adm_pdfw', '');
-  box.innerHTML = '<select class="aiin" id="pd-w">' + d.weeks.map(w => '<option value="' + w.a + '"' + (sv === w.a ? ' selected' : '') + '>' + w.f.slice(0, 5) + ' – ' + w.a.slice(0, 5) + (w.cur ? T(' (চলতি)', ' (current)') : '') + '</option>').join('') + '</select>' +
+  const sv0 = lsG('adm_pdfw', ''), has = d.weeks.find(w => w.a === sv0 && w.n > 0), sv = has ? sv0 : ((d.weeks.find(w => w.n > 0) || {}).a || '');   // ফাঁকা সপ্তাহ default হবে না
+  const nv = String(lsG('adm_pdfn', '0'));
+  box.innerHTML = '<select class="aiin" id="pd-w">' + d.weeks.map(w => '<option value="' + w.a + '"' + (sv === w.a ? ' selected' : '') + '>' + w.f.slice(0, 5) + ' – ' + w.a.slice(0, 5) + (w.cur ? T(' (চলতি)', ' (current)') : '') + ' · ' + bn(w.n || 0) + ' MCQ</option>').join('') + '</select>' +
+    '<div class="row" style="margin-top:8px;align-items:center"><span class="sub" style="margin:0;flex:none">' + T('কয়টা প্রশ্ন:', 'How many:') + '</span><select class="aiin" id="pd-n">' + [0, 10, 25, 50, 100].map(v => '<option value="' + v + '"' + (nv === String(v) ? ' selected' : '') + '>' + (v ? bn(v) : T('সব', 'All')) + '</option>').join('') + '</select></div>' +
     '<div class="row" style="margin-top:8px;align-items:center"><span class="sub" style="margin:0;flex:none">' + T('কোথায় যাবে:', 'Send to:') + '</span>' + pdfToSel('pd-to') + '</div><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-pk="mcq">📚 ' + T('প্রশ্ন', 'Questions') + '</button><button class="btn ghost sm" data-pk="theory">📖 Theory</button><button class="btn sm" data-pk="both">📦 ' + T('দুটোই', 'Both') + '</button></div>';
   $('pd-w').onchange = e => lsS('adm_pdfw', e.target.value);
   $('pd-to').onchange = e => lsS('adm_pdfto', e.target.value);
+  $('pd-n').onchange = e => lsS('adm_pdfn', e.target.value);
   box.querySelectorAll('[data-pk]').forEach(b => b.onclick = async () => {
     const all = box.querySelectorAll('[data-pk]'); all.forEach(x => x.disabled = true);
     toast(T('⏳ PDF বানানো হচ্ছে… ১ মিনিট লাগতে পারে','⏳ Building PDF… may take a minute'), 4000);
     try {
-      const r = await call('adminpdf', { a: $('pd-w').value, kind: b.dataset.pk, to: $('pd-to').value });
+      const r = await call('adminpdf', { a: $('pd-w').value, kind: b.dataset.pk, to: $('pd-to').value, lim: $('pd-n').value });
       let m;
       if (r.busy) m = T('⏳ এই PDF এখন বানানো হচ্ছে — একটু অপেক্ষা করো','⏳ This PDF is being built — please wait');
       else if (r.err && r.err.length && !r.sent) m = r.err.map(x => { const p = x.split(':'); return (p[0] === 'mcq' ? '📚 ' : '📖 ') + errText({ message: p[1] }); }).join(' · ');
@@ -5270,7 +5307,7 @@ function pxExam() {
     '<div class="q-text">' + esc(sp.q) + '</div><div class="options-list" id="pol">' + opts + '</div></div>',
     '<div class="in"><button class="btn ghost" id="ppv"' + (PX.idx === 0 ? ' disabled' : '') + '>'+T('← আগের','← Prev')+'</button><button class="grid-btn" id="pgr">▦</button>' +
     '<button class="btn" id="pnx">' + (PX.idx === n - 1 ? ''+T('শেষ ✓','Finish ✓')+'' : ''+T('পরের →','Next →')+'') + '</button></div>');
-  $('pol').onclick = e => { const b = e.target.closest('.option-label'); if (!b) return; const i = +b.dataset.i; PX.ans[PX.idx] = (PX.ans[PX.idx] === i) ? -1 : i; buzz(); tapPaint(PX.ans, PX.idx, n); };
+  $('pol').onclick = e => { const b = e.target.closest('.option-label'); if (!b) return; const i = +b.dataset.i, first = !(PX.ans[PX.idx] >= 0); PX.ans[PX.idx] = (PX.ans[PX.idx] === i) ? -1 : i; buzz(); tapPaint(PX.ans, PX.idx, n); autoNext($('pnx'), first && PX.idx < n - 1); };
   $('ppv').onclick = () => { if (PX.idx > 0) { PX.idx--; pxExam(); window.scrollTo(0, 0); } };
   $('pnx').onclick = () => { if (PX.idx < n - 1) { PX.idx++; pxExam(); window.scrollTo(0, 0); } else pxConfirm(); };
   $('pgr').onclick = pxNav;
@@ -5279,6 +5316,7 @@ function pxExam() {
 function pxNav() {
   const d = PX.ans.map((a, i) => '<button class="dot' + (a >= 0 ? ' a' : '') + (i === PX.idx ? ' cur' : '') + '" data-i="' + i + '">' + bn(i + 1) + '</button>').join('');
   $('overlay').innerHTML = '<div class="sheet" id="psh"><div class="p"><h3><span>'+T('প্রশ্ন তালিকা','Questions')+'</span><span class="chip">' + bn(pxAnswered()) + '/' + bn(PX.ans.length) + '</span></h3><div class="dots" id="pdt">' + d + '</div></div></div>';
+  anChip();
   $('psh').onclick = e => { if (e.target.id === 'psh') $('overlay').innerHTML = ''; };
   $('pdt').onclick = e => { const b = e.target.closest('.dot'); if (!b) return; PX.idx = +b.dataset.i; $('overlay').innerHTML = ''; pxExam(); };
 }
@@ -5287,6 +5325,7 @@ function pxConfirm() {
   $('overlay').innerHTML = '<div class="modal"><div class="box"><h3>'+T('জমা দেবে?','Submit?')+'</h3><p>' + (un ? bn(un) + ''+T('টি প্রশ্নের উত্তর দাওনি। ',' questions unanswered. ')+'' : '') + ''+T('জমা দিলে আর বদলানো যাবে না।','You cannot change answers after submitting.')+'</p><div class="row"><button class="btn ghost" id="pc">'+T('ফিরে যাই','Go back')+'</button><button class="btn" id="po">'+T('জমা দিন','Submit')+'</button></div></div></div>';
   $('pc').onclick = () => { $('overlay').innerHTML = ''; };
   $('po').onclick = () => { $('overlay').innerHTML = ''; pxFinish(); };
+  skipBtn($('pc'), PX.ans, k => { PX.idx = k; pxExam(); window.scrollTo(0, 0); });
 }
 
 async function pxFinish() {
