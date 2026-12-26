@@ -1135,7 +1135,7 @@ function call(action, extra) {                 // একই পড়ার অ�
 async function callNet(action, extra) {
   const u = new URL(API);
   u.searchParams.set('api', 'live'); u.searchParams.set('action', action); u.searchParams.set('init', INIT);
-  for (const k in (extra || {})) u.searchParams.set(k, extra[k]);
+  for (const k in (extra || {})) u.searchParams.set(k === 'c' ? 'cc' : k, extra[k]);   // 'c' Apps Script-এ reserved
   let j, last;
   const HEAVY = action === 'adminpdf' || action === 'exportresult' || action === 'lxbbuild' || action === 'wbmcq';   // v10.26: ভারী কাজ — লম্বা timeout, retry নয় (retry-তে 'busy' দেখাত)
   for (let t = 0; t < (HEAVY ? 1 : 2) && !j; t++) {          // নেটওয়ার্ক/cold-start আটকালে ২৫ সেকেন্ড পর আবার চেষ্টা
