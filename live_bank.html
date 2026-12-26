@@ -1092,7 +1092,7 @@ button,[data-tab],summary{touch-action:manipulation}
 </head>
 <body>
 <div class="wrap">
-  <div class="logo"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#04202e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></i> <span><em class="lv">LIVE</em> EXAM</span> <small id="who"></small><button id="home" aria-label="Home" class="hbtn"><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3.4 10.1c-.5.4-.4 1.2.2 1.4l1.4.4V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.100l1.400-.4c.6-.2.7-1 .2-1.4L12 3.200Z" fill="currentColor"/><path d="M9.600 21v-4.600a2.4 2.4 0 0 1 4.800 0V21Z" fill="#241500"/></svg></button><button id="gear" class="gbtn" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button><span class="langsw"><button id="lg-bn" aria-label="বাংলা" lang="bn">বাং</button><button id="lg-en" aria-label="English" lang="en">EN</button></span></div>
+  <div class="logo"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#04202e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></i> <span><em class="lv">LIVE</em> EXAM</span> <small id="who"></small><button id="home" aria-label="Home" class="hbtn"><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3.4 10.1c-.5.4-.4 1.2.2 1.4l1.4.4V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.100l1.400-.4c.6-.2.7-1 .2-1.4L12 3.200Z" fill="currentColor"/><path d="M9.600 21v-4.600a2.4 2.4 0 0 1 4.800 0V21Z" fill="#241500"/></svg></button><button id="gear" class="gbtn" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button></div>
   <div id="admin" class="admin hide"></div>
   <div id="pxnav" class="pxnav hide"></div>
   <div id="app"><div class="skel"><i></i><i></i><i></i></div></div>
@@ -1904,7 +1904,8 @@ function schedule() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); else tick(); });
 window.addEventListener('pagehide', saveNow);
 
-function syncLang() { $('lg-bn').classList.toggle('on', LANG === 'bn'); $('lg-en').classList.toggle('on', LANG === 'en'); $('lg-bn').setAttribute('aria-pressed', LANG === 'bn'); $('lg-en').setAttribute('aria-pressed', LANG === 'en'); document.documentElement.lang = LANG; }
+function syncLang() { document.documentElement.lang = LANG; }
+const stLang = () => '<div class="row" style="align-items:center;margin-bottom:10px"><b style="flex:1">🌐 ' + T('ভাষা', 'Language') + '</b><span class="langsw">' + [['bn', 'বাংলা'], ['en', 'English']].map(x => '<button data-lg="' + x[0] + '" class="' + (LANG === x[0] ? 'on' : '') + '" aria-pressed="' + (LANG === x[0]) + '" style="padding:8px 14px">' + x[1] + '</button>').join('') + '</span></div>';
 function redraw() {
   $('overlay').innerHTML = '';
   try {
@@ -1924,7 +1925,7 @@ function setLang(l) {
   syncLang(); redraw();
   call('pxlang', { lg: l }).catch(() => {});     // বটের মেসেজও এই ভাষায় যাবে
 }
-$('lg-bn').onclick = () => setLang('bn'); $('lg-en').onclick = () => setLang('en'); syncLang();
+syncLang();
 
 /* ═════════ v10.14 — ব্যক্তিগত পরীক্ষা: 🎯 Weak-Spot + 📝 আমার পরীক্ষা (ফল শুধু নিজে দেখবে) ═════════ */
 let PXRE = null;
@@ -4948,10 +4949,10 @@ async function openSettings(tab) {
   stClose();
   const bx = document.createElement('div'); bx.id = 'stp';
   bx.style.cssText = 'position:fixed;inset:0;z-index:55;background:rgba(2,3,8,.82);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 56px) 14px 40px';
-  document.body.appendChild(bx); bx.onclick = e => { if (e.target === bx) stClose(); };
+  document.body.appendChild(bx); bx.onclick = e => { const g = e.target.closest('[data-lg]'); if (g) { if (g.dataset.lg !== LANG) { setLang(g.dataset.lg); openSettings(); } } else if (e.target === bx) stClose(); };
   if (!PX.meta) {
     /* ডেটা আসার আগেই বন্ধ-বাটনসহ খোলস দেখাও — সার্ভার ধীর হলেও যেন আটকে না যাই */
-    bx.innerHTML = '<div class="card gold" style="width:100%;max-width:520px;padding:16px;margin:0"><div class="row" style="align-items:center;margin-bottom:10px"><b style="flex:1;font-size:17px">' + pxI('gear') + ' ' + T('সেটিংস', 'Settings') + '</b><button class="xbtn xl" id="st-x0" aria-label="' + T('বন্ধ করো', 'Close') + '">✕ ' + T('বন্ধ', 'Close') + '</button></div><div class="skel" role="status"><p>' + T('লোড হচ্ছে…', 'Loading…') + '</p><i></i><i></i><i></i></div></div>';
+    bx.innerHTML = '<div class="card gold" style="width:100%;max-width:520px;padding:16px;margin:0"><div class="row" style="align-items:center;margin-bottom:10px"><b style="flex:1;font-size:17px">' + pxI('gear') + ' ' + T('সেটিংস', 'Settings') + '</b><button class="xbtn xl" id="st-x0" aria-label="' + T('বন্ধ করো', 'Close') + '">✕ ' + T('বন্ধ', 'Close') + '</button></div>' + stLang() + '<div class="skel" role="status"><p>' + T('লোড হচ্ছে…', 'Loading…') + '</p><i></i><i></i><i></i></div></div>';
     $('st-x0').onclick = () => { if (BK.length && BK.indexOf(bx) >= 0) history.back(); else stClose(); };
     try { PX.meta = await call('pxmeta', langSet() ? { lg: LANG } : {}); } catch (e) {}
     if (!bx.isConnected) return;                 // লোড হওয়ার সময় ইউজার বন্ধ করে দিলে আর আঁকবো না
@@ -4974,7 +4975,7 @@ async function openSettings(tab) {
     (adm ? '<span class="sch ' + (nch ? 'chg' : '') + '"><i class="dot"></i>' + (nch ? '✎ ' + bn(nch) + T('টি অপশন বদলানো', ' option(s) changed') : T('✓ অপশন সাধারণ', '✓ options normal')) + '</span>' : '') + '</div>';
   const mineCard = PX.meta ? '<div class="sec ' + (remOn ? 'on' : 'off') + '"><div class="sech"><span class="tile">📊</span><b>' + T('আমার তথ্য ও রিমাইন্ডার', 'My stats & reminders') + '</b><span class="badge ' + (remOn ? 'ok' : '') + '">' + (remOn ? T('🔔 চালু', '🔔 On') : T('🔕 বন্ধ', '🔕 Off')) + '</span></div>' + (busy ? '<div class="pxtools"><button class="btn ghost sm" id="px-rem">' + remLabel() + '</button></div><p class="sub" style="font-size:12px">' + T('পরীক্ষা চলছে — বাকি অপশন পরীক্ষার পর।', 'Exam in progress — other options after it.') + '</p>' : pxDashBtn().replace(/<button class="btn ghost sm" id="px-adm">.*?<\/button>/, '')) + '</div>' : '';
   const admBanner = '<div class="banner">👑 ' + T('এই ট্যাবের সব বদল সবার ওপর পড়ে। নিজের জন্য আলাদা অপশন → “👤 আমার জন্য” ট্যাব।', 'Everything in this tab affects everyone. Your own options → “👤 For me” tab.') + '</div>' + admStrip();
-  bx.innerHTML = '<div class="card gold" style="width:100%;max-width:520px;padding:16px;margin:0"><div class="row" style="align-items:center;margin-bottom:10px"><b style="flex:1;font-size:17px">' + pxI('gear') + ' ' + T('সেটিংস', 'Settings') + '</b><button class="xbtn xl" id="st-x" aria-label="' + T('বন্ধ করো', 'Close') + '">✕ ' + T('বন্ধ', 'Close') + '</button></div>' +
+  bx.innerHTML = '<div class="card gold" style="width:100%;max-width:520px;padding:16px;margin:0"><div class="row" style="align-items:center;margin-bottom:10px"><b style="flex:1;font-size:17px">' + pxI('gear') + ' ' + T('সেটিংস', 'Settings') + '</b><button class="xbtn xl" id="st-x" aria-label="' + T('বন্ধ করো', 'Close') + '">✕ ' + T('বন্ধ', 'Close') + '</button></div>' + stLang() + '' +
     (adm ? '<div class="tabs3" style="margin-top:6px"><button data-stab="gen" class="' + (STAB === 'gen' ? 'on' : '') + '">' + T('👤 আমার জন্য', '👤 For me') + '</button><button data-stab="adm" class="' + (STAB === 'adm' ? 'on' : '') + '">' + T('👥 সবার জন্য (অ্যাডমিন)', '👥 For everyone (Admin)') + '</button></div>' : '') +
     (STAB === 'adm' && adm ? admBanner + admPanel() : mineStrip + keyCard + mineCard + (adm ? admMine() : '')) + '</div>';
   bx.querySelectorAll('[data-stab]').forEach(b => b.onclick = () => openSettings(b.dataset.stab));
@@ -5449,7 +5450,7 @@ async function pxChOpen(code) {
     const b = document.createElement('button'); b.className = 'btn'; b.style.marginTop = '14px'; b.textContent = T('আবার চেষ্টা করো', 'Try again'); b.onclick = () => pxChOpen(code);
     const card = document.querySelector('#view .card') || [...document.querySelectorAll('.card')].pop(); if (card) card.appendChild(b);
     const d = document.createElement('p'); d.className = 'sub center'; d.style.cssText = 'font-size:11px;opacity:.7;word-break:break-word';
-    d.textContent = 'v2 · pxchget · ' + code + ' · ' + ((err && err.name) || '') + ': ' + String((err && err.message) || err).slice(0, 120); if (card) card.appendChild(d);
+    d.textContent = 'v3 · pxchget · ' + code + ' · ' + ((err && err.name) || '') + ': ' + String((err && err.message) || err).slice(0, 120); if (card) card.appendChild(d);
     call('state').then(() => { d.textContent += ' · state: OK'; }).catch(e => { d.textContent += ' · state: ' + String((e && e.message) || e).slice(0, 60); });
     return;
   }
