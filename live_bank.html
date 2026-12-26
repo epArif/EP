@@ -1140,7 +1140,8 @@ async function callNet(action, extra) {
   const HEAVY = action === 'adminpdf' || action === 'exportresult' || action === 'lxbbuild' || action === 'wbmcq';   // v10.26: ভারী কাজ — লম্বা timeout, retry নয় (retry-তে 'busy' দেখাত)
   for (let t = 0; t < (HEAVY ? 1 : 2) && !j; t++) {          // নেটওয়ার্ক/cold-start আটকালে ২৫ সেকেন্ড পর আবার চেষ্টা
     const ac = new AbortController(), to = setTimeout(() => ac.abort(), HEAVY ? 170000 : 25000);
-    try { const r = await fetch(u.toString(), { redirect: 'follow', signal: ac.signal }); j = await r.json(); }
+    u.searchParams.set('_', Date.now() + '' + t);   // পুরনো/আটকে থাকা redirect cache এড়াতে
+    try { const r = await fetch(u.toString(), { redirect: 'follow', cache: 'no-store', signal: ac.signal }); j = await r.json(); }
     catch (e) { last = e; }
     clearTimeout(to);
   }
@@ -5448,7 +5449,8 @@ async function pxChOpen(code) {
     const b = document.createElement('button'); b.className = 'btn'; b.style.marginTop = '14px'; b.textContent = T('আবার চেষ্টা করো', 'Try again'); b.onclick = () => pxChOpen(code);
     const card = document.querySelector('#view .card') || [...document.querySelectorAll('.card')].pop(); if (card) card.appendChild(b);
     const d = document.createElement('p'); d.className = 'sub center'; d.style.cssText = 'font-size:11px;opacity:.7;word-break:break-word';
-    d.textContent = 'pxchget · ' + code + ' · ' + ((err && err.name) || '') + ': ' + String((err && err.message) || err).slice(0, 120); if (card) card.appendChild(d);
+    d.textContent = 'v2 · pxchget · ' + code + ' · ' + ((err && err.name) || '') + ': ' + String((err && err.message) || err).slice(0, 120); if (card) card.appendChild(d);
+    call('state').then(() => { d.textContent += ' · state: OK'; }).catch(e => { d.textContent += ' · state: ' + String((e && e.message) || e).slice(0, 60); });
     return;
   }
   const wd = /Word Bank/.test(c.by), lg = document.querySelector('.logo span'); if (lg) lg.innerHTML = wd ? 'WORD EXAM' : 'CHALLENGE';
