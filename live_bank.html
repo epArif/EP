@@ -1104,7 +1104,7 @@ button,[data-tab],summary{touch-action:manipulation}
 <script>
 /* ════════════════ কনফিগ — শুধু এই লাইনটা বদলাও ════════════════
    lxaSetup('exam') Run করলে log/alert-এ যে /exec URL আসে সেটা এখানে বসাও */
-const API = 'https://script.google.com/macros/s/AKfycbzwNoWlyTTLNV682F3Yv21vkmkKUm56MM2PqHplvSK8qE6lJBGR1EvvI_TYMmn3CThA/exec';
+const API = 'https://script.google.com/macros/s/AKfycbyPk_21QFtI4CpjYEzU1Svv4xfhHls1sUYz1oVg57Gq4KdeB-FuRdKvOt8JXUut9NGr/exec';
 /* ═══════════════════════════════════════════════════════════ */
 
 const tg = window.Telegram && Telegram.WebApp;
@@ -5474,7 +5474,7 @@ async function pxChOpen(code) {
     setView('<div class="card gold"><div class="hero">' + pxI('book') + '</div><h1 class="center">' + esc(c.title || 'Word MCQ') + '</h1>' +
       '<div style="display:flex;gap:8px;margin-top:14px">' + stat(bn(c.n), T('প্রশ্ন', 'Questions')) + stat(bn(c.dur), T('মিনিট', 'Minutes')) + stat(bn(c.neg), T('নেগেটিভ', 'Negative')) + '</div>' +
       (c.mine ? '<p class="sub center" style="margin-top:14px">' + T('তুমি আগেই দিয়েছ', 'You have already taken it') + '</p>' : '<button class="btn" id="ch-go" style="margin-top:14px">' + pxI('play') + T(' পরীক্ষা শুরু', ' Start exam') + '</button>') + '</div>');
-    if (!c.mine) $('ch-go').onclick = () => pxChBegin(code, c);
+    if (!c.mine) { $('ch-go').onclick = () => pxChBegin(code, c); pxChBegin(code, c); }   // Word exam: লিংক চাপলেই শুরু
     return;
   }
   setView('<div class="card gold"><div class="emoji">⚔️</div><h1 class="center">'+T('চ্যালেঞ্জ','Challenge')+'</h1><p class="sub center"><b>' + esc(c.by) + '</b>'+T(' তোমাকে ',' gave you a ')+'' + bn(c.n) + ''+T('টি প্রশ্নের চ্যালেঞ্জ দিয়েছে। একই প্রশ্ন, তুমি আলাদাভাবে দাও — শেষে স্কোর মেলানো হবে।','-question challenge. Same questions — take it separately and the scores will be compared at the end.')+'</p>' + chBoardHtml(c.board) +
@@ -5548,6 +5548,7 @@ function hmHtml() {
     '</div>' +
     '<div class="hmlbl">' + T('আরও', 'MORE') + '</div><div class="hmg">' +
     (adm ? hmTile('nt', '📖', 'Notes', T('সব chapter · topic খুঁজে পড়ো', 'All chapters · search any topic'), 'wide tl') : '') +
+    hmTile('qb', '📚', 'QBank', T('আগের প্রশ্ন · টপিক ধরে practice', 'Previous questions · practice by topic'), 'wide tl') +
     hmTile('dash', '📊', 'Dashboard', T('তোমার ফল', 'Your results'), 'wide') +
     hmTile('portal', '📝', 'Exam Portal', T('সপ্তাহ বেছে exam দাও', 'Pick a week and take the exam'), 'wide tl') +
     (on ? '' : hmTile('live', '🔴', 'Live Exam', liveSub, 'wide live')) +
@@ -5603,6 +5604,7 @@ function hmPaint() {
     const t = e.target.closest('[data-hm]'); if (!t) return; const g = t.dataset.hm;
     if (g === 'day' || g === 'bank' || g === 'rt') return sdOpen(undefined, g);
     if (g === 'portal') return portalPick();
+    if (g === 'qb') return window.qbOpen && window.qbOpen();
     if (g === 'wb') return wbOpen('read');
     if (g === 'nt') return ntOpen();
     if (g === 'live') { PXON = true; return pxGo('live'); }
@@ -5723,7 +5725,6 @@ document.addEventListener('click',function(e){
 </script>
 <!-- QBank topic practice -->
 <style>
-#qbBtn{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;border:1px solid rgba(245,200,66,.45);background:#14141a;color:#f5c842;font:600 12.5px 'Noto Sans Bengali',sans-serif}
 #qbP{position:fixed;inset:0;z-index:9500;background:#0b0b10;color:#eee;overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 40px;font:14px/1.55 'Noto Sans Bengali',sans-serif}
 #qbP[hidden]{display:none}
 #qbP select,#qbP input,#qbP button{font:inherit;color:#eee;background:#16161e;border:1px solid #2c2c38;border-radius:10px;padding:8px 10px}
@@ -5733,7 +5734,6 @@ document.addEventListener('click',function(e){
 #qbP .o.ok{border-color:#2ecc87;background:#10291f}#qbP .o.no{border-color:#e5646e;background:#2b1519}
 #qbP .w{margin-top:8px;color:#9fd8cf;font-size:13px}
 </style>
-<button id="qbBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h13v-3"/></svg>QBank</button>
 <div id="qbP" hidden><div class="h"><b>Previous Question Bank</b><button class="x" id="qbX">বন্ধ</button></div>
 <div class="h"><input type="date" id="qbD"><select id="qbT"></select></div><div id="qbS"></div><div id="qbL"></div><div class="h"><button id="qbM">আরও ২০টি</button></div></div>
 <script>
@@ -5759,7 +5759,7 @@ var s=$('qbT');s.add(new Option('রুটিন অনুযায়ী',''));
 Object.keys(D.t).forEach(function(k){var c=D.q.filter(function(q){return q[0]===k}).length;if(c)s.add(new Option(D.t[k]+' ('+c+')',k))});
 var now=new Date();$('qbD').value=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
 $('qbD').onchange=function(){s.value='';show()};s.onchange=show;$('qbM').onclick=more;
-$('qbBtn').onclick=function(){$('qbP').hidden=false;show()};$('qbX').onclick=function(){$('qbP').hidden=true};
+window.qbOpen=function(){$('qbP').hidden=false;show()};$('qbX').onclick=function(){$('qbP').hidden=true};
 })();
 </script>
 </body>
