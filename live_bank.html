@@ -335,6 +335,19 @@ h1{font-size:21px;line-height:1.5;font-weight:700}
 .hmmark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--gold-1),var(--teal));display:grid;place-items:center;font:italic 700 22px 'Fraunces',serif;color:#14100a;box-shadow:0 6px 18px var(--gold-glow);flex:none}
 .hmt1{font:italic 600 28px/1.1 'Fraunces',serif;background:linear-gradient(135deg,#f3f1ec,var(--gold-1) 60%,var(--teal));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .hmt2{font-size:12.5px;color:var(--text-secondary);margin-top:2px}
+#hmq{width:100%;box-sizing:border-box;padding:10px 14px;margin:6px 0;border-radius:14px;border:1px solid var(--border-gold);background:var(--bg-surface);color:var(--text-primary);font:500 16px var(--font-bn)}
+.hmh{font:700 15px var(--font-bn);margin:18px 2px 8px}
+.hmt.hmc{flex-direction:row;align-items:center;gap:10px;min-height:56px;padding:10px 12px}.hmt.hmc .hmi{margin:0;padding:0;font-size:21px}#hm [hidden]{display:none!important}
+.hmsub{grid-column:1/-1;font:700 12px var(--font-bn);font-style:normal;color:var(--text-muted);padding:2px 8px}
+#hmtop{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hmbig{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:16px;border-radius:22px;border:1px solid color-mix(in srgb,var(--c) 28%,transparent);background:linear-gradient(155deg,color-mix(in srgb,var(--c) 14%,var(--bg-surface)),var(--bg-surface) 70%);color:var(--text-primary);font:700 16px var(--font-bn);text-align:left;cursor:pointer}
+.hmsq{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);font-style:normal}.hmsq svg{width:21px;height:21px}
+.hmdock{display:flex;flex-wrap:wrap;justify-content:space-around;margin:18px 0 6px}
+.hmcat,.hmap{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:8px 4px;border-radius:16px;color:var(--text-secondary);font:600 12px/1.3 var(--font-bn);text-align:center;cursor:pointer}
+.hmcat.on{background:var(--bg-surface);color:var(--text-primary)}
+.hmpan{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;padding:10px 6px;border-radius:20px;border:1px solid var(--border);background:var(--bg-surface)}
+#hmr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:44px;padding-top:14px;border-top:1px solid var(--border)}#hmr small{flex-basis:100%;text-align:center;color:var(--text-muted);font:600 11.5px var(--font-bn)}#hmr button{padding:7px 13px;border-radius:99px;border:1px solid var(--border);background:none;color:var(--text-secondary);font:600 12px var(--font-bn)}
+#hm [hidden]{display:none!important}
 .hmg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hmt{display:flex;flex-direction:column;gap:3px;text-align:left;min-height:122px;padding:16px;border-radius:20px;color:var(--text-primary);font-family:inherit;cursor:pointer;
   background:linear-gradient(160deg,var(--bg-elevated),var(--bg-surface));border:1px solid var(--border-gold);position:relative;overflow:hidden;animation:hmrise .45s var(--ease-smooth) both}
@@ -1734,12 +1747,6 @@ function renderAdmin(s) {         // মূল পাতায় এখন শ�
   const m = STL[s.st] || STL.none;
   a.innerHTML = '<div class="row" style="align-items:center"><span class="sub" style="margin:0;flex:3">👑 ' + m[0] + ' ' + T(m[1], m[2]) + '</span><button class="btn sm" id="a-open" style="flex:none">' + T('🎛 অ্যাডমিন প্যানেল', '🎛 Admin panel') + '</button></div>';
   $('a-open').onclick = () => openSettings('adm');
-  a.insertAdjacentHTML('beforeend', '<button class="btn ghost sm" id="xb-open" style="margin-top:8px">🛠 Exam Builder</button>');
-  $('xb-open').onclick = () => xbOpen();
-  a.insertAdjacentHTML('beforeend', '<button class="btn ghost sm" id="wb-open" style="margin-top:8px">📒 Word Bank</button>');
-  $('wb-open').onclick = () => wbOpen('read');
-  a.insertAdjacentHTML('beforeend', '<button class="btn ghost sm" id="sd-open" style="margin-top:8px">📅 Study Day + 🏦 QB</button>');
-  $('sd-open').onclick = () => sdOpen();
 }
 
 /* ═════════ v10.25 — 🏛 অ্যাপ থেকে Live Exam বানানো (শুধু অ্যাডমিন; সার্ভার আবার যাচাই করে) ═════════ */
@@ -1958,7 +1965,7 @@ function xbDrawForm() {
     '<div class="pxh">' + T('প্রশ্ন কোথা থেকে', 'Question source') + '</div><select class="aiin" id="xb-src">' + xbOpt('qb', T('🏦 আগে QBank, কম পড়লে AI', '🏦 QBank first, AI fills'), f.src) + xbOpt('qbonly', T('🏦 শুধু QBank', '🏦 QBank only'), f.src) + xbOpt('ai', T('✨ সব নতুন (AI)', '✨ All new (AI)'), f.src) + '</select>' +
     '<div class="pxh">③ ' + T('লেভেল', 'Level') + '</div><select class="aiin" id="xb-lv">' + xbOpt('easy', T('সহজ', 'Easy'), f.lv) + xbOpt('mix', T('মিশ্র', 'Mixed'), f.lv) + xbOpt('hard', T('কঠিন', 'Hard'), f.lv) + '</select>' +
     '<label style="display:flex;gap:8px;padding:6px 0"><input type="checkbox" id="xb-v"' + (f.v ? ' checked' : '') + '><span>🔍 ' + T('যাচাই চাই (২টা key শুধু উত্তর মেলাবে; সময় বেশি লাগবে)', 'Verify (2 keys only check answers; slower)') + '</span></label>' +
-    '<label style="display:flex;gap:8px;padding:6px 0"><input type="checkbox" id="xb-up"' + (f.up ? ' checked' : '') + (XB.m.gh ? '' : ' disabled') + '><span>📤 ' + T('শেষ হলে নিজে GitHub Portal-এ আপলোড (link যার কাছে থাকবে সে দেখতে পাবে)', 'Auto-upload to GitHub Portal when done (public)') + (XB.m.gh ? '' : ' — ' + T('আগে /ghtoken দাও', 'send /ghtoken first')) + '</span></label>' +
+    '<label style="display:flex;gap:8px;padding:6px 0"><input type="checkbox" id="xb-up"' + (f.up ? ' checked' : '') + (XB.m.gh ? '' : ' disabled') + '><span>📤 ' + T('শেষ হলে নিজে JSON upload → Exam Portal › Model Test (link যার কাছে থাকবে সে দেখতে পাবে)', 'Auto-upload to GitHub Portal when done (public)') + (XB.m.gh ? '' : ' — ' + T('আগে /ghtoken দাও', 'send /ghtoken first')) + '</span></label>' +
     '<button class="btn" id="xb-go" style="width:100%;margin-top:10px">' + T('🚀 প্রশ্ন বানানো শুরু', '🚀 Start generating') + '</button>';
   const tot = () => { const n = xbTotal(), ok = n >= XB.m.min && n <= XB.m.max; $('xb-tot').textContent = T('মোট ', 'Total ') + bn(n) + T('টি প্রশ্ন (', ' questions (') + XB.m.min + '–' + XB.m.max + ')'; $('xb-go').disabled = !ok || XB.busy; };
   const all = (a, fn) => bx.querySelectorAll('[' + a + ']').forEach(el => fn(el, +el.getAttribute(a)));
@@ -2011,7 +2018,7 @@ function xbDrawDone() {
     (j.got < j.need ? '<button class="btn ghost sm" id="xb-more" style="width:100%">' + T('➕ বাকিটা আবার বানাও', '➕ Generate the rest') + '</button>' : '') +
     (j.link ? '<p class="sub center" style="word-break:break-all">📤 ' + esc(j.link) + '<br><small>' + T('ফাইল দেখা যেতে কয়েক মিনিট লাগতে পারে', 'May take a few minutes to appear') + '</small></p><div class="row"><button class="btn ghost sm" id="xb-view">' + T('👁 খুলে দেখো', '👁 Open') + '</button><button class="btn ghost sm" id="xb-grp"' + (j.sent ? ' disabled' : '') + '>' + (j.sent ? T('✅ গ্রুপে পাঠানো', '✅ Sent') : T('📣 গ্রুপে পাঠাবে?', '📣 Send to group?')) + '</button></div>' : '') +
     (j.ghErr ? '<p class="sub center" style="color:var(--red)">❌ ' + esc(j.ghErr) + '</p>' : '') +
-    '<button class="btn" id="xb-gh" style="width:100%;margin-top:8px"' + (XB.m.gh ? '' : ' disabled') + '>' + (j.file ? T('📤 GitHub-এর ফাইল আপডেট', '📤 Update GitHub file') : T('📤 GitHub Portal-এ আপলোড', '📤 Upload to GitHub Portal')) + '</button></div>' +
+    '<button class="btn" id="xb-gh" style="width:100%;margin-top:8px"' + (XB.m.gh ? '' : ' disabled') + '>' + (j.file ? T('📤 JSON আপডেট (Portal › Model Test)', '📤 Update GitHub file') : T('📤 JSON upload → Portal › Model Test', '📤 Upload to GitHub Portal')) + '</button></div>' +
     '<div class="card" style="padding:14px"><div class="pxh" style="margin-top:0">🏛 Live Exam</div><select class="aiin" data-pb="t">' + sts.map(w => xbOpt(w[0], w[1], u.t)).join('') + '</select><select class="aiin" data-pb="o">' + wins.map(w => xbOpt(w[0], w[1], u.o)).join('') + '</select>' +
     '<div class="row"><input class="aiin" data-pb="d" type="number" min="1" max="600" value="' + u.d + '" placeholder="' + T('মিনিট', 'minutes') + '"><select class="aiin" data-pb="g">' + [['0', T('নেগেটিভ নেই', 'No negative')], ['0.25', '−০.২৫'], ['0.5', '−০.৫'], ['1', '−১']].map(w => xbOpt(w[0], w[1], u.g)).join('') + '</select></div>' +
     '<button class="btn" id="xb-live" style="width:100%">' + T('🚀 Live Exam বানাও', '🚀 Build Live Exam') + '</button></div>' +
@@ -5089,8 +5096,7 @@ function admPanel() {          // 👥 সবার ওপর প্রভাব
     '<div class="sec ' + (pub ? 'on' : 'off') + '"><div class="sech"><span class="tile">📅</span><b>' + T('সাপ্তাহিক/মাসিক পরীক্ষা', 'Weekly/Monthly exam') + '</b><span class="badge ' + (pub ? 'ok' : '') + '">' + (pub ? T('✅ সবার জন্য', '✅ Everyone') : T('🔒 শুধু আমি', '🔒 Only me')) + '</span></div>' +
     admSw('ad-wm', pub, T('সবার জন্য খোলা', 'Open for everyone'), T('বন্ধ থাকলে শুধু তুমি দিতে পারবে', 'When OFF only you can take it')) + '</div>' +
     '<div class="sec"><div class="sech"><span class="tile">📄</span><b>' + T('সাপ্তাহিক PDF', 'Weekly PDF') + '</b></div><div id="ad-pdf"><p class="sub">' + T('লোড হচ্ছে…', 'Loading…') + '</p></div>' +
-    '<p class="sub" style="font-size:12px;margin:6px 0 0">' + T('“কোথায় যাবে” বেছে নাও — inbox-এর জন্য বটকে আগে /start দিতে হবে; গ্রুপে গেলে সবাই দেখবে।', 'Pick the destination — inbox needs /start sent to the bot first; the group copy is visible to everyone.') + '</p></div>' +
-    '<div class="sec"><div class="sech"><span class="tile">📊</span><b>' + T('রিপোর্ট', 'Reports') + '</b></div><button class="btn ghost sm" id="px-adm" style="width:100%">' + T(pxI('crown') + ' সবার Self Test + 🚩 AI প্রশ্ন যাচাই', pxI('crown') + ' Everyone’s Self Tests + 🚩 AI review') + '</button><button class="btn ghost sm" id="px-qf" style="width:100%;margin-top:8px">' + T('🚩 প্রশ্ন flag — সংশোধন', '🚩 Flagged questions — fix') + '</button><button class="btn ghost sm" id="px-port" style="width:100%;margin-top:8px">' + T('📝 Exam Portal বোর্ড', '📝 Exam Portal board') + '</button></div>';
+    '<p class="sub" style="font-size:12px;margin:6px 0 0">' + T('“কোথায় যাবে” বেছে নাও — inbox-এর জন্য বটকে আগে /start দিতে হবে; গ্রুপে গেলে সবাই দেখবে।', 'Pick the destination — inbox needs /start sent to the bot first; the group copy is visible to everyone.') + '</p></div>';
 }
 const admMineTxt = o => admNowTxt(o);
 function admMine() {           // 👤 শুধু অ্যাডমিনের নিজের Self Test
@@ -5244,7 +5250,7 @@ async function openSettings(tab) {
   const mineStrip = '<div class="stsum" style="margin-top:12px"><span class="sch ' + (ks.length ? 'ok' : 'bad') + '"><i class="dot"></i>' + (ks.length ? '🔑 ' + bn(ks.length) + T(' key', ' keys') : T('🔑 key নেই', '🔑 no key')) + '</span>' +
     (PX.meta ? '<span class="sch ' + (remOn ? 'ok' : '') + '"><i class="dot"></i>' + (remOn ? T('🔔 রিমাইন্ডার চালু', '🔔 Reminders on') : T('🔕 রিমাইন্ডার বন্ধ', '🔕 Reminders off')) + '</span>' : '') +
     (adm ? '<span class="sch ' + (nch ? 'chg' : '') + '"><i class="dot"></i>' + (nch ? '✎ ' + bn(nch) + T('টি অপশন বদলানো', ' option(s) changed') : T('✓ অপশন সাধারণ', '✓ options normal')) + '</span>' : '') + '</div>';
-  const mineCard = PX.meta ? '<div class="sec ' + (remOn ? 'on' : 'off') + '"><div class="sech"><span class="tile">📊</span><b>' + T('আমার তথ্য ও রিমাইন্ডার', 'My stats & reminders') + '</b><span class="badge ' + (remOn ? 'ok' : '') + '">' + (remOn ? T('🔔 চালু', '🔔 On') : T('🔕 বন্ধ', '🔕 Off')) + '</span></div>' + (busy ? '<div class="pxtools"><button class="btn ghost sm" id="px-rem">' + remLabel() + '</button></div><p class="sub" style="font-size:12px">' + T('পরীক্ষা চলছে — বাকি অপশন পরীক্ষার পর।', 'Exam in progress — other options after it.') + '</p>' : pxDashBtn().replace(/<button class="btn ghost sm" id="px-adm">.*?<\/button>/, '')) + '</div>' : '';
+  const mineCard = PX.meta ? '<div class="sec ' + (remOn ? 'on' : 'off') + '"><div class="sech"><span class="tile">📊</span><b>' + T('রিমাইন্ডার', 'Reminders') + '</b><span class="badge ' + (remOn ? 'ok' : '') + '">' + (remOn ? T('🔔 চালু', '🔔 On') : T('🔕 বন্ধ', '🔕 Off')) + '</span></div>' + (busy ? '<div class="pxtools"><button class="btn ghost sm" id="px-rem">' + remLabel() + '</button></div><p class="sub" style="font-size:12px">' + T('পরীক্ষা চলছে — বাকি অপশন পরীক্ষার পর।', 'Exam in progress — other options after it.') + '</p>' : '<div class="pxtools"><button class="btn ghost sm" id="px-rem">' + remLabel() + '</button></div>') + '</div>' : '';
   const admBanner = '<div class="banner">👑 ' + T('এই ট্যাবের সব বদল সবার ওপর পড়ে। নিজের জন্য আলাদা অপশন → “👤 আমার জন্য” ট্যাব।', 'Everything in this tab affects everyone. Your own options → “👤 For me” tab.') + '</div>' + admStrip();
   bx.innerHTML = '<div class="card gold" style="width:100%;max-width:520px;padding:16px;margin:0"><div class="row" style="align-items:center;margin-bottom:10px"><b style="flex:1;font-size:17px">' + pxI('gear') + ' ' + T('সেটিংস', 'Settings') + '</b><button class="xbtn xl" id="st-x" aria-label="' + T('বন্ধ করো', 'Close') + '">✕ ' + T('বন্ধ', 'Close') + '</button></div>' + stLang() + '' +
     (adm ? '<div class="tabs3" style="margin-top:6px"><button data-stab="gen" class="' + (STAB === 'gen' ? 'on' : '') + '">' + T('👤 আমার জন্য', '👤 For me') + '</button><button data-stab="adm" class="' + (STAB === 'adm' ? 'on' : '') + '">' + T('👥 সবার জন্য (অ্যাডমিন)', '👥 For everyone (Admin)') + '</button></div>' : '') +
@@ -5617,9 +5623,10 @@ function pxResult() {
 function pxChips() {
   const m = PX.meta || {}; let h = '';
   if (m.streak) h += '<span class="chip">' + pxI('flame') + ' ' + bn(m.streak) + ''+T(' দিনের streak','-day streak')+'' + (m.today ? ' ✅' : '') + '</span>';
-  if (m.due) h += '<span class="chip r">'+T('⏰ আজ ','⏰ Today ')+'' + bn(m.due) + ''+T('টি due',' due')+'</span>';
+  if (m.due) h += '<button type="button" class="chip r" data-due="1" style="cursor:pointer;font-family:inherit">' + pxI('target') + ' ' + T('ভুল প্রশ্ন ' + bn(m.due) + 'টি আজ আবার দাও', 'Retry ' + m.due + ' missed today') + ' ›</button>';
   return h ? '<div class="chips" style="justify-content:center;margin-bottom:6px">' + h + '</div>' : '';
 }
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-due]')) { PXON = true; PX.tab = 'weak'; pxMenu(); } });
 const remLabel = () => (PX.meta && PX.meta.rem === 0) ? T(pxI('belloff')+' রিমাইন্ডার: বন্ধ',pxI('belloff')+' Reminders: Off') : T(pxI('bell')+' রিমাইন্ডার: চালু',pxI('bell')+' Reminders: On');
 function pxDashBtn() {
   return '<div class="pxtools"><button class="btn ghost sm" id="px-dash">'+T(pxI('chart')+' আমার Dashboard',pxI('chart')+' My Dashboard')+'</button>' +
@@ -5796,24 +5803,93 @@ async function pxAdmin() {
 const hmDayNo = () => Math.floor((Date.now() + 6 * 3600000) / 864e5) - Date.UTC(2026, 11, 20) / 864e5 + 1;
 const hmAdm = () => { if (S.admin || (PX.meta && PX.meta.adm)) return true; try { return localStorage.getItem('lx_adm') === '1'; } catch (e) { return false; } };   // শুধু পড়ে; lx_adm লেখা হয় কেবল সার্ভারের উত্তর পেলে (আগে cache থেকেই 0 লিখে ফেলত, তাই কার্ড গায়েব হত)
 const hmTile = (go, ic, ttl, sub, cls) => '<button class="hmt ' + (cls || '') + '" data-hm="' + go + '"><span class="hmi">' + ic + '</span><div><b>' + ttl + '</b><br><span class="s">' + sub + '</span></div></button>';
+/* Home-এর সব feature: [key, icon, নাম, খোঁজার শব্দ, শুধু-অ্যাডমিন, কী করবে] */
+const hmPx = m => { PX.tab = 'me'; PX.sel.mode = m; pxMenu(); };
+const HM_SEC = () => [
+['📖 ' + T('পড়া', 'Study'), 'gd', [
+['day', '📅', T('আজকের পড়া', 'Today'), 'ajker pora porashona porasuna study day hub পড়াশোনা', 1, () => sdOpen(undefined, 'day')],
+['rt', '🗓', 'Routine', 'রুটিন porar somoy', 1, () => sdOpen(undefined, 'rt')],
+['nt', '📖', 'Notes', 'নোট note porashona porasuna chapter topic', 1, () => ntOpen()],
+['bank', '🏦', 'Math QB', 'ম্যাথ অংক onko question bank', 1, () => sdOpen(undefined, 'bank')],
+['sai', '🤖', 'Study AI', 'এআই gemini proshno', 1, () => sdOpen(undefined, 'ai')],
+['wb', '📒', 'Word Bank', 'শব্দ sobdo vocabulary', 1, () => wbOpen('read')],
+['pr', '✏️', 'Practice', 'word quiz অনুশীলন onushilon', 1, () => wbOpen('quiz')],
+['hard', '🧠', 'Hard Words', 'কঠিন শব্দ kothin', 1, () => wbOpen('hard')]]],
+['📝 ' + T('পরীক্ষা', 'Exams'), 'tl', [
+['xb', '🛠', 'Exam Builder', 'exam builder এক্সাম বিল্ডার banano json upload model test', 1, () => xbOpen()],
+['me', '🧪', 'Self Test', 'পরীক্ষা porikkha mcq weekly monthly', 0, () => hmPx(['trap', 'ai'].indexOf(PX.sel.mode) >= 0 ? 'day' : PX.sel.mode)],
+['weak', '🎯', 'Weak-Spot', 'দুর্বল durbol vul ভুল', 0, () => { PX.tab = 'weak'; pxMenu(); }],
+['live', '🔴', 'Live Exam', 'লাইভ পরীক্ষা porikkha', 0, () => { if (S.ls && S.ls.st === 'none') toast(T('এখন কোনো Live Exam নেই', 'No Live Exam right now'), 2500); pxGo('live'); }],
+['portal', '📝', 'Exam Portal', 'week month model সপ্তাহ', 0, () => portalPick()],
+['qb', '📚', 'Previous QBank', 'আগের প্রশ্ন ager proshno question bank', 0, () => window.qbOpen && window.qbOpen()],
+['trap', '🪤', 'Trap', 'ট্র্যাপ ফাঁদ', 0, () => hmPx('trap')],
+['aix', '✨', T('নিজের AI টেস্ট', 'My AI test'), 'এআই porikkha', 0, () => hmPx('ai')]]],
+['📊 ' + T('ফল', 'Results'), '', [
+['dash', '📊', 'Dashboard', 'ফল result fol streak', 0, () => pxDash()],
+['lb', '🏆', 'Leaderboard', 'র‍্যাংক rank লিডারবোর্ড', 0, () => pxLb()],
+['cov', '📈', 'Coverage', 'pdf koto pora কভারেজ', 1, () => wbOpen('cover')],
+['ww', '⚠️', T('Word দুর্বলতা', 'Weak words'), 'শব্দ sobdo weak durbol', 1, () => wbOpen('weak')]]],
+['👑 ' + T('অ্যাডমিন', 'Admin'), 'gd', [
+['pdf', '📄', T('PDF পাঠাও', 'Send PDF'), 'সাপ্তাহিক weekly pdf pathao', 1, () => hmSet('adm', /PDF/)],
+['wm', '📅', T('সাপ্তাহিক/মাসিক প্রকাশ', 'Weekly/Monthly publish'), 'weekly monthly exam', 1, () => hmSet('adm', /সাপ্তাহিক\/মাসিক|Weekly\/Monthly/)],
+['pick', '⭐', T('গ্রুপে Word পাঠাও', 'Post words to group'), 'pick send pathao', 1, () => wbOpen('pick')],
+['myopt', '👑', T('আমার Self Test অপশন', 'My Self Test options'), 'special option', 1, () => hmSet('adm', /Self Test/)],
+['qf', '🚩', T('প্রশ্নের Flag', 'Question flags'), 'flag vul report', 1, () => qfPage()],
+['aif', '🚩', T('AI প্রশ্নের Flag', 'AI question flags'), 'flag vul', 1, () => pxAiAdmin()],
+['wf', '🚩', T('Word-এর Flag', 'Word flags'), 'flag vul শব্দ', 1, () => wbOpen('flags')],
+['pb', '📋', T('Portal বোর্ড', 'Portal board'), 'board score', 1, () => portBoard('date')],
+['all', '👥', T('সবার Self Test', 'Everyone’s Self Tests'), 'board score', 1, () => pxAdmin()]]],
+['👤 ' + T('আমার', 'Mine'), '', [
+['rem', '🔔', T('রিমাইন্ডার', 'Reminders'), 'reminder notification', 0, () => hmSet('gen', /রিমাইন্ডার|reminder/i)]]]
+];
+async function hmSet(tab, re) {               // সেটিংস খুলে সোজা দরকারি ঘরে
+  await openSettings(tab);
+  const b = [...document.querySelectorAll('#stp .sech b')].find(x => re.test(x.textContent));
+  if (b) b.closest('.sec').scrollIntoView({ block: 'center' });
+}
+function hmHub(title, list) {                 // জোড়া লাগানো পাতা
+  pwBack(true);
+  setView('<div id="pw"><div class="hmlbl">' + title + '</div><div class="hmg">' + list.map((x, i) => '<button class="hmt wide" data-h="' + i + '"><div><b>' + x[0] + '</b></div></button>').join('') +
+    '<button class="hmt wide" data-h="home"><div><b>← Home</b></div></button></div></div>');
+  $('pw').onclick = e => {
+    const t = e.target.closest('[data-h]'); if (!t) return;
+    if (t.dataset.h === 'home') { hmPaint.k = null; return hmPaint(); }
+    list[+t.dataset.h][1](); pwBack(false);
+  };
+}
+let HMQ = '';
+const hmRecent = () => { try { return JSON.parse(localStorage.getItem('lx_recent')) || []; } catch (e) { return []; } };
+let HMO = '', HMS = false;                    // খোলা ভাগ · search খোলা কি না
+const HM_IC = { pdf: 'book', wm: 'cal', pick: 'star', myopt: 'crown', qf: 'flag', aif: 'flag', wf: 'flag', pb: 'chart', all: 'crown', cov: 'chart', key: 'key', rem: 'bell', lang: 'gear', day: 'cal', rt: 'week', nt: 'book', bank: 'bank', sai: 'bot', wb: 'book', pr: 'play', hard: 'star', old: 'book', me: 'target', weak: 'warn', live: 'clock', portal: 'cal', qb: 'bank', trap: 'flag', aix: 'bot', dash: 'chart', lb: 'trophy', ww: 'warn', xb: 'gear', ctl: 'gear', flags: 'flag', boards: 'crown' };
+const HM_TOP = ['me', 'weak', 'wb', 'day'];   // রোজ লাগে → সবসময় সামনে
+const HM_C = ['#7cc8ff', '#ffd166', '#6ee7a8', '#c9a8ff', '#9aa4b8'];
 function hmHtml() {
   const on = S.ls && (S.ls.st === 'ready' || S.ls.st === 'running'), adm = hmAdm();
-  const liveSub = on ? '<b style="color:var(--green)">' + T('পরীক্ষা চলছে / আসছে — এখনই ঢোকো', 'Exam running / starting — join now') + '</b>' : S.ls && S.ls.st === 'done' ? T('শেষ পরীক্ষার ফল', 'Last exam result') : T('এখন কোনো পরীক্ষা নেই', 'No exam right now');
-  return '<div id="hm">' + (PX.meta && (PX.meta.streak || PX.meta.due) ? pxChips() : '') +
-    (on ? '<div class="hmg" style="margin-bottom:12px">' + hmTile('live', '🔴', 'Live Exam', liveSub, 'wide live') + '</div>' : '') +
-    '<div class="hmg">' +
-    hmTile('me', '🧪', 'Self Test', T('বিষয় বেছে নিজে পরীক্ষা', 'Pick subjects, test yourself'), 'gd') +
-    hmTile('weak', '🎯', 'Weak-Spot Test', T('যেখানে ভুল বেশি', 'Where you slip most'), 'tl') +
-    (adm ? hmTile('wb', '📒', 'Word Bank', T('পড়া + practice', 'Read + practice'), 'tl') + hmTile('day', '📅', 'Study Hub', T('আজকের পড়া, drill, Sir chat', 'Today’s study, drill, Sir chat'), 'gd') : '') +
-    '</div>' +
-    '<div class="hmlbl">' + T('আরও', 'MORE') + '</div><div class="hmg">' +
-    (adm ? hmTile('xb', '🛠', 'Exam Builder', T('AI দিয়ে model test / Live Exam', 'AI model tests / Live Exam'), 'wide gd') : '') +
-    (adm ? hmTile('nt', '📖', 'Notes', T('সব chapter · topic খুঁজে পড়ো', 'All chapters · search any topic'), 'wide tl') : '') +
-    hmTile('qb', '📚', 'QBank', T('আগের প্রশ্ন · টপিক ধরে practice', 'Previous questions · practice by topic'), 'wide tl') +
-    hmTile('dash', '📊', 'Dashboard', T('তোমার ফল', 'Your results'), 'wide') +
-    hmTile('portal', '📝', 'Exam Portal', T('সপ্তাহ বেছে exam দাও', 'Pick a week and take the exam'), 'wide tl') +
-    (on ? '' : hmTile('live', '🔴', 'Live Exam', liveSub, 'wide live')) +
-    '</div></div>';
+  const secs = HM_SEC().map((x, i) => [x[0].slice(x[0].indexOf(' ') + 1), ['book', 'clock', 'chart', 'crown', 'bell'][i], x[2].filter(f => adm || !f[4]), HM_C[i]]);
+  const all = [].concat(...secs.map(x => x[2]));
+  const ico = (n, c) => '<i class="hmsq" style="--c:' + c + '">' + pxI(n) + '</i>';
+  const top = HM_TOP.map((k, i) => { const f = all.find(x => x[0] === k); return f ? '<button class="hmbig" style="--c:' + HM_C[i] + '" data-hm="' + k + '">' + ico(HM_IC[k], HM_C[i]) + '<b>' + (k === 'day' ? 'Study Hub' : f[2]) + '</b></button>' : ''; }).join('');
+  const rec = hmRecent().filter(k => HM_TOP.indexOf(k) < 0).map(k => all.find(f => f[0] === k)).filter(Boolean).slice(0, 3);
+  const panels = secs.map((x, i) => '<div class="hmpan" data-p="' + i + '"' + (HMO === String(i) ? '' : ' hidden') + '>' +
+    x[2].filter(f => HM_TOP.indexOf(f[0]) < 0).map(f => (adm && f[0] === 'xb' ? '<em class="hmsub">' + T('সবার জন্য পরীক্ষা বানাও', 'Make an exam for everyone') + '</em>' : adm && f[0] === 'live' ? '<em class="hmsub">' + T('নিজে পরীক্ষা দাও', 'Take an exam yourself') + '</em>' : '' ) + (f[0] === 'pdf' ? '<em class="hmsub">' + T('পাঠাও ও চালাও', 'Send & run') + '</em>' : f[0] === 'qf' ? '<em class="hmsub">Flag</em>' : f[0] === 'pb' ? '<em class="hmsub">' + T('বোর্ড', 'Boards') + '</em>' : '') + '<button class="hmap" data-hm="' + f[0] + '" data-q="' + esc((f[2] + ' ' + f[3]).toLowerCase()) + '">' + ico(HM_IC[f[0]], x[3]) + '<span>' + f[2] + '</span></button>').join('') + '</div>').join('');
+    return '<div id="hm">' + (PX.meta && (PX.meta.streak || PX.meta.due) ? pxChips() : '') +
+    (on ? '<button class="hmt wide live" data-hm="live" style="margin-bottom:10px"><div><b>' + T('Live Exam চলছে / আসছে — ঢোকো', 'Live Exam running / starting — join') + '</b></div></button>' : '') +
+    '<div id="hmtop">' + top + '</div>' +
+    '<div class="hmdock">' + secs.map((x, i) => x[2].length && i < 4 ? '<button class="hmcat' + (HMO === String(i) ? ' on' : '') + '" data-cat="' + i + '">' + ico(x[1], x[3]) + '<span>' + x[0] + '</span></button>' : '').join('') +
+    (secs[4] ? secs[4][2].map(f => '<button class="hmcat" data-hm="' + f[0] + '">' + ico(HM_IC[f[0]], HM_C[4]) + '<span>' + (f[0] === 'key' ? 'AI Key' : f[2]) + '</span></button>').join('') : '') +
+    '<button class="hmcat" data-find="1" aria-label="Search">' + ico('search', '#9aa4b8') + '<span>' + T('খোঁজো', 'Search') + '</span></button></div>' +
+    '<input id="hmq" type="search" autocomplete="off" aria-label="Search" placeholder="notes, builder…" value="' + esc(HMQ) + '"' + (HMS ? '' : ' hidden') + '>' +
+    panels +
+    (rec.length ? '<div id="hmr"><small>' + T('সম্প্রতি খোলা (shortcut)', 'Recently opened (shortcuts)') + '</small>' + rec.map(f => '<button data-hm="' + f[0] + '">↺ ' + f[2] + '</button>').join('') + '</div>' : '') +
+    '</div>';
+}
+function hmFilter() {
+  const q = HMQ.trim().toLowerCase();
+  document.querySelectorAll('#hm .hmpan').forEach(x => {
+    let k = 0; x.querySelectorAll('.hmap').forEach(b => { b.hidden = !!q && b.dataset.q.indexOf(q) < 0; if (!b.hidden) k++; });
+    x.hidden = q ? !k : x.dataset.p !== HMO;
+    x.querySelectorAll('.hmsub').forEach(h => h.hidden = !!q);
+  });
 }
 // 📝 Exam Portal: সপ্তাহ বেছে index.html?w=weekN খোলে (ফাইল-তালিকা চাপ দিলে তবেই দেখা হয়)
 let PW_LIST = null; try { const v = JSON.parse(localStorage.getItem('lx_pw')); if (Array.isArray(v) && v.length) PW_LIST = v; } catch (e) {}
@@ -5833,6 +5909,21 @@ async function pwFind() {
     return nums(/^week(\d+)\.json$/).concat(nums(/^month(\d+)\.json$/).map(n => 'm' + n), names.filter(n => /^model-[a-z]+-\d+\.json$/.test(n)).sort().map(n => n.slice(0, -5)));
   } catch (e) { return null; }
 }
+let PW_T = {}; try { PW_T = JSON.parse(localStorage.getItem('lx_pwt')) || {}; } catch (e) {}
+const pwName = n => {   // model ফাইলের ভেতরের শিরোনাম; না পেলে ফাইলের নাম
+  const t = PW_T[n], code = n.replace('model-', '').replace('-', ' #');
+  return '<span data-nm="' + n + '">' + (t ? esc(t[0]) + '<br><small>' + esc(code) + ' · ' + bn(t[1]) + T('টি MCQ', ' MCQs') + '</small>' : 'Model ' + esc(code)) + '</span>';
+};
+function pwTitles() {
+  PW_LIST && PW_LIST.filter(n => String(n).indexOf('model-') === 0).forEach(async n => {
+    try {
+      const a = await (await fetch('https://raw.githubusercontent.com/EParif/EP/main/' + n + '.json', { cache: 'no-cache' })).json();
+      if (!a[0] || !a[0].title) return;
+      PW_T[n] = [a[0].title, a.length]; localStorage.setItem('lx_pwt', JSON.stringify(PW_T));
+      const el = document.querySelector('[data-nm="' + n + '"]'); if (el) el.outerHTML = pwName(n);
+    } catch (e) {}
+  });
+}
 async function portalPick() {
   const draw = body => {
     setView('<div id="pw"><div class="hmlbl">📝 Exam Portal — ' + T('কোন সপ্তাহ?', 'Which week?') + '</div>' + body +
@@ -5844,7 +5935,10 @@ async function portalPick() {
       if (tg && tg.openLink) tg.openLink(u); else location.href = u;
     };
   };
-  const list = () => '<div class="hmg">' + PW_LIST.map(n => '<button class="hmt tl" style="min-height:0;padding:14px 16px" data-pw="' + n + '"><div><b>' + (typeof n !== 'string' ? 'Week ' + n : n.indexOf('model-') === 0 ? '🛠 ' + n.replace('model-', 'Model ').replace('-', ' ') : '📅 Month ' + n.slice(1)) + '</b></div></button>').join('') + '</div>';
+  const item = (n, label) => '<button class="hmt tl" style="min-height:0;padding:14px 16px" data-pw="' + n + '"><div><b>' + label + '</b></div></button>';
+  const group = (title, arr, lab) => arr.length ? '<div class="hmh">' + title + '</div><div class="hmg"' + (lab ? '' : ' style="grid-template-columns:1fr"') + '>' + arr.map(n => item(n, lab ? lab(n) : pwName(n))).join('') + '</div>' : '';
+  const isM = n => String(n).indexOf('model-') === 0, isMo = n => /^m\d+$/.test(n);
+  const list = () => group('Model Test', PW_LIST.filter(isM)) + group('Weekly', PW_LIST.filter(n => !isM(n) && !isMo(n)).reverse(), n => 'Week ' + n) + group('Monthly', PW_LIST.filter(isMo).reverse(), n => 'Month ' + String(n).slice(1));
   pwBack(true);
   const had = PW_LIST && PW_LIST.join();
   draw(PW_LIST ? list() : '<p>' + T('খোঁজা হচ্ছে…', 'Loading…') + '</p>');   // আগের তালিকা সাথে সাথে, পেছনে নতুনটা খোঁজে
@@ -5853,27 +5947,27 @@ async function portalPick() {
   if (found) { PW_LIST = found.length ? found : null; try { localStorage.setItem('lx_pw', JSON.stringify(found)); } catch (e) {} }
   if (!$('pw') || (had && PW_LIST && had === PW_LIST.join())) return;
   draw(PW_LIST ? list() : '<p>' + T('week ফাইল পাওয়া যায়নি। Internet দেখে আবার চেষ্টা করুন।', 'No week files found. Check your internet and retry.') + '</p>');
+  pwTitles();
 }
 function hmPaint() {
   pwBack(false);
   const h = hmHtml(), shown = !!$('hm');
+if (shown && document.activeElement === $('hmq')) return;   // লেখার সময় আবার আঁকে না
   if (shown && hmPaint.k === h) return;          // কিছু না বদলালে আবার আঁকে না (ঝিলিক বন্ধ)
   hmPaint.k = h; setView(h);
   $('app').classList.remove('vin');              // Home একদম স্থির: কোনো ভেসে ওঠা/নড়াচড়া নেই
   if (!shown) window.scrollTo(0, 0);
-  $('hm').onclick = e => {
-    const t = e.target.closest('[data-hm]'); if (!t) return; const g = t.dataset.hm;
-    if (g === 'day' || g === 'bank' || g === 'rt') return sdOpen(undefined, g);
-    if (g === 'xb') return xbOpen();
-    if (g === 'portal') return portalPick();
-    if (g === 'qb') return window.qbOpen && window.qbOpen();
-    if (g === 'wb') return wbOpen('read');
-    if (g === 'nt') return ntOpen();
-    if (g === 'live') { PXON = true; return pxGo('live'); }
-    PXON = true; PX.tab = g === 'weak' ? 'weak' : 'me';
-    if (g === 'dash') return pxDash();
-    pxMenu();
-  };
+  $('hmq').oninput = e => { HMQ = e.target.value; hmFilter(); };
+hmFilter();
+$('hm').onclick = e => {
+  const c = e.target.closest('[data-cat]');
+  if (c) { HMO = HMO === c.dataset.cat ? '' : c.dataset.cat; HMQ = ''; $('hmq').value = ''; document.querySelectorAll('.hmcat[data-cat]').forEach(b => b.classList.toggle('on', b.dataset.cat === HMO)); hmPaint.k = hmHtml(); return hmFilter(); }
+  if (e.target.closest('[data-find]')) { HMS = !HMS; HMQ = ''; $('hmq').value = ''; $('hmq').hidden = !HMS; if (HMS) $('hmq').focus(); hmPaint.k = hmHtml(); return hmFilter(); }
+  const t = e.target.closest('[data-hm]'); if (!t) return; const g = t.dataset.hm;
+  const f = [].concat(...HM_SEC().map(x => x[2])).find(x => x[0] === g); if (!f) return;
+  try { localStorage.setItem('lx_recent', JSON.stringify([g].concat(hmRecent().filter(k => k !== g)).slice(0, 4))); } catch (e) {}
+  HMQ = ''; PXON = true; f[5]();
+};
 }
 // Home খোলা থাকলে পরীক্ষার অবস্থা দেখে; launch-এ পরীক্ষা থাকলে নিজেই ঢুকে যায়
 async function hmState(launch) {
