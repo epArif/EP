@@ -1137,7 +1137,7 @@ async function callNet(action, extra) {
   u.searchParams.set('api', 'live'); u.searchParams.set('action', action); u.searchParams.set('init', INIT);
   for (const k in (extra || {})) u.searchParams.set(k === 'c' ? 'cc' : k, extra[k]);   // 'c' Apps Script-এ reserved
   let j, last;
-  const HEAVY = action === 'adminpdf' || action === 'exportresult' || action === 'lxbbuild' || action === 'wbmcq';   // v10.26: ভারী কাজ — লম্বা timeout, retry নয় (retry-তে 'busy' দেখাত)
+  const HEAVY = action === 'adminpdf' || action === 'exportresult' || action === 'lxbbuild' || action === 'wbmcq' || action === 'xbupload' || action === 'xbpublish';   // v10.26: ভারী কাজ — লম্বা timeout, retry নয় (retry-তে 'busy' দেখাত)
   for (let t = 0; t < (HEAVY ? 1 : 2) && !j; t++) {          // নেটওয়ার্ক/cold-start আটকালে ২৫ সেকেন্ড পর আবার চেষ্টা
     const ac = new AbortController(), to = setTimeout(() => ac.abort(), HEAVY ? 170000 : 25000);
     u.searchParams.set('_', Date.now() + '' + t);   // পুরনো/আটকে থাকা redirect cache এড়াতে
@@ -1634,6 +1634,7 @@ function sendMsg(r) {
 function wireAdminResult() {
   const xs = $('x-to'); if (xs) xs.onchange = e => lsS('adm_pdfto', e.target.value);
   document.querySelectorAll('[data-fk]').forEach(b => b.onclick = () => fixKeyModal(+b.dataset.fk));
+  document.querySelectorAll('button[data-qf]').forEach(b => b.onclick = () => { const q = S.res.qs[+b.dataset.qf]; qfSend(b, { q: q.q, o: q.o, a: q.ans, e: q.why, src: 'live' }); });
   ['csv', 'pdf'].forEach(f => { const b = $('x-' + f); if (b) b.onclick = () => exportResult(f); });
 }
 
@@ -1673,7 +1674,7 @@ function tabReview() {
     h += '<div class="card" style="padding:22px 18px"><div class="qno"><span>'+T('প্রশ্ন ','Question ')+'' + bn(i + 1) + '</span><span class="chip ' + (st === 'ok' ? 'g' : st === 'no' ? 'r' : 'b') + '">' + (st === 'ok' ? ''+T('✅ সঠিক','✅ Correct')+'' : st === 'no' ? ''+T('❌ ভুল','❌ Wrong')+'' : ''+T('⏭ স্কিপ','⏭ Skipped')+'') + '</span>' +
       (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + (S.mytm && S.mytm[i] ? '<span class="chip">⏱ ' + bn(S.mytm[i]) + ''+T('স','s')+'</span>' : '') + '</div><div class="q-text" style="font-size:16.5px">' + esc(sp.q) + '</div><div class="options-list">' + opts + '</div>' +
       (q.why ? '<div class="expl"><span class="l">Explanation</span>' + esc(String(q.why).replace(/^💡\s*/, '')) + '</div>' : '') +
-      (r.rows ? '<button class="btn ghost sm" style="margin-top:10px" data-fk="' + i + '">'+T('✏️ উত্তর (key) ঠিক করো','✏️ Fix answer key')+'</button>' : '') + (r.rows ? '<details class="who" data-q="' + i + '"><summary>'+T('👥 কে কোন অপশন নিল ▾','👥 Who picked which option ▾')+'</summary><div class="wb"></div></details>' : '') + '</div>';
+      qfBtn(i) + (r.rows ? '<button class="btn ghost sm" style="margin-top:10px" data-fk="' + i + '">'+T('✏️ উত্তর (key) ঠিক করো','✏️ Fix answer key')+'</button>' : '') + (r.rows ? '<details class="who" data-q="' + i + '"><summary>'+T('👥 কে কোন অপশন নিল ▾','👥 Who picked which option ▾')+'</summary><div class="wb"></div></details>' : '') + '</div>';
   });
   if (!shown) h += '<p class="sub center">'+T('এই ফিল্টারে কিছু নেই।','Nothing in this filter.')+'</p>';
   return h;
@@ -1710,12 +1711,13 @@ function admLiveHtml() {          // 🔴 Live Exam কন্ট্রোল —
   return '<div class="sec ' + acc + '"><div class="sech"><span class="tile">🔴</span><b>Live Exam</b><span class="badge ' + bc + (st === 'running' ? ' pulse' : '') + '">' + m[0] + ' ' + T(m[1], m[2]) + '</span></div><div class="row" style="flex-wrap:wrap">' +
     (st === 'ready' ? '<button class="btn sm" id="a-go">' + T('▶️ এখনই শুরু', '▶️ Start now') + '</button>' : '') +
     (st === 'running' ? '<button class="btn sm ghost" id="a-bd">' + T('📊 লাইভ স্কোর', '📊 Live scores') + '</button><button class="btn sm red" id="a-end">' + T('⏹ শেষ করুন', '⏹ End exam') + '</button>' : '') +
-    (st !== 'running' ? '<button class="btn sm' + (st === 'ready' ? ' ghost' : '') + '" id="a-new">' + T('🏛 নতুন পরীক্ষা বানাও', '🏛 Build new exam') + '</button>' : '') + '</div>' +
+    (st !== 'running' ? '<button class="btn sm' + (st === 'ready' ? ' ghost' : '') + '" id="a-new">' + T('🏛 নতুন পরীক্ষা বানাও', '🏛 Build new exam') + '</button>' : '') + '<button class="btn sm ghost" id="a-xb">🛠 Exam Builder</button></div>' +
     '<p class="sub" style="font-size:12px;margin:8px 0 0">' + T('বানানোর সময় “কখন শুরু” থেকে ⚡ এখনই শুরু বাছলে সাথে সাথেই চালু হবে।', 'Pick “⚡ Start now” in the builder to launch right after building.') + '</p></div>';
 }
 function admLiveWire() {
   const go = $('a-go'), en = $('a-end'), bd = $('a-bd'), nw = $('a-new');
   if (nw) nw.onclick = () => lbxOpen();
+  const xbb = $('a-xb'); if (xbb) xbb.onclick = () => xbOpen();
   if (bd) bd.onclick = () => { stClose(); adminBoard(); };
   if (go) go.onclick = async () => { go.disabled = true; try { await call('admin', { cmd: 'start' }); toast('' + T('▶️ শুরু হয়েছে', '▶️ Started')); } catch (e) { toast(errText(e), 3500); } stClose(); tick(); };
   if (en) en.onclick = () => {
@@ -1732,6 +1734,8 @@ function renderAdmin(s) {         // মূল পাতায় এখন শ�
   const m = STL[s.st] || STL.none;
   a.innerHTML = '<div class="row" style="align-items:center"><span class="sub" style="margin:0;flex:3">👑 ' + m[0] + ' ' + T(m[1], m[2]) + '</span><button class="btn sm" id="a-open" style="flex:none">' + T('🎛 অ্যাডমিন প্যানেল', '🎛 Admin panel') + '</button></div>';
   $('a-open').onclick = () => openSettings('adm');
+  a.insertAdjacentHTML('beforeend', '<button class="btn ghost sm" id="xb-open" style="margin-top:8px">🛠 Exam Builder</button>');
+  $('xb-open').onclick = () => xbOpen();
   a.insertAdjacentHTML('beforeend', '<button class="btn ghost sm" id="wb-open" style="margin-top:8px">📒 Word Bank</button>');
   $('wb-open').onclick = () => wbOpen('read');
   a.insertAdjacentHTML('beforeend', '<button class="btn ghost sm" id="sd-open" style="margin-top:8px">📅 Study Day + 🏦 QB</button>');
@@ -1889,6 +1893,152 @@ async function lbxOpen() {
     LBX.langs = {}; LBX.subs = []; LBX.sel = {}; LBX.avail = 0; LBX.busy = false; LBX.wk = {}; LBX.wr = [0, 0]; LBX.wn = [0, 0]; LBX.x = '';
     lbxDraw(); lbxLoad(false);
   } catch (e) { const b = $('lbx-box'); if (b) b.innerHTML = '<p class="sub center">' + esc(errText(e)) + '</p>'; }
+}
+
+/* ═════════ 🛠 Exam Builder (শুধু অ্যাডমিন; সার্ভার আবার যাচাই করে) ═════════ */
+const XB_PRE = {   // আনুমানিক বণ্টন — স্ক্রিনে বদলানো যায়
+  bcs:     { n: 'BCS Preli', g: '0.5', d: 60, p: { bn: 18, en: 18, bd: 18, int: 12, sci: 8, ict: 7, math: 10, reas: 9 } },
+  bank:    { n: 'Bank Preli', g: '0.25', d: 60, p: { bn: 25, en: 25, math: 15, reas: 5, bank: 5, bd: 8, int: 7, ict: 10 } },
+  primary: { n: 'Primary Teacher', g: '0.25', d: 60, p: { bn: 20, en: 20, math: 15, reas: 5, bd: 12, int: 4, sci: 4 } },
+  ntrca:   { n: 'NTRCA Preli', g: '0.5', d: 60, p: { bn: 25, en: 25, math: 25, bd: 13, int: 12 } },
+  job:     { n: 'Govt Job (Grade 10-20)', g: '0.25', d: 60, p: { bn: 20, en: 20, math: 20, bd: 12, int: 8 } },
+  custom:  { n: 'Model Test', g: '0.25', d: 30, p: { bn: 25 } }
+};
+const XB = { m: null, job: null, f: null, poll: 0, busy: false, pub: null };
+const xbNewForm = e => ({ e, title: XB_PRE[e].n + ' Model Test', v: XB.f ? XB.f.v : true, up: XB.f ? XB.f.up : !!(XB.m && XB.m.gh), lv: XB.f ? XB.f.lv : 'mix', src: XB.f ? XB.f.src : 'qb',
+  parts: Object.keys(XB_PRE[e].p).map(s => ({ s, n: XB_PRE[e].p[s], t: {}, x: '', open: false })) });
+function xbErr(e) {
+  const m = e && e.message;
+  return ({ NO_GH: T('GitHub token নেই — বটে /ghtoken দাও।', 'No GitHub token — send /ghtoken to the bot.'), NO_JOB: T('কোনো সেট নেই।', 'No set.'),
+    BUSY: T('আগের কাজ চলছে — একটু পরে চাপো।', 'Still working — try again shortly.'), FEW_Q: T('কমপক্ষে ১০টি প্রশ্ন লাগবে।', 'At least 10 questions needed.'),
+    MANY_Q: T('প্রশ্ন বেশি হয়ে গেছে।', 'Too many questions.'), BAD_SPEC: T('বাছাই পড়া যায়নি — বিশেষ নির্দেশ ছোট করো।', 'Bad selection — shorten the notes.') })[m] || errText(e);
+}
+function xbClose() { clearTimeout(XB.poll); const e = $('xb'); if (e) e.remove(); }
+async function xbOpen() {
+  xbClose(); stClose(); lbxClose();
+  const bx = document.createElement('div'); bx.id = 'xb';
+  bx.style.cssText = 'position:fixed;inset:0;z-index:56;background:var(--bg,#020308);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 56px) 14px 60px';
+  bx.innerHTML = '<div style="max-width:520px;margin:0 auto"><div class="row" style="align-items:center;margin-bottom:8px"><b>🛠 Exam Builder</b><button class="btn ghost sm" id="xb-x" style="flex:none">✕</button></div>' +
+    '<div class="row" style="margin-bottom:10px"><button class="btn sm">' + T('✨ AI দিয়ে নতুন', '✨ New with AI') + '</button><button class="btn ghost sm" id="xb-old">' + T('📚 আগের MCQ থেকে', '📚 From saved MCQs') + '</button></div><div id="xb-box"><div class="spin"></div></div></div>';
+  document.body.appendChild(bx);
+  $('xb-x').onclick = xbClose;
+  $('xb-old').onclick = () => { xbClose(); lbxOpen(); };
+  try {
+    XB.m = await call('xbmeta'); XB.job = XB.m.job;
+    if (!XB.f) XB.f = xbNewForm('bcs');
+    xbDraw();
+  } catch (e) { const b = $('xb-box'); if (b) b.innerHTML = '<p class="sub center">' + esc(xbErr(e)) + '</p>'; }
+}
+function xbDraw() {
+  if (!$('xb-box')) return;
+  clearTimeout(XB.poll);
+  if (!XB.job) return xbDrawForm();
+  if (XB.job.state === 'run') return xbDrawRun();
+  xbDrawDone();
+}
+const xbOpt = (v, l, cur) => '<option value="' + v + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + l + '</option>';
+const xbTotal = () => XB.f.parts.reduce((a, x) => a + (x.n || 0), 0);
+function xbDrawForm() {
+  const bx = $('xb-box'), f = XB.f, subs = XB.m.subs;
+  const part = (x, i) => {
+    const s = subs.find(y => y.k === x.s) || { t: [] }, sel = Object.keys(x.t).length;
+    return '<div class="card" style="padding:10px;margin-bottom:8px"><div class="row" style="align-items:center;gap:6px">' +
+      '<select class="aiin" data-xs="' + i + '" style="flex:3;margin:0">' + subs.map(y => xbOpt(y.k, esc(y.n) + ' · 🏦' + bn(y.c || 0), x.s)).join('') + '</select>' +
+      '<input class="aiin" data-xn="' + i + '" type="number" inputmode="numeric" min="1" max="' + XB.m.max + '" value="' + (x.n || '') + '" style="width:76px;flex:none;margin:0">' +
+      '<button class="btn ghost sm" data-xd="' + i + '" style="flex:none">✕</button></div>' +
+      '<button class="btn ghost sm" data-xo="' + i + '" style="margin-top:8px">📑 Topic: ' + (sel ? bn(sel) + T('টি বাছা', ' selected') : T('সব', 'all')) + (x.open ? ' ▴' : ' ▾') + '</button>' +
+      (x.open ? '<div style="max-height:220px;overflow:auto;padding:6px 2px">' + s.t.map(t => '<label style="display:flex;gap:8px;padding:5px 0;font-size:14px"><input type="checkbox" data-xt="' + i + '" value="' + t[0] + '"' + (x.t[t[0]] ? ' checked' : '') + '><span>' + esc(t[1]) + '</span></label>').join('') + '</div>' : '') +
+      '<input class="aiin" data-xx="' + i + '" maxlength="80" placeholder="' + T('বিশেষ নির্দেশ (ঐচ্ছিক) — যেমন: শুধু সমাস', 'Extra note (optional)') + '" value="' + esc(x.x) + '" style="margin:8px 0 0"></div>';
+  };
+  bx.innerHTML = '<div class="pxh">① ' + T('পরীক্ষার ধরন', 'Exam type') + '</div><select class="aiin" id="xb-e">' + Object.keys(XB_PRE).map(k => xbOpt(k, k === 'custom' ? T('✍️ নিজের মতো', '✍️ Custom') : XB_PRE[k].n, f.e)).join('') + '</select>' +
+    '<input class="aiin" id="xb-title" maxlength="80" value="' + esc(f.title) + '">' +
+    '<div class="pxh">② ' + T('বিষয় · topic · প্রশ্ন সংখ্যা', 'Subject · topic · count') + '</div>' + f.parts.map(part).join('') +
+    '<button class="btn ghost sm" id="xb-add" style="width:100%">' + T('＋ বিষয় যোগ করো', '＋ Add subject') + '</button>' +
+    '<p class="sub center" id="xb-tot"></p>' +
+    '<div class="pxh">' + T('প্রশ্ন কোথা থেকে', 'Question source') + '</div><select class="aiin" id="xb-src">' + xbOpt('qb', T('🏦 আগে QBank, কম পড়লে AI', '🏦 QBank first, AI fills'), f.src) + xbOpt('qbonly', T('🏦 শুধু QBank', '🏦 QBank only'), f.src) + xbOpt('ai', T('✨ সব নতুন (AI)', '✨ All new (AI)'), f.src) + '</select>' +
+    '<div class="pxh">③ ' + T('লেভেল', 'Level') + '</div><select class="aiin" id="xb-lv">' + xbOpt('easy', T('সহজ', 'Easy'), f.lv) + xbOpt('mix', T('মিশ্র', 'Mixed'), f.lv) + xbOpt('hard', T('কঠিন', 'Hard'), f.lv) + '</select>' +
+    '<label style="display:flex;gap:8px;padding:6px 0"><input type="checkbox" id="xb-v"' + (f.v ? ' checked' : '') + '><span>🔍 ' + T('যাচাই চাই (২টা key শুধু উত্তর মেলাবে; সময় বেশি লাগবে)', 'Verify (2 keys only check answers; slower)') + '</span></label>' +
+    '<label style="display:flex;gap:8px;padding:6px 0"><input type="checkbox" id="xb-up"' + (f.up ? ' checked' : '') + (XB.m.gh ? '' : ' disabled') + '><span>📤 ' + T('শেষ হলে নিজে GitHub Portal-এ আপলোড (link যার কাছে থাকবে সে দেখতে পাবে)', 'Auto-upload to GitHub Portal when done (public)') + (XB.m.gh ? '' : ' — ' + T('আগে /ghtoken দাও', 'send /ghtoken first')) + '</span></label>' +
+    '<button class="btn" id="xb-go" style="width:100%;margin-top:10px">' + T('🚀 প্রশ্ন বানানো শুরু', '🚀 Start generating') + '</button>';
+  const tot = () => { const n = xbTotal(), ok = n >= XB.m.min && n <= XB.m.max; $('xb-tot').textContent = T('মোট ', 'Total ') + bn(n) + T('টি প্রশ্ন (', ' questions (') + XB.m.min + '–' + XB.m.max + ')'; $('xb-go').disabled = !ok || XB.busy; };
+  const all = (a, fn) => bx.querySelectorAll('[' + a + ']').forEach(el => fn(el, +el.getAttribute(a)));
+  $('xb-e').onchange = e => { XB.f = xbNewForm(e.target.value); xbDrawForm(); };
+  $('xb-title').oninput = e => { f.title = e.target.value; };
+  $('xb-lv').onchange = e => { f.lv = e.target.value; };
+  $('xb-src').onchange = e => { f.src = e.target.value; };
+  $('xb-v').onchange = e => { f.v = e.target.checked; };
+  $('xb-up').onchange = e => { f.up = e.target.checked; };
+  $('xb-add').onclick = () => { if (f.parts.length >= 10) return; const used = f.parts.map(p => p.s), s = subs.find(y => used.indexOf(y.k) < 0) || subs[0]; f.parts.push({ s: s.k, n: 10, t: {}, x: '', open: false }); xbDrawForm(); };
+  all('data-xs', (el, i) => { el.onchange = () => { f.parts[i].s = el.value; f.parts[i].t = {}; xbDrawForm(); }; });
+  all('data-xn', (el, i) => { el.oninput = () => { f.parts[i].n = parseInt(el.value, 10) || 0; tot(); }; });
+  all('data-xd', (el, i) => { el.onclick = () => { f.parts.splice(i, 1); xbDrawForm(); }; });
+  all('data-xo', (el, i) => { el.onclick = () => { f.parts[i].open = !f.parts[i].open; xbDrawForm(); }; });
+  all('data-xt', (el, i) => { el.onchange = () => { if (el.checked) f.parts[i].t[el.value] = 1; else delete f.parts[i].t[el.value]; const b = bx.querySelector('[data-xo="' + i + '"]'), n = Object.keys(f.parts[i].t).length; if (b) b.textContent = '📑 Topic: ' + (n ? bn(n) + T('টি বাছা', ' selected') : T('সব', 'all')) + ' ▴'; }; });
+  all('data-xx', (el, i) => { el.oninput = () => { f.parts[i].x = el.value; }; });
+  $('xb-go').onclick = async () => {
+    const spec = JSON.stringify({ e: f.e, title: f.title, v: f.v ? 1 : 0, up: f.up ? 1 : 0, lv: f.lv, src: f.src, p: f.parts.filter(x => x.n > 0).map(x => ({ s: x.s, n: x.n, t: Object.keys(x.t), x: x.x })) });
+    if (encodeURIComponent(spec).length > 6000) return toast(T('বাছাই খুব বড় — কিছু topic বা নির্দেশ কমাও।', 'Selection too long — pick fewer topics or notes.'), 3500);
+    await xbDo('xbstart', { spec });
+  };
+  tot();
+}
+async function xbDo(act, x) {          // job বদলানো সব অনুরোধ এখান দিয়ে
+  if (XB.busy) return false;
+  XB.busy = true;
+  try { const r = await call(act, x); XB.job = r.job; XB.busy = false; xbDraw(); return true; }
+  catch (e) { XB.busy = false; toast(xbErr(e), 3500); return false; }
+}
+function xbDrawRun() {
+  const j = XB.job;
+  $('xb-box').innerHTML = '<div class="card gold" style="padding:14px"><h1 class="center" style="font-size:18px">' + esc(j.title) + '</h1><p class="sub center pulse">⏳ ' + T('প্রশ্ন তৈরি হচ্ছে', 'Generating') + ' — ' + bn(j.got) + '/' + bn(j.need) + '</p>' +
+    j.parts.map(p => '<div class="row" style="justify-content:space-between;font-size:14px"><span>' + esc(p.name) + '</span><span style="flex:none">' + bn(p.got) + '/' + bn(p.n) + (p.got >= p.n ? ' ✅' : '') + '</span></div>').join('') +
+    (j.checking ? '<p class="sub center">🔍 ' + T('যাচাইয়ের অপেক্ষায় ', 'Waiting for check: ') + bn(j.checking) + '</p>' : '') +
+    '<p class="sub" style="font-size:12px;margin-top:10px">' + T('পেছনে চলবে — app বন্ধ করলেও থামবে না। শেষ হলে বটে মেসেজ আসবে। প্রথম দফা শুরু হতে ১ মিনিটের মতো লাগতে পারে।', 'Runs in the background even if you close the app. The bot will message you when done.') + '</p>' +
+    '<button class="btn ghost" id="xb-stop" style="width:100%">' + T('বাতিল করো', 'Cancel') + '</button></div>';
+  $('xb-stop').onclick = e => { if (e.target.dataset.s) return xbDo('xbcancel'); e.target.dataset.s = 1; e.target.textContent = T('নিশ্চিত? আবার চাপো', 'Sure? Tap again'); };
+  XB.poll = setTimeout(async () => {
+    if (!$('xb')) return;
+    try { const r = await call('xbstatus'); XB.job = r.job; } catch (e) {}
+    xbDraw();
+  }, 10000);
+}
+function xbDrawDone() {
+  const j = XB.job, qs = j.qs || [], pre = XB_PRE[j.kind] || XB_PRE.custom, bx = $('xb-box');
+  const u = XB.pub && XB.pub.id === j.id ? XB.pub : (XB.pub = { id: j.id, t: '0', o: '0', g: pre.g, d: pre.d });
+  const sts = [['-1', T('⚡ এখনই শুরু', '⚡ Start now')], ['10', T('⏱ ১০ মিনিট পরে', '⏱ In 10 min')], ['60', T('⏱ ১ ঘণ্টা পরে', '⏱ In 1 hour')], ['0', T('✋ হাতে শুরু', '✋ Manual')]];
+  const wins = [['0', T('👥 সবাই একসাথে', '👥 Together')]].concat([120, 360, 720, 1440, 4320].map(v => [String(v), '🪟 ' + lbxMin(v) + T(' খোলা', ' open')]));
+  bx.innerHTML = '<div class="card gold" style="padding:14px"><h1 class="center" style="font-size:18px">' + esc(j.title) + '</h1><p class="sub center">' + (j.got >= j.need ? '✅ ' : '⚠️ ') + bn(j.got) + '/' + bn(j.need) + T('টি প্রশ্ন', ' questions') + ' · ' + (j.v ? T('🔍 যাচাই করা', '🔍 verified') : T('যাচাই ছাড়া — নিজে দেখে নাও', 'unverified — please review')) + '<br>🏦 QBank ' + bn(j.qb || 0) + ' · ✨ AI ' + bn(j.got - (j.qb || 0)) + '</p>' +
+    (j.got < j.need ? '<button class="btn ghost sm" id="xb-more" style="width:100%">' + T('➕ বাকিটা আবার বানাও', '➕ Generate the rest') + '</button>' : '') +
+    (j.link ? '<p class="sub center" style="word-break:break-all">📤 ' + esc(j.link) + '<br><small>' + T('ফাইল দেখা যেতে কয়েক মিনিট লাগতে পারে', 'May take a few minutes to appear') + '</small></p><div class="row"><button class="btn ghost sm" id="xb-view">' + T('👁 খুলে দেখো', '👁 Open') + '</button><button class="btn ghost sm" id="xb-grp"' + (j.sent ? ' disabled' : '') + '>' + (j.sent ? T('✅ গ্রুপে পাঠানো', '✅ Sent') : T('📣 গ্রুপে পাঠাবে?', '📣 Send to group?')) + '</button></div>' : '') +
+    (j.ghErr ? '<p class="sub center" style="color:var(--red)">❌ ' + esc(j.ghErr) + '</p>' : '') +
+    '<button class="btn" id="xb-gh" style="width:100%;margin-top:8px"' + (XB.m.gh ? '' : ' disabled') + '>' + (j.file ? T('📤 GitHub-এর ফাইল আপডেট', '📤 Update GitHub file') : T('📤 GitHub Portal-এ আপলোড', '📤 Upload to GitHub Portal')) + '</button></div>' +
+    '<div class="card" style="padding:14px"><div class="pxh" style="margin-top:0">🏛 Live Exam</div><select class="aiin" data-pb="t">' + sts.map(w => xbOpt(w[0], w[1], u.t)).join('') + '</select><select class="aiin" data-pb="o">' + wins.map(w => xbOpt(w[0], w[1], u.o)).join('') + '</select>' +
+    '<div class="row"><input class="aiin" data-pb="d" type="number" min="1" max="600" value="' + u.d + '" placeholder="' + T('মিনিট', 'minutes') + '"><select class="aiin" data-pb="g">' + [['0', T('নেগেটিভ নেই', 'No negative')], ['0.25', '−০.২৫'], ['0.5', '−০.৫'], ['1', '−১']].map(w => xbOpt(w[0], w[1], u.g)).join('') + '</select></div>' +
+    '<button class="btn" id="xb-live" style="width:100%">' + T('🚀 Live Exam বানাও', '🚀 Build Live Exam') + '</button></div>' +
+    '<div class="pxh">' + T('প্রশ্নগুলো (ভুল থাকলে ✕)', 'Questions (✕ removes)') + '</div>' +
+    qs.map((q, i) => '<div class="card" style="padding:10px;margin-bottom:8px;font-size:14px"><div class="row" style="align-items:flex-start"><div><small class="sub">' + esc(q.s) + '</small><br><b>' + bn(i + 1) + '. ' + esc(q.q) + '</b></div><button class="btn ghost sm" data-xr="' + i + '" style="flex:none">✕</button></div>' +
+      q.o.map((o, k) => '<div' + (k === q.a ? ' style="color:var(--green)"' : '') + '>' + 'কখগঘ'[k] + ') ' + esc(o) + '</div>').join('') + '<div class="sub" style="font-size:12px;margin:4px 0 0">' + esc(q.e) + '</div></div>').join('') +
+    '<button class="btn ghost" id="xb-new" style="width:100%">' + T('🗑 এই সেট বাদ দিয়ে নতুন', '🗑 Discard and start new') + '</button>';
+  bx.querySelectorAll('[data-pb]').forEach(el => el.onchange = () => { u[el.dataset.pb] = el.value; });
+  bx.querySelectorAll('[data-xr]').forEach(b => b.onclick = () => xbDo('xbdrop', { i: b.dataset.xr, q: qs[+b.dataset.xr].id }));
+  const more = $('xb-more'); if (more) more.onclick = () => xbDo('xbmore');
+  const view = $('xb-view'); if (view) view.onclick = () => { if (tg && tg.openLink) tg.openLink(j.link); else location.href = j.link; };
+  const grp = $('xb-grp'); if (grp) grp.onclick = async () => { if (!grp.dataset.s) { grp.dataset.s = 1; grp.textContent = T('হ্যাঁ, পাঠাও (আবার চাপো)', 'Yes, send (tap again)'); return; } grp.disabled = true; if (await xbDo('xblink')) toast(T('📣 গ্রুপে গেছে', '📣 Sent')); };
+  $('xb-gh').onclick = async () => { $('xb-gh').disabled = true; if (!(await xbDo('xbupload'))) { const b = $('xb-gh'); if (b) b.disabled = false; } };
+  $('xb-new').onclick = e => { if (e.target.dataset.s) return xbDo('xbcancel'); e.target.dataset.s = 1; e.target.textContent = T('নিশ্চিত? আবার চাপো', 'Sure? Tap again'); };
+  const live = $('xb-live');
+  live.onclick = async () => {
+    live.disabled = true;
+    try {
+      const x = { t: u.t, o: u.o, d: u.d, g: u.g }; if (live.dataset.f) x.force = '1';
+      const r = await call('xbpublish', x);
+      toast(T('✅ Live Exam প্রস্তুত — ', '✅ Live Exam ready — ') + r.title, 4000); xbClose(); tick();
+    } catch (e) {
+      live.disabled = false;
+      if (e && e.message === 'RUNNING') { live.dataset.f = 1; live.textContent = T('একটা পরীক্ষা চলছে — সেটা বাতিল করে বানাতে আবার চাপো', 'An exam is running — tap again to replace it'); return; }
+      toast(xbErr(e), 3500);
+    }
+  };
 }
 
 /* ═════════ main loop ═════════ */
@@ -4670,6 +4820,76 @@ async function pxAiPoolRun() {                 // জমা প্রশ্ন �
   finally { AI_BUSY = false; }
 }
 setTimeout(()=>{try{aiResume()}catch(e){}},2500);
+/* ═══ 🚩 v10.53 — যেকোনো প্রশ্নে flag → অ্যাডমিন সংশোধন → Sheet + GitHub ═══ */
+const qfBtn = i => '<button class="btn ghost sm" style="margin-top:10px" data-qf="' + i + '">' + T('🚩 প্রশ্নে ভুল আছে', '🚩 Report a mistake') + '</button>';
+async function qfSend(b, d) {
+  b.disabled = true;
+  try {
+    await call('pxqflag', { d: aiB64({ q: d.q, o: d.o, a: d.a, e: String(d.e || '').slice(0, 600), src: d.src }) });
+    b.textContent = T('🚩 জানানো হয়েছে', '🚩 Reported');
+  } catch (e) { b.disabled = false; toast(errText(e), 3500); }
+}
+const QF_SECS = [['all', 'সব', 'All'], ['portal', '📝 Portal', '📝 Portal'], ['self', '🧪 Self Test', '🧪 Self Test'], ['live', '🔴 Live Exam', '🔴 Live Exam']];
+const qfSecOf = s => /^(week|month)\d+$/.test(s) ? 'portal' : /^self:/.test(s) ? 'self' : s === 'live' ? 'live' : 'other';
+const qfIn = (x, sec) => sec === 'all' || String(x.src).split(',').some(s => qfSecOf(s) === sec);
+const qfSrcName = s => qfSecOf(s) === 'portal' ? '📝 Portal · ' + s : qfSecOf(s) === 'self' ? '🧪 Self Test' : s === 'live' ? '🔴 Live Exam' : s;
+let QF_SEC = 'all';
+async function qfPage() {
+  PXRE = () => qfPage();
+  setView('<div class="spin"></div>');
+  let d; try { d = await call('pxqflags'); } catch (e) { return pxErrCard(e); }
+  const L = d.list || [];
+  const card = (x, n) => '<div class="card" style="padding:16px" data-n="' + n + '"><div class="qno"><span>' + esc(String(x.src).split(',').map(qfSrcName).join(' + ')) + '</span><span class="chip r">🚩 ' + bn(x.n) + '</span></div>' +
+    '<div class="q-text" style="font-size:15px">' + esc(x.q) + '</div><div class="options-list">' + x.o.map((o, k) => '<div class="option-label' + (k === x.a ? ' right' : '') + '"><span class="option-circle">' + LET[k] + '</span><span class="t">' + esc(o) + '</span></div>').join('') + '</div>' +
+    (x.e ? '<div class="expl"><span class="l">Explanation</span>' + esc(x.e) + '</div>' : '') +
+    (x.why ? '<p class="sub" style="margin-top:8px">📝 ' + esc(x.why) + '</p>' : '') + (x.last ? '<p class="sub" style="margin-top:8px">⚠️ ' + esc(x.last) + '</p>' : '') +
+    '<div class="row" style="margin-top:10px"><button class="btn sm" data-op="ed">' + T('✏️ সংশোধন', '✏️ Edit') + '</button><button class="btn ghost sm" data-op="ok">' + T('✅ ঠিক আছে', '✅ Correct') + '</button><button class="btn ghost sm" data-op="del">' + T('🗑 পুল থেকে বাদ', '🗑 Remove') + '</button></div><div class="qfed"></div></div>';
+  setView('<div class="card gold"><h1 class="center">' + T('🚩 প্রশ্ন সংশোধন', '🚩 Fix questions') + '</h1><p class="sub center">' + bn(d.total) + T('টি অপেক্ষায়', ' waiting') + '</p><div class="row" style="flex-wrap:wrap;margin-bottom:8px">' + QF_SECS.map(s => '<button class="btn ' + (QF_SEC === s[0] ? '' : 'ghost ') + 'sm" data-sec="' + s[0] + '">' + T(s[1], s[2]) + ' ' + bn(L.filter(x => qfIn(x, s[0])).length) + '</button>').join('') + '</div><button class="btn ghost" id="qf-back">' + T('← ফিরে যাও', '← Back') + '</button></div>' +
+    (L.map((x, n) => qfIn(x, QF_SEC) ? card(x, n) : '').join('') || '<p class="sub center">' + T('এই অংশে কোনো flag নেই', 'No flags in this section') + '</p>'));
+  $('qf-back').onclick = () => pxMenu();
+  document.querySelectorAll('button[data-sec]').forEach(b => b.onclick = () => { QF_SEC = b.dataset.sec; qfPage(); });
+  document.querySelectorAll('.card[data-n]').forEach(c => {
+    const x = L[+c.dataset.n], ed = c.querySelector('.qfed');
+    const act = async (op, btn, data) => {
+      btn.disabled = true;
+      try {
+        const r = await call('pxqfix', Object.assign({ row: x.row, i: x.id, op: op }, data || {}));
+        toast((r.done ? '✅ ' : '⚠️ ') + r.msg, 5000);
+        if (r.done) c.remove(); else btn.disabled = false;
+      } catch (e) { btn.disabled = false; toast(e && e.message === 'BAD_DATA' ? T('৪টা আলাদা অপশন, প্রশ্ন ও ব্যাখ্যা লাগবে', 'Need 4 distinct options, question and explanation') : errText(e), 4500); }
+    };
+    c.querySelectorAll('button[data-op]').forEach(b => b.onclick = () => {
+      if (b.dataset.op !== 'ed') return act(b.dataset.op, b);
+      ed.innerHTML = '<textarea class="aiin qf-q" rows="3" style="margin-top:10px">' + esc(x.q) + '</textarea>' + x.o.map((o, k) => '<input class="aiin qf-o" value="' + esc(o) + '" placeholder="' + LET[k] + '" style="margin-top:6px">').join('') +
+        '<select class="aiin qf-a" style="margin-top:6px">' + x.o.map((o, k) => '<option value="' + k + '"' + (k === x.a ? ' selected' : '') + '>' + T('সঠিক উত্তর: ', 'Correct: ') + LET[k] + '</option>').join('') + '</select>' +
+        '<textarea class="aiin qf-e" rows="4" style="margin-top:6px">' + esc(String(x.e || '').replace(/^💡\s*/, '')) + '</textarea><button class="btn sm qf-save" style="margin-top:8px">' + T('💾 সেভ — Sheet + GitHub', '💾 Save — Sheet + GitHub') + '</button>';
+      const save = ed.querySelector('.qf-save');
+      save.onclick = () => act('fix', save, { d: aiB64({ q: ed.querySelector('.qf-q').value.trim(), o: [...ed.querySelectorAll('.qf-o')].map(i => i.value.trim()), a: +ed.querySelector('.qf-a').value, e: ed.querySelector('.qf-e').value.trim() }) });
+    });
+  });
+}
+
+/* ═══ 📝 v10.54 — Exam Portal বোর্ড (শুধু অ্যাডমিন): তারিখ / পরীক্ষা / সব মিলিয়ে ═══ */
+let PORT_SORT = 'rev';
+async function portBoard(m, k) {
+  PXRE = () => portBoard(m, k);
+  setView('<div class="spin"></div>');
+  let d; try { d = await call('pxport', { m: m, k: k || '' }); } catch (e) { return pxErrCard(e); }
+  const med = ['🥇', '🥈', '🥉'];
+  const list = d.rows.slice().sort((x, y) => y[PORT_SORT] - x[PORT_SORT]);
+  const tab = (v, t) => '<button class="btn ' + (d.m === v ? '' : 'ghost ') + 'sm" data-pm="' + v + '">' + t + '</button>';
+  const rows = list.map((x, i) => '<div class="lb"><div class="rk">' + (med[i] || bn(i + 1)) + '</div><div class="nm"><b>' + esc(x.n) + '</b><span>' + T('আসল ', 'Original ') + bn(x.orig) + ' · ' + T('সংশোধিত ', 'Revised ') + bn(x.rev) + ' / ' + bn(x.tot) + (d.m === 'exam' ? '' : ' · ' + bn(x.ex) + T('টি পরীক্ষা', ' exams')) + '</span></div></div>').join('');
+  setView('<div class="card gold"><h1 class="center">' + T('📝 Exam Portal বোর্ড', '📝 Exam Portal board') + '</h1><div class="row">' + tab('date', T('তারিখ', 'By date')) + tab('exam', T('পরীক্ষা', 'By exam')) + tab('all', T('সব মিলিয়ে', 'Overall')) + '</div>' +
+    (d.m === 'all' ? '' : '<select class="aiin" id="pt-k" style="margin-top:8px">' + d.keys.map(o => '<option value="' + esc(o.k) + '"' + (o.k === d.k ? ' selected' : '') + '>' + esc(o.name) + '</option>').join('') + '</select>') +
+    '<button class="btn ghost sm" id="pt-s" style="margin-top:8px">' + (PORT_SORT === 'rev' ? T('সাজানো: সংশোধিত মার্ক', 'Sorted by: revised') : T('সাজানো: আসল মার্ক', 'Sorted by: original')) + '</button>' +
+    '<p class="sub center">' + bn(d.tot) + T(' জন · প্রতি সেটে প্রথম বারের ফল', ' people · first attempt per set') + '</p><button class="btn ghost" id="pt-back">' + T('← ফিরে যাও', '← Back') + '</button></div>' +
+    (rows || '<p class="sub center">' + T('এখনো কোনো ফল জমা পড়েনি', 'No results yet') + '</p>'));
+  $('pt-back').onclick = () => pxMenu();
+  $('pt-s').onclick = () => { PORT_SORT = PORT_SORT === 'rev' ? 'orig' : 'rev'; portBoard(d.m, d.k); };
+  const sel = $('pt-k'); if (sel) sel.onchange = () => portBoard(d.m, sel.value);
+  document.querySelectorAll('button[data-pm]').forEach(b => b.onclick = () => portBoard(b.dataset.pm));
+}
+
 const aiFlagBtn = i => '<button class="btn ghost sm" style="margin-top:12px" data-fl="' + i + '"' + (PX.fl && PX.fl[i] ? ' disabled' : '') + '>' + aiIc(PX.fl && PX.fl[i] ? T('🚩 জানানো হয়েছে — admin দেখবে', '🚩 Reported — an admin will check') : T('🚩 ভুল মনে হচ্ছে? জানাও', '🚩 Looks wrong? Report')) + '</button>';
 async function aiFlag(i, b) {
   const q = PX.ex && PX.ex.qs[i]; if (!q) return; b.disabled = true;
@@ -4870,7 +5090,7 @@ function admPanel() {          // 👥 সবার ওপর প্রভাব
     admSw('ad-wm', pub, T('সবার জন্য খোলা', 'Open for everyone'), T('বন্ধ থাকলে শুধু তুমি দিতে পারবে', 'When OFF only you can take it')) + '</div>' +
     '<div class="sec"><div class="sech"><span class="tile">📄</span><b>' + T('সাপ্তাহিক PDF', 'Weekly PDF') + '</b></div><div id="ad-pdf"><p class="sub">' + T('লোড হচ্ছে…', 'Loading…') + '</p></div>' +
     '<p class="sub" style="font-size:12px;margin:6px 0 0">' + T('“কোথায় যাবে” বেছে নাও — inbox-এর জন্য বটকে আগে /start দিতে হবে; গ্রুপে গেলে সবাই দেখবে।', 'Pick the destination — inbox needs /start sent to the bot first; the group copy is visible to everyone.') + '</p></div>' +
-    '<div class="sec"><div class="sech"><span class="tile">📊</span><b>' + T('রিপোর্ট', 'Reports') + '</b></div><button class="btn ghost sm" id="px-adm" style="width:100%">' + T(pxI('crown') + ' সবার Self Test + 🚩 AI প্রশ্ন যাচাই', pxI('crown') + ' Everyone’s Self Tests + 🚩 AI review') + '</button></div>';
+    '<div class="sec"><div class="sech"><span class="tile">📊</span><b>' + T('রিপোর্ট', 'Reports') + '</b></div><button class="btn ghost sm" id="px-adm" style="width:100%">' + T(pxI('crown') + ' সবার Self Test + 🚩 AI প্রশ্ন যাচাই', pxI('crown') + ' Everyone’s Self Tests + 🚩 AI review') + '</button><button class="btn ghost sm" id="px-qf" style="width:100%;margin-top:8px">' + T('🚩 প্রশ্ন flag — সংশোধন', '🚩 Flagged questions — fix') + '</button><button class="btn ghost sm" id="px-port" style="width:100%;margin-top:8px">' + T('📝 Exam Portal বোর্ড', '📝 Exam Portal board') + '</button></div>';
 }
 const admMineTxt = o => admNowTxt(o);
 function admMine() {           // 👤 শুধু অ্যাডমিনের নিজের Self Test
@@ -5049,7 +5269,7 @@ async function openSettings(tab) {
   if (PX.meta) {
     pxDashWire();
     const go = (id, fn) => { const b = $(id); if (b) b.onclick = () => { stClose(); PXON = true; fn(); }; };
-    go('px-dash', pxDash); go('px-lb', () => pxLb()); go('px-adm', pxAdmin);
+    go('px-dash', pxDash); go('px-lb', () => pxLb()); go('px-adm', pxAdmin); go('px-qf', qfPage); go('px-port', () => portBoard('date'));
   }
 }
 /* ⬅️ Back gesture / Telegram Back বাটন: খোলা পপআপ (সেটিংস, শেয়ার, লিডারবোর্ড, modal/sheet…) আগে বন্ধ হয়; একটার পর একটা।
@@ -5371,7 +5591,7 @@ function pxResult() {
     h += '<div class="card" style="padding:22px 18px"><div class="qno"><span>'+T('প্রশ্ন ','Question ')+'' + bn(i + 1) + '</span><span class="chip ' + (st === 'ok' ? 'g' : st === 'no' ? 'r' : 'b') + '">' + (st === 'ok' ? ''+T('✅ সঠিক','✅ Correct')+'' : st === 'no' ? ''+T('❌ ভুল','❌ Wrong')+'' : ''+T('⏭ স্কিপ','⏭ Skipped')+'') + '</span>' +
       (q.t ? '<span class="chip b">' + esc(q.t) + '</span>' : '') + (ex.mode === 'ai' ? '<span class="chip">' + aiIc(q.v ? T('✓ যাচাই-করা', '✓ Verified') : T('🤖 যাচাই হয়নি', '🤖 unverified')) + '</span>' : '') + (PX.tm && PX.tm[i] ? '<span class="chip">⏱ ' + bn(PX.tm[i]) + ''+T('স','s')+'</span>' : '') + '</div><div class="q-text" style="font-size:16.5px">' + esc(sp.q) + '</div><div class="options-list">' + opts + '</div>' +
       (q.w ? '<div class="expl"><span class="l">Explanation</span>' + esc(String(q.w).replace(/^💡\s*/, '')) + '</div>' : '') +
-      (ex.mode === 'ai' ? aiFlagBtn(i) + '<button hidden data-x="' + i + '">' : ex.mode === 'ch' ? '<button hidden data-x="' + i + '">' : '<button class="btn ghost sm" style="margin-top:12px" data-w="' + i + '">') + (PX.inW[i] ? ''+T('🗑 Weaklist থেকে সরান','🗑 Remove from Weaklist')+'' : ''+T('📌 Weaklist-এ রাখুন','📌 Keep in Weaklist')+'') + '</button></div>';
+      (ex.mode === 'ai' ? aiFlagBtn(i) + '<button hidden data-x="' + i + '">' : ex.mode === 'ch' ? '<button hidden data-x="' + i + '">' : '<button class="btn ghost sm" style="margin-top:12px" data-w="' + i + '">') + (PX.inW[i] ? ''+T('🗑 Weaklist থেকে সরান','🗑 Remove from Weaklist')+'' : ''+T('📌 Weaklist-এ রাখুন','📌 Keep in Weaklist')+'') + '</button>' + (ex.mode === 'ai' ? '' : qfBtn(i)) + '</div>';
   });
   if (!shown) h += '<p class="sub center">'+T('এই ফিল্টারে কিছু নেই।','Nothing in this filter.')+'</p>';
   setView(head + h);
@@ -5384,6 +5604,7 @@ function pxResult() {
   $('pr-menu').onclick = () => { PX.ex = null; PX.meta = null; pxMenu(); };
   document.querySelectorAll('.filters button').forEach(b => b.onclick = () => { PX.filt = b.dataset.f; pxResult(); });
   document.querySelectorAll('button[data-fl]').forEach(b => b.onclick = () => aiFlag(+b.dataset.fl, b));
+  document.querySelectorAll('button[data-qf]').forEach(b => b.onclick = () => { const q = ex.qs[+b.dataset.qf]; qfSend(b, { q: q.q, o: q.o, a: q.a, e: q.w, src: 'self:' + ex.mode }); });
   document.querySelectorAll('button[data-w]').forEach(b => b.onclick = async () => {
     const i = +b.dataset.w, on = !PX.inW[i]; b.disabled = true;
     try { const r = await call('pxtoggle', { id: ex.id, i: i, on: on ? 1 : 0 }); PX.inW[i] = on; if (PX.meta) PX.meta.weak = r.weak; toast(on ? ''+T('📌 Weaklist-এ রাখা হলো','📌 Kept in Weaklist')+'' : ''+T('🗑 সরানো হলো','🗑 Removed')+''); }
@@ -5586,6 +5807,7 @@ function hmHtml() {
     (adm ? hmTile('wb', '📒', 'Word Bank', T('পড়া + practice', 'Read + practice'), 'tl') + hmTile('day', '📅', 'Study Hub', T('আজকের পড়া, drill, Sir chat', 'Today’s study, drill, Sir chat'), 'gd') : '') +
     '</div>' +
     '<div class="hmlbl">' + T('আরও', 'MORE') + '</div><div class="hmg">' +
+    (adm ? hmTile('xb', '🛠', 'Exam Builder', T('AI দিয়ে model test / Live Exam', 'AI model tests / Live Exam'), 'wide gd') : '') +
     (adm ? hmTile('nt', '📖', 'Notes', T('সব chapter · topic খুঁজে পড়ো', 'All chapters · search any topic'), 'wide tl') : '') +
     hmTile('qb', '📚', 'QBank', T('আগের প্রশ্ন · টপিক ধরে practice', 'Previous questions · practice by topic'), 'wide tl') +
     hmTile('dash', '📊', 'Dashboard', T('তোমার ফল', 'Your results'), 'wide') +
@@ -5608,7 +5830,7 @@ async function pwFind() {
     if (!r.ok) return null;
     const names = (await r.json()).map(f => f.name);
     const nums = re => names.map(n => re.exec(n)).filter(Boolean).map(m => Number(m[1])).sort((a, b) => a - b);
-    return nums(/^week(\d+)\.json$/).concat(nums(/^month(\d+)\.json$/).map(n => 'm' + n));
+    return nums(/^week(\d+)\.json$/).concat(nums(/^month(\d+)\.json$/).map(n => 'm' + n), names.filter(n => /^model-[a-z]+-\d+\.json$/.test(n)).sort().map(n => n.slice(0, -5)));
   } catch (e) { return null; }
 }
 async function portalPick() {
@@ -5618,11 +5840,11 @@ async function portalPick() {
     $('pw').onclick = e => {
       const t = e.target.closest('[data-pw]'); if (!t) return;
       if (t.dataset.pw === 'home') { hmPaint.k = null; return hmPaint(); }
-      const k = t.dataset.pw, u = new URL('index.html?w=' + (k[0] === 'm' ? 'month' + k.slice(1) : 'week' + k), location.href).href;
+      const k = t.dataset.pw, u = new URL('index.html?w=' + (k.indexOf('model-') === 0 ? k : k[0] === 'm' ? 'month' + k.slice(1) : 'week' + k), location.href).href;
       if (tg && tg.openLink) tg.openLink(u); else location.href = u;
     };
   };
-  const list = () => '<div class="hmg">' + PW_LIST.map(n => '<button class="hmt tl" style="min-height:0;padding:14px 16px" data-pw="' + n + '"><div><b>' + (typeof n === 'string' ? '📅 Month ' + n.slice(1) : 'Week ' + n) + '</b></div></button>').join('') + '</div>';
+  const list = () => '<div class="hmg">' + PW_LIST.map(n => '<button class="hmt tl" style="min-height:0;padding:14px 16px" data-pw="' + n + '"><div><b>' + (typeof n !== 'string' ? 'Week ' + n : n.indexOf('model-') === 0 ? '🛠 ' + n.replace('model-', 'Model ').replace('-', ' ') : '📅 Month ' + n.slice(1)) + '</b></div></button>').join('') + '</div>';
   pwBack(true);
   const had = PW_LIST && PW_LIST.join();
   draw(PW_LIST ? list() : '<p>' + T('খোঁজা হচ্ছে…', 'Loading…') + '</p>');   // আগের তালিকা সাথে সাথে, পেছনে নতুনটা খোঁজে
@@ -5642,6 +5864,7 @@ function hmPaint() {
   $('hm').onclick = e => {
     const t = e.target.closest('[data-hm]'); if (!t) return; const g = t.dataset.hm;
     if (g === 'day' || g === 'bank' || g === 'rt') return sdOpen(undefined, g);
+    if (g === 'xb') return xbOpen();
     if (g === 'portal') return portalPick();
     if (g === 'qb') return window.qbOpen && window.qbOpen();
     if (g === 'wb') return wbOpen('read');
