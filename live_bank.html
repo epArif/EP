@@ -5189,6 +5189,39 @@ async function admPdfLoad() {
   box.innerHTML = '<select class="aiin" id="pd-w">' + d.weeks.map(w => '<option value="' + w.a + '"' + (sv === w.a ? ' selected' : '') + '>' + w.f.slice(0, 5) + ' – ' + w.a.slice(0, 5) + (w.cur ? T(' (চলতি)', ' (current)') : '') + ' · ' + bn(w.n || 0) + ' MCQ</option>').join('') + '</select>' +
     '<div class="row" style="margin-top:8px;align-items:center"><span class="sub" style="margin:0;flex:none">' + T('কয়টা প্রশ্ন:', 'How many:') + '</span><select class="aiin" id="pd-n">' + [0, 10, 25, 50, 100].map(v => '<option value="' + v + '"' + (nv === String(v) ? ' selected' : '') + '>' + (v ? bn(v) : T('সব', 'All')) + '</option>').join('') + '</select></div>' +
     '<div class="row" style="margin-top:8px;align-items:center"><span class="sub" style="margin:0;flex:none">' + T('কোথায় যাবে:', 'Send to:') + '</span>' + pdfToSel('pd-to') + '</div><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-pk="mcq">📚 ' + T('প্রশ্ন', 'Questions') + '</button><button class="btn ghost sm" data-pk="theory">📖 Theory</button><button class="btn sm" data-pk="both">📦 ' + T('দুটোই', 'Both') + '</button></div>';
+  const sel = (id, label, list) => '<div class="row" style="margin-top:8px;align-items:center"><span class="sub" style="margin:0;flex:none">' + label + '</span><select class="aiin" id="' + id + '">' + list.map(a => '<option value="' + esc(a[0]) + '"' + (String(lsG(id, '')) === String(a[0]) ? ' selected' : '') + '>' + esc(a[1]) + '</option>').join('') + '</select></div>';
+  box.insertAdjacentHTML('beforeend', '<p class="sub" style="margin:14px 0 4px">✨ ' + T('স্টাইল PDF (না বদলালে সেরা স্টাইল)', 'Styled PDF (best style by default)') + '</p>' +
+    '<details class="adv"><summary>🎨 ' + T('স্টাইল, রং ও ফিল্টার', 'Style, color & filters') + '</summary>' +
+    sel('pp-style', 'Style', [['', '⭐ Recommended'], ['study', 'Study: উত্তর + ব্যাখ্যা'], ['exam', 'Exam: উত্তরমালা শেষে'], ['exam2', 'Exam: ২ কলাম'], ['revision', 'Revision table'], ['classic', 'Classic (ager moto)']]) +
+    sel('pp-col', 'Color', [['', '⭐ Recommended'], ['blue', '🔵 Blue'], ['green', '🟢 Green'], ['purple', '🟣 Purple'], ['maroon', '🔴 Maroon'], ['black', '⚫ Print B/W']]) +
+    sel('pp-gap', 'Spacing', [['', 'Normal'], ['wide', 'Wide']]) +
+    sel('pp-sub', 'QB/PYQ subject', [['', 'All']].concat(d.subs || [])) +
+    sel('pp-part', 'QB/PYQ part (১০০টা করে)', Array.from({ length: 30 }, (x, i) => [i + 1, 'Part ' + (i + 1)])) +
+    '</details><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">' + [['mcq', '📚 MCQ'], ['wb', '🔤 Word Bank'], ['pyq', '📜 PYQ'], ['qb', '🏦 QB'], ['trap', '⚠️ Trap']].map(a => '<button class="btn ghost sm" data-pp="' + a[0] + '">' + a[1] + '</button>').join('') + '</div>');
+  ['pp-style', 'pp-col', 'pp-gap', 'pp-sub', 'pp-part'].forEach(id => { $(id).onchange = e => lsS(id, e.target.value); });
+  box.querySelectorAll('[data-pp]').forEach(b => b.onclick = async () => {
+    const all = box.querySelectorAll('[data-pp]'); all.forEach(x => x.disabled = true);
+    toast(T('⏳ PDF বানানো হচ্ছে…', '⏳ Building PDF…'), 4000);
+    try {
+      const r = await call('adminpdf', { pp: 1, kind: b.dataset.pp, a: $('pd-w').value, to: $('pd-to').value, lim: $('pd-n').value, style: $('pp-style').value, col: $('pp-col').value, gap: $('pp-gap').value, sub: $('pp-sub').value, part: $('pp-part').value });
+      toast(r.busy ? T('⏳ এখন বানানো হচ্ছে', '⏳ Already building') : r.err ? errText({ message: r.err }) : !r.n ? T('এই ফিল্টারে কিছু নেই', 'Nothing for this filter') : r.fail ? '❌ ' + (r.desc || 'send fail') : '✅ ' + bn(r.n) + T('টি পাঠানো হলো', ' sent'), 5000);
+    } catch (e) { toast(errText(e), 4000); }
+    all.forEach(x => x.disabled = false);
+  });
+  box.insertAdjacentHTML('beforeend', '<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><button class="btn sm" id="pp-all">📦 ' + T('সব (এই সপ্তাহ)', 'All (this week)') + '</button><button class="btn ghost sm" id="pp-pack">🔁 2 Week Pack</button></div>' +
+    '<div class="row" style="margin-top:8px;align-items:center"><span class="sub" style="margin:0;flex:none">Auto (2nd week):</span><select class="aiin" id="pp-auto">' + [['dm', '📩 Inbox'], ['group', '👥 Group'], ['off', 'Off']].map(a => '<option value="' + a[0] + '"' + (d.auto === a[0] ? ' selected' : '') + '>' + a[1] + '</option>').join('') + '</select></div>');
+  $('pp-auto').onchange = async e => { try { await call('adminpdf', { pp: 1, kind: 'auto', a: $('pd-w').value, to: e.target.value }); toast('✅ Saved', 2000); } catch (x) { toast(errText(x), 4000); } };
+  const ppGo = async (btn, list) => {
+    btn.disabled = true; toast(T('⏳ PDF বানানো হচ্ছে, কয়েক মিনিট লাগতে পারে', '⏳ Building, may take minutes'), 5000);
+    let ok = 0, bad = 0;
+    for (const q of list) {
+      try { const r = await call('adminpdf', Object.assign({ a: $('pd-w').value, to: $('pd-to').value }, q)); ok += r.sent || 0; bad += (r.busy ? 1 : 0) + (r.fail || 0) + ((r.err && r.err.length) ? 1 : 0) + ((r.bad && r.bad.length) || 0); }
+      catch (x) { bad++; }
+    }
+    toast('✅ ' + bn(ok) + T('টি পাঠানো', ' sent') + (bad ? ' · ❌ ' + bn(bad) : ''), 6000); btn.disabled = false;
+  };
+  $('pp-all').onclick = e => ppGo(e.currentTarget, [{ kind: 'mcq' }, { kind: 'theory' }, { pp: 1, kind: 'wb' }]);
+  $('pp-pack').onclick = e => ppGo(e.currentTarget, [{ pp: 1, kind: 'pack' }]);
   $('pd-w').onchange = e => lsS('adm_pdfw', e.target.value);
   $('pd-to').onchange = e => lsS('adm_pdfto', e.target.value);
   $('pd-n').onchange = e => lsS('adm_pdfn', e.target.value);
@@ -6369,7 +6402,7 @@ function qbxChips(k) {
   return keys.length ? '<div class="ch">' + keys.map(v => '<button data-k="' + k + '" data-v="' + esc(v) + '" class="' + (QBX.f[k][v] ? 'on' : '') + '" aria-pressed="' + !!QBX.f[k][v] + '"><span>' + esc(qbxName(k, v)) + '</span><em>' + bn(c[v]) + '</em></button>').join('') + '</div>' : '';
 }
 function qbxForm(step) {
-  const m = QBX.m, lim = m.limit || 30, adm = qbxReal() && !vwOn();
+  const m = QBX.m, lim = isAdm() && !vwOn() ? 200 : m.limit || 30, adm = qbxReal() && !vwOn();
   if (!m.on && !adm) return qbxBox('<p class="sub center">অ্যাডমিন এখন QB Exam বন্ধ রেখেছে।</p>');
   if (!adm) QBX.mode = 'py';
   if (QBX.mode === 'py') return qbxPrev();
@@ -6431,7 +6464,7 @@ const QBX_REAL = [['arts-faculty', 'Arts Faculty', '#f5c04a'], ['fbs', 'FBS', '#
 const qbxTabs = () => qbxAdm() ? '<div class="md"><button data-md="py" aria-pressed="' + (QBX.mode === 'py') + '">📜 Previous Year</button><button data-md="all" aria-pressed="' + (QBX.mode !== 'py') + '">🗂 সব প্রশ্ন</button></div>' : '';
 function qbxBindTabs(b) { b.querySelectorAll('[data-md]').forEach(x => x.onclick = () => { QBX.mode = x.dataset.md; QBX.f = { src: {}, subj: {}, topic: {}, sub: {}, paper: {} }; QBX.find = false; if (QBX.py) QBX.py.q = ''; qbxForm(0); }); }
 function qbxPrev() {
-  const lim = QBX.m.limit || 30, rows = QBX.m.heads.rows, P = QBX.py || (QBX.py = { src: '', paper: '', n: 30 });
+  const lim = isAdm() && !vwOn() ? 200 : QBX.m.limit || 30, rows = QBX.m.heads.rows, P = QBX.py || (QBX.py = { src: '', paper: '', n: 30 });
   const count = id => rows.reduce((a, r) => a + (r[0] === id ? r[4] : 0), 0);
   const have = QBX_REAL.filter(q => count(q[0]));
   const cur = have.find(q => q[0] === P.src) || have[0];
@@ -6455,7 +6488,7 @@ function qbxPrev() {
   const avail = sel.length ? sel.reduce((x, k) => x + picked(k).reduce((y, t) => y + tc[k][t], 0), 0) : count(P.src);
   const chip = (attr, v, name, n, on) => '<button ' + attr + '="' + esc(v) + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '"><span>' + esc(name) + '</span><em>' + bn(n) + '</em></button>';
   const hasFind = bySubj ? subs.length > 3 || sel.length > 0 : papers.length > 3;
-  const nums = [10, 20, 30, 50].filter(v => v < lim).concat(lim);
+  const nums = [10, 20, 30, 50, 100].filter(v => v < lim).concat(lim);
   if (nums.indexOf(P.n) < 0) P.n = nums[nums.length - 1];
   const b = qbxBox(qbxTabs() + '<div class="qsc" style="--c:' + cur[2] + '"><div class="pyq">' +
     have.map(q => '<button data-src="' + q[0] + '" style="--c:' + q[2] + '" aria-pressed="' + (q[0] === P.src) + '">' + q[1] + '<small>' + bn(count(q[0])) + '</small></button>').join('') + '</div>' +
