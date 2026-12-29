@@ -6373,6 +6373,7 @@ function qbxForm(step) {
   if (!m.on && !adm) return qbxBox('<p class="sub center">অ্যাডমিন এখন QB Exam বন্ধ রেখেছে।</p>');
   if (!adm) QBX.mode = 'py';
   if (QBX.mode === 'py') return qbxPrev();
+  return qbxAll();
   QBX.step = typeof step === 'number' ? step : 0;
   qbxPrune();
   const i = QBX.step, k = QBX_ST[i][0], avail = qbxRows().reduce((a, r) => a + r[4], 0);
@@ -6511,6 +6512,89 @@ function qbxPrev() {
       qbxStart(r);
     } catch (e) { toast(qbxErr(e), 4000); btn.disabled = false; btn.textContent = '▶ পরীক্ষা শুরু'; }
   };
+}
+/* অ্যাডমিনের "সব প্রশ্ন": এক স্ক্রিনে উৎস + বিষয় > Topic + যেকোনো সংখ্যা + আগে দেখে বাছাই */
+function qbxAll() {
+  const m = QBX.m, A = QBX.all || (QBX.all = { src: {}, topics: {}, open: '', n: 50, q: '' });
+  const srcs = m.heads.list.filter(a => m.heads.rows.some(r => r[0] === a[0]));
+  const chosen = srcs.map(a => a[0]).filter(k => A.src[k]);
+  A.sub = A.sub || {}; A.paper = A.paper || {}; A.fold = A.fold || {};
+  const base = m.heads.rows.filter(r => !chosen.length || chosen.indexOf(r[0]) >= 0);
+  const vals = { sub: {}, paper: {} };
+  base.forEach(r => { if (r[1]) vals.sub[r[1]] = (vals.sub[r[1]] || 0) + r[4]; (r[2] || []).forEach(p => vals.paper[p] = (vals.paper[p] || 0) + r[4]); });
+  const subh = Object.keys(vals.sub).filter(v => A.sub[v]), paps = Object.keys(vals.paper).filter(v => A.paper[v]), sc = {}, tc = {};
+  const rows = base.filter(r => (!subh.length || subh.indexOf(r[1]) >= 0) && (!paps.length || (r[2] || []).some(p => paps.indexOf(p) >= 0)));
+  const fold = (k, title, list) => !Object.keys(vals[k]).length ? '' : '<details class="xf" data-f="' + k + '"' + (A.fold[k] ? ' open' : '') + '><summary>' + title + (list.length ? ' · ' + bn(list.length) + 'টি বাছা' : ' · সব') + '</summary><div class="srow">' +
+    Object.keys(vals[k]).sort((x, y) => k === 'paper' ? y.localeCompare(x) : vals[k][y] - vals[k][x]).map(v => '<button data-x="' + k + '" data-v="' + esc(v) + '" aria-pressed="' + !!A[k][v] + '">' + esc(k === 'sub' ? qbxName('sub', v) : v) + ' <small>' + bn(vals[k][v]) + '</small></button>').join('') + '</div></details>';
+  rows.forEach(r => { sc[r[3]] = (sc[r[3]] || 0) + r[4]; const g = tc[r[3]] || (tc[r[3]] = {}); g[r[5]] = (g[r[5]] || 0) + r[4]; });
+  const subs = Object.keys(sc).sort((x, y) => sc[y] - sc[x]), all = k => Object.keys(tc[k]), picked = k => all(k).filter(t => A.topics[t]);
+  const sel = subs.filter(k => picked(k).length), narrowed = sel.some(k => picked(k).length < all(k).length);
+  const avail = sel.length ? sel.reduce((x, k) => x + picked(k).reduce((y, t) => y + tc[k][t], 0), 0) : subs.reduce((x, k) => x + sc[k], 0);
+  const num = () => Math.max(1, Math.min(200, A.n, avail));
+  const b = qbxBox(qbxTabs() + '<div class="qsc">' +
+    '<div class="srow">' + srcs.map(a => '<button data-src="' + esc(a[0]) + '" aria-pressed="' + !!A.src[a[0]] + '">' + esc(a[1]) + '</button>').join('') + '</div>' +
+    '<div class="nrow"><span>কয়টা প্রশ্ন</span>' + [10, 25, 50, 100].map(v => '<button data-n="' + v + '" aria-pressed="' + (A.n === v) + '">' + bn(v) + '</button>').join('') + '<input class="aiin" id="qx-n" type="number" min="1" max="200" value="' + A.n + '" aria-label="প্রশ্নের সংখ্যা"></div>' +
+    fold('sub', '📂 Sub-head', subh) + fold('paper', '📄 পেপার', paps) +
+    '<input class="aiin qtree" type="search" placeholder="বিষয় বা Topic খুঁজো…">' +
+    '<div class="tree">' + subs.map(k => {
+      const c = picked(k).length, st = !c ? 'false' : c === all(k).length ? 'true' : 'mixed';
+      return '<div class="acc' + (A.open === k ? ' open' : '') + (c ? ' has' : '') + '"><div class="ah"><button class="ck" data-ck="' + esc(k) + '" role="checkbox" aria-checked="' + st + '" aria-label="' + esc(qbxName('subj', k)) + '"><i></i></button><button class="an" data-s="' + esc(k) + '"><span><b>' + esc(qbxName('subj', k)) + '</b><small>' + (c ? bn(c) + '/' + bn(all(k).length) + ' topic বাছা' : bn(all(k).length) + 'টি topic') + '</small></span><em>' + bn(sc[k]) + '</em><u></u></button></div><div class="al">' +
+        all(k).sort((x, y) => tc[k][y] - tc[k][x]).map(t => '<button data-t="' + esc(t) + '" role="checkbox" aria-checked="' + !!A.topics[t] + '"><i></i><span>' + esc(qbxName('topic', t)) + '</span><em>' + bn(tc[k][t]) + '</em></button>').join('') + '</div></div>';
+    }).join('') + '</div>' +
+    '<details class="card" style="padding:12px;margin-top:14px"><summary><b>⚙️ সবার জন্য সেটিং</b></summary><div class="pxh">মেম্বারদের প্রশ্ন limit</div><input class="aiin" id="qa-l" type="number" min="1" max="200" value="' + (m.limit || 30) + '"><label class="sub" style="display:block"><input type="checkbox" id="qa-on"' + (m.on ? ' checked' : '') + '> সবার জন্য চালু</label><label class="sub" style="display:block"><input type="checkbox" id="qa-ex"' + (m.exsave ? ' checked' : '') + '> ইউজারের বানানো ব্যাখ্যা জমা হবে</label><button class="btn sm" id="qa-s">Save</button></details>' +
+    '</div><div class="qbar one"><p><span id="qx-c">' + bn(num()) + '</span>টি প্রশ্ন<small>আছে ' + bn(avail) + 'টি</small></p><div style="display:flex;gap:8px"><button class="btn ghost" id="qx-see">👁 আগে দেখো</button><button class="btn" id="qx-go">▶ শুরু</button></div></div>');
+  qbxBindTabs(b);
+  const again = () => { const y = b.querySelector('.qsc').scrollTop; qbxAll(); $('qbx').querySelector('.qsc').scrollTop = y; };
+  const on = (sel2, fn) => b.querySelectorAll(sel2).forEach(x => x.onclick = () => { fn(x); again(); });
+  on('[data-src]', x => A.src[x.dataset.src] = !A.src[x.dataset.src]);
+  on('[data-x]', x => A[x.dataset.x][x.dataset.v] = !A[x.dataset.x][x.dataset.v]);
+  b.querySelectorAll('.xf').forEach(d => d.ontoggle = () => A.fold[d.dataset.f] = d.open);
+  on('[data-n]', x => A.n = +x.dataset.n);
+  on('[data-s]', x => A.open = A.open === x.dataset.s ? '' : x.dataset.s);
+  on('[data-ck]', x => { const k = x.dataset.ck, v = picked(k).length < all(k).length; all(k).forEach(t => A.topics[t] = v); });
+  on('[data-t]', x => A.topics[x.dataset.t] = !A.topics[x.dataset.t]);
+  $('qx-n').oninput = e => { A.n = Math.max(1, Math.min(200, parseInt(e.target.value) || 1)); $('qx-c').textContent = bn(num()); };
+  const find = b.querySelector('.qtree');
+  find.oninput = () => {
+    A.q = find.value; const t = A.q.trim().toLowerCase(), has = e => e.textContent.toLowerCase().includes(t);
+    b.querySelectorAll('.acc').forEach(g => {
+      const head = has(g.querySelector('.an b')), list = [...g.querySelectorAll('[data-t]')];
+      list.forEach(r => r.hidden = !!t && !head && !has(r));
+      g.hidden = !!t && !head && !list.some(has);
+      g.classList.toggle('found', !!t && list.some(has));
+    });
+  };
+  find.value = A.q; find.oninput();
+  $('qa-s').onclick = async () => {
+    const c = { limit: Math.max(1, Math.min(200, parseInt($('qa-l').value) || 30)), on: $('qa-on').checked ? 1 : 0, exsave: $('qa-ex').checked ? 1 : 0 };
+    try { await call('qbxcfg', c); Object.assign(m, c); toast('Save হয়েছে'); } catch (e) { toast(qbxErr(e), 4000); }
+  };
+  const get = async (btn, then) => {
+    const run = QBX.run, f = {}, label = btn.textContent;
+    if (chosen.length) f.src = chosen;
+    if (sel.length) f.subj = sel;
+    if (subh.length) f.sub = subh;
+    if (paps.length) f.paper = paps;
+    if (narrowed) f.topic = sel.reduce((x, k) => x.concat(picked(k)), []);
+    btn.disabled = true; btn.textContent = '⏳';
+    try {
+      const r = await call('qbxget', { f: JSON.stringify(f), n: num() });
+      if (run !== QBX.run) return;
+      if (!r.qs || !r.qs.length) throw new Error('প্রশ্ন নেই');
+      then(r);
+    } catch (e) { toast(qbxErr(e), 4000); btn.disabled = false; btn.textContent = label; }
+  };
+  $('qx-go').onclick = e => get(e.currentTarget, qbxStart);
+  $('qx-see').onclick = e => get(e.currentTarget, qbxPeek);
+}
+function qbxPeek(r) {
+  const off = {};
+  const b = qbxBox('<div class="qsc">' + r.qs.map((q, i) => '<button class="pq" data-i="' + i + '" aria-pressed="true"><small>' + bn(i + 1) + '. ' + esc(q.t || '') + '</small><b>' + esc(q.q) + '</b><span>✓ ' + esc(q.o[q.a]) + '</span></button>').join('') +
+    '</div><div class="qbar one"><p><span id="qx-c">' + bn(r.qs.length) + '</span>টি রাখা<small>বাদ দিতে প্রশ্নে চাপো</small></p><div style="display:flex;gap:8px"><button class="btn ghost" id="qx-back">ফিরে</button><button class="btn" id="qx-go">▶ শুরু</button></div></div>');
+  const left = () => r.qs.filter((q, i) => !off[i]);
+  b.querySelectorAll('.pq').forEach(x => x.onclick = () => { const i = x.dataset.i; off[i] = !off[i]; x.setAttribute('aria-pressed', !off[i]); $('qx-c').textContent = bn(left().length); $('qx-go').disabled = !left().length; });
+  $('qx-back').onclick = () => qbxAll();
+  $('qx-go').onclick = () => qbxStart(Object.assign({}, r, { qs: left() }));
 }
 /* QB পরীক্ষা Self Test-এর engine-এই চলে: টাইমার, ▦ তালিকা, Weaklist, 🚩, চ্যালেঞ্জ সব একই */
 function qbxStart(r) {
@@ -6690,6 +6774,19 @@ button.option-label.sel:not(.right):not(.wrong) .option-circle{background:var(--
 #qbx .al button[aria-checked=true]{background:var(--gold-glow-lg)}
 #qbx .al i{width:19px;height:19px;border-radius:6px}
 #qbx .tree [hidden]{display:none}
+#qbx .xf{border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+#qbx .xf summary{cursor:pointer;font-weight:700;font-size:14px}
+#qbx .xf .srow{flex-wrap:wrap;overflow:auto;max-height:180px;padding:10px 0 0}
+#qbx .srow{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+#qbx .srow button,#qbx .nrow button{flex:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;border-radius:99px;padding:8px 13px}
+#qbx .srow button[aria-pressed=true],#qbx .nrow button[aria-pressed=true]{background:var(--gold-1);color:#241500;font-weight:700}
+#qbx .nrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}
+#qbx .nrow span{margin-right:auto}
+#qbx .nrow input{width:74px;margin:0;padding:8px}
+#qbx .pq{display:block;width:100%;text-align:left;font:inherit;color:inherit;line-height:1.6;margin-bottom:8px;padding:12px;border-radius:14px;border:1px solid var(--border-hover);background:rgba(255,255,255,.045)}
+#qbx .pq small,#qbx .pq b,#qbx .pq span{display:block}
+#qbx .pq span{color:var(--green);font-size:14px}
+#qbx .pq[aria-pressed=false]{opacity:.4;border-color:transparent;text-decoration:line-through}
 </style>
 <script>
 (function () {
