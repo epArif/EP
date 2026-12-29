@@ -6641,6 +6641,7 @@ function qbxStart(r) {
   try { tg && tg.enableClosingConfirmation(); } catch (e) {}
   PX.t = setInterval(pxTick, 1000);
   pxExam(); window.scrollTo(0, 0);
+  QBX.pre = qbxPregen();
 }
 /* ব্যাখ্যা: AI আগে key না দেখে নিজে solve করে; QB-র উত্তরের সাথে মিললে তবেই দেখানো ও জমা। থাকা ব্যাখ্যা কখনো বদলায় না। */
 const QBX_AIERR = { AI_KEY: 'Key কাজ করছে না, Settings-এ মিলিয়ে দেখো', AI_QUOTA: 'Key-র limit শেষ', AI_BUSY: 'Gemini এখন ব্যস্ত', AI_NET: 'নেট সমস্যা', AI_PARSE: 'AI-এর উত্তর পড়া যায়নি' };
@@ -6659,24 +6660,47 @@ function qbxNeedKey() {
     }, 700);
   };
 }
+const QBX_MAKE = 'Solve each MCQ yourself. Return ONLY a JSON array of {"i":number,"a":option index from 0,"sure":true|false,"e":"..."}. e: premium explanation in Bangladeshi Bangla, under 600 characters, plain text with line breaks. Line 1 starts "✅ সঠিক:" and says why the correct option is right. Then one line per wrong option: "❌ <option text>: why it is wrong". Only facts you are certain of; no guessing.\n';
+/* exam শুরু হতেই যেগুলোর ব্যাখ্যা নেই সেগুলো পেছনে বানাও */
+async function qbxPregen() {
+  const run = QBX.run, qs = QBX.qs, list = qs.map((q, i) => i).filter(i => !qs[i].st && !qs[i].e);
+  if (!aiKeys().length) return;
+  for (let s = 0; s < list.length && run === QBX.run; s += 5) {
+    const part = list.slice(s, s + 5);
+    try {
+      const out = aiParse(await aiCallAny(QBX_MAKE + JSON.stringify(part.map(i => ({ i: i, q: qs[i].q, o: qs[i].o }))), false, part.length, aiParse));
+      if (run !== QBX.run) return;
+      for (const x of out) {
+        const i = Number(x && x.i), q = qs[i], e = String((x && x.e) || '').trim().slice(0, 700);
+        if (part.indexOf(i) < 0 || !e || q.st || String(x.sure) !== 'true' || Number(x.a) !== q.a) continue;
+        q.e = e; q.st = 1; q.mine = true;
+        if (PX.ex && PX.ex.mode === 'qbx' && PX.ex.qs[i]) PX.ex.qs[i].w = e;
+        qbxNote(i, qxText(q));
+        if (QBX.m.exsave && q.id) call('qbxsave', { id: q.id, e: e }).catch(() => {});
+      }
+    } catch (x) { return; }   // key/limit সমস্যা: ফলাফল পেজের বোতাম আগের মতো কাজ করবে
+  }
+}
 async function qbxExplain(force) {
   force = force === true;   // click event এলে false
   const btn = $(force ? 'qx-ver' : 'qx-ai'); if (!btn || btn.disabled) return;
   if (!aiKeys().length) { if (force) return toast('আগে Settings-এ AI key যোগ করো', 3000); return qbxNeedKey(); }
   const run = QBX.run, qs = QBX.qs, all = qs.map((q, i) => i);
-  const make = force ? [] : all.filter(i => !qs[i].st);
+  let make = [];
   const check = all.filter(i => force ? qs[i].st === 1 || qs[i].st === 2 : qs[i].st === 1 && !qs[i].mine);
   const gone = () => run !== QBX.run || qs !== QBX.qs || !btn.isConnected;
   const save = (q, v) => QBX.m.exsave && q.id ? call('qbxsave', v === '' ? { id: q.id, e: q.e } : { id: q.id, e: q.e, v: v }).catch(() => toast('QB-তে জমা হয়নি')) : null;
   btn.disabled = true; btn.textContent = '⏳ কাজ চলছে…';
   try {
+    if (QBX.pre) await QBX.pre;
+    if (!force) make = all.filter(i => !qs[i].st && !qs[i].e);
     for (const [list, verify] of [[check, true], [make, false]]) {
       for (let s = 0; s < list.length; s += 5) {
         const part = list.slice(s, s + 5);
         const data = JSON.stringify(part.map(i => ({ i: i, q: qs[i].q, o: qs[i].o, e: verify ? qs[i].e : undefined })));
         const p = verify
           ? 'Solve each MCQ yourself first, then check every claim in e. Return ONLY a JSON array of {"i":number,"a":option index from 0,"ok":true|false}. ok is true only if every claim is certainly correct.\n' + data
-          : 'Solve each MCQ yourself. Return ONLY a JSON array of {"i":number,"a":option index from 0,"sure":true|false,"e":"..."}. e: premium explanation in Bangladeshi Bangla, under 600 characters, plain text with line breaks. Line 1 starts "✅ সঠিক:" and says why the correct option is right. Then one line per wrong option: "❌ <option text>: why it is wrong". Only facts you are certain of; no guessing.\n' + data;
+          : QBX_MAKE + data;
         const out = aiParse(await aiCallAny(p, false, part.length, aiParse));
         if (gone()) return;
         for (const x of out) {
