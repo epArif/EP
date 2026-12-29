@@ -6246,6 +6246,30 @@ body.vw #admin{display:none}
 #qbx .ch button em{flex:none;background:var(--bg-surface)}
 #qbx .ch button.on em{background:var(--gold-1);color:#241500}
 #qbx .ch.qnum{grid-template-columns:repeat(3,1fr)}
+#qbx .qg{margin:0 0 10px;border:1px solid var(--border);border-left:4px solid var(--c);border-radius:14px;background:var(--bg-surface);overflow:hidden}
+#qbx .qg summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;cursor:pointer;list-style:none}
+#qbx .qg summary::-webkit-details-marker{display:none}
+#qbx .qg summary b{flex:1;font-size:15px}
+#qbx .qg summary small{display:block;font-size:12px;font-weight:400;color:var(--text-secondary)}
+#qbx .qg summary::after{content:"▾";color:var(--c);font-size:18px}
+#qbx .qg:not([open]) summary::after{content:"▸"}
+#qbx .qg .all{width:100%;min-height:40px;border:0;border-top:1px solid var(--border);background:none;color:var(--c);font:inherit;font-size:13px;font-weight:700}
+#qbx .qg .it{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;border:0;border-top:1px solid var(--border);border-radius:0;background:var(--bg-elevated);color:inherit;font:inherit;text-align:left;line-height:1.35}
+#qbx .qg .it i{flex:none;width:20px;height:20px;border:2px solid var(--border);border-radius:6px;font-style:normal;font-size:13px;line-height:16px;text-align:center}
+#qbx .qg .it.on{background:var(--bg-hover)}
+#qbx .qg .it.on i{background:var(--c);border-color:var(--c);color:#08101f}
+#qbx .qg .it span{flex:1}
+#qbx .qg .it em{font-style:normal;font-size:12px;opacity:.75}
+#qbx .md{display:flex;gap:4px;padding:4px;margin-bottom:8px;background:var(--bg-surface);border-radius:14px}
+#qbx .md button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;color:var(--text-secondary);font:inherit;font-weight:700}
+#qbx .md button[aria-pressed=true]{background:var(--bg-hover);color:var(--gold-1)}
+#qbx .pyq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+#qbx .pyq button{min-height:76px;padding:10px 12px;text-align:left;border:1px solid var(--border);border-top:4px solid var(--c);border-radius:12px;background:var(--bg-elevated);color:inherit;font:inherit;font-weight:700}
+#qbx .pyq small,#qbx .pp small{display:block;font-weight:400;font-size:12px;color:var(--text-secondary)}
+#qbx .pyq button[aria-pressed=true]{background:var(--bg-hover);box-shadow:inset 0 0 0 2px var(--c)}
+#qbx .pp{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-bottom:6px;padding:8px 12px 8px 8px;text-align:left;border:1px solid var(--border);border-radius:10px;background:var(--bg-surface);color:inherit;font:inherit;line-height:1.35}
+#qbx .pp i{flex:none;width:52px;padding:10px 0;border-right:2px dashed var(--border);font-style:normal;font-weight:800;font-size:15px;text-align:center;color:var(--c)}
+#qbx .pp.on{border-color:var(--c);background:var(--bg-hover)}
 #qbx [hidden]{display:none!important}
 </style>
 <script>
@@ -6267,11 +6291,46 @@ const QBX = { m: null, f: { src: {}, subj: {}, topic: {}, sub: {}, paper: {} }, 
 const QBX_LV = [['src', 'কোন QB (Arts / CTI / Faculty)'], ['subj', 'বিষয়'], ['topic', 'Topic'], ['sub', 'Sub-head'], ['paper', 'পরীক্ষার পেপার']];
 const qbxSel = k => Object.keys(QBX.f[k]).filter(v => QBX.f[k][v]);
 const qbxVals = (r, k) => k === 'src' ? [r[0]] : k === 'subj' ? [r[3]] : k === 'topic' ? [r[5]] : k === 'sub' ? [r[1]] : (r[2] || []);
-const qbxRows = stop => { const out = []; for (const r of QBX.m.heads.rows) { let ok = true; for (const [k] of QBX_LV) { if (k === stop) break; const s = qbxSel(k); if (s.length && !qbxVals(r, k).some(v => s.indexOf(String(v)) >= 0)) { ok = false; break; } } if (ok) out.push(r); } return out; };
+const qbxRows = stop => { const out = []; for (const r of QBX.m.heads.rows) { if (!qbxAdm() && qbxIsApp(r[0])) continue; let ok = true; for (const [k] of QBX_LV) { if (k === stop) break; const s = qbxSel(k); if (s.length && !qbxVals(r, k).some(v => s.indexOf(String(v)) >= 0)) { ok = false; break; } } if (ok) out.push(r); } return out; };
 function qbxName(k, v) {
   if (k === 'src') { const x = QBX.m.heads.list.find(a => a[0] === v); return x ? x[1] : v; }
   for (const s of QBX.m.subs) { if (k === 'subj' && s.k === v) return s.n; if (k === 'topic') { const x = s.t.find(a => a[0] === v); if (x) return x[1]; } }
   return v;
+}
+/* QB গ্রুপ: নাম দেখে ভাগ হয়। App-এর নিজের প্রশ্ন শুধু অ্যাডমিন দেখে */
+const QBX_APP = /^\s*app(\s*·|\s+-|$)/i;
+const QBX_GRP = [
+  ['app', '📱 App থেকে (শুধু অ্যাডমিন)', QBX_APP, '#b79cff'],
+  ['cti', '💻 CTI', /\bcti\b/i, '#5fd3bc'],
+  ['fac', '🎓 Faculty / বিশ্ববিদ্যালয়', /faculty|\bfbs\b|\barts\b|\bunit\b|ফ্যাকাল্টি/i, '#f5c04a'],
+  ['oth', '📚 অন্যান্য QB', /./, '#7cc8ff']
+];
+const qbxAdm = () => qbxReal() && !vwOn();
+const qbxIsApp = id => QBX_APP.test(qbxName('src', id));
+function qbxSrc() {
+  const c = {}; qbxRows('src').forEach(r => c[r[0]] = (c[r[0]] || 0) + r[4]);
+  const by = {};
+  Object.keys(c).sort((a, b) => qbxName('src', a).localeCompare(qbxName('src', b))).forEach(v => { const g = QBX_GRP.find(x => x[2].test(qbxName('src', v)))[0]; (by[g] = by[g] || []).push(v); });
+  const order = ['fac', 'cti', 'oth', 'app'].filter(g => by[g]);
+  if (!QBX.open) QBX.open = { [order[0]]: true };
+  return order.map(g => {
+    const x = QBX_GRP.find(a => a[0] === g), ids = by[g], on = ids.filter(v => QBX.f.src[v]).length;
+    return '<details class="qg" data-g="' + g + '" style="--c:' + x[3] + '"' + (QBX.open[g] ? ' open' : '') + '><summary><b>' + x[1] + '<small>' + bn(ids.length) + 'টি QB · ' + bn(ids.reduce((a, v) => a + c[v], 0)) + ' প্রশ্ন' + (on ? ' · ' + bn(on) + 'টি বাছা' : '') + '</small></b></summary>' +
+      '<button class="all" data-all="' + ids.map(esc).join('|') + '">' + (on === ids.length ? 'সব বাদ দাও' : 'এই গ্রুপের সব বাছো') + '</button>' +
+      ids.map(v => '<button class="it' + (QBX.f.src[v] ? ' on' : '') + '" data-q="' + esc(v) + '" aria-pressed="' + !!QBX.f.src[v] + '"><i>' + (QBX.f.src[v] ? '✓' : '') + '</i><span>' + esc(qbxName('src', v).replace(/^\s*app\s*(·|-)\s*/i, '')) + '</span><em>' + bn(c[v]) + '</em></button>').join('') + '</details>';
+  }).join('');
+}
+function qbxBindSrc(b, again) {
+  const redraw = () => { const y = b.querySelector('.qsc').scrollTop, q = b.querySelector('.qfind'), t = q ? q.value : ''; again(); const n = b.querySelector('.qfind'); if (n && t) { n.value = t; n.oninput(); } b.querySelector('.qsc').scrollTop = y; };
+  b.querySelectorAll('.qg summary').forEach(x => x.onclick = () => { const d = x.parentNode; QBX.open[d.dataset.g] = !d.open; });
+  b.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { QBX.f.src[x.dataset.q] = !QBX.f.src[x.dataset.q]; redraw(); });
+  b.querySelectorAll('[data-all]').forEach(x => x.onclick = () => { const ids = x.dataset.all.split('|'), v = !ids.every(i => QBX.f.src[i]); ids.forEach(i => QBX.f.src[i] = v); redraw(); });
+}
+/* মেম্বার কিছু না বাছলে সব আসল QB পাঠানো হয়, App-এর প্রশ্ন বাদ */
+function qbxFilter() {
+  const f = {}; QBX_LV.forEach(([k]) => { const s = qbxSel(k); if (s.length) f[k] = s; });
+  if (!qbxAdm() && !f.src) f.src = [...new Set(qbxRows().map(r => r[0]))];
+  return f;
 }
 function qbxBox(h) { const b = $('qbx'); if (b) { b.innerHTML = '<div class="w"><div class="row" style="align-items:center;margin-bottom:8px"><b>🎓 QB Exam</b>' + (qbxReal() && !vwOn() ? '<button class="btn sm" id="qx-adm">👑 Admin</button>' : '') + '<button class="btn ghost sm" id="qx-x" style="flex:none">✕</button></div>' + h + '</div>'; $('qx-x').onclick = qbxClose; } return b; }
 function qbxClose() {
@@ -6298,7 +6357,8 @@ function qbxChips(k) {
 function qbxForm(step) {
   const m = QBX.m, lim = m.limit || 30, adm = qbxReal() && !vwOn();
   if (!m.on && !adm) return qbxBox('<p class="sub center">অ্যাডমিন এখন QB Exam বন্ধ রেখেছে।</p>');
-  if (!adm) return qbxEasy();
+  if (!adm) QBX.mode = 'py';
+  if (QBX.mode === 'py') return qbxPrev();
   QBX.step = typeof step === 'number' ? step : 0;
   qbxPrune();
   const i = QBX.step, k = QBX_ST[i][0], avail = qbxRows().reduce((a, r) => a + r[4], 0);
@@ -6312,23 +6372,25 @@ function qbxForm(step) {
   } else {
     const tabs = k === 'topic' ? [['topic', 'Topic'], ['sub', 'Sub-head'], ['paper', 'পেপার']].filter(t => qbxChips(t[0])) : [];
     const cur = tabs.some(t => t[0] === QBX.tab) ? QBX.tab : k;
-    const list = qbxChips(cur);
+    const list = cur === 'src' ? qbxSrc() : qbxChips(cur);
     body = '<div class="pxh">' + QBX_ST[i][1] + ' বাছো (না বাছলে সব)</div>' +
       (tabs.length > 1 ? '<div class="qtabs">' + tabs.map(([x, l]) => '<button data-tab="' + x + '" aria-pressed="' + (x === cur) + '">' + l + (qbxSel(x).length ? ' (' + bn(qbxSel(x).length) + ')' : '') + '</button>').join('') + '</div>' : '') +
-      (list.split('data-k=').length > 9 ? '<input class="aiin qfind" type="search" placeholder="খুঁজো…" aria-label="তালিকায় খুঁজো">' : '') +
+      (list.split(/data-[kq]=/).length > 9 ? '<input class="aiin qfind" type="search" placeholder="খুঁজো…" aria-label="তালিকায় খুঁজো">' : '') +
       '<div class="qsc">' + list + '__ADMIN__</div>';
   }
   const admin = adm && i === 0 ? '<details class="card gold" style="padding:12px"><summary><b>👑 অ্যাডমিন কন্ট্রোল</b></summary><div class="pxh">প্রশ্ন limit</div><input class="aiin" id="qa-l" type="number" min="1" max="200" value="' + lim + '">' +
     '<label class="sub" style="display:block"><input type="checkbox" id="qa-on"' + (m.on ? ' checked' : '') + '> সবার জন্য চালু</label><label class="sub" style="display:block"><input type="checkbox" id="qa-ex"' + (m.exsave ? ' checked' : '') + '> ইউজারের বানানো ব্যাখ্যা QB-তে জমা হবে</label><button class="btn sm" id="qa-s">Save</button></details>' : '';
-  const b = qbxBox(nav + (picked ? '<p class="qpk">' + esc(picked) + '</p>' : '') + (k === 'n' ? '<div class="qsc">' + body + '</div>' : body.replace('__ADMIN__', () => admin)) +
+  const b = qbxBox(qbxTabs() + nav + (picked ? '<p class="qpk">' + esc(picked) + '</p>' : '') + (k === 'n' ? '<div class="qsc">' + body + '</div>' : body.replace('__ADMIN__', () => admin)) +
     '<div class="qbar"><p>বাছাইয়ে আছে <b>' + bn(avail) + '</b>টি প্রশ্ন' + (k === 'n' ? ' · প্রতি ভুলে −০.২৫' : '') + '</p><div>' +
     (i ? '<button class="btn ghost" id="qx-back">আগের ধাপ</button>' : '') +
     '<button class="btn" id="' + (k === 'n' ? 'qx-go' : 'qx-next') + '"' + (avail ? '' : ' disabled') + '>' + (k === 'n' ? 'পরীক্ষা শুরু' : 'পরের ধাপ') + '</button></div></div>');
   b.scrollTop = 0;
+  qbxBindTabs(b);
   b.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { const f = QBX.f[x.dataset.k], y = b.querySelector('.qsc').scrollTop, q = b.querySelector('.qfind'), t = q ? q.value : ''; f[x.dataset.v] = !f[x.dataset.v]; qbxForm(i); const n = b.querySelector('.qfind'); if (n && t) { n.value = t; n.oninput(); } b.querySelector('.qsc').scrollTop = y; });
+  if (k === 'src') qbxBindSrc(b, () => qbxForm(i));
   b.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { QBX.tab = x.dataset.tab; qbxForm(i); });
   const find = b.querySelector('.qfind');
-  if (find) find.oninput = () => { const t = find.value.trim().toLowerCase(); b.querySelectorAll('[data-k]').forEach(c => c.hidden = !c.textContent.toLowerCase().includes(t)); };
+  if (find) find.oninput = () => { const t = find.value.trim().toLowerCase(); b.querySelectorAll('[data-k],[data-q]').forEach(c => c.hidden = !c.textContent.toLowerCase().includes(t)); b.querySelectorAll('.qg').forEach(g => { const hit = !!g.querySelector('[data-q]:not([hidden])'); g.hidden = !hit; g.open = t ? hit : !!QBX.open[g.dataset.g]; }); };
   b.querySelectorAll('[data-st]').forEach(x => x.onclick = () => qbxForm(+x.dataset.st));
   b.querySelectorAll('[data-n]').forEach(x => x.onclick = () => { QBX.n = +x.dataset.n; qbxForm(i); });
   if (i) $('qx-back').onclick = () => qbxForm(i - 1);
@@ -6340,7 +6402,7 @@ function qbxForm(step) {
   $('qx-n').onchange = e => { QBX.n = Math.max(1, Math.min(lim, parseInt(e.target.value) || lim)); e.target.value = QBX.n; };
   $('qx-go').onclick = async () => {
     const btn = $('qx-go'), run = QBX.run; btn.disabled = true; btn.textContent = 'প্রশ্ন আনছি…';
-    const f = {}; QBX_LV.forEach(([k]) => { const s = qbxSel(k); if (s.length) f[k] = s; });
+    const f = qbxFilter();
     try {
       const r = await call('qbxget', { f: JSON.stringify(f), n: QBX.n });
       if (run !== QBX.run) return;
@@ -6349,30 +6411,47 @@ function qbxForm(step) {
     } catch (e) { toast(qbxErr(e), 4000); btn.disabled = false; btn.textContent = 'পরীক্ষা শুরু'; }
   };
 }
-/* মেম্বার: এক স্ক্রিনে বাছো আর পরীক্ষা দাও */
-function qbxEasy() {
-  const lim = QBX.m.limit || 30;
-  QBX.f.sub = {}; QBX.f.paper = {}; qbxPrune();
-  const sels = [['src', 'কোন QB'], ['subj', 'বিষয়'], ['topic', 'Topic']].map(([k, label]) => {
-    const c = {}; qbxRows(k).forEach(r => qbxVals(r, k).forEach(v => { if (v) c[v] = (c[v] || 0) + r[4]; }));
-    return '<label class="pxh" style="display:block">' + label + '<select class="aiin" data-s="' + k + '" style="width:100%;margin-top:6px;min-height:48px"><option value="">সব</option>' +
-      Object.keys(c).sort().map(v => '<option value="' + esc(v) + '"' + (QBX.f[k][v] ? ' selected' : '') + '>' + esc(qbxName(k, v)) + ' (' + bn(c[v]) + ')</option>').join('') + '</select></label>';
-  }).join('');
+/* Previous Year: শুধু আসল QB। মেম্বার এটাই দেখে, অ্যাডমিন চাইলে */
+const QBX_REAL = [['arts-faculty', 'Arts Faculty', '#f5c04a'], ['fbs', 'FBS', '#7cc8ff'], ['cti', 'CTI', '#5fd3bc'], ['bb-ad', 'BB AD', '#ff9d7a']];
+const qbxTabs = () => qbxAdm() ? '<div class="md"><button data-md="py" aria-pressed="' + (QBX.mode === 'py') + '">📜 Previous Year</button><button data-md="all" aria-pressed="' + (QBX.mode !== 'py') + '">🗂 সব প্রশ্ন</button></div>' : '';
+function qbxBindTabs(b) { b.querySelectorAll('[data-md]').forEach(x => x.onclick = () => { QBX.mode = x.dataset.md; QBX.f = { src: {}, subj: {}, topic: {}, sub: {}, paper: {} }; qbxForm(0); }); }
+function qbxPrev() {
+  const lim = QBX.m.limit || 30, rows = QBX.m.heads.rows, P = QBX.py || (QBX.py = { src: '', paper: '', n: 30 });
+  const count = id => rows.reduce((a, r) => a + (r[0] === id ? r[4] : 0), 0);
+  const have = QBX_REAL.filter(q => count(q[0]));
+  const cur = have.find(q => q[0] === P.src) || have[0];
+  if (!cur) return qbxBox(qbxTabs() + '<p class="sub center">এখনও কোনো Previous Year প্রশ্ন নেই।</p>');
+  P.src = cur[0];
+  const c = {}; rows.forEach(r => { if (r[0] === P.src) (r[2] || []).forEach(p => c[p] = (c[p] || 0) + r[4]); });
+  const year = p => (p.match(/20\d{2}/) || [''])[0];
+  const papers = Object.keys(c).sort((a, b) => year(b).localeCompare(year(a)) || a.localeCompare(b));
+  if (!c[P.paper]) P.paper = '';
   const nums = [10, 20, 30, 50].filter(v => v < lim).concat(lim);
-  QBX.n = nums.indexOf(QBX.n) >= 0 ? QBX.n : nums[0];
-  const avail = qbxRows().reduce((a, r) => a + r[4], 0);
-  const b = qbxBox('<div class="qsc">' + sels + '<div class="pxh">কয়টা MCQ</div><div class="ch qnum">' + nums.map(v => '<button data-n="' + v + '" class="' + (QBX.n === v ? 'on' : '') + '">' + bn(v) + '</button>').join('') + '</div></div>' +
-    '<div class="qbar"><p>' + bn(avail) + 'টি প্রশ্ন আছে · প্রতি ভুলে −০.২৫</p><div><button class="btn" id="qx-go"' + (avail ? '' : ' disabled') + '>▶ পরীক্ষা শুরু</button></div></div>');
-  b.querySelectorAll('[data-s]').forEach(x => x.onchange = () => { QBX.f[x.dataset.s] = x.value ? { [x.value]: true } : {}; qbxEasy(); });
-  b.querySelectorAll('[data-n]').forEach(x => x.onclick = () => { QBX.n = +x.dataset.n; qbxEasy(); });
+  if (nums.indexOf(P.n) < 0) P.n = nums[nums.length - 1];
+  const b = qbxBox(qbxTabs() + '<div class="qsc" style="--c:' + cur[2] + '"><div class="pyq">' +
+    have.map(q => '<button data-src="' + q[0] + '" style="--c:' + q[2] + '" aria-pressed="' + (q[0] === P.src) + '">' + q[1] + '<small>' + bn(count(q[0])) + ' প্রশ্ন</small></button>').join('') + '</div>' +
+    '<button class="pp' + (P.paper ? '' : ' on') + '" data-p=""><i>🔀</i><span>মিক্স পরীক্ষা<small>' + cur[1] + ' থেকে এলোমেলো</small></span></button>' +
+    '<div class="ch qnum" style="margin-bottom:14px"' + (P.paper ? ' hidden' : '') + '>' + nums.map(v => '<button data-n="' + v + '" class="' + (P.n === v ? 'on' : '') + '">' + bn(v) + '</button>').join('') + '</div>' +
+    (papers.length ? '<div class="pxh">পুরো প্রশ্নপত্র দাও</div>' : '') +
+    (papers.length > 9 ? '<input class="aiin qfind" type="search" placeholder="পরীক্ষার নাম বা সাল…" aria-label="প্রশ্নপত্র খুঁজো">' : '') +
+    papers.map(p => '<button class="pp' + (P.paper === p ? ' on' : '') + '" data-p="' + esc(p) + '"><i>' + (year(p) ? bn(year(p)).replace(/,/g, '') : '📄') + '</i><span>' + esc(p) + '<small>' + bn(c[p]) + ' প্রশ্ন</small></span></button>').join('') +
+    '</div><div class="qbar"><p>' + bn(P.paper ? c[P.paper] : Math.min(P.n, count(P.src))) + 'টি প্রশ্ন · প্রতি ভুলে −০.২৫</p><div><button class="btn" id="qx-go">▶ পরীক্ষা শুরু</button></div></div>');
+  qbxBindTabs(b);
+  const again = () => { const y = b.querySelector('.qsc').scrollTop; qbxPrev(); $('qbx').querySelector('.qsc').scrollTop = y; };
+  b.querySelectorAll('[data-src]').forEach(x => x.onclick = () => { P.src = x.dataset.src; P.paper = ''; again(); });
+  b.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { P.paper = x.dataset.p; again(); });
+  b.querySelectorAll('[data-n]').forEach(x => x.onclick = () => { P.n = +x.dataset.n; again(); });
+  const find = b.querySelector('.qfind');
+  if (find) find.oninput = () => { const t = find.value.trim().toLowerCase(); b.querySelectorAll('[data-p]:not([data-p=""])').forEach(x => x.hidden = !x.dataset.p.toLowerCase().includes(t)); };
   $('qx-go').onclick = async () => {
-    const btn = $('qx-go'), run = QBX.run, f = {};
-    QBX_LV.forEach(([k]) => { const s = qbxSel(k); if (s.length) f[k] = s; });
+    const btn = $('qx-go'), run = QBX.run, f = { src: [P.src] };
+    if (P.paper) f.paper = [P.paper];
     btn.disabled = true; btn.textContent = 'প্রশ্ন আনছি…';
     try {
-      const r = await call('qbxget', { f: JSON.stringify(f), n: QBX.n });
+      const r = await call('qbxget', { f: JSON.stringify(f), n: P.paper ? c[P.paper] : P.n, full: P.paper ? 1 : 0 });
       if (run !== QBX.run) return;
       if (!r.qs || !r.qs.length) throw new Error('প্রশ্ন নেই');
+      r.title = '📜 ' + (P.paper || cur[1]);
       qbxStart(r);
     } catch (e) { toast(qbxErr(e), 4000); btn.disabled = false; btn.textContent = '▶ পরীক্ষা শুরু'; }
   };
@@ -6383,7 +6462,7 @@ function qbxStart(r) {
   const b = $('qbx'); if (b) b.remove();
   QBX.run++; QBX.qs = r.qs; QBX.auto = true;
   PXON = true; PX.tab = 'me'; pxTabs(); clearInterval(PX.t); $('admin').classList.add('hide'); $('overlay').innerHTML = '';
-  PX.ex = { id: r.id || '', mode: 'qbx', title: '🎓 QB Exam', n: qs.length, dur: Math.ceil(qs.length * 0.6), neg: 0.25, qs: qs };
+  PX.ex = { id: r.id || '', mode: 'qbx', title: r.title || '🎓 QB Exam', n: qs.length, dur: Math.ceil(qs.length * 0.6), neg: 0.25, qs: qs };
   PX.ans = qs.map(() => -1); PX.idx = 0; PX.fin = false; PX.auto = false; PX.filt = 'all'; PX.note = ''; PX.nr = null; PX.streak = 0; PX.board = null; PX.tm = qs.map(() => 0); PX.t0 = Date.now(); PX.cur = 0;
   PX.endTs = nowS() + PX.ex.dur * 60;
   try { tg && tg.enableClosingConfirmation(); } catch (e) {}
