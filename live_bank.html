@@ -6443,16 +6443,15 @@ function qbxPrev() {
   const bySubj = P.by !== 'paper';
   const mine = rows.filter(r => r[0] === P.src), sc = {}, tc = {};
   mine.forEach(r => { sc[r[3]] = (sc[r[3]] || 0) + r[4]; });
-  P.subjs = P.subjs || {}; P.topics = P.topics || {};
+  P.topics = P.topics || {};
   mine.forEach(r => { const g = tc[r[3]] || (tc[r[3]] = {}); g[r[5]] = (g[r[5]] || 0) + r[4]; });
   const subs = Object.keys(sc).sort((x, y) => sc[y] - sc[x]);
-  const sel = subs.filter(k => P.subjs[k]);
-  const picked = k => Object.keys(tc[k]).filter(t => P.topics[t]);
-  const narrowed = sel.some(k => picked(k).length);
-  // কোনো বিষয়ে topic না বাছলে সেই বিষয়ের সবগুলো
-  const topics = narrowed ? sel.reduce((x, k) => x.concat(picked(k).length ? picked(k) : Object.keys(tc[k])), []) : [];
-  const avail = sel.length ? sel.reduce((x, k) => x + (picked(k).length ? picked(k).reduce((y, t) => y + tc[k][t], 0) : sc[k]), 0) : count(P.src);
-  const hue = k => ['#f5c04a', '#7cc8ff', '#5fd3bc', '#c9a2ff', '#ff9d7a', '#ff8fc0', '#a8e06a'][subs.indexOf(k) % 7];
+  const all = k => Object.keys(tc[k]);
+  const picked = k => all(k).filter(t => P.topics[t]);
+  const sel = subs.filter(k => picked(k).length);
+  const narrowed = sel.some(k => picked(k).length < all(k).length);
+  const topics = narrowed ? sel.reduce((x, k) => x.concat(picked(k)), []) : [];
+  const avail = sel.length ? sel.reduce((x, k) => x + picked(k).reduce((y, t) => y + tc[k][t], 0), 0) : count(P.src);
   const chip = (attr, v, name, n, on) => '<button ' + attr + '="' + esc(v) + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '"><span>' + esc(name) + '</span><em>' + bn(n) + '</em></button>';
   const hasFind = bySubj ? subs.length > 3 || sel.length > 0 : papers.length > 3;
   const nums = [10, 20, 30, 50].filter(v => v < lim).concat(lim);
@@ -6462,28 +6461,43 @@ function qbxPrev() {
     '<div class="md"><button data-by="subj" aria-pressed="' + bySubj + '">📚 বিষয় / Topic</button><button data-by="paper" aria-pressed="' + !bySubj + '">📄 পুরো প্রশ্নপত্র</button></div>' +
     (bySubj ?
       '<div class="ch qnum">' + nums.map(v => '<button data-n="' + v + '" class="' + (P.n === v ? 'on' : '') + '">' + bn(v) + '</button>').join('') + '</div>' +
-      '<div class="phd lv2"><b>📘 বিষয়</b><small>' + (sel.length ? bn(sel.length) + 'টি বাছা' : 'একাধিক বাছা যায়') + '</small>' +
-      '<button class="gall" data-all="1">' + (sel.length === subs.length ? '✕ মুছো' : '☑ সব') + '</button>' + (hasFind ? '<button class="qsi"></button>' : '') + '</div>' +
+      '<div class="phd lv2"><b>বিষয় ও Topic</b><small></small><button class="gall" data-all="1">' + (sel.length ? 'মুছে ফেলো' : 'সব বাছো') + '</button>' + (hasFind ? '<button class="qsi"></button>' : '') + '</div>' +
       (hasFind ? '<input class="aiin qfind" type="search" placeholder="বিষয় বা Topic খুঁজো…" aria-label="খুঁজো">' : '') +
-      '<div class="sg">' + subs.map(k => '<button data-s="' + esc(k) + '" style="--h:' + hue(k) + '" aria-pressed="' + !!P.subjs[k] + '"><i></i><span>' + esc(qbxName('subj', k)) + '</span><em>' + bn(sc[k]) + '</em></button>').join('') + '</div>' +
-      sel.map(k => '<section class="tg" style="--h:' + hue(k) + '"><header><span>└ ' + esc(qbxName('subj', k)) + ' › Topic</span><small>' + (picked(k).length ? bn(picked(k).length) + 'টি বাছা' : 'সব') + '</small></header><div>' +
-        Object.keys(tc[k]).sort((x, y) => tc[k][y] - tc[k][x]).map(t => '<button data-t="' + esc(t) + '" aria-pressed="' + !!P.topics[t] + '"><span>' + esc(qbxName('topic', t)) + '</span><em>' + bn(tc[k][t]) + '</em></button>').join('') + '</div></section>').join('')
+      '<div class="tree">' + subs.map(k => {
+        const m = picked(k).length, state = !m ? 'false' : m === all(k).length ? 'true' : 'mixed', open = P.open === k;
+        return '<div class="acc' + (open ? ' open' : '') + (m ? ' has' : '') + '"><div class="ah"><button class="ck" data-ck="' + esc(k) + '" role="checkbox" aria-checked="' + state + '" aria-label="' + esc(qbxName('subj', k)) + '"><i></i></button>' +
+          '<button class="an" data-s="' + esc(k) + '" aria-expanded="' + open + '"><span><b>' + esc(qbxName('subj', k)) + '</b><small>' + (state === 'mixed' ? bn(m) + '/' + bn(all(k).length) + ' topic বাছা' : state === 'true' ? 'সব topic বাছা' : bn(all(k).length) + 'টি topic') + '</small></span><em>' + bn(sc[k]) + '</em><u></u></button></div>' +
+          '<div class="al">' + all(k).sort((x, y) => tc[k][y] - tc[k][x]).map(t => '<button data-t="' + esc(t) + '" data-k="' + esc(k) + '" role="checkbox" aria-checked="' + !!P.topics[t] + '"><i></i><span>' + esc(qbxName('topic', t)) + '</span><em>' + bn(tc[k][t]) + '</em></button>').join('') + '</div></div>';
+      }).join('') + '</div>'
     :
     (papers.length ? '<div class="phd"><b>পুরো প্রশ্নপত্র</b><small>' + bn(papers.length) + 'টি</small>' + (hasFind ? '<button class="qsi"></button>' : '') + '</div>' : '') +
     (hasFind ? '<input class="aiin qfind" type="search" placeholder="পরীক্ষার নাম বা সাল…" aria-label="প্রশ্নপত্র খুঁজো">' : '') +
     papers.map(p => '<button class="pp' + (P.paper === p ? ' on' : '') + '" data-p="' + esc(p) + '"><i>' + (year(p) ? bn(year(p)).replace(/,/g, '') : '📄') + '</i><span>' + esc(p) + '</span><small>' + bn(c[p]) + ' প্রশ্ন</small></button>').join('')) +
-    '</div><div class="qbar one"><p>' + bn(bySubj ? Math.min(P.n, avail) : (c[P.paper] || 0)) + 'টি প্রশ্ন<small>ভুলে −০.২৫</small></p><div><button class="btn" id="qx-go"' + (bySubj || P.paper ? '>▶ পরীক্ষা শুরু' : ' disabled>প্রশ্নপত্র বাছো') + '</button></div></div>');
+    '</div><div class="qbar one"><p>' + bn(bySubj ? Math.min(P.n, avail) : (c[P.paper] || 0)) + 'টি প্রশ্ন<small>' + (bySubj && sel.length ? esc(sel.length > 1 ? bn(sel.length) + 'টি বিষয়' : qbxName('subj', sel[0])) + (narrowed ? ' · ' + bn(topics.length) + ' topic' : '') : 'সব বিষয় থেকে') + ' · ভুলে −০.২৫</small></p><div><button class="btn" id="qx-go"' + (bySubj || P.paper ? '>▶ পরীক্ষা শুরু' : ' disabled>প্রশ্নপত্র বাছো') + '</button></div></div>');
   qbxBindTabs(b);
   const again = () => { const y = b.querySelector('.qsc').scrollTop; qbxPrev(); $('qbx').querySelector('.qsc').scrollTop = y; };
-  b.querySelectorAll('[data-src]').forEach(x => x.onclick = () => { P.src = x.dataset.src; P.paper = ''; P.q = ''; P.subjs = {}; P.topics = {}; again(); });
+  b.querySelectorAll('[data-src]').forEach(x => x.onclick = () => { P.src = x.dataset.src; P.paper = ''; P.q = ''; P.topics = {}; P.open = ''; again(); });
   b.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { P.paper = x.dataset.p; again(); });
   b.querySelectorAll('[data-n]').forEach(x => x.onclick = () => { P.n = +x.dataset.n; again(); });
   b.querySelectorAll('[data-by]').forEach(x => x.onclick = () => { P.by = x.dataset.by; P.q = ''; QBX.find = false; again(); });
-  b.querySelectorAll('[data-s]').forEach(x => x.onclick = () => { const k = x.dataset.s; P.subjs[k] = !P.subjs[k]; if (!P.subjs[k]) Object.keys(tc[k]).forEach(t => delete P.topics[t]); again(); });
-  b.querySelectorAll('[data-all]').forEach(x => x.onclick = () => { const on = sel.length !== subs.length; subs.forEach(k => P.subjs[k] = on); if (!on) P.topics = {}; again(); });
+  b.querySelectorAll('[data-s]').forEach(x => x.onclick = () => { P.open = P.open === x.dataset.s ? '' : x.dataset.s; again(); });
+  b.querySelectorAll('[data-ck]').forEach(x => x.onclick = () => { const k = x.dataset.ck, on = picked(k).length < all(k).length; all(k).forEach(t => P.topics[t] = on); again(); });
   b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { P.topics[x.dataset.t] = !P.topics[x.dataset.t]; again(); });
+  b.querySelectorAll('[data-all]').forEach(x => x.onclick = () => { const on = !sel.length; P.topics = {}; if (on) subs.forEach(k => all(k).forEach(t => P.topics[t] = true)); again(); });
   const find = b.querySelector('.qfind');
-  if (find) { find.oninput = () => { P.q = find.value; const t = P.q.trim().toLowerCase(); b.querySelectorAll('[data-p], [data-t], [data-s]').forEach(x => x.hidden = !!t && !x.textContent.toLowerCase().includes(t)); }; find.value = P.q || ''; find.oninput(); }
+  if (find) {
+    find.oninput = () => {
+      P.q = find.value; const t = P.q.trim().toLowerCase(), has = e => e.textContent.toLowerCase().includes(t);
+      b.querySelectorAll('[data-p]').forEach(x => x.hidden = !!t && !has(x));
+      b.querySelectorAll('.acc').forEach(g => {
+        const head = has(g.querySelector('.an b')), rows = [...g.querySelectorAll('[data-t]')];
+        rows.forEach(r => r.hidden = !!t && !head && !has(r));
+        g.hidden = !!t && !head && !rows.some(has);
+        g.classList.toggle('found', !!t && rows.some(has));
+      });
+    };
+    find.value = P.q || ''; find.oninput();
+  }
   $('qx-go').onclick = async () => {
     const btn = $('qx-go'), run = QBX.run, f = { src: [P.src] };
     if (!bySubj) f.paper = [P.paper];
@@ -6647,25 +6661,35 @@ button.option-label{display:flex;align-items:center;gap:12px;width:100%;min-heig
 button.option-label .option-circle{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px}
 button.option-label.sel:not(.right):not(.wrong){border-color:var(--gold-1);background:linear-gradient(145deg,var(--gold-glow),var(--gold-glow-lg));box-shadow:0 0 16px var(--gold-glow)}
 button.option-label.sel:not(.right):not(.wrong) .option-circle{background:var(--gold-1);color:#241500}
-/* Previous Year: ৩ স্তর (উৎস > বিষয় > Topic), glass */
+/* Previous Year: বিষয় > Topic tree */
 #qbx .lv2 b{font-size:15px}
-#qbx .gall{border:1px solid var(--border-gold);background:none;color:var(--gold-1);border-radius:99px;padding:7px 12px;font:inherit;font-size:12px}
-#qbx .sg,#qbx .tg>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#qbx .sg button,#qbx .tg button{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;color:inherit;line-height:1.35;border:1px solid rgba(255,255,255,.12);cursor:pointer}
-#qbx .sg button{min-height:58px;padding:10px;border-radius:18px;font-weight:700;background:linear-gradient(145deg,color-mix(in srgb,var(--h) 16%,rgba(255,255,255,.07)),rgba(255,255,255,.025));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#qbx .sg i{flex:none;width:20px;height:20px;border-radius:7px;border:1.5px solid var(--h);display:grid;place-items:center;font-style:normal;font-size:13px}
-#qbx .sg button span,#qbx .tg button span{flex:1;min-width:0}
-#qbx .sg em,#qbx .tg em{flex:none;font-style:normal;font-size:11px;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.35)}
-#qbx .sg button[aria-pressed=true]{border-color:var(--h);background:linear-gradient(145deg,color-mix(in srgb,var(--h) 34%,transparent),color-mix(in srgb,var(--h) 8%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 18px color-mix(in srgb,var(--h) 30%,transparent)}
-#qbx .sg button[aria-pressed=true] i{background:var(--h);color:#10121c}
-#qbx .sg button[aria-pressed=true] i::before{content:'✓'}
-#qbx .tg{margin:12px 0 0 6px;padding:10px;border-radius:4px 18px 18px 4px;border-left:3px solid var(--h);background:linear-gradient(120deg,color-mix(in srgb,var(--h) 10%,transparent),rgba(255,255,255,.02))}
-#qbx .tg header{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--h)}
-#qbx .tg header small{font-weight:400;color:var(--text-secondary)}
-#qbx .tg button{min-height:48px;padding:8px 10px;border-radius:12px;font-size:13px;background:rgba(255,255,255,.045)}
-#qbx .tg button[aria-pressed=true]{border-color:var(--h);background:color-mix(in srgb,var(--h) 22%,transparent)}
-#qbx .tg button[aria-pressed=true] em{background:var(--h);color:#10121c}
-#qbx .sg button[hidden],#qbx .tg button[hidden]{display:none}
+#qbx .gall{border:0;background:none;color:var(--gold-1);font:inherit;font-size:13px;padding:8px}
+#qbx .tree{display:flex;flex-direction:column;gap:8px}
+#qbx .tree button{border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#qbx .acc{border-radius:16px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));overflow:hidden}
+#qbx .acc.open,#qbx .acc.has{border-color:var(--border-hover)}
+#qbx .ah{display:flex;align-items:stretch}
+#qbx .ck{flex:none;width:52px;display:grid;place-items:center}
+#qbx .tree i{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.28);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}
+#qbx [aria-checked=true]>i{background:var(--gold-1);border-color:var(--gold-1);color:#241500}
+#qbx [aria-checked=true]>i::before{content:'✓'}
+#qbx [aria-checked=mixed]>i{border-color:var(--gold-1);color:var(--gold-1)}
+#qbx [aria-checked=mixed]>i::before{content:'–'}
+#qbx .an{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:11px 14px 11px 0;min-height:60px}
+#qbx .an span{flex:1;min-width:0;line-height:1.4}
+#qbx .an b{display:block;font-size:15px}
+#qbx .an small{display:block;font-size:12px;color:var(--text-secondary)}
+#qbx .acc.has .an small{color:var(--gold-1)}
+#qbx .tree em{font-style:normal;font-size:13px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+#qbx .an u{width:8px;height:8px;border:solid var(--text-secondary);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+#qbx .open .an u{transform:rotate(225deg)}
+#qbx .al{display:none;margin:0 10px 10px 25px;border-left:1px solid var(--border-hover);padding-left:8px}
+#qbx .open .al,#qbx .found .al{display:block}
+#qbx .al button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 8px;border-radius:10px;font-size:14px;line-height:1.4}
+#qbx .al button span{flex:1;min-width:0}
+#qbx .al button[aria-checked=true]{background:var(--gold-glow-lg)}
+#qbx .al i{width:19px;height:19px;border-radius:6px}
+#qbx .tree [hidden]{display:none}
 </style>
 <script>
 (function () {
