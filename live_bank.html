@@ -6432,7 +6432,7 @@ function qbxFilter() {
   if (!qbxAdm() && !f.src) f.src = [...new Set(qbxRows().map(r => r[0]))];
   return f;
 }
-function qbxBox(h) { const b = $('qbx'); if (b) { b.innerHTML = '<div class="w"><div class="row" style="align-items:center;margin-bottom:8px"><b>🎓 QB Exam</b>' + '<button class="btn ghost sm" id="qx-x" style="flex:none">✕</button></div>' + h + '</div>'; $('qx-x').onclick = qbxClose; qbxFind(b); } return b; }
+function qbxBox(h) { const b = $('qbx'); if (b) { b.innerHTML = '<div class="w"><div class="row" style="align-items:center;margin-bottom:8px"><b>🎓 QB Exam</b>' + (qbxReal() && !vwOn() ? '<button class="btn sm" id="qx-adm">👑 Admin</button>' : '') + '<button class="btn ghost sm" id="qx-x" style="flex:none">✕</button></div>' + h + '</div>'; $('qx-x').onclick = qbxClose; qbxFind(b); } return b; }
 function qbxFind(b) {
   const f = b.querySelector('.qfind'); if (!f) return;
   let t = b.querySelector('.qsi');
@@ -6594,7 +6594,7 @@ function qbxPrev() {
     '<div class="md"><button data-by="subj" aria-pressed="' + bySubj + '">📚 বিষয় / Topic</button><button data-by="paper" aria-pressed="' + !bySubj + '">📄 পুরো প্রশ্নপত্র</button></div>' +
     (bySubj ?
       '<div class="ch qnum">' + nums.map(v => '<button data-n="' + v + '" class="' + (P.n === v ? 'on' : '') + '">' + bn(v) + '</button>').join('') + '</div>' +
-      '<div class="phd lv2"><b>বিষয় ও Topic</b>' + (hasFind ? '<button class="qsi"></button>' : '') + '<small></small><button class="gall" data-all="1">' + (sel.length ? 'মুছে ফেলো' : 'সব বাছো') + '</button></div>' +
+      '<div class="phd lv2"><b>বিষয় ও Topic</b><small></small><button class="gall" data-all="1">' + (sel.length ? 'মুছে ফেলো' : 'সব বাছো') + '</button>' + (hasFind ? '<button class="qsi"></button>' : '') + '</div>' +
       (hasFind ? '<input class="aiin qfind" type="search" placeholder="Topic খুঁজো — যেমন subject verb" aria-label="খুঁজো">' : '') +
       qbxGrid(subs, sc, tc, P.topics)
     :
@@ -6853,6 +6853,25 @@ keyGate();
 #qbx .ch button,#qbx .op{transition:border-color .15s,transform .1s}
 #qbx .ch button:active,#qbx .op:active{transform:scale(.97)}
 #qbx .qbar{border-radius:18px 18px 0 0;padding-left:10px;padding-right:10px;background:var(--bg-surface,#10121c)}
+#qx-adm{flex:none}
+#qam{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg,#020308);padding:calc(env(safe-area-inset-top,0px) + 56px) 14px 40px}
+#qam>div{max-width:620px;margin:0 auto}
+#qam input,#qam select,#qam textarea{width:100%;margin:4px 0;padding:11px;border-radius:12px;border:1px solid #2c2c38;background:#111118;color:#eee;font:inherit}
+#qam .r{display:flex;gap:8px}#qam .r>*{flex:1;min-width:0}
+#qam .c{border:1px solid #2c2c38;border-left:4px solid #ffc857;border-radius:14px;padding:11px;margin:10px 0;background:#10121c}
+#qam .c b{display:block;margin-bottom:4px}#qam .ok{color:#2ecc87}
+#qam{padding-top:0;--ln:#262a3d;--sf:#11131f}
+#qam>div{padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
+#qam h3{margin:6px 0;align-self:center}#qam .r>.btn{margin:0}#qam .r{margin:6px 0;align-items:center}
+#qam .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;margin:8px 0;background:var(--sf);border-radius:14px}
+#qam .seg button{border:0;border-radius:10px;min-height:42px;background:none;color:#aeb3c7;font:inherit;font-size:12px}
+#qam .seg button[aria-pressed=true]{background:#ffc857;color:#241500;font-weight:700}
+#qam .c{border:1px solid var(--ln);border-radius:16px;padding:13px;background:var(--sf);line-height:1.55}
+#qam .c small{color:#8f95ad}#qam .c b{margin:3px 0 8px}
+#qam .an{padding:7px 10px;border-radius:10px;background:#10291f;color:#6ee7ae}
+#qam details{margin:6px 0}#qam summary{cursor:pointer;color:#8f95ad;font-size:13px;padding:6px 0}
+#qam input:focus,#qam select:focus,#qam textarea:focus{border-color:#ffc857;outline:0}
+#qam button:focus-visible{outline:2px solid #7cc8ff}
 #qbx .w>.row:first-child{padding:4px 2px 10px;border-bottom:1px solid #262a3d}#qbx .w>.row:first-child b{flex:1;font-size:17px}
 #qbx .pxh{margin:6px 0 10px;font-weight:700}
 #qbx details.card{margin-top:14px;border-radius:16px}
@@ -6862,7 +6881,7 @@ keyGate();
 #qbx .qsi{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid var(--border-gold);border-radius:12px;background:var(--bg-elevated);color:var(--gold-1);cursor:pointer}
 #qbx .qsi svg{width:18px;height:18px}
 #qbx .qsi[aria-expanded=true]{background:var(--gold-1);color:#241500}
-#qbx .phd .qsi{width:40px;height:40px;border:0;border-radius:9px;background:transparent}
+#qbx .phd .qsi{width:30px;height:30px;border:0;border-radius:9px;background:transparent}
 #qbx .phd .qsi svg{width:16px;height:16px}
 #qbx .phd .qsi[aria-expanded=true]{background:var(--gold-1)}
 #qbx .md{margin-bottom:8px;padding:3px}#qbx .md button{min-height:38px;font-size:13px}
@@ -6883,14 +6902,6 @@ keyGate();
 #qbx .qbar.one p{flex:1;margin:0;font-weight:700}
 #qbx .qbar.one small{display:block;font-weight:400;font-size:11px;color:var(--text-secondary)}
 #qbx .qbar.one div{flex:1.5}
-#qbx .qbar.one{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px)) 16px}
-#qbx .qbar.one p{font-size:17px;line-height:1.35}
-#qbx .qbar.one small{font-size:12.5px}
-#qbx .qbar.one div{flex:1.15}
-#qbx .qbar.one div .btn{white-space:nowrap;min-height:46px;padding:9px 8px;font-size:15px;border-radius:13px;box-shadow:none}
-#qbx .qbar.one{margin:0 10px calc(8px + env(safe-area-inset-bottom,0px));padding:10px 10px 10px 16px;border:1px solid #2c2c38;border-radius:16px}
-#qbx .qbar.one div{flex:0 0 auto}
-#qbx .qbar.one div .btn{min-height:42px;padding:8px 18px;font-size:14.5px;border-radius:11px}
 /* পরীক্ষার স্ক্রিন */
 .q-text{font-size:17px;font-weight:700;line-height:1.75;padding:14px;margin-bottom:12px;border-radius:16px;border-left:3px solid var(--gold-1);background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
 button.option-label{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-bottom:10px;padding:11px 13px;border-radius:16px;text-align:left;line-height:1.6;border:1px solid rgba(255,255,255,.13);background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 14px rgba(0,0,0,.3)}
@@ -6940,6 +6951,76 @@ button.option-label.sel:not(.right):not(.wrong) .option-circle{background:var(--
 #qbx .pq span{color:var(--green);font-size:14px}
 #qbx .pq[aria-pressed=false]{opacity:.4;border-color:transparent;text-decoration:line-through}
 </style>
+<script>
+(function () {
+  const V = { s: '', v: '', subj: '', off: 0, rows: [] }, L = 'ABCD';
+  const box = h => { let b = $('qam'); if (!b) { b = document.createElement('div'); b.id = 'qam'; document.body.appendChild(b); } b.innerHTML = '<div>' + h + '</div>'; b.scrollTop = 0; };
+  const msg = e => ({ DUPLICATE: 'এই প্রশ্ন আগে থেকেই আছে', BAD_DATA: 'Topic, প্রশ্ন, ৪টি অপশন আর উত্তর সব দাও', FORBIDDEN: 'শুধু অ্যাডমিন', BUSY: 'সার্ভার ব্যস্ত, আবার চেষ্টা করো', BAD_ACTION: 'নতুন Code Deploy করা হয়নি' }[e.message] || e.message);
+  const opt = (v, t, sel) => '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(t) + '</option>';
+  const topics = sel => opt('', 'Topic বাছো', sel) + QBX.m.subs.map(s => '<optgroup label="' + esc(s.n) + '">' + s.t.map(t => opt(t[0], t[1], sel)).join('') + '</optgroup>').join('');
+  const srcs = sel => { const l = QBX.m.heads.list.slice(); if (!l.some(a => a[0] === (sel || 'other'))) l.push([sel || 'other', sel || 'other']); return l.map(a => opt(a[0], a[1], sel || 'other')).join(''); };
+  const head = t => '<div class="r"><h3>' + t + '</h3><button class="btn ghost sm" id="qa-x" style="flex:none">✕</button></div>';
+  const close = () => { const b = $('qam'); if (b) b.remove(); };
+  function home() {
+    box(head('👑 QB Admin') + '<div class="r"><button class="btn" id="qa-new">➕ নতুন প্রশ্ন</button><button class="btn ghost" id="qa-bulk">📋 একসাথে অনেক</button></div>' +
+      '<div class="seg">' + [['', 'সব'], ['review', 'Review'], ['noexp', 'ব্যাখ্যা নেই'], ['hidden', 'লুকানো']].map(x => '<button data-v="' + x[0] + '" aria-pressed="' + (V.v === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+      '<select id="qa-j">' + opt('', 'সব বিষয়', V.subj) + QBX.m.subs.map(s => opt(s.k, s.n, V.subj)).join('') + '</select><div class="r"><input id="qa-s" type="search" placeholder="প্রশ্ন বা ID" value="' + esc(V.s) + '"><button class="btn" id="qa-go" style="flex:none">খোঁজো</button></div><div id="qa-l"></div>');
+    $('qa-x').onclick = close; $('qa-new').onclick = () => form({}); $('qa-bulk').onclick = bulk;
+    const run = () => { V.s = $('qa-s').value; V.subj = $('qa-j').value; V.off = 0; find(); };
+    $('qa-go').onclick = run; $('qa-j').onchange = run;
+    $('qa-s').onkeydown = e => { if (e.key === 'Enter') run(); };
+    $('qam').querySelectorAll('[data-v]').forEach(x => x.onclick = () => { V.v = x.dataset.v; $('qam').querySelectorAll('[data-v]').forEach(y => y.setAttribute('aria-pressed', y === x)); run(); });
+    find();
+  }
+  async function find() {
+    const l = $('qa-l'); l.innerHTML = '<div class="spin"></div>';
+    try {
+      const r = await call('qbxfind', { s: V.s, v: V.v, subj: V.subj, off: V.off });
+      V.rows = r.rows;
+      l.innerHTML = '<p>মোট ' + bn(r.tot) + 'টি</p>' + (r.tot ? '' : '<div class="c">এই ফিল্টারে কোনো প্রশ্ন নেই। অন্য বিষয় বা ফিল্টার বাছো।</div>') + r.rows.map((q, i) => { const j = L.indexOf(q.a); return '<div class="c"><small>' + bn(V.off + i + 1) + '. ' + esc(qbxName('topic', q.tp)) + '</small><b>' + esc(q.q) + '</b><div class="an">✓ ' + esc(j < 0 ? 'উত্তর দেওয়া নেই' : q.o[j]) + '</div><details><summary>সব অপশন ও ব্যাখ্যা</summary>' + q.o.map((o, n) => '<div class="' + (n === j ? 'ok' : '') + '">' + 'কখগঘ'[n] + ') ' + esc(o) + '</div>').join('') + '<p>' + esc(q.e || 'ব্যাখ্যা নেই') + '</p></details>' +
+        '<div class="r"><button class="btn sm" data-e="' + i + '">✏️ এডিট</button><button class="btn ghost sm" data-h="' + i + '">' + (q.hid ? '↩️ ফেরাও' : '🗑 লুকাও') + '</button></div></div>'; }).join('') +
+        '<div class="r">' + (V.off ? '<button class="btn ghost" data-p="-20">আগের</button>' : '') + (V.off + 20 < r.tot ? '<button class="btn ghost" data-p="20">পরের</button>' : '') + '</div>';
+      l.querySelectorAll('[data-e]').forEach(b => b.onclick = () => form(V.rows[b.dataset.e]));
+      l.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { V.off += +b.dataset.p; find(); });
+      l.querySelectorAll('[data-h]').forEach(b => b.onclick = async () => {
+        const q = V.rows[b.dataset.h];
+        if (!q.hid && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'নিশ্চিত? আবার চাপো'; return; }
+        b.disabled = true;
+        try { await call('qbxhide', { id: q.id, on: q.hid ? 0 : 1 }); find(); } catch (e) { toast(msg(e), 4000); b.disabled = false; }
+      });
+    } catch (e) { l.textContent = msg(e); }
+  }
+  function form(q) {
+    box(head(q.id ? '✏️ প্রশ্ন এডিট' : '➕ নতুন প্রশ্ন') + '<select id="f-tp">' + topics(q.tp) + '</select><select id="f-src">' + srcs(q.src) + '</select><textarea id="f-q" rows="3" placeholder="প্রশ্ন">' + esc(q.q || '') + '</textarea>' +
+      [0, 1, 2, 3].map(j => '<input id="f-o' + j + '" placeholder="অপশন ' + 'কখগঘ'[j] + '" value="' + esc(q.o ? q.o[j] : '') + '">').join('') +
+      '<select id="f-a">' + opt('', 'সঠিক উত্তর', q.a) + [0, 1, 2, 3].map(j => opt(L[j], 'কখগঘ'[j], q.a)).join('') + '</select><textarea id="f-e" rows="3" placeholder="ব্যাখ্যা">' + esc(q.e || '') + '</textarea><div class="r"><button class="btn ghost" id="f-b">ফিরে যাও</button><button class="btn" id="f-s">Save করো</button></div>');
+    $('qa-x').onclick = close; $('f-b').onclick = home;
+    $('f-s').onclick = async () => {
+      const b = $('f-s'), d = { id: q.id || '', tp: $('f-tp').value, src: $('f-src').value, q: $('f-q').value, o: [0, 1, 2, 3].map(j => $('f-o' + j).value), a: $('f-a').value, e: $('f-e').value };
+      b.disabled = true;
+      try { const r = await call('qbxput', { d: JSON.stringify(d) }); toast('Save হয়েছে'); if (q.id) home(); else { form({ tp: d.tp, src: d.src }); } }
+      catch (e) { toast(msg(e), 4000); b.disabled = false; }
+    };
+  }
+  function bulk() {
+    box(head('📋 একসাথে যোগ') + '<p>প্রতি লাইনে একটি:<br>প্রশ্ন | ক | খ | গ | ঘ | উত্তর (A-D) | ব্যাখ্যা</p><select id="f-tp">' + topics() + '</select><select id="f-src">' + srcs() + '</select><textarea id="f-t" rows="10"></textarea><p id="f-n"></p><div class="r"><button class="btn ghost" id="f-b">ফিরে যাও</button><button class="btn" id="f-s">যোগ করো</button></div>');
+    $('qa-x').onclick = close; $('f-b').onclick = home;
+    $('f-s').onclick = async () => {
+      const b = $('f-s'), box2 = $('f-t'), tp = $('f-tp').value, src = $('f-src').value, lines = box2.value.split('\n').filter(x => x.trim()), bad = [];
+      if (!tp) return toast('Topic বাছো');
+      b.disabled = true; let ok = 0;
+      for (let i = 0; i < lines.length && box2.isConnected; i++) {
+        const c = lines[i].split('|').map(x => x.trim());
+        try { await call('qbxput', { d: JSON.stringify({ tp: tp, src: src, q: c[0], o: c.slice(1, 5), a: c[5], e: c.slice(6).join(' | ') }) }); ok++; }
+        catch (e) { bad.push(lines[i]); toast(msg(e), 2000); }
+        $('f-n') && ($('f-n').textContent = 'যোগ হয়েছে ' + bn(ok) + ' · বাদ ' + bn(bad.length) + ' / ' + bn(lines.length));
+      }
+      box2.value = bad.join('\n'); b.disabled = false;
+    };
+  }
+  document.addEventListener('click', e => { if (e.target.closest('#qx-adm')) { if (QBX.m) home(); else toast('একটু অপেক্ষা করো'); } });
+})();
+</script>
 <script>
 /* 🔍 লম্বা বিষয়/Topic তালিকার উপরে নিজে থেকে search box */
 (function () {
