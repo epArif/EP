@@ -5197,15 +5197,46 @@ function psSave(P) {
   try { localStorage.setItem('ps_recent', JSON.stringify([v].concat(psRecent().filter(x => JSON.stringify(x) !== JSON.stringify(v))).slice(0, 3))); } catch (e) {}
 }
 const PS_HEX = { blue: '#1d5fd1', green: '#0a7d4f', purple: '#7b3fc4', maroon: '#9b1c31', black: '#111111' };
-function psSample(st, col, gap) {   // আনুমানিক নমুনা
-  const q = '<b>১. ‘সূর্য’-এর সমার্থক?</b>', o = 'ক) শশী &nbsp; খ) রবি &nbsp; গ) জলদ &nbsp; ঘ) ঘন', a = '<b style="color:#0a7d2c">✔ রবি</b>';
-  const two = (x, y) => '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><div style="border:1px solid #bbb;padding:4px">' + x + '</div><div style="border:1px solid #bbb;padding:4px">' + y + '</div></div>';
-  const m = { study: q + '<br>' + o + '<br>' + a + '<br>ব্যাখ্যা: রবি মানে সূর্য', exam: q + '<br>' + o + '<hr>উত্তরমালা: ১. খ', exam2: two(q + '<br>' + o, '<b>২. …</b><br>' + o),
-    revision: two(q, a), classic: '<div style="background:#eaf1fb;padding:4px">' + q + '</div>' + o + '<br>' + a, selftest: two(q + '<br>' + o, a), flash: two(q + '<br>' + a, '<b>২. …</b><br>✔ …'),
-    cornell: two(a, q + '<br>রবি মানে সূর্য'), omr: q + '<br>' + o + '<hr>১. ○ক ○খ ○গ ○ঘ', oneliner: q + ' — ' + a, lastmin: '<span style="font-size:10px">১. সূর্য → রবি | ২. চাঁদ → শশী | ৩. মেঘ → জলদ</span>',
-    large: '<span style="font-size:18px">' + q + '<br>ক) শশী<br>খ) রবি</span>', wrong: q + '<br>' + a + '<br>❌ শশী মানে চাঁদ' };
-  const c = PS_HEX[col];
-  return '<div style="background:#fff;color:#111;border-radius:8px;padding:10px 12px;margin-top:4px;font-size:12px;line-height:' + (gap === 'wide' ? 2.2 : 1.6) + (c ? ';border-top:4px solid ' + c : '') + '">' + (c ? (m[st] || '').split('<b>').join('<b style="color:' + c + '">') : m[st] || '') + '</div>';
+function psSample(st, col, gap, kind) {   // server-এর ppBody_-এর নকল, নমুনা ৪টি প্রশ্ন দিয়ে
+  const L = ['ক', 'খ', 'গ', 'ঘ'];
+  const REC = { mcq: 'blue', wb: 'green', wbq: 'blue', pyq: 'black', qb: 'purple', trap: 'maroon' };
+  const COL = { blue: ['#0a4d8c', '#eaf2fb'], green: ['#0a6b3d', '#e9f6ef'], purple: ['#5b2c8c', '#f2ecf9'], maroon: ['#8c1c2b', '#fbecee'], black: ['#222222', '#f2f2f2'] };
+  const c = COL[col] || COL[REC[kind] || 'blue'], g = gap === 'wide' ? 9 : 4;
+  const Q = [['‘সূর্য’-এর সমার্থক শব্দ কোনটি?', ['শশী', 'রবি', 'জলদ', 'তটিনী'], 1, 'রবি, ভানু, আদিত্য মানে সূর্য।'],
+    ['Antonym of "Ancient"?', ['Old', 'Modern', 'Past', 'Aged'], 1, 'Ancient = প্রাচীন, Modern = আধুনিক।'],
+    ['১২-এর ২৫% কত?', ['২', '৩', '৪', '৫'], 1, '১২ × ২৫/১০০ = ৩'],
+    ['CPU-র পূর্ণরূপ কী?', ['Central Processing Unit', 'Control Print Unit', 'Central Power Unit', 'Computer Primary Unit'], 0, 'CPU কম্পিউটারের মূল প্রসেসর।']];
+  const ans = q => L[q[2]] + ') ' + q[1][q[2]];
+  const table = rows => '<table class="bd">' + rows + '</table>';
+  const why = q => '<p style="margin:0 0 ' + g + 'px">' + q[3] + '</p>';
+  const each = fn => Q.map((q, i) => fn(q, i + 1)).join('');
+  let h = '<div class="band" style="background:' + c[0] + '">নমুনা বিষয়</div>';
+  if (st === 'revision') h += table(each((q, n) => '<tr' + (n % 2 ? '' : ' style="background:' + c[1] + '"') + '><td>' + n + '</td><td>' + q[0] + '</td><td><b>' + q[1][q[2]] + '</b></td></tr>'));
+  else if (st === 'classic') h += each((q, n) => '<div class="q"><b>' + n + '. ' + q[0] + '</b>' + q[1].map((o, j) => '<div class="opt' + (j === q[2] ? ' ok' : '') + '">' + 'ABCD'[j] + ') ' + o + (j === q[2] ? ' ✅' : '') + '</div>').join('') + '<div class="ab"><b>উত্তর: ' + 'ABCD'[q[2]] + '</b><br>' + q[3] + '</div></div>');
+  else if (st === 'selftest') h += table(each((q, n) => '<tr><td><b>' + n + '. ' + q[0] + '</b><br>' + q[1].map((o, j) => L[j] + ') ' + o).join(' &nbsp; ') + '</td><td><b>' + ans(q) + '</b></td></tr>'));
+  else if (st === 'flash') { const f = i => '<td width="50%"><b>' + (i + 1) + '. ' + Q[i][0] + '</b><br><br><span style="color:' + c[0] + '">✔ ' + ans(Q[i]) + '</span></td>'; h += table('<tr>' + f(0) + f(1) + '</tr><tr>' + f(2) + f(3) + '</tr>'); }
+  else if (st === 'cornell') h += table(each((q, n) => '<tr><td style="background:' + c[1] + '"><b>' + n + '. ' + ans(q) + '</b></td><td>' + q[0] + why(q) + '</td></tr>')) + '<p><b>সারাংশ:</b> ______________________</p>';
+  else if (st === 'oneliner') h += each((q, n) => '<p>' + n + '. ' + q[0] + ' — <b style="color:' + c[0] + '">' + q[1][q[2]] + '</b></p>');
+  else if (st === 'lastmin') h += each((q, n) => '<span style="font-size:9px"><b>' + n + '.</b> ' + q[0] + ' <b>' + q[1][q[2]] + '</b> &nbsp;|&nbsp; </span>');
+  else if (st === 'large') h += each((q, n) => '<p style="font-size:17px"><b>' + n + '. ' + q[0] + '</b></p>' + q[1].map((o, j) => '<p style="font-size:16px;margin-left:14px">' + L[j] + ') ' + o + '</p>').join('') + '<p style="font-size:16px;color:' + c[0] + '"><b>✔ ' + ans(q) + '</b></p><br>');
+  else if (st === 'wrong') h += each((q, n) => '<p><b>' + n + '. ' + q[0] + '</b></p><p style="color:#0a7d2c"><b>✔ ' + ans(q) + '</b></p>' + why(q) + '<br>');
+  else {                                               // study · exam · exam2 · omr
+    const cards = Q.map((q, i) => {
+      const o = q[1].map((t, j) => { const ok = st === 'study' && j === q[2]; return (ok ? '<b style="color:#0a7d2c">' : '') + L[j] + ') ' + t + (ok ? ' ✅</b>' : ''); });
+      let x = '<p style="margin:0 0 ' + g + 'px"><b>' + (i + 1) + '. ' + q[0] + '</b></p>';
+      if (q[1].every(t => t.length <= (st === 'exam2' ? 12 : 28))) x += '<table class="op"><tr><td width="50%">' + o[0] + '</td><td>' + o[1] + '</td></tr><tr><td>' + o[2] + '</td><td>' + o[3] + '</td></tr></table>';
+      else x += o.map(t => '<p style="margin:0 0 2px 14px">' + t + '</p>').join('');
+      if (st === 'study') x += '<div style="padding:6px;margin-bottom:' + g * 2 + 'px;background:' + c[1] + '"><p style="margin:0 0 ' + g + 'px;color:' + c[0] + '"><b>✔ উত্তর: ' + ans(q) + '</b></p>' + why(q) + '</div>';
+      return x;
+    });
+    h += st === 'exam2' ? '<table class="two"><tr><td>' + cards[0] + '</td><td>' + cards[1] + '</td></tr><tr><td>' + cards[2] + '</td><td>' + cards[3] + '</td></tr></table>' : cards.join('<br>');
+  }
+  const head = t => '<div class="h3" style="color:' + c[0] + '">' + t + '</div>';
+  if (st === 'omr') h += head('OMR Sheet') + table('<tr>' + each((q, n) => '<td>' + n + '. ○ক ○খ ○গ ○ঘ</td>' + (n === 2 ? '</tr><tr>' : '')) + '</tr>');
+  if (['exam', 'exam2', 'omr'].indexOf(st) >= 0) h += head('উত্তরমালা') + table('<tr>' + each((q, n) => '<td>' + n + '. ' + L[q[2]] + '</td>') + '</tr>');
+  const title = { mcq: 'Daily MCQ', wb: 'Word Bank', pyq: 'PYQ', qb: 'Question Bank', trap: 'Trap List', wbq: 'Word Bank MCQ' }[kind] || 'Daily MCQ';
+  return '<div class="ppv"><div class="cov"><b style="color:' + c[0] + '">📚 ' + title + '</b><small>Govt Job Exam Prep</small></div>' +
+    (st.indexOf('exam') === 0 || st === 'omr' ? '<p>নাম: ________ &nbsp; রোল: ____ &nbsp; পূর্ণমান: ৪</p>' : '') + h + '</div>';
 }
 async function pdfStudio() {
   if ($('pst')) return;
@@ -5223,6 +5254,21 @@ async function pdfStudio() {
   const toName = () => ({ dm: '📩 আমার inbox', group: '👥 গ্রুপ', both: '📩 inbox + 👥 গ্রুপ' })[P.to];
   const summary = () => !P.c ? 'কিছু বাছা হয়নি' : info()[1] + (weekly() ? ' · ' + wk() + (P.c === 'pack' || (canSpan() && P.span === 2) ? ' থেকে পেছনের ২ সপ্তাহ' : '') : ' · Part ' + P.part) + ' · ' + stName() + ' · ' + toName();
   const card = (on, k, v, title, desc) => '<button data-k="' + k + '" data-v="' + v + '" style="display:flex;flex-direction:column;justify-content:flex-start;gap:2px;flex:0 0 140px;scroll-snap-align:start;text-align:left;margin:0;padding:6px 8px;border-radius:10px;font-size:13px;line-height:1.3;background:var(--bg-elevated);color:inherit;border:2px solid ' + (on ? 'var(--gold-1)' : 'transparent') + '"><b>' + (on ? '✓ ' : '') + title + '</b><span class="sub" style="margin:0;font-size:11px">' + desc + '</span></button>';
+  const scard = x => { const on = P.st === x[0]; return '<button data-k="st" data-v="' + x[0] + '" class="ps-st" aria-pressed="' + on + '">' +
+    '<span class="ps-th"><span>' + psSample(x[0], P.col, P.gap, P.c) + '</span></span><b>' + (on ? '✓ ' : '') + x[1] + '</b><small>' + (x[0] === info()[3] ? '★ Recommended · ' : '') + x[3] + '</small></button>'; };
+  const peek = () => {                                 // বড় নমুনা: ‹ › দিয়ে style বদলে দেখে বেছে নাও
+    const rec = info()[3], list = PS_S.slice().sort((a, b) => (b[0] === rec) - (a[0] === rec));
+    let i = Math.max(0, list.findIndex(x => x[0] === P.st));
+    const m = document.createElement('div'); m.className = 'ps-peek'; box.appendChild(m);
+    const show = () => {
+      const x = list[i];
+      m.innerHTML = '<div class="ps-ph"><b>' + x[1] + '</b><small>' + x[3] + ' · ' + (i + 1) + '/' + list.length + '</small><button class="btn ghost sm" data-z="x">✕</button></div>' +
+        '<div class="ps-pg">' + psSample(x[0], P.col, P.gap, P.c) + '<p class="sub">আসল PDF-এর style, প্রশ্নগুলো নমুনা। পাতা ভাঙা আর font একটু আলাদা হতে পারে।</p></div>' +
+        '<div class="ps-pf"><button class="btn ghost" data-z="-1" aria-label="আগের style">‹</button><button class="btn" data-z="ok">এই style নাও</button><button class="btn ghost" data-z="1" aria-label="পরের style">›</button></div>';
+      m.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const z = b.dataset.z; if (z === 'x') return m.remove(); if (z === 'ok') { P.st = x[0]; return draw(); } i = (i + +z + list.length) % list.length; show(); });
+    };
+    show();
+  };
   const sel = (k, label, list) => '<p class="sub" style="margin:8px 0 2px">' + label + '</p><select class="aiin" data-s="' + k + '">' + list.map(a => '<option value="' + esc(a[0]) + '"' + (String(P[k]) === String(a[0]) ? ' selected' : '') + '>' + esc(a[1]) + '</option>').join('') + '</select>';
   const weeks = d.weeks.slice().sort((a, b) => a.a.split('/').reverse().join('').localeCompare(b.a.split('/').reverse().join('')));
   const chips = (k, list) => '<div style="display:flex;gap:6px;margin:8px 0">' + list.map(a => '<button class="btn sm' + (P[k] === a[0] ? '' : ' ghost') + '" data-k="' + k + '" data-v="' + a[0] + '" style="flex:1;width:auto;padding:6px 4px">' + a[1] + '</button>').join('') + '</div>';
@@ -5238,7 +5284,7 @@ async function pdfStudio() {
       if (P.c === 'mcq') h += '<label style="display:block;margin:8px 0"><input type="checkbox" id="ps-recap"' + (P.recap ? ' checked' : '') + '> Recap-সহ (design তখন Classic)</label>';
       if (['mcq', 'qb', 'pyq'].indexOf(P.c) >= 0) h += sel('lim', 'কয়টা প্রশ্ন', [['0', 'Default'], ['10', '10'], ['25', '25'], ['50', '50'], ['100', '100']]);
       if (!weekly()) h += sel('sub', 'বিষয়', [['', 'সব']].concat(d.subs || [])) + sel('part', 'Part', Array.from({ length: 30 }, (x, i) => [i + 1, 'Part ' + (i + 1)]));
-      if (styled()) h += '<p class="pxh">৩. Style <small>· পাশে সরান →</small></p>' + '<div class="ps-row" style="display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;-webkit-overflow-scrolling:touch">' + PS_S.slice().sort((a, b) => (b[0] === rec) - (a[0] === rec)).map(s => card(P.st === s[0], 'st', s[0], s[1] + (s[0] === rec ? ' (Recommended)' : ''), '★'.repeat(s[2]) + ' · ' + s[3])).join('') + '</div>' + psSample(P.st, P.col, P.gap) +
+      if (styled()) h += '<p class="pxh">৩. Style <small>· পাশে সরান, চাপলে বাছা হবে</small></p><div class="ps-row ps-styles">' + PS_S.slice().sort((a, b) => (b[0] === rec) - (a[0] === rec)).map(scard).join('') + '</div><button class="btn ghost" id="ps-see">👁 বড় করে প্রিভিউ</button>' +
         chips('col', [['', 'Auto']].concat(Object.keys(PS_HEX).map(k => [k, '<span role="img" aria-label="' + k + '" style="display:inline-block;width:18px;height:18px;vertical-align:middle;border-radius:50%;border:2px solid #fff;background:' + PS_HEX[k] + '"></span>']))) + sel('gap', 'ফাঁক', [['', 'Normal'], ['wide', 'Wide']]);
       h += '<p class="pxh">৪. কোথায় যাবে</p>' + chips('to', [['dm', '📩 Inbox'], ['group', '👥 Group'], ['both', 'দুটোই']]);
     }
@@ -5253,6 +5299,7 @@ async function pdfStudio() {
       if (a.left < b.left) r.scrollLeft -= b.left - a.left; else if (a.right > b.right) r.scrollLeft += a.right - b.right;
     });
     $('ps-x').onclick = () => box.remove();
+    if ($('ps-see')) $('ps-see').onclick = peek;
     box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { P[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'to') lsS('adm_pdfto', P.to); if (b.dataset.k === 'c') { P.st = info()[3]; P.span = 1; P.recap = false; P.lim = '0'; P.sub = ''; P.part = '1'; } draw(); });
     box.querySelectorAll('[data-s]').forEach(e => e.onchange = () => { P[e.dataset.s] = e.dataset.s === 'span' ? Number(e.value) : e.value; if (e.dataset.s === 'to') lsS('adm_pdfto', e.value); draw(); });
     if ($('ps-recap')) $('ps-recap').onchange = e => { P.recap = e.target.checked; P.span = 1; draw(); };
@@ -6000,7 +6047,8 @@ const HM_SEC = () => [
 ['wm', '📅', T('সাপ্তাহিক/মাসিক প্রকাশ', 'Weekly/Monthly publish'), 'weekly monthly exam', 1, () => hmSet('adm', /সাপ্তাহিক\/মাসিক|Weekly\/Monthly/)],
 ['pick', '⭐', T('গ্রুপে Word পাঠাও', 'Post words to group'), 'pick send pathao', 1, () => wbOpen('pick')],
 ['myopt', '👑', T('আমার Self Test অপশন', 'My Self Test options'), 'special option', 1, () => hmSet('adm', /Self Test/)],
-['qf', '🚩', T('প্রশ্নের Flag', 'Question flags'), 'flag vul report', 1, () => qfPage()],
+['qbfix', '✏️', T('QB প্রশ্ন ঠিক করা', 'Fix QB questions'), 'qb edit fix prosno thik', 1, () => qbxFix()],
+  ['qf', '🚩', T('প্রশ্নের Flag', 'Question flags'), 'flag vul report', 1, () => qfPage()],
 ['aif', '🚩', T('AI প্রশ্নের Flag', 'AI question flags'), 'flag vul', 1, () => pxAiAdmin()],
 ['wf', '🚩', T('Word-এর Flag', 'Word flags'), 'flag vul শব্দ', 1, () => wbOpen('flags')],
 ['pb', '📋', T('Portal বোর্ড', 'Portal board'), 'board score', 1, () => portBoard('date')],
@@ -6026,7 +6074,7 @@ function hmHub(title, list) {                 // জোড়া লাগান
 let HMQ = '';
 const hmRecent = () => { try { return JSON.parse(localStorage.getItem('lx_recent')) || []; } catch (e) { return []; } };
 let HMO = '', HMS = false;                    // খোলা ভাগ · search খোলা কি না
-const HM_IC = { qbx: 'layers', pdf: 'book', wm: 'cal', pick: 'star', myopt: 'crown', qf: 'flag', aif: 'flag', wf: 'flag', pb: 'chart', all: 'crown', cov: 'chart', key: 'key', rem: 'bell', lang: 'gear', day: 'cal', rt: 'week', nt: 'book', bank: 'bank', sai: 'bot', wb: 'book', pr: 'play', hard: 'star', old: 'book', me: 'target', weak: 'warn', live: 'clock', portal: 'cal', qb: 'bank', trap: 'flag', aix: 'bot', dash: 'chart', lb: 'trophy', ww: 'warn', xb: 'gear', ctl: 'gear', flags: 'flag', boards: 'crown' };
+const HM_IC = { qbx: 'layers', qbfix: 'bank', pdf: 'book', wm: 'cal', pick: 'star', myopt: 'crown', qf: 'flag', aif: 'flag', wf: 'flag', pb: 'chart', all: 'crown', cov: 'chart', key: 'key', rem: 'bell', lang: 'gear', day: 'cal', rt: 'week', nt: 'book', bank: 'bank', sai: 'bot', wb: 'book', pr: 'play', hard: 'star', old: 'book', me: 'target', weak: 'warn', live: 'clock', portal: 'cal', qb: 'bank', trap: 'flag', aix: 'bot', dash: 'chart', lb: 'trophy', ww: 'warn', xb: 'gear', ctl: 'gear', flags: 'flag', boards: 'crown' };
 const HM_TOP = ['qbx', 'me', 'weak', 'wb', 'day'];   // রোজ লাগে → সবসময় সামনে
 const HM_C = ['#7cc8ff', '#ffd166', '#6ee7a8', '#c9a8ff', '#9aa4b8'];
 function hmHtml() {
@@ -6432,13 +6480,21 @@ function qbxFilter() {
   if (!qbxAdm() && !f.src) f.src = [...new Set(qbxRows().map(r => r[0]))];
   return f;
 }
-function qbxBox(h) { const b = $('qbx'); if (b) { b.innerHTML = '<div class="w"><div class="row" style="align-items:center;margin-bottom:8px"><b>🎓 QB Exam</b>' + (qbxReal() && !vwOn() ? '<button class="btn sm" id="qx-adm">👑 Admin</button>' : '') + '<button class="btn ghost sm" id="qx-x" style="flex:none">✕</button></div>' + h + '</div>'; $('qx-x').onclick = qbxClose; qbxFind(b); } return b; }
+function qbxBox(h) { const b = $('qbx'); if (b) { b.innerHTML = '<div class="w"><div class="row" style="align-items:center;margin-bottom:8px"><b>🎓 QB Exam</b>' + '<button class="btn ghost sm" id="qx-x" style="flex:none">✕</button></div>' + h + '</div>'; $('qx-x').onclick = qbxClose; qbxFind(b); } return b; }
 function qbxFind(b) {
+  b.classList.remove('srch');
   const f = b.querySelector('.qfind'); if (!f) return;
   let t = b.querySelector('.qsi');
   if (!t) { t = document.createElement('button'); t.className = 'qsi'; $('qx-x').before(t); }
   t.type = 'button'; t.innerHTML = pxI('search'); t.setAttribute('aria-label', 'খুঁজো');
-  const set = on => { QBX.find = on; f.hidden = !on; t.setAttribute('aria-expanded', on); };
+  const page = !!b.querySelector('.igfind');          // Topic search আলাদা পাতার মতো
+  if (page) {
+    const l = document.createElement('label'); l.className = 'sbox'; f.before(l); l.innerHTML = pxI('search'); l.appendChild(f);
+    l.insertAdjacentHTML('beforebegin', '<div class="shd"><button type="button" aria-label="পিছনে">‹</button><h1>টপিক খোঁজো</h1></div>');
+    l.previousSibling.firstChild.onclick = () => t.click();
+    f.placeholder = 'যেমন syn, subject verb';
+  }
+  const set = on => { QBX.find = on; f.hidden = !on; t.setAttribute('aria-expanded', on); b.classList.toggle('srch', on && page); };
   set(!!QBX.find);
   t.onclick = () => { set(f.hidden); if (QBX.find) f.focus(); else { f.value = ''; if (f.oninput) f.oninput(); } };
 }
@@ -6448,6 +6504,9 @@ function qbxClose() {
 }
 function confirm2() { const x = $('qx-x'); if (x.dataset.s) return true; x.dataset.s = '1'; x.textContent = 'ছাড়বে? আবার চাপো'; return false; }
 const qbxErr = e => e.message === 'BAD_ACTION' ? 'QB Exam সার্ভারে এখনও চালু হয়নি। Apps Script-এ নতুন অংশ যোগ করে Deploy করতে হবে।' : 'লোড হয়নি (' + esc(e.message) + ')। আবার চেষ্টা করো।';
+async function qbxFix() {            // Home → অ্যাডমিন: শুধু প্রশ্ন ঠিক করা/লুকানো
+  try { if (!QBX.m) QBX.m = await call('qbxmeta'); window.qbxHome(); } catch (e) { toast(qbxErr(e), 4000); }
+}
 async function qbxOpen() {
   if ($('qbx')) return;
   if ((PX.ex && !PX.fin) || (!PXON && S.st === 'running' && !S.final)) return toast('আগে চলতি পরীক্ষা জমা দাও');
@@ -6544,6 +6603,16 @@ function qbxGridBind(b, T, tc, again, save) {
   b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { const k = x.dataset.k, t = x.dataset.t; if (all(k).length > 1 && all(k).every(y => T[y])) { all(k).forEach(y => T[y] = false); T[t] = true; } else T[t] = !T[t]; again(); });
   const find = b.querySelector('.qfind'); if (!find) return;
   const norm = v => v.normalize('NFC').toLowerCase().replace(/[-&,:.()\/]+/g, ' ');
+  const bar = b.querySelector('.qbar.one p'), was = bar.innerHTML, exam = bar.textContent.replace(bar.querySelector('small').textContent, '').trim();
+  const foot = () => {                                 // search পাতায়: কয়টা বাছা হলো
+    const go = b.querySelector('#qx-go'), lab = go && go.lastChild;
+    if (lab && b.classList.contains('srch') && !lab.textContent.includes('পরীক্ষা')) { go.dataset.was = lab.textContent; lab.textContent = lab.textContent.replace('শুরু', 'পরীক্ষা শুরু'); }
+    else if (go && go.dataset.was && !b.classList.contains('srch')) { lab.textContent = go.dataset.was; delete go.dataset.was; }
+    if (!b.classList.contains('srch')) { bar.innerHTML = was; return; }
+    let n = 0, m = 0, k = 0;
+    Object.keys(tc).forEach(s => { const x = all(s).filter(t => T[t]); if (x.length) k++; m += x.length; x.forEach(t => n += tc[s][t]); });
+    bar.innerHTML = m ? bn(n) + 'টি প্রশ্ন বাছা<small>' + bn(m) + 'টি টপিক, ' + bn(k) + 'টি বিষয় · পরীক্ষায় ' + esc(exam) + '</small>' : 'কিছু বাছা হয়নি<small>না বাছলে সব বিষয় থেকে ' + esc(exam) + '</small>';
+  };
   find.oninput = () => {
     save(find.value);
     const words = norm(find.value).split(/\s+/).filter(Boolean).map(w => [w, norm(QBX_AL[w] || (w.length > 2 && Object.keys(QBX_AL).find(k => QBX_AL[k].startsWith(w))) || w)]), q = words.length > 0;
@@ -6560,6 +6629,10 @@ function qbxGridBind(b, T, tc, again, save) {
     });
     b.querySelector('.igs').hidden = b.querySelector('.igsel').hidden = q;
     b.querySelector('.igfind>p').hidden = !q || any;
+    let hint = b.querySelector('.ighint'); if (hint) hint.remove();
+    const al = words.map(([w, a]) => w !== a && (QBX_AL[a] ? a : Object.keys(QBX_AL).find(k => QBX_AL[k] === a))).find(Boolean), g1 = al && [...b.querySelectorAll('.igfind .igt:not([hidden])')].find(g => !g.textContent.includes(al));
+    if (al && g1) g1.insertAdjacentHTML('beforeend', '<p class="ighint">বাংলায় “' + al + '” লিখলেও মিলবে</p>');
+    foot();
   };
 }
 function qbxPrev() {
@@ -6838,7 +6911,7 @@ keyGate();
 #qbx .allq .igs [aria-pressed=true]{border-color:var(--s);background:color-mix(in srgb,var(--s) 14%,var(--bg-elevated))}
 #qbx .allq .igs [aria-pressed=true]::after{position:static;flex:none}
 /* topic খোঁজার সময় শুধু search আর ফল */
-#qbx .qsc.finding>:not(.phd):not(.qfind):not(.igfind){display:none!important}
+#qbx .qsc.finding>:not(.phd):not(.shd):not(.sbox):not(.igfind){display:none!important}
 #qbx .finding .gall{display:none}
 #qbx .igt small::after{content:' প্রশ্ন'}#qbx .igt [aria-pressed=true] small::after{content:' প্রশ্ন ✓'}
 #qbx .igt h4{margin:10px 0 6px;font-size:14px;color:var(--s)}
@@ -6853,7 +6926,67 @@ keyGate();
 #qbx .ch button,#qbx .op{transition:border-color .15s,transform .1s}
 #qbx .ch button:active,#qbx .op:active{transform:scale(.97)}
 #qbx .qbar{border-radius:18px 18px 0 0;padding-left:10px;padding-right:10px;background:var(--bg-surface,#10121c)}
-#qx-adm{flex:none}
+/* টপিক সার্চ পাতা (design ৩) */
+#qbx .shd,#qbx .sbox{display:none}
+#qbx.srch .w>.row:first-child,#qbx.srch .w>.md,#qbx.srch .qsc>:not(.shd):not(.sbox):not(.igfind){display:none!important}
+#qbx.srch{padding-left:16px;padding-right:16px}
+#qbx.srch .shd{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+#qbx .shd button{width:44px;height:44px;border:0;border-radius:14px;background:#161e34;color:#ffd166;font-size:28px;line-height:1;padding:0 0 4px}
+#qbx .shd h1{margin:0;font-size:21px}
+#qbx.srch .sbox{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;margin-bottom:14px;border-radius:16px;background:#161e34;box-shadow:inset 0 0 0 1.5px #ffd166}
+#qbx .sbox svg{flex:none;width:22px;height:22px;color:#ffd166}
+#qbx .sbox .qfind{flex:1;min-width:0;margin:0;padding:0;border:0;background:none;box-shadow:none;outline:0;font-size:16px}
+#qbx.srch .igt button{min-height:82px;border-radius:16px}
+#qbx .ighint{grid-column:1/-1;margin:2px 0;color:#9aa3b8;font-size:13px}
+#qbx.srch .qbar.one{background:none;border:0;box-shadow:none;padding-left:0;padding-right:0}
+#qbx.srch #qx-see{display:none}
+#qbx.srch .igt button span{font-size:14px;font-weight:600}
+#qbx.srch .igt button small{color:var(--s);font-size:12px}
+#qbx.srch .qbar.one p{font-size:16px}
+#qbx.srch .qbar.one small{font-size:12px}
+#qbx.srch .w .qbar.one .btn{padding:0 26px;font-size:16px;background:#ffd166;color:#241500}
+/* Home বাটন: design-এর ‹ বাটনের মতো */
+.hbtn,.sdv .sdtabs button.hm{width:44px;height:44px;border-radius:14px;background:#161e34;box-shadow:none;color:#ffd166}
+.hbtn .hico,.sdv .sdtabs button.hm .hico{color:#ffd166}
+.hbtn .hico path,.sdv .sdtabs button.hm .hico path{fill:none;stroke:#ffd166;stroke-width:1.8;stroke-linejoin:round}
+#gear.gbtn{width:44px;height:44px;border:0;border-radius:14px;background:#161e34;color:#ffd166}
+.logo .langsw{height:44px;border-radius:14px}
+#qbx .qsc .ch.qnum{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#qbx .qsc .ch.qnum button{padding-left:0;padding-right:0;justify-content:center}
+/* PDF Studio: style বাছাই আর প্রিভিউ */
+#pst .ps-styles{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px}
+#pst .ps-st{flex:0 0 172px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;padding:8px;border:0;border-radius:16px;background:#161e34;color:#e8eaf2;font:inherit;font-size:14px;text-align:left}
+#pst .ps-st[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffd166}
+#pst .ps-st small{font-size:12px;color:#9aa3b8;line-height:1.35}
+#pst .ps-th{display:block;height:140px;overflow:hidden;border-radius:10px;background:#fff;pointer-events:none}
+#pst .ps-th>span{display:block;zoom:.7}
+#pst .ps-th .ppv{border-radius:0}
+#pst .ps-peek{position:fixed;inset:0;z-index:57;display:flex;flex-direction:column;gap:12px;background:#0a0e1a;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
+#pst .ps-ph{display:flex;align-items:center;gap:10px}#pst .ps-ph small{margin-right:auto;color:#9aa3b8}
+#pst .ps-pg{flex:1;overflow:auto}
+#pst .ppv{background:#fff;color:#1a1a1a;padding:12px;font-size:12px;line-height:1.5;text-align:left;font-weight:400;border-radius:6px}
+#pst .ppv p{margin:0 0 4px;color:inherit}
+#pst .ppv .cov{text-align:center;border-bottom:2px solid #222;padding-bottom:8px;margin-bottom:10px}
+#pst .ppv .cov b{display:block;font-size:20px}#pst .ppv .cov small{font-size:11px;color:#555}
+#pst .ppv .band{color:#fff;font-weight:700;font-size:14px;padding:6px;margin-bottom:8px}
+#pst .ppv table{width:100%;border-collapse:collapse;margin:0 0 6px}#pst .ppv td{padding:3px 5px;vertical-align:top;color:inherit}
+#pst .ppv table.bd td{border:1px solid #bbb}#pst .ppv .h3{font-size:14px;font-weight:700;margin:14px 0 6px;border-top:1px dashed #999;padding-top:8px}
+#pst .ppv .q{border:1px solid #e0e0e0;border-radius:6px;padding:8px 10px;margin:8px 0}#pst .ppv .opt{margin:3px 0 3px 14px}
+#pst .ppv .ok{font-weight:700;color:#0a7d2c}#pst .ppv .ab{margin-top:6px;padding:6px 10px;background:#eefaf0;border-left:3px solid #0a7d2c;font-size:11px}
+#pst .ps-pf{display:flex;gap:8px}#pst .ps-pf .btn{margin:0;flex:1}#pst .ps-pf .ghost{flex:0 0 58px;font-size:24px}
+#pst .btn{border-radius:16px;box-shadow:none;background-image:none}
+#pst .btn:not(.ghost){background:#ffd166;color:#241500;border:0;box-shadow:none}
+/* design-এর বাটন: flat সোনালি, gradient/glow/icon নেই */
+#qbx .w .qbar .btn,#qbx.srch .w .qbar.one .btn,#kgate .btn{min-height:48px;height:auto;border-radius:16px;font-weight:700;background-image:none;box-shadow:none;letter-spacing:0}
+#qbx .w .qbar .btn:not(.ghost),#qbx.srch .w .qbar.one .btn:not(.ghost),#kgate .btn:not(.ghost){background:#ffd166;color:#241500;border:0;box-shadow:none}
+#qbx .w .qbar .btn.ghost,#kgate .btn.ghost{background:#161e34;color:#e8eaf2;border:0;box-shadow:none}
+#qbx .w .qbar .btn :is(svg,.ic,.ei),#kgate .btn :is(svg,.ic,.ei){display:none}
+/* সব বাছো search থেকে দূরে, নিচের বাটন ছোট */
+#qbx .phd .gall{order:-1}#qbx .phd b{order:-2}#qbx .phd .qsi{margin-left:auto}
+#qbx .phd small:empty{display:none}
+#qbx .w .qbar.one>div{flex:none}
+#qam #qa-go{width:auto;margin:0}
+#qbx .w .qbar.one .btn{width:auto;white-space:nowrap;min-height:40px;margin:0;padding:8px 16px;font-size:14px;box-shadow:none}
 #qam{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg,#020308);padding:calc(env(safe-area-inset-top,0px) + 56px) 14px 40px}
 #qam>div{max-width:620px;margin:0 auto}
 #qam input,#qam select,#qam textarea{width:100%;margin:4px 0;padding:11px;border-radius:12px;border:1px solid #2c2c38;background:#111118;color:#eee;font:inherit}
@@ -6962,10 +7095,10 @@ button.option-label.sel:not(.right):not(.wrong) .option-circle{background:var(--
   const head = t => '<div class="r"><h3>' + t + '</h3><button class="btn ghost sm" id="qa-x" style="flex:none">✕</button></div>';
   const close = () => { const b = $('qam'); if (b) b.remove(); };
   function home() {
-    box(head('👑 QB Admin') + '<div class="r"><button class="btn" id="qa-new">➕ নতুন প্রশ্ন</button><button class="btn ghost" id="qa-bulk">📋 একসাথে অনেক</button></div>' +
+    box(head('✏️ QB প্রশ্ন ঠিক করা') + 
       '<div class="seg">' + [['', 'সব'], ['review', 'Review'], ['noexp', 'ব্যাখ্যা নেই'], ['hidden', 'লুকানো']].map(x => '<button data-v="' + x[0] + '" aria-pressed="' + (V.v === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
       '<select id="qa-j">' + opt('', 'সব বিষয়', V.subj) + QBX.m.subs.map(s => opt(s.k, s.n, V.subj)).join('') + '</select><div class="r"><input id="qa-s" type="search" placeholder="প্রশ্ন বা ID" value="' + esc(V.s) + '"><button class="btn" id="qa-go" style="flex:none">খোঁজো</button></div><div id="qa-l"></div>');
-    $('qa-x').onclick = close; $('qa-new').onclick = () => form({}); $('qa-bulk').onclick = bulk;
+    $('qa-x').onclick = close;
     const run = () => { V.s = $('qa-s').value; V.subj = $('qa-j').value; V.off = 0; find(); };
     $('qa-go').onclick = run; $('qa-j').onchange = run;
     $('qa-s').onkeydown = e => { if (e.key === 'Enter') run(); };
@@ -7002,23 +7135,7 @@ button.option-label.sel:not(.right):not(.wrong) .option-circle{background:var(--
       catch (e) { toast(msg(e), 4000); b.disabled = false; }
     };
   }
-  function bulk() {
-    box(head('📋 একসাথে যোগ') + '<p>প্রতি লাইনে একটি:<br>প্রশ্ন | ক | খ | গ | ঘ | উত্তর (A-D) | ব্যাখ্যা</p><select id="f-tp">' + topics() + '</select><select id="f-src">' + srcs() + '</select><textarea id="f-t" rows="10"></textarea><p id="f-n"></p><div class="r"><button class="btn ghost" id="f-b">ফিরে যাও</button><button class="btn" id="f-s">যোগ করো</button></div>');
-    $('qa-x').onclick = close; $('f-b').onclick = home;
-    $('f-s').onclick = async () => {
-      const b = $('f-s'), box2 = $('f-t'), tp = $('f-tp').value, src = $('f-src').value, lines = box2.value.split('\n').filter(x => x.trim()), bad = [];
-      if (!tp) return toast('Topic বাছো');
-      b.disabled = true; let ok = 0;
-      for (let i = 0; i < lines.length && box2.isConnected; i++) {
-        const c = lines[i].split('|').map(x => x.trim());
-        try { await call('qbxput', { d: JSON.stringify({ tp: tp, src: src, q: c[0], o: c.slice(1, 5), a: c[5], e: c.slice(6).join(' | ') }) }); ok++; }
-        catch (e) { bad.push(lines[i]); toast(msg(e), 2000); }
-        $('f-n') && ($('f-n').textContent = 'যোগ হয়েছে ' + bn(ok) + ' · বাদ ' + bn(bad.length) + ' / ' + bn(lines.length));
-      }
-      box2.value = bad.join('\n'); b.disabled = false;
-    };
-  }
-  document.addEventListener('click', e => { if (e.target.closest('#qx-adm')) { if (QBX.m) home(); else toast('একটু অপেক্ষা করো'); } });
+  window.qbxHome = home;
 })();
 </script>
 <script>
