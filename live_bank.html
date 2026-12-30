@@ -5162,9 +5162,7 @@ function admPanel() {          // 👥 সবার ওপর প্রভাব
   const pub = admWmPub();
   return admLiveHtml() +
     '<div class="sec ' + (pub ? 'on' : 'off') + '"><div class="sech"><span class="tile">📅</span><b>' + T('সাপ্তাহিক/মাসিক পরীক্ষা', 'Weekly/Monthly exam') + '</b><span class="badge ' + (pub ? 'ok' : '') + '">' + (pub ? T('✅ সবার জন্য', '✅ Everyone') : T('🔒 শুধু আমি', '🔒 Only me')) + '</span></div>' +
-    admSw('ad-wm', pub, T('সবার জন্য খোলা', 'Open for everyone'), T('বন্ধ থাকলে শুধু তুমি দিতে পারবে', 'When OFF only you can take it')) + '</div>' +
-    '<div class="sec"><div class="sech"><span class="tile">📄</span><b>' + T('সাপ্তাহিক PDF', 'Weekly PDF') + '</b></div><div id="ad-pdf"><p class="sub">' + T('লোড হচ্ছে…', 'Loading…') + '</p></div>' +
-    '<p class="sub" style="font-size:12px;margin:6px 0 0">' + T('“কোথায় যাবে” বেছে নাও — inbox-এর জন্য বটকে আগে /start দিতে হবে; গ্রুপে গেলে সবাই দেখবে।', 'Pick the destination — inbox needs /start sent to the bot first; the group copy is visible to everyone.') + '</p></div>';
+    admSw('ad-wm', pub, T('সবার জন্য খোলা', 'Open for everyone'), T('বন্ধ থাকলে শুধু তুমি দিতে পারবে', 'When OFF only you can take it')) + '</div>';
 }
 const admMineTxt = o => admNowTxt(o);
 function admMine() {           // 👤 শুধু অ্যাডমিনের নিজের Self Test
@@ -5181,68 +5179,92 @@ function admMine() {           // 👤 শুধু অ্যাডমিনে�
     '<button class="btn ghost sm" id="ad-rs" style="flex:none;align-self:stretch"' + (n ? '' : ' disabled') + '>' + T('↺ রিসেট', '↺ Reset') + '</button></div>' +
     '<p class="sub" style="font-size:12px;margin:8px 0 0">' + T('👤 শুধু তোমার নিজের Self Test-এ কাজ করে — Live Exam বা অন্য কারও ওপর নয়। প্রশ্ন-সংখ্যা পরীক্ষার পাতা থেকে বাছো (৩–৩০০)।', '👤 Applies only to your own Self Tests — not to Live Exams or anyone else. Pick the question count on the exam screen (3–300).') + '</p></div>';
 }
-async function admPdfLoad() {
-  let d; try { d = await call('pdfweeks'); } catch (e) { const b0 = $('ad-pdf'); if (b0) b0.innerHTML = '<p class="sub">' + esc(errText(e)) + '</p>'; return; }
-  const box = $('ad-pdf'); if (!box) return;
-  const sv0 = lsG('adm_pdfw', ''), has = d.weeks.find(w => w.a === sv0 && w.n > 0), sv = has ? sv0 : ((d.weeks.find(w => w.n > 0) || {}).a || '');   // ফাঁকা সপ্তাহ default হবে না
-  const nv = String(lsG('adm_pdfn', '0'));
-  box.innerHTML = '<select class="aiin" id="pd-w">' + d.weeks.map(w => '<option value="' + w.a + '"' + (sv === w.a ? ' selected' : '') + '>' + w.f.slice(0, 5) + ' – ' + w.a.slice(0, 5) + (w.cur ? T(' (চলতি)', ' (current)') : '') + ' · ' + bn(w.n || 0) + ' MCQ</option>').join('') + '</select>' +
-    '<div class="row" style="margin-top:8px;align-items:center"><span class="sub" style="margin:0;flex:none">' + T('কয়টা প্রশ্ন:', 'How many:') + '</span><select class="aiin" id="pd-n">' + [0, 10, 25, 50, 100].map(v => '<option value="' + v + '"' + (nv === String(v) ? ' selected' : '') + '>' + (v ? bn(v) : T('সব', 'All')) + '</option>').join('') + '</select></div>' +
-    '<div class="row" style="margin-top:8px;align-items:center"><span class="sub" style="margin:0;flex:none">' + T('কোথায় যাবে:', 'Send to:') + '</span>' + pdfToSel('pd-to') + '</div><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-pk="mcq">📚 ' + T('প্রশ্ন', 'Questions') + '</button><button class="btn ghost sm" data-pk="theory">📖 Theory</button><button class="btn sm" data-pk="both">📦 ' + T('দুটোই', 'Both') + '</button></div>';
-  const sel = (id, label, list) => '<div class="row" style="margin-top:8px;align-items:center"><span class="sub" style="margin:0;flex:none">' + label + '</span><select class="aiin" id="' + id + '">' + list.map(a => '<option value="' + esc(a[0]) + '"' + (String(lsG(id, '')) === String(a[0]) ? ' selected' : '') + '>' + esc(a[1]) + '</option>').join('') + '</select></div>';
-  box.insertAdjacentHTML('beforeend', '<p class="sub" style="margin:14px 0 4px">✨ ' + T('স্টাইল PDF (না বদলালে সেরা স্টাইল)', 'Styled PDF (best style by default)') + '</p>' +
-    '<details class="adv"><summary>🎨 ' + T('স্টাইল, রং ও ফিল্টার', 'Style, color & filters') + '</summary>' +
-    sel('pp-style', 'Style', [['', '⭐ Recommended'], ['study', 'Study: উত্তর + ব্যাখ্যা'], ['exam', 'Exam: উত্তরমালা শেষে'], ['exam2', 'Exam: ২ কলাম'], ['revision', 'Revision table'], ['classic', 'Classic (ager moto)']]) +
-    sel('pp-col', 'Color', [['', '⭐ Recommended'], ['blue', '🔵 Blue'], ['green', '🟢 Green'], ['purple', '🟣 Purple'], ['maroon', '🔴 Maroon'], ['black', '⚫ Print B/W']]) +
-    sel('pp-gap', 'Spacing', [['', 'Normal'], ['wide', 'Wide']]) +
-    sel('pp-sub', 'QB/PYQ subject', [['', 'All']].concat(d.subs || [])) +
-    sel('pp-part', 'QB/PYQ part (১০০টা করে)', Array.from({ length: 30 }, (x, i) => [i + 1, 'Part ' + (i + 1)])) +
-    '</details><div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">' + [['mcq', '📚 MCQ'], ['wb', '🔤 Word Bank'], ['pyq', '📜 PYQ'], ['qb', '🏦 QB'], ['trap', '⚠️ Trap']].map(a => '<button class="btn ghost sm" data-pp="' + a[0] + '">' + a[1] + '</button>').join('') + '</div>');
-  ['pp-style', 'pp-col', 'pp-gap', 'pp-sub', 'pp-part'].forEach(id => { $(id).onchange = e => lsS(id, e.target.value); });
-  box.querySelectorAll('[data-pp]').forEach(b => b.onclick = async () => {
-    const all = box.querySelectorAll('[data-pp]'); all.forEach(x => x.disabled = true);
-    toast(T('⏳ PDF বানানো হচ্ছে…', '⏳ Building PDF…'), 4000);
-    try {
-      const r = await call('adminpdf', { pp: 1, kind: b.dataset.pp, a: $('pd-w').value, to: $('pd-to').value, lim: $('pd-n').value, style: $('pp-style').value, col: $('pp-col').value, gap: $('pp-gap').value, sub: $('pp-sub').value, part: $('pp-part').value });
-      toast(r.busy ? T('⏳ এখন বানানো হচ্ছে', '⏳ Already building') : r.err ? errText({ message: r.err }) : !r.n ? T('এই ফিল্টারে কিছু নেই', 'Nothing for this filter') : r.fail ? '❌ ' + (r.desc || 'send fail') : '✅ ' + bn(r.n) + T('টি পাঠানো হলো', ' sent'), 5000);
-    } catch (e) { toast(errText(e), 4000); }
-    all.forEach(x => x.disabled = false);
-  });
-  box.insertAdjacentHTML('beforeend', '<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px"><button class="btn sm" id="pp-all">📦 ' + T('সব (এই সপ্তাহ)', 'All (this week)') + '</button><button class="btn ghost sm" id="pp-pack">🔁 2 Week Pack</button></div>' +
-    '<div class="row" style="margin-top:8px;align-items:center"><span class="sub" style="margin:0;flex:none">Auto (2nd week):</span><select class="aiin" id="pp-auto">' + [['dm', '📩 Inbox'], ['group', '👥 Group'], ['off', 'Off']].map(a => '<option value="' + a[0] + '"' + (d.auto === a[0] ? ' selected' : '') + '>' + a[1] + '</option>').join('') + '</select></div>');
-  $('pp-auto').onchange = async e => { try { await call('adminpdf', { pp: 1, kind: 'auto', a: $('pd-w').value, to: e.target.value }); toast('✅ Saved', 2000); } catch (x) { toast(errText(x), 4000); } };
-  const ppGo = async (btn, list) => {
-    btn.disabled = true; toast(T('⏳ PDF বানানো হচ্ছে, কয়েক মিনিট লাগতে পারে', '⏳ Building, may take minutes'), 5000);
-    let ok = 0, bad = 0;
-    for (const q of list) {
-      try { const r = await call('adminpdf', Object.assign({ a: $('pd-w').value, to: $('pd-to').value }, q)); ok += r.sent || 0; bad += (r.busy ? 1 : 0) + (r.fail || 0) + ((r.err && r.err.length) ? 1 : 0) + ((r.bad && r.bad.length) || 0); }
-      catch (x) { bad++; }
+/* ═══ 📄 PDF Studio — আলাদা পাতা; confirm না করা পর্যন্ত কিছু যায় না ═══ */
+const PS_C = [   // key, নাম, কাজ, recommended style
+  ['mcq', '📚 MCQ', 'সপ্তাহের প্রশ্ন, উত্তর ও ব্যাখ্যা', 'study'], ['theory', '📖 Theory', 'Trap, Memory Kit, Confusing Pair, BB/ICT/GK', ''],
+  ['wb', '🔤 Word Bank', 'শব্দ ও অর্থের table', ''], ['wbq', '🧩 Word Bank MCQ', 'শব্দ থেকে বানানো প্রশ্ন', 'exam'],
+  ['pyq', '📜 PYQ', 'আগের পরীক্ষার প্রশ্ন', 'exam2'], ['qb', '🏦 Question Bank', '১০০টা করে part', 'study'],
+  ['trap', '⚠️ Trap List', 'যেসব প্রশ্নে ভুল হয়', 'revision'], ['full', '📦 Full Pack', 'MCQ + Theory + Word Bank (১ সপ্তাহ)', ''],
+  ['pack', '🔁 2 Week Pack', 'MCQ + Theory + Word Bank + Word MCQ (২ সপ্তাহ)', '']
+];
+const PS_S = [['study', 'Study Notes', 5, 'উত্তর + ব্যাখ্যা'], ['exam2', 'Compact 2-Column', 5, 'কম পাতায়'], ['revision', 'Revision Sheet', 5, 'প্রশ্ন আর সঠিক উত্তর'],
+  ['exam', 'Exam Paper', 4, 'উত্তরমালা শেষে'], ['omr', 'OMR Exam', 4, 'গোল ভরাট sheet-সহ'], ['selftest', 'Self-Test', 4, 'উত্তর ঢেকে practice'],
+  ['oneliner', 'One-liner', 4, 'এক লাইনে তথ্য'], ['lastmin', 'Last-Minute', 4, 'ঘন summary'], ['classic', 'Classic', 4, 'রঙিন বিস্তারিত'],
+  ['flash', 'Flash Card', 3, 'কেটে revision'], ['cornell', 'Cornell Notes', 3, 'note লেখার ঘরসহ'], ['large', 'Large Print', 3, 'বড় অক্ষর'], ['wrong', 'Wrong-Answer Focus', 3, 'ব্যাখ্যায় জোর']];
+async function pdfStudio() {
+  if ($('pst')) return;
+  const box = document.createElement('div'); box.id = 'pst';
+  box.style.cssText = 'position:fixed;inset:0;z-index:55;overflow:auto;background:var(--bg-mid);color:var(--text-primary);padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 0';
+  box.innerHTML = '<p class="sub">লোড হচ্ছে…</p>'; document.body.appendChild(box);
+  let d; try { d = await call('pdfweeks'); } catch (e) { box.remove(); toast(errText(e), 4000); return; }
+  const P = { c: '', st: '', w: (d.weeks.find(x => x.n > 0) || d.weeks[0] || {}).a || '', span: 1, to: PDF_TO(), lim: '0', col: '', gap: '', sub: '', part: '1', recap: false };
+  const info = () => PS_C.find(x => x[0] === P.c) || [];
+  const styled = () => !!info()[3] && !(P.c === 'mcq' && P.recap);
+  const weekly = () => ['pyq', 'qb'].indexOf(P.c) < 0;
+  const canSpan = () => ['mcq', 'wb', 'wbq', 'trap'].indexOf(P.c) >= 0 && !(P.c === 'mcq' && P.recap);
+  const wk = () => { const w = d.weeks.find(x => x.a === P.w); return w ? w.f.slice(0, 5) + ' – ' + w.a.slice(0, 5) : ''; };
+  const stName = () => styled() ? (PS_S.find(x => x[0] === P.st) || [])[1] : 'নির্দিষ্ট design';
+  const toName = () => ({ dm: '📩 আমার inbox', group: '👥 গ্রুপ', both: '📩 inbox + 👥 গ্রুপ' })[P.to];
+  const summary = () => !P.c ? 'কিছু বাছা হয়নি' : info()[1] + (weekly() ? ' · ' + wk() + (P.c === 'pack' || (canSpan() && P.span === 2) ? ' থেকে পেছনের ২ সপ্তাহ' : '') : ' · Part ' + P.part) + ' · ' + stName() + ' · ' + toName();
+  const card = (on, k, v, title, desc) => '<button data-k="' + k + '" data-v="' + v + '" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:12px;background:var(--bg-elevated);color:inherit;border:2px solid ' + (on ? 'var(--gold-1)' : 'transparent') + '"><b>' + (on ? '✓ ' : '') + title + '</b><br><span class="sub" style="margin:0;font-size:12px">' + desc + '</span></button>';
+  const sel = (k, label, list) => '<p class="sub" style="margin:8px 0 2px">' + label + '</p><select class="aiin" data-s="' + k + '">' + list.map(a => '<option value="' + esc(a[0]) + '"' + (String(P[k]) === String(a[0]) ? ' selected' : '') + '>' + esc(a[1]) + '</option>').join('') + '</select>';
+  const draw = () => {
+    const y = box.scrollTop, rec = info()[3];
+    let h = '<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📄 PDF Studio</h3><button class="btn ghost sm" id="ps-x" style="width:auto">✕ বন্ধ</button></div>';
+    h += '<p class="pxh">১. কী পাঠাবেন</p>' + PS_C.map(c => card(P.c === c[0], 'c', c[0], c[1], c[2])).join('');
+    if (P.c) {
+      h += '<p class="pxh">২. কোন সময় / অংশ</p>';
+      if (weekly()) h += sel('w', 'সপ্তাহ', d.weeks.map(w => [w.a, w.f.slice(0, 5) + ' – ' + w.a.slice(0, 5) + ' · ' + (w.n || 0) + ' MCQ']));
+      if (canSpan()) h += sel('span', 'মেয়াদ', [[1, '১ সপ্তাহ'], [2, '২ সপ্তাহ']]);
+      if (P.c === 'mcq') h += '<label style="display:block;margin:8px 0"><input type="checkbox" id="ps-recap"' + (P.recap ? ' checked' : '') + '> Recap-সহ (design তখন Classic)</label>';
+      if (['mcq', 'qb', 'pyq'].indexOf(P.c) >= 0) h += sel('lim', 'কয়টা প্রশ্ন', [['0', 'Default'], ['10', '10'], ['25', '25'], ['50', '50'], ['100', '100']]);
+      if (!weekly()) h += sel('sub', 'বিষয়', [['', 'সব']].concat(d.subs || [])) + sel('part', 'Part', Array.from({ length: 30 }, (x, i) => [i + 1, 'Part ' + (i + 1)]));
+      if (styled()) h += '<p class="pxh">৩. Style</p>' + PS_S.slice().sort((a, b) => (b[0] === rec) - (a[0] === rec)).map(s => card(P.st === s[0], 'st', s[0], s[1] + ' ' + '★'.repeat(s[2]) + (s[0] === rec ? ' (Recommended)' : ''), s[3])).join('') +
+        sel('col', 'রং', [['', 'Recommended'], ['blue', '🔵 Blue'], ['green', '🟢 Green'], ['purple', '🟣 Purple'], ['maroon', '🔴 Maroon'], ['black', '⚫ Print B/W']]) + sel('gap', 'ফাঁক', [['', 'Normal'], ['wide', 'Wide']]);
+      h += '<p class="pxh">৪. কোথায় যাবে</p>' + sel('to', '', [['dm', '📩 আমার inbox'], ['group', '👥 গ্রুপে'], ['both', '📩 + 👥 দুটোই']]);
     }
-    toast('✅ ' + bn(ok) + T('টি পাঠানো', ' sent') + (bad ? ' · ❌ ' + bn(bad) : ''), 6000); btn.disabled = false;
+    h += '<details class="adv" style="margin-top:12px"><summary>⚙️ Auto 2 Week PDF</summary>' + '<select class="aiin" id="ps-auto">' + [['dm', '📩 Inbox'], ['group', '👥 Group'], ['off', 'Off']].map(a => '<option value="' + a[0] + '"' + (d.auto === a[0] ? ' selected' : '') + '>' + a[1] + '</option>').join('') + '</select></details>';
+    h += '<div style="position:sticky;bottom:0;background:var(--bg-surface);margin:12px -12px 0;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px)"><p class="sub" style="margin:0 0 6px">' + esc(summary()) + '</p><button class="btn" id="ps-go"' + (P.c ? '' : ' disabled') + '>পাঠানোর আগে দেখুন →</button></div>';
+    box.innerHTML = h; box.scrollTop = y;
+    $('ps-x').onclick = () => box.remove();
+    box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { P[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'c') { P.st = info()[3]; P.span = 1; P.recap = false; } draw(); });
+    box.querySelectorAll('[data-s]').forEach(e => e.onchange = () => { P[e.dataset.s] = e.dataset.s === 'span' ? Number(e.value) : e.value; if (e.dataset.s === 'to') lsS('adm_pdfto', e.value); draw(); });
+    if ($('ps-recap')) $('ps-recap').onchange = e => { P.recap = e.target.checked; P.span = 1; draw(); };
+    $('ps-auto').onchange = async e => { try { await call('adminpdf', { pp: 1, kind: 'auto', a: P.w, to: e.target.value }); d.auto = e.target.value; toast('✅ Saved'); } catch (x) { toast(errText(x), 4000); } };
+    $('ps-go').onclick = ask;
   };
-  $('pp-all').onclick = e => ppGo(e.currentTarget, [{ kind: 'mcq' }, { kind: 'theory' }, { pp: 1, kind: 'wb' }]);
-  $('pp-pack').onclick = e => ppGo(e.currentTarget, [{ pp: 1, kind: 'pack' }]);
-  $('pd-w').onchange = e => lsS('adm_pdfw', e.target.value);
-  $('pd-to').onchange = e => lsS('adm_pdfto', e.target.value);
-  $('pd-n').onchange = e => lsS('adm_pdfn', e.target.value);
-  box.querySelectorAll('[data-pk]').forEach(b => b.onclick = async () => {
-    const all = box.querySelectorAll('[data-pk]'); all.forEach(x => x.disabled = true);
-    toast(T('⏳ PDF বানানো হচ্ছে… ১ মিনিট লাগতে পারে','⏳ Building PDF… may take a minute'), 4000);
-    try {
-      const r = await call('adminpdf', { a: $('pd-w').value, kind: b.dataset.pk, to: $('pd-to').value, lim: $('pd-n').value });
-      let m;
-      if (r.busy) m = T('⏳ এই PDF এখন বানানো হচ্ছে — একটু অপেক্ষা করো','⏳ This PDF is being built — please wait');
-      else if (r.err && r.err.length && !r.sent) m = r.err.map(x => { const p = x.split(':'); return (p[0] === 'mcq' ? '📚 ' : '📖 ') + errText({ message: p[1] }); }).join(' · ');
-      else {
-        const a = [];
-        if (b.dataset.pk !== 'theory') a.push(r.mcq ? '📚 ' + bn(r.mcq) + T('টি প্রশ্ন',' Qs') : T('📚 MCQ নেই','📚 no MCQs'));
-        if (b.dataset.pk !== 'mcq') a.push(r.theory ? '📖 Theory ✓' : T('📖 Theory নেই','📖 no theory'));
-        m = a.join(' · ') + ((r.sent || r.fail) ? ' → ' + sendMsg(r) : '');
+  const jobs = () => {
+    const base = { a: P.w, to: P.to };
+    const old = kind => Object.assign({ kind, lim: P.lim }, base);
+    const pp = (kind, more) => Object.assign({ pp: 1, kind }, base, more);
+    if (P.c === 'full') return [old('mcq'), old('theory'), pp('wb')];
+    if (P.c === 'theory' || (P.c === 'mcq' && P.recap)) return [old(P.c)];
+    return [pp(P.c, { span: P.span, style: P.st, col: P.col, gap: P.gap, sub: P.sub, part: P.part, lim: P.lim })];
+  };
+  const ask = () => {
+    const m = document.createElement('div');
+    m.style.cssText = 'position:fixed;inset:0;z-index:56;background:rgba(0,0,0,.7);display:flex;align-items:flex-end';
+    m.innerHTML = '<div style="width:100%;background:var(--bg-elevated);border-radius:16px 16px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px)"><h3 style="margin:0 0 8px">পাঠাবেন?</h3><p>' + esc(summary()).split(' · ').join('<br>') + '</p>' +
+      (P.to !== 'dm' ? '<p style="color:var(--red)">⚠️ গ্রুপের সবাই দেখবে।</p>' : '') + '<button class="btn" id="ps-yes">✅ পাঠান</button><button class="btn ghost" id="ps-no" style="margin-top:8px">বাতিল</button></div>';
+    box.appendChild(m);
+    $('ps-no').onclick = () => m.remove();
+    $('ps-yes').onclick = async () => {
+      $('ps-yes').disabled = $('ps-no').disabled = true; $('ps-yes').textContent = '⏳ বানানো হচ্ছে…';
+      let ok = 0; const bad = [];
+      for (const q of jobs()) {
+        try {
+          const r = await call('adminpdf', q);
+          ok += r.sent || 0;
+          if (r.busy) bad.push(q.kind + ': এখনো বানানো হচ্ছে');
+          else if (r.err && r.err.length) bad.push(q.kind + ': ' + [].concat(r.err).join(', '));
+          else if (r.fail || (r.bad && r.bad.length)) bad.push(q.kind + ': ' + (r.desc || (r.bad || []).join(', ') || 'send fail'));
+          else if (!r.sent) bad.push(q.kind + ': কিছু পাওয়া যায়নি');
+        } catch (e) { bad.push(q.kind + ': ' + errText(e)); }
       }
-      toast(m, 5000);
-    } catch (e) { toast(errText(e), 4000); }
-    all.forEach(x => x.disabled = false);
-  });
+      m.remove(); toast('✅ ' + bn(ok) + 'টি পাঠানো' + (bad.length ? ' · ❌ ' + bad.join(' | ') : ''), 7000);
+    };
+  };
+  draw();
 }
 function admWire(re) {
   const w = $('ad-wm');
@@ -5275,7 +5297,6 @@ function admWire(re) {
     $('ad-rs').onclick = () => { admSave({}); ['ad-t', 'ad-g', 'ad-d'].forEach(id => { $(id).value = ''; }); now(); };
   }
   const lbb = $('ad-lb'); if (lbb) lbb.onclick = () => { stClose(); lbxOpen(); };
-  if ($('ad-pdf')) admPdfLoad();
 }
 const AI_KST = {};                                   // key → ok | limit | bad | err (শুধু এই সেশনে)
 function aiParseKeys(t) {                            // বাল্ক paste: AIza… key খুঁজে নেয়; না পেলে space/কমা/নতুন-লাইনে ভেঙে ২০+ অক্ষরের টুকরো
@@ -5943,7 +5964,7 @@ const HM_SEC = () => [
 ['cov', '📈', 'Coverage', 'pdf koto pora কভারেজ', 1, () => wbOpen('cover')],
 ['ww', '⚠️', T('Word দুর্বলতা', 'Weak words'), 'শব্দ sobdo weak durbol', 1, () => wbOpen('weak')]]],
 ['👑 ' + T('অ্যাডমিন', 'Admin'), 'gd', [
-['pdf', '📄', T('PDF পাঠাও', 'Send PDF'), 'সাপ্তাহিক weekly pdf pathao', 1, () => hmSet('adm', /PDF/)],
+['pdf', '📄', T('PDF পাঠাও', 'Send PDF'), 'সাপ্তাহিক weekly pdf pathao', 1, () => pdfStudio()],
 ['wm', '📅', T('সাপ্তাহিক/মাসিক প্রকাশ', 'Weekly/Monthly publish'), 'weekly monthly exam', 1, () => hmSet('adm', /সাপ্তাহিক\/মাসিক|Weekly\/Monthly/)],
 ['pick', '⭐', T('গ্রুপে Word পাঠাও', 'Post words to group'), 'pick send pathao', 1, () => wbOpen('pick')],
 ['myopt', '👑', T('আমার Self Test অপশন', 'My Self Test options'), 'special option', 1, () => hmSet('adm', /Self Test/)],
