@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(r){var c=function(){try{r.update()}catch(x){}};c();addEventListener('online',c);document.addEventListener('visibilitychange',function(){if(!document.hidden)c()})}).catch(function(){});</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;600;700&family=Literata:opsz,wght@7..72,500;7..72,700&family=Noto+Serif+Bengali:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;600;700&family=Literata:opsz,wght@7..72,500;7..72,700&family=Noto+Serif+Bengali:wght@500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
   --bg-deep:#020308;--bg-mid:#060810;--bg-surface:#0a0e1a;--bg-elevated:#101628;--bg-hover:#161e34;
@@ -6190,7 +6190,7 @@ async function hmState(launch) {
     if (!$('hm')) return;
     if (launch && (s.st === 'ready' || s.st === 'running')) return pxGo('live');
     hmPaint();
-    if (S.admin) hmPrefetch();
+    if (S.admin) setTimeout(hmPrefetch, 3000);   // আগে Home-এর দরকারি ডাক, পরে বাকিগুলো
   } catch (e) {}
 }
 let PXWARM = false;
@@ -6302,6 +6302,7 @@ document.addEventListener('click',function(e){
 #qbP .c{border:1px solid #262630;border-radius:13px;padding:11px;margin:9px 0;background:#111118}
 #qbP .o{display:block;width:100%;text-align:left;margin-top:6px}
 #qbP .o.ok{border-color:#2ecc87;background:#10291f}#qbP .o.no{border-color:#e5646e;background:#2b1519}
+#qx-x svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 #qbP .w{margin-top:8px;color:#9fd8cf;font-size:13px}
 </style>
 <div id="qbP" hidden><div class="h"><b>Previous Question Bank</b><button class="x" id="qbX">বন্ধ</button></div>
@@ -6480,7 +6481,7 @@ function qbxFilter() {
   if (!qbxAdm() && !f.src) f.src = [...new Set(qbxRows().map(r => r[0]))];
   return f;
 }
-function qbxBox(h) { const b = $('qbx'); if (b) { b.innerHTML = '<div class="w"><div class="row" style="align-items:center;margin-bottom:8px"><b>🎓 QB Exam</b>' + '<button class="btn ghost sm" id="qx-x" style="flex:none">✕</button></div>' + h + '</div>'; $('qx-x').onclick = qbxClose; qbxFind(b); } return b; }
+function qbxBox(h) { const b = $('qbx'); if (b) { b.innerHTML = '<div class="w"><div class="row" style="align-items:center;margin-bottom:8px"><b>🎓 QB Exam</b>' + '<button class="btn ghost sm" id="qx-x" style="flex:none" aria-label="Home">' + pxI('home') + '</button></div>' + h + '</div>'; $('qx-x').onclick = qbxClose; qbxFind(b); } return b; }
 function qbxFind(b) {
   b.classList.remove('srch');
   const f = b.querySelector('.qfind'); if (!f) return;
@@ -6511,6 +6512,7 @@ async function qbxOpen() {
   if ($('qbx')) return;
   if ((PX.ex && !PX.fin) || (!PXON && S.st === 'running' && !S.final)) return toast('আগে চলতি পরীক্ষা জমা দাও');
   const d = document.createElement('div'); d.id = 'qbx'; document.body.appendChild(d);
+  if (QBX.m) return qbxForm();   // আবার খুললে অপেক্ষা নেই
   qbxBox('<div class="spin"></div>');
   try { QBX.m = await call('qbxmeta'); qbxForm(); } catch (e) { if (!$('qbx')) return; qbxBox('<p class="sub center">' + qbxErr(e) + '</p><button class="btn" id="qx-re" style="width:100%">আবার চেষ্টা করো</button>'); $('qx-re').onclick = () => { $('qbx').remove(); qbxOpen(); }; }
 }
