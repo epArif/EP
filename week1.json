@@ -1,0 +1,1202 @@
+[
+ {
+  "cat": "Bangla",
+  "q": "১. সাধু ও চলিত ভাষারীতির পার্থক্য প্রধানত কোন পদগুলোতে বেশি দেখা যায়?",
+  "o": [
+   "অব্যয় ও ক্রিয়া",
+   "সর্বনাম ও ক্রিয়া",
+   "বিশেষণ ও সর্বনাম",
+   "বিশেষ্য ও বিশেষণ"
+  ],
+  "a": 1,
+  "e": "💡 সাধু ও চলিত রীতির মূল পার্থক্য ঘটে সর্বনাম ও ক্রিয়া পদের রূপে, যেখানে সাধু রীতিতে পূর্ণ রূপ এবং চলিত রীতিতে সংক্ষিপ্ত রূপ ব্যবহৃত হয়।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "২. ‘সত্য > সইত্য’ — এটি কোন ধরনের ধ্বনি পরিবর্তনের উদাহরণ?",
+  "o": [
+   "অভিশ্রুতি",
+   "অপিনিহিতি",
+   "স্বরসঙ্গতি",
+   "সমীভবন"
+  ],
+  "a": 1,
+  "e": "💡 যুক্ত ব্যঞ্জনধ্বনির আগে ই-কার বা উ-কার উচ্চারিত হলে তাকে অপিনিহিতি বলে, যেমন ‘সত্য > সইত্য’।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৩. ‘দ্যুলোক’ শব্দের সঠিক সন্ধিবিচ্ছেদ কোনটি?",
+  "o": [
+   "দ্যুৎ + লোক",
+   "দিঃ + লোক",
+   "দিব্ + লোক",
+   "দ্যু + লোক"
+  ],
+  "a": 2,
+  "e": "💡 এটি বিশেষ নিয়মে সাধিত ব্যঞ্জনসন্ধির উদাহরণ, যেখানে ‘দিব্’ এবং ‘লোক’ যুক্ত হয়ে ‘দ্যুলোক’ গঠিত হয়।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৪. ‘বাচ্য ও উক্তি’ বাংলা ব্যাকরণের কোন অংশের আলোচ্য বিষয়?",
+  "o": [
+   "অর্থতত্ত্ব",
+   "ধ্বনিতত্ত্ব",
+   "বাক্যতত্ত্ব",
+   "রূপতত্ত্ব"
+  ],
+  "a": 2,
+  "e": "💡 বাক্যের গঠন, বিশ্লেষণ, পদক্রম, বাচ্য ও উক্তি পরিবর্তন ব্যাকরণের বাক্যতত্ত্ব অংশে আলোচিত হয়।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৫. ‘Minutes’ শব্দটির সঠিক বাংলা পরিভাষা কোনটি?",
+  "o": [
+   "কার্যবিবরণী",
+   "কার্যপত্র",
+   "আলোচ্যসূচি",
+   "প্রতিবেদন"
+  ],
+  "a": 0,
+  "e": "💡 সভা বা বৈঠকের আলোচনা ও গৃহীত সিদ্ধান্তের লিখিত বিবরণকে ইংরেজিতে Minutes এবং বাংলা পরিভাষায় কার্যবিবরণী বলা হয়।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৬. ‘পন্নগ’ শব্দটির সমার্থক শব্দ নিচের কোনটি?",
+  "o": [
+   "ঘোড়া",
+   "সাপ",
+   "সাগর",
+   "পাখি"
+  ],
+  "a": 1,
+  "e": "💡 পন্নগ অর্থ সরীসৃপ বা সাপ; এর অন্যান্য সমার্থক শব্দের মধ্যে রয়েছে অহি, উরগ, ভুজঙ্গ ও আশীবিষ।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৭. মহাভারতের প্রথম বাংলা অনুবাদক কে ছিলেন?",
+  "o": [
+   "মালাধর বসু",
+   "শ্রীকর নন্দী",
+   "কাশীরাম দাস",
+   "কবীন্দ্র পরমেশ্বর"
+  ],
+  "a": 3,
+  "e": "💡 মধ্যযুগের কবি কবীন্দ্র পরমেশ্বর লস্কর পরাগল খাঁর পৃষ্ঠপোষকতায় মহাভারতের প্রথম বাংলা অনুবাদ করেন, যা পরাগলী মহাভারত নামে পরিচিত।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৮. ‘জ্ঞান যেখানে সীমাবদ্ধ, বুদ্ধি সেখানে আড়ষ্ট, মুক্তি সেখানে অসম্ভব’ — এই স্লোগানটি কোন সাহিত্য সংগঠনের সাথে সম্পর্কিত?",
+  "o": [
+   "বঙ্গীয় মুসলমান সাহিত্য সমিতি",
+   "বাংলাদেশ এশিয়াটিক সোসাইটি",
+   "তমদ্দুন মজলিশ",
+   "মুসলিম সাহিত্য সমাজ"
+  ],
+  "a": 3,
+  "e": "💡 ঢাকায় প্রতিষ্ঠিত মুসলিম সাহিত্য সমাজের মুখপত্র ‘শিখা’ পত্রিকার মূল বাণী বা স্লোগান হিসেবে এই উক্তিটি ব্যবহৃত হতো।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৯. ভাষা আন্দোলনভিত্তিক প্রথম সাহিত্য সংকলন ‘একুশে ফেব্রুয়ারি’-এর সম্পাদক কে ছিলেন?",
+  "o": [
+   "হাসান হাফিজুর রহমান",
+   "আলাউদ্দিন আল আজাদ",
+   "আবদুল গাফফার চৌধুরী",
+   "মুনীর চৌধুরী"
+  ],
+  "a": 0,
+  "e": "💡 হাসান হাফিজুর রহমানের সম্পাদনায় ভাষা আন্দোলনের ওপর প্রথম সাহিত্য সংকলন ‘একুশে ফেব্রুয়ারি’ প্রকাশিত হয়।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "১০. ‘দামিনী’ ও ‘শচীশ’ রবীন্দ্রনাথ ঠাকুরের কোন উপন্যাসের প্রধান চরিত্র?",
+  "o": [
+   "ঘরে-বাইরে",
+   "যোগাযোগ",
+   "চতুরঙ্গ",
+   "নৌকাডুবি"
+  ],
+  "a": 2,
+  "e": "💡 রবীন্দ্রনাথ ঠাকুরের মনস্তাত্ত্বিক ও দার্শনিক উপন্যাস ‘চতুরঙ্গ’-এর প্রধান চরিত্রগুলো হলো শচীশ, দামিনী, শ্রীবিলাস ও জগমোহন।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "১১. বাংলা সাহিত্য ও সংস্কৃতির বিকাশে গুরুত্বপূর্ণ ভূমিকা রাখা ‘সওগাত’ পত্রিকার সম্পাদক কে ছিলেন?",
+  "o": [
+   "মোহাম্মদ নাসিরউদ্দীন",
+   "কাজী আবদুল ওদুদ",
+   "মোহাম্মদ আকরম খাঁ",
+   "আবুল কালাম শামসুদ্দীন"
+  ],
+  "a": 0,
+  "e": "💡 প্রগতিশীল ও অসাম্প্রদায়িক চেতনার বাহক মাসিক ‘সওগাত’ পত্রিকাটি মোহাম্মদ নাসিরউদ্দীনের সম্পাদনায় প্রকাশিত হতো।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "১২. বাংলা সাহিত্যে ‘জরাসন্ধ’ কার ছদ্মনাম?",
+  "o": [
+   "প্রমথনাথ বিশী",
+   "বলাইচাঁদ মুখোপাধ্যায়",
+   "সমরেশ বসু",
+   "চারুচন্দ্র চক্রবর্তী"
+  ],
+  "a": 3,
+  "e": "💡 ‘লৌহকপাট’ খ্যাত ঔপন্যাসিক চারুচন্দ্র চক্রবর্তী ‘জরাসন্ধ’ ছদ্মনামে বাংলা সাহিত্যে রচনা প্রকাশ করতেন।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "১৩. 'বাঙ্গালা ভাষার ইতিবৃত্ত' গ্রন্থটির রচয়িতা কে?",
+  "o": [
+   "ড. মুহম্মদ শহীদুল্লাহ্",
+   "ড. এনামুল হক",
+   "ড. সুকুমার সেন",
+   "ড. সুনীতিকুমার চট্টোপাধ্যায়"
+  ],
+  "a": 0,
+  "e": "💡 ড. মুহম্মদ শহীদুল্লাহ্ 'বাঙ্গালা ভাষার ইতিবৃত্ত' গ্রন্থটি রচনা করেন, যেখানে তিনি গৌড়ীয় প্রাকৃত থেকে বাংলা ভাষার উৎপত্তি দেখিয়েছেন।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "১৪. ব্যাকরণের কোন অংশে 'সমাস' ও 'প্রত্যয়' আলোচিত হয়?",
+  "o": [
+   "বাক্যতত্ত্ব",
+   "অর্থতত্ত্ব",
+   "রূপতত্ত্ব",
+   "ধ্বনিতত্ত্ব"
+  ],
+  "a": 2,
+  "e": "💡 শব্দের গঠন ও রূপান্তর প্রক্রিয়া যেমন সমাস, প্রত্যয়, উপসর্গ, বচন ও লিঙ্গ ব্যাকরণের রূপতত্ত্ব বা শব্দতত্ত্ব অংশে আলোচিত হয়।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "১৫. নিচের কোনটি 'স্বরভক্তি' বা 'বিপ্রকর্ষ' ধ্বনি পরিবর্তনের উদাহরণ?",
+  "o": [
+   "গল্প > গপ্প",
+   "প্রীতি > পিরীতি",
+   "সত্য > সইত্য",
+   "শরীর > শরীল"
+  ],
+  "a": 1,
+  "e": "💡 উচ্চারণের সুবিধার জন্য সংযুক্ত ব্যঞ্জনবর্ণের মাঝখানে স্বরধ্বনি আসাকে স্বরভক্তি বা বিপ্রকর্ষ বলে, যেমন 'প্রীতি' থেকে 'পিরীতি'।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "১৬. 'তদ্রূপ' শব্দের সঠিক সন্ধি-বিচ্ছেদ কোনটি?",
+  "o": [
+   "তদ + অরূপ",
+   "তত + রূপ",
+   "তদ্ + রূপ",
+   "তৎ + রূপ"
+  ],
+  "a": 3,
+  "e": "💡 ব্যঞ্জনসন্ধির নিয়ম অনুযায়ী বর্গের প্রথম ধ্বনি (ত্)-এর পর ঘোষ ধ্বনি (র্) থাকলে প্রথম ধ্বনিটি নিজ বর্গের তৃতীয় ধ্বনি (দ্)-তে রূপান্তরিত হয়।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "১৭. নিচের কোন শব্দটিতে স্বভাবতই মূর্ধন্য 'ণ' ব্যবহৃত হয়েছে?",
+  "o": [
+   "বরণ",
+   "ভাষণ",
+   "লবণ",
+   "অর্পণ"
+  ],
+  "a": 2,
+  "e": "💡 ব্যাকরণের কোনো নিয়ম অনুসরণ না করেই কিছু তৎসম শব্দে স্বভাবতই মূর্ধন্য 'ণ' হয়, যার মধ্যে 'লবণ' অন্যতম।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "১৮. নিচের কোনটি 'অগ্নি' শব্দের সমার্থক শব্দ নয়?",
+  "o": [
+   "বহ্নি",
+   "মিহির",
+   "পাবক",
+   "কৃশানু"
+  ],
+  "a": 1,
+  "e": "💡 'মিহির' শব্দের অর্থ সূর্য; অন্যদিকে পাবক, বহ্নি ও কৃশানু হলো অগ্নির সমার্থক শব্দ।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "১৯. মধ্যযুগের বাংলা সাহিত্যের আদি নিদর্শন কোনটি?",
+  "o": [
+   "বৈষ্ণব পদাবলি",
+   "চর্যাপদ",
+   "মনসামঙ্গল",
+   "শ্রীকৃষ্ণকীর্তন"
+  ],
+  "a": 3,
+  "e": "💡 বড়ু চণ্ডীদাস রচিত 'শ্রীকৃষ্ণকীর্তন' কাব্যটি বাংলা সাহিত্যের মধ্যযুগের প্রথম বা আদি নিদর্শন হিসেবে স্বীকৃত।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "২০. চর্যাপদের কোন পদটি খণ্ডিত অবস্থায় উদ্ধার করা হয়েছে?",
+  "o": [
+   "৪৮ নং পদ",
+   "২৪ নং পদ",
+   "২৫ নং পদ",
+   "২৩ নং পদ"
+  ],
+  "a": 3,
+  "e": "💡 ভুসুকুপা রচিত ২৩ নং পদটির প্রথম ছয় চরণ খণ্ডিত অবস্থায় উদ্ধার করা হয়েছে, তবে বাকি তিনটি পদ সম্পূর্ণভাবে হারিয়ে গেছে।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "২১. ফোর্ট উইলিয়াম কলেজের বাংলা বিভাগের প্রথম অধ্যক্ষ কে ছিলেন?",
+  "o": [
+   "মৃত্যুঞ্জয় বিদ্যালঙ্কার",
+   "গোলোকনাথ শর্মা",
+   "রামরাম বসু",
+   "উইলিয়াম কেরি"
+  ],
+  "a": 3,
+  "e": "💡 ১৮০১ সালে ফোর্ট উইলিয়াম কলেজে বাংলা বিভাগ চালু হলে উইলিয়াম কেরি এর প্রথম অধ্যক্ষ বা প্রধান অধ্যাপক নিযুক্ত হন।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "২২. মুসলিম সাহিত্য সমাজের মুখপত্র 'শিখা' পত্রিকার প্রথম বর্ষের সম্পাদক কে ছিলেন?",
+  "o": [
+   "কাজী মোতাহার হোসেন",
+   "আবুল হুসেন",
+   "আবুল ফজল",
+   "কাজী আবদুল ওদুদ"
+  ],
+  "a": 1,
+  "e": "💡 ঢাকায় প্রতিষ্ঠিত মুসলিম সাহিত্য সমাজের মুখপত্র 'শিখা' (১৯২৭) পত্রিকার প্রথম বর্ষের সম্পাদক ছিলেন আবুল হুসেন।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "২৩. মুক্তিযুদ্ধভিত্তিক উপন্যাস 'নিষিদ্ধ লোবান' কার রচনা?",
+  "o": [
+   "সৈয়দ শামসুল হক",
+   "রশীদ করীম",
+   "শওকত ওসমান",
+   "হুমায়ূন আহমেদ"
+  ],
+  "a": 0,
+  "e": "💡 'নিষিদ্ধ লোবান' সৈয়দ শামসুল হক রচিত একটি বিখ্যাত মুক্তিযুদ্ধভিত্তিক উপন্যাস, যার কাহিনি অবলম্বনে 'গেরিলা' চলচ্চিত্র নির্মিত হয়।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "২৪. 'শরীর > শরীল' কোন ধরনের ধ্বনি পরিবর্তনের উদাহরণ?",
+  "o": [
+   "সমীভবন",
+   "ধ্বনি বিপর্যয়",
+   "বিষমীভবন",
+   "ব্যঞ্জন বিকৃতি"
+  ],
+  "a": 2,
+  "e": "💡 দুটি সমবর্ণের একটির পরিবর্তনকে বিষমীভবন বলে; এখানে দুটি 'র'-এর মধ্যে শেষেরটি পরিবর্তিত হয়ে 'ল' হয়েছে।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "২৫. 'ক্ষুধার্ত' শব্দের সঠিক সন্ধিবিচ্ছেদ কোনটি?",
+  "o": [
+   "ক্ষুধ + ঋত",
+   "ক্ষুধা + ঋত",
+   "ক্ষুধা + আর্ত",
+   "ক্ষুধ + আর্ত"
+  ],
+  "a": 1,
+  "e": "💡 স্বরসন্ধির বিশেষ নিয়মে অ-কার কিংবা আ-কারের পর 'ঋত' শব্দ থাকলে উভয়ে মিলে 'আর' হয় এবং তা পূর্ববর্ণে যুক্ত হয়।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "২৬. নিচের কোনটি তুর্কি ভাষার শব্দ?",
+  "o": [
+   "গালিচা",
+   "শরবত",
+   "তোপ",
+   "আনারস"
+  ],
+  "a": 2,
+  "e": "💡 'তোপ' একটি তুর্কি শব্দ; অপরদিকে আনারস পর্তুগিজ, গালিচা ফারসি এবং শরবত আরবি ভাষার শব্দ।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "২৭. 'বিহঙ্গ' কোন শব্দের সমার্থক শব্দ?",
+  "o": [
+   "সাপ",
+   "হাতি",
+   "পাখি",
+   "ঘোড়া"
+  ],
+  "a": 2,
+  "e": "💡 'বিহঙ্গ' শব্দের অর্থ পাখি; এর আরও কিছু সমার্থক শব্দ হলো খগ, পক্ষী, বিহগ ও দ্বিজ।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "২৮. 'Deputation' শব্দটির সঠিক বাংলা পরিভাষা কী?",
+  "o": [
+   "অর্পণ",
+   "প্রেষণ",
+   "বণ্টন",
+   "নিয়োগ"
+  ],
+  "a": 1,
+  "e": "💡 প্রশাসনিক ও দাপ্তরিক ক্ষেত্রে 'Deputation'-এর প্রচলিত ও প্রমিত বাংলা পরিভাষা হলো 'প্রেষণ'।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "২৯. 'চণ্ডীমঙ্গল' কাব্যের শ্রেষ্ঠ কবি কে?",
+  "o": [
+   "বিজয়গুপ্ত",
+   "ঘনরাম চক্রবর্তী",
+   "ভারতচন্দ্র রায়গুণাকর",
+   "মুকুন্দরাম চক্রবর্তী"
+  ],
+  "a": 3,
+  "e": "💡 'কবিকঙ্কণ' উপাধিপ্রাপ্ত মুকুন্দরাম চক্রবর্তী মধ্যযুগের চণ্ডীমঙ্গল কাব্যধারার শ্রেষ্ঠ কবি।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৩০. 'মুসলিম সাহিত্য সমাজ'-এর মুখপত্র হিসেবে প্রকাশিত পত্রিকাটির নাম কী?",
+  "o": [
+   "কল্লোল",
+   "শিখা",
+   "সওগাত",
+   "ধূমকেতু"
+  ],
+  "a": 1,
+  "e": "💡 বুদ্ধির মুক্তি আন্দোলনের ধারক 'মুসলিম সাহিত্য সমাজ'-এর মুখপত্র ছিল 'শিখা' পত্রিকা, যা ১৯২৭ সালে প্রকাশিত হয়।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৩১. মুক্তিযুদ্ধ চলাকালে রচিত উপন্যাস 'রাইফেল রোটি আওরাত'-এর রচয়িতা কে?",
+  "o": [
+   "আনোয়ার পাশা",
+   "রশীদ করীম",
+   "শওকত ওসমান",
+   "সৈয়দ শামসুল হক"
+  ],
+  "a": 0,
+  "e": "💡 শহীদ বুদ্ধিজীবী আনোয়ার পাশা ১৯৭১ সালে মুক্তিযুদ্ধ চলাকালে 'রাইফেল রোটি আওরাত' উপন্যাসটি রচনা করেন।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৩২. 'সুরবালা' রবীন্দ্রনাথ ঠাকুরের কোন ছোটগল্পের চরিত্র?",
+  "o": [
+   "একরাত্রি",
+   "শাস্তি",
+   "কাবুলিওয়ালা",
+   "পোস্টমাস্টার"
+  ],
+  "a": 0,
+  "e": "💡 রবীন্দ্রনাথ ঠাকুর রচিত 'একরাত্রি' ছোটগল্পের কেন্দ্রীয় নারী চরিত্রের নাম সুরবালা।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৩৩. 'সুনন্দ' কোন সাহিত্যিকের ছদ্মনাম?",
+  "o": [
+   "সমরেশ বসু",
+   "নারায়ণ গঙ্গোপাধ্যায়",
+   "অচিন্ত্যকুমার সেনগুপ্ত",
+   "রাজশেখর বসু"
+  ],
+  "a": 1,
+  "e": "💡 প্রখ্যাত কথাসাহিত্যিক নারায়ণ গঙ্গোপাধ্যায় 'সুনন্দ' ছদ্মনামে লিখতেন; সমরেশ বসু 'কালকূট' এবং রাজশেখর বসু 'পরশুরাম' ছদ্মনাম ব্যবহার করতেন।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৩৪. বাঙালি রচিত প্রথম বাংলা ব্যাকরণ গ্রন্থ ‘গৌড়ীয় ব্যাকরণ’-এর রচয়িতা কে?",
+  "o": [
+   "মৃত্যুঞ্জয় বিদ্যালঙ্কার",
+   "ঈশ্বরচন্দ্র বিদ্যাসাগর",
+   "উইলিয়াম কেরি",
+   "রাজা রামমোহন রায়"
+  ],
+  "a": 3,
+  "e": "💡 রাজা রামমোহন রায় ‘গৌড়ীয় ব্যাকরণ’ রচনা করেন, যা বাঙালি রচিত প্রথম বাংলা ব্যাকরণ গ্রন্থ হিসেবে স্বীকৃত।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৩৫. ‘ব্রাহ্মণ’ শব্দে ব্যবহৃত যুক্তবর্ণ ‘হ্ম’-এর সঠিক বিশ্লেষণ নিচের কোনটি?",
+  "o": [
+   "ক্ষ্ + ম",
+   "হ্ + ণ",
+   "হ্ + ম",
+   "ম্ + হ"
+  ],
+  "a": 2,
+  "e": "💡 বাংলা যুক্তবর্ণের নিয়ম অনুযায়ী ‘হ্ম’ যুক্তবর্ণটি হ্ এবং ম বর্ণের সমন্বয়ে গঠিত হয়।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৩৬. নিচের কোন শব্দটি ‘গুজরাটি’ ভাষা থেকে বাংলা ভাষায় এসেছে?",
+  "o": [
+   "হরতাল",
+   "পেয়ারা",
+   "রিকশা",
+   "দারোগা"
+  ],
+  "a": 0,
+  "e": "💡 ‘হরতাল’ একটি গুজরাটি শব্দ; অন্যদিকে রিকশা জাপানি, দারোগা তুর্কি এবং পেয়ারা পর্তুগিজ ভাষার শব্দ।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৩৭. ণ-ত্ব বিধান অনুযায়ী নিচের কোন শব্দটিতে স্বভাবতই ‘ণ’ ব্যবহৃত হয়েছে?",
+  "o": [
+   "ভীষণ",
+   "কৃপণ",
+   "বিপণি",
+   "বর্ষণ"
+  ],
+  "a": 2,
+  "e": "💡 ‘বিপণি’ শব্দে ঋ, র বা ষ-এর কোনো প্রভাব ছাড়াই স্বভাবতই ‘ণ’ বসেছে; অন্য শব্দগুলোতে ঋ বা ষ-এর কারণে ণ হয়েছে।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৩৮. ‘অর্ক’ এবং ‘মিহির’ নিচের কোন শব্দের সমার্থক?",
+  "o": [
+   "সূর্য",
+   "চন্দ্র",
+   "মেঘ",
+   "অগ্নি"
+  ],
+  "a": 0,
+  "e": "💡 অর্ক, মিহির, সবিতা, তপন ও বিভাকর ইত্যাদি ‘সূর্য’ শব্দের সমার্থক শব্দ।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৩৯. ‘শ্রীকৃষ্ণবিজয়’ কাব্যের রচয়িতা মালাধর বসু কোন সুলতানের কাছ থেকে ‘গুণরাজ খাঁ’ উপাধি লাভ করেন?",
+  "o": [
+   "আলাউদ্দীন হুসেন শাহ",
+   "শামসউদ্দীন ইউসুফ শাহ",
+   "রুকনউদ্দীন বরবক শাহ",
+   "নাসিরউদ্দীন নুসরাত শাহ"
+  ],
+  "a": 2,
+  "e": "💡 গৌড়ের সুলতান রুকনউদ্দীন বরবক শাহ মালাধর বসুর কাব্যপ্রতিভায় মুগ্ধ হয়ে তাঁকে ‘গুণরাজ খাঁ’ উপাধিতে ভূষিত করেন।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৪০. বাঙালি রচিত প্রথম মুদ্রিত বাংলা গদ্যগ্রন্থ নিচের কোনটি?",
+  "o": [
+   "প্রবোধ চন্দ্রিকা",
+   "বেদান্ত গ্রন্থ",
+   "রাজা প্রতাপাদিত্য চরিত্র",
+   "বত্রিশ সিংহাসন"
+  ],
+  "a": 2,
+  "e": "💡 রামরাম বসু রচিত ‘রাজা প্রতাপাদিত্য চরিত্র’ হলো কোনো বাঙালির লেখা প্রথম মুদ্রিত মৌলিক বাংলা গদ্যগ্রন্থ।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৪১. ভাষা আন্দোলনভিত্তিক প্রথম নাটক ‘কবর’-এর রচয়িতা কে?",
+  "o": [
+   "মুনীর চৌধুরী",
+   "জহির রায়হান",
+   "শওকত ওসমান",
+   "আনোয়ার পাশা"
+  ],
+  "a": 0,
+  "e": "💡 মুনীর চৌধুরী কারাবন্দি অবস্থায় ১৯৫৩ সালে ভাষা আন্দোলনভিত্তিক প্রথম নাটক ‘কবর’ রচনা করেন।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৪২. রবীন্দ্রনাথ ঠাকুরের ‘রক্তকরবী’ নাটকের কেন্দ্রীয় নারী চরিত্র কোনটি?",
+  "o": [
+   "সুধা",
+   "অপর্ণা",
+   "নন্দিনী",
+   "সুরঙ্গমা"
+  ],
+  "a": 2,
+  "e": "💡 ‘নন্দিনী’ রবীন্দ্রনাথ ঠাকুরের প্রতীকী নাটক ‘রক্তকরবী’-র কেন্দ্রীয় নারী চরিত্র; সুধা ডাকঘর, অপর্ণা বিসর্জন এবং সুরঙ্গমা রাজা নাটকের চরিত্র।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৪৩. উনিশ শতকের বিশিষ্ট সাময়িকী ‘তত্ত্ববোধিনী পত্রিকা’র প্রথম সম্পাদক কে ছিলেন?",
+  "o": [
+   "অক্ষয়কুমার দত্ত",
+   "ঈশ্বরচন্দ্র বিদ্যাসাগর",
+   "হরিশ্চন্দ্র মুখোপাধ্যায়",
+   "দেবেন্দ্রনাথ ঠাকুর"
+  ],
+  "a": 0,
+  "e": "💡 দেবেন্দ্রনাথ ঠাকুর ‘তত্ত্ববোধিনী পত্রিকা’র প্রতিষ্ঠাতা হলেও এর প্রথম সম্পাদক হিসেবে দায়িত্ব পালন করেন অক্ষয়কুমার দত্ত।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৪৪. বাংলা সাহিত্যের ইতিহাসবিষয়ক আকরগ্রন্থ ‘বঙ্গভাষা ও সাহিত্য’-এর রচয়িতা কে?",
+  "o": [
+   "মুহম্মদ শহীদুল্লাহ",
+   "দীনেশচন্দ্র সেন",
+   "সুকুমার সেন",
+   "হরপ্রসাদ শাস্ত্রী"
+  ],
+  "a": 1,
+  "e": "💡 বাংলা সাহিত্যের প্রখ্যাত গবেষক ড. দীনেশচন্দ্র সেন ‘বঙ্গভাষা ও সাহিত্য’ নামক ঐতিহাসিক গ্রন্থটি রচনা করেন।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৪৫. বাংলা বর্ণমালায় অর্ধমাত্রাযুক্ত বর্ণের সংখ্যা কয়টি?",
+  "o": [
+   "৭টি",
+   "১২টি",
+   "৮টি",
+   "১০টি"
+  ],
+  "a": 2,
+  "e": "💡 বাংলা মোট ৫০টি বর্ণের মধ্যে অর্ধমাত্রার বর্ণ ৮টি, যার মধ্যে ১টি স্বরবর্ণ (ঋ) এবং ৭টি ব্যঞ্জনবর্ণ (খ, গ, ণ, থ, ধ, প, শ)। বাকিগুলোর মধ্যে ৩২টি পূর্ণমাত্রার এবং ১০টি মাত্রাহীন বর্ণ।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৪৬. নিচের কোন শব্দটিতে স্বভাবতই ‘ষ’ হয়েছে?",
+  "o": [
+   "আষাঢ়",
+   "বিষম",
+   "কৃষক",
+   "সুষম"
+  ],
+  "a": 0,
+  "e": "💡 আষাঢ় শব্দটিতে কোনো ব্যাকরণগত নিয়ম ছাড়াই স্বভাবতই মূর্ধন্য ‘ষ’ বসেছে। অন্যদিকে বিষম, সুষম ও কৃষক শব্দগুলোতে যথাক্রমে ই-কার, উ-কার ও ঋ-কারের প্রভাবজনিত কারণে ‘ষ’ হয়েছে।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৪৭. ‘ঐহিক’ শব্দের বিপরীত শব্দ কোনটি?",
+  "o": [
+   "নৈসর্গিক",
+   "লৌকিক",
+   "জাগতিক",
+   "পারত্রিক"
+  ],
+  "a": 3,
+  "e": "💡 ‘ঐহিক’ শব্দের অর্থ ইহলোক বা এই জগৎ সংক্রান্ত, যার সঠিক বিপরীত শব্দ ‘পারত্রিক’ অর্থাৎ পরলোক সংক্রান্ত। জাগতিক ও লৌকিক শব্দগুলো ঐহিকের প্রায় সমার্থক এবং নৈসর্গিকের বিপরীত শব্দ কৃত্রিম।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৪৮. বাংলা ভাষায় মুদ্রিত প্রথম মৌলিক গদ্যগ্রন্থ ‘রাজা প্রতাপাদিত্য চরিত্র’-এর রচয়িতা কে?",
+  "o": [
+   "হরপ্রসাদ রায়",
+   "রামরাম বসু",
+   "উইলিয়াম কেরি",
+   "গোলকনাথ শর্মা"
+  ],
+  "a": 1,
+  "e": "💡 ফোর্ট উইলিয়াম কলেজের পণ্ডিত রামরাম বসু ১৮০১ সালে ‘রাজা প্রতাপাদিত্য চরিত্র’ রচনা করেন, যা বাংলা মুদ্রিত অক্ষরে প্রকাশিত প্রথম মৌলিক গদ্যগ্রন্থ।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৪৯. ‘বাংলা সাহিত্যের কথা’ গ্রন্থটির রচয়িতা কে?",
+  "o": [
+   "ড. আহমদ শরীফ",
+   "ড. মুহম্মদ শহীদুল্লাহ",
+   "ড. দীনেশচন্দ্র সেন",
+   "ড. সুকুমার সেন"
+  ],
+  "a": 1,
+  "e": "💡 ভাষাবিজ্ঞানী ও সাহিত্য-ইতিহাসবিদ ড. মুহম্মদ শহীদুল্লাহ দুই খণ্ডে ‘বাংলা সাহিত্যের কথা’ গ্রন্থটি রচনা করেন। উল্লেখ্য, ‘বাঙ্গালা সাহিত্যের ইতিহাস’ সুকুমার সেনের এবং ‘বঙ্গভাষা ও সাহিত্য’ দীনেশচন্দ্র সেনের রচনা।"
+ },
+ {
+  "cat": "Bangla",
+  "q": "৫০. ‘জয়সিংহ’ ও ‘অপর্ণা’ রবীন্দ্রনাথ ঠাকুরের কোন নাটকের চরিত্র?",
+  "o": [
+   "রক্তকরবী",
+   "অচলায়তন",
+   "বিসর্জন",
+   "ডাকঘর"
+  ],
+  "a": 2,
+  "e": "💡 জয়সিংহ ও অপর্ণা রবীন্দ্রনাথ ঠাকুরের বিখ্যাত কাব্যনাট্য ‘বিসর্জন’-এর প্রধান চরিত্র। এই নাটকের অন্যান্য গুরুত্বপূর্ণ চরিত্রের মধ্যে রয়েছে রাজা গোবিন্দমাণিক্য ও পুরোহিত রঘুপতি।"
+ },
+ {
+  "cat": "English",
+  "q": "৫১. Had I known about the traffic jam, I an alternative route.",
+  "o": [
+   "would have taken",
+   "will have taken",
+   "would not take",
+   "would be taking"
+  ],
+  "a": 0,
+  "e": "💡 \"Had + subject + V3\" দ্বারা Third Conditional বোঝায়, তাই প্রধান বাক্যাংশে \"would have + V3\" ব্যবহৃত হয়।"
+ },
+ {
+  "cat": "English",
+  "q": "৫২. Were the committee to reject the proposal, the director .",
+  "o": [
+   "will resign",
+   "has resigned",
+   "would resign",
+   "had resigned"
+  ],
+  "a": 2,
+  "e": "💡 অবাস্তব বা কল্পিত শর্ত বোঝাতে \"Were + subject + to + V1\" থাকলে Second Conditional অনুযায়ী প্রধান অংশে \"would + V1\" বসে।"
+ },
+ {
+  "cat": "English",
+  "q": "৫৩. Choose the correct sentence regarding degrees of comparison.",
+  "o": [
+   "The population of Dhaka is larger than Khulna.",
+   "The population of Dhaka is more large than Khulna.",
+   "The population of Dhaka is largest than that of Khulna.",
+   "The population of Dhaka is larger than that of Khulna."
+  ],
+  "a": 3,
+  "e": "💡 তুলনা করার ক্ষেত্রে সমজাতীয় বস্তুর সাথে তুলনা করতে হয়; এখানে ঢাকার জনসংখ্যার সাথে খুলনার জনসংখ্যা বোঝাতে একবচন হিসেবে \"that of\" বসেছে।"
+ },
+ {
+  "cat": "English",
+  "q": "৫৪. What is the feminine gender of \"Executor\"?",
+  "o": [
+   "Executorese",
+   "Executrix",
+   "Executress",
+   "Executorine"
+  ],
+  "a": 1,
+  "e": "💡 \"-tor\" যুক্ত কিছু লাতিন-উদ্ভূত ইংরেজি শব্দের স্ত্রীলিঙ্গ করতে শেষে \"-trix\" যোগ করা হয়; তাই Executor-এর স্ত্রীলিঙ্গ Executrix।"
+ },
+ {
+  "cat": "English",
+  "q": "৫৫. Which of the following nouns is always used in the plural form?",
+  "o": [
+   "Information",
+   "Furniture",
+   "Cattle",
+   "Scenery"
+  ],
+  "a": 2,
+  "e": "💡 Information, Scenery এবং Furniture সবসময় একবচন (uncountable) হিসেবে ব্যবহৃত হয়, কিন্তু Cattle দেখতে একবচন মনে হলেও সর্বদা বহুবচন।"
+ },
+ {
+  "cat": "English",
+  "q": "৫৬. In the sentence \"He succeeded by dint of hard work\", the expression \"by dint of\" is a/an .",
+  "o": [
+   "Adjective phrase",
+   "Conjunctional phrase",
+   "Adverbial phrase",
+   "Prepositional phrase"
+  ],
+  "a": 3,
+  "e": "💡 যে শব্দগুচ্ছের শুরুতে ও শেষে preposition থাকে এবং যা বাক্যে একটি preposition-এর মতো কাজ করে, তাকে Prepositional phrase বলে।"
+ },
+ {
+  "cat": "English",
+  "q": "৫৭. In the sentence \"I know the place where he was born\", the clause \"where he was born\" is a/an .",
+  "o": [
+   "Coordinate clause",
+   "Noun clause",
+   "Adverbial clause",
+   "Adjective clause"
+  ],
+  "a": 3,
+  "e": "💡 খণ্ডবাক্যটি পূর্ববর্তী noun \"the place\"-কে বিশেষিত (modify) করছে; স্থানবাচক noun-এর ঠিক পরে বসে সেটিকে নির্দেশ করলে তা Adjective clause হয়।"
+ },
+ {
+  "cat": "English",
+  "q": "৫৮. The new evidence his statement in court yesterday.",
+  "o": [
+   "bore down",
+   "bore out",
+   "bore with",
+   "bore away"
+  ],
+  "a": 1,
+  "e": "💡 \"Bear out\" অর্থ কোনো বক্তব্য বা দাবিকে সমর্থন বা সত্য বলে প্রমাণ করা; \"bear away\" অর্থ জয় করা এবং \"bear with\" অর্থ সহ্য করা।"
+ },
+ {
+  "cat": "English",
+  "q": "৫৯. The scandal is expected to within a few weeks.",
+  "o": [
+   "blow over",
+   "blow out",
+   "blow off",
+   "blow away"
+  ],
+  "a": 0,
+  "e": "💡 কেলেঙ্কারি, ঝড় বা সংকট কোনো বড় ক্ষতি না করে কেটে যাওয়া বা থেমে যাওয়া বোঝাতে \"blow over\" ব্যবহৃত হয়।"
+ },
+ {
+  "cat": "English",
+  "q": "৬০. What does the idiom \"to keep one's head above water\" mean?",
+  "o": [
+   "To stay completely calm",
+   "To avoid financial ruin",
+   "To swim very carefully",
+   "To gain huge popularity"
+  ],
+  "a": 1,
+  "e": "💡 \"Keep one's head above water\" বাগধারাটির অর্থ হলো আর্থিক সংকট বা ঋণের বোঝা সামলে কোনোমতে টিকে থাকা বা দেউলিয়া হওয়া এড়ানো।"
+ },
+ {
+  "cat": "English",
+  "q": "৬১. What is the synonym of the word \"Ubiquitous\"?",
+  "o": [
+   "Omnipresent",
+   "Scarce",
+   "Peculiar",
+   "Obsolete"
+  ],
+  "a": 0,
+  "e": "💡 \"Ubiquitous\" অর্থ সর্বব্যাপী বা সর্বত্র বিদ্যমান, যার সঠিক সমার্থক শব্দ হলো \"Omnipresent\"।"
+ },
+ {
+  "cat": "English",
+  "q": "৬২. Unless you work hard, you _ the examination.",
+  "o": [
+   "will not pass",
+   "would not pass",
+   "had not passed",
+   "would not have passed"
+  ],
+  "a": 0,
+  "e": "💡 এটি First Conditional বাক্য, যেখানে \"Unless + Present Indefinite\" থাকলে পরবর্তী clause-এ \"will + verb-এর base form\" বসে। \"Unless\" নিজেই না-বোধক হওয়ায় শর্তের অংশে আর \"not\" ব্যবহৃত হয় না।"
+ },
+ {
+  "cat": "English",
+  "q": "৬৩. Identify the correct comparative form of \"Very few metals are as precious as gold.\"",
+  "o": [
+   "Gold is more precious than all other metals.",
+   "Gold is the most precious of all other metals.",
+   "Gold is more precious than most other metals.",
+   "Gold is more precious than any other metal."
+  ],
+  "a": 2,
+  "e": "💡 \"Very few ... as ... as\" যুক্ত Positive degree-কে Comparative করতে হলে \"comparative form + than most other + plural noun\" গঠন ব্যবহৃত হয়।"
+ },
+ {
+  "cat": "English",
+  "q": "৬৪. What is the feminine gender of the word \"Earl\"?",
+  "o": [
+   "Countess",
+   "Duchess",
+   "Baroness",
+   "Marchioness"
+  ],
+  "a": 0,
+  "e": "💡 ব্রিটিশ অভিজাত পদবি \"Earl\"-এর সঠিক স্ত্রীবাচক রূপ হলো \"Countess\"। অন্য শব্দগুলো যথাক্রমে \"Duke\", \"Baron\" এবং \"Marquess\"-এর স্ত্রীবাচক রূপ।"
+ },
+ {
+  "cat": "English",
+  "q": "৬৫. In the sentence \"Walking in the morning is good for health\", the phrase \"Walking in the morning\" is a/an—",
+  "o": [
+   "Adverbial phrase",
+   "Adjective phrase",
+   "Noun phrase",
+   "Prepositional phrase"
+  ],
+  "a": 2,
+  "e": "💡 \"Walking in the morning\" শব্দগুচ্ছটি বাক্যে \"is\" verb-এর Subject হিসেবে বসে Noun-এর কাজ করছে। তাই এটি একটি Noun phrase।"
+ },
+ {
+  "cat": "English",
+  "q": "৬৬. In the sentence \"Put the book back where you found it\", the clause \"where you found it\" is a/an—",
+  "o": [
+   "Adverbial clause",
+   "Noun clause",
+   "Principal clause",
+   "Adjective clause"
+  ],
+  "a": 0,
+  "e": "💡 এখানে \"where you found it\" clause-টি কোনো Noun-কে modify না করে সরাসরি \"Put\" verb-টির স্থান নির্দেশ করছে। Verb-এর স্থান নির্দেশকারী Subordinate clause হলো Adverbial clause।"
+ },
+ {
+  "cat": "English",
+  "q": "৬৭. She _ the first prize in the national debate competition.",
+  "o": [
+   "bore away",
+   "bore with",
+   "bore up",
+   "bore out"
+  ],
+  "a": 0,
+  "e": "💡 \"Bear away\" একটি Group verb, যার অর্থ পুরস্কার বা প্রতিযোগিতায় জয়লাভ করা। বাক্যের Past tense অনুযায়ী সঠিক রূপ হবে \"bore away\"।"
+ },
+ {
+  "cat": "English",
+  "q": "৬৮. The photographer decided to _ the small portrait for the exhibition.",
+  "o": [
+   "blow up",
+   "blow off",
+   "blow away",
+   "blow out"
+  ],
+  "a": 0,
+  "e": "💡 \"Blow up\" বলতে বিস্ফোরণ ঘটানোর পাশাপাশি কোনো ছবিকে বড় বা বিবর্ধিত করাও বোঝায়। প্রদর্শনীর জন্য ছোট প্রতিকৃতিটি বড় করার অর্থে এখানে \"blow up\" যথাযথ।"
+ },
+ {
+  "cat": "English",
+  "q": "৬৯. What is the synonym of the word \"Fastidious\"?",
+  "o": [
+   "Meticulous",
+   "Generous",
+   "Negligent",
+   "Cheerful"
+  ],
+  "a": 0,
+  "e": "💡 \"Fastidious\" শব্দের অর্থ খুঁতখুঁতে বা সূক্ষ্ম বিষয়ে অত্যন্ত যত্নশীল, যার সঠিক সমার্থক শব্দ হলো \"Meticulous\"।"
+ },
+ {
+  "cat": "English",
+  "q": "৭০. If the rescue team had arrived ten minutes earlier, the stranded hikers _.",
+  "o": [
+   "would be saved",
+   "would have been saved",
+   "had been saved",
+   "will be saved"
+  ],
+  "a": 1,
+  "e": "💡 Third Conditional-এর নিয়ম অনুযায়ী If-যুক্ত অংশে Past Perfect থাকলে মূল অংশে would have + V3 বসে। বাক্যটি passive অর্থে ব্যবহৃত হওয়ায় would have been saved সঠিক।"
+ },
+ {
+  "cat": "English",
+  "q": "৭১. What is the feminine gender of \"Beau\"?",
+  "o": [
+   "Dame",
+   "Maid",
+   "Lass",
+   "Belle"
+  ],
+  "a": 3,
+  "e": "💡 ফরাসি উৎসজাত \"Beau\" (সুদর্শন পুরুষ বা অনুরাগী) শব্দটির সঠিক feminine gender হলো \"Belle\" (সুন্দরী নারী)।"
+ },
+ {
+  "cat": "English",
+  "q": "৭২. Which of the following words is in the plural form?",
+  "o": [
+   "Measles",
+   "Optics",
+   "Criteria",
+   "Billiards"
+  ],
+  "a": 2,
+  "e": "💡 \"Criteria\" শব্দটি \"Criterion\"-এর plural form। অন্যদিকে Billiards, Measles এবং Optics দেখতে plural মনে হলেও এগুলো সর্বদা singular হিসেবে ব্যবহৃত হয়।"
+ },
+ {
+  "cat": "English",
+  "q": "৭৩. In the sentence \"A bird in the hand is worth two in the bush\", the phrase \"in the hand\" functions as a/an _.",
+  "o": [
+   "Verbal phrase",
+   "Adverbial phrase",
+   "Adjective phrase",
+   "Noun phrase"
+  ],
+  "a": 2,
+  "e": "💡 এখানে \"in the hand\" অংশটি \"bird\" noun-টিকে বিশেষিত (modify) করছে। কোনো phrase যখন noun-কে modify করে, তখন তা Adjective phrase হিসেবে কাজ করে।"
+ },
+ {
+  "cat": "English",
+  "q": "৭৪. Although the news of the failure was devastating, she tried to _ for the sake of her family.",
+  "o": [
+   "bear out",
+   "bear away",
+   "bear on",
+   "bear up"
+  ],
+  "a": 3,
+  "e": "💡 \"Bear up\" অর্থ কঠিন বা শোকাবহ পরিস্থিতিতে ভেঙে না পড়ে মনোবল ধরে রাখা। অন্যগুলো যেমন bear out অর্থ সমর্থন করা, bear on অর্থ প্রাসঙ্গিক হওয়া এবং bear away অর্থ জয়লাভ করা।"
+ },
+ {
+  "cat": "English",
+  "q": "৭৫. Whenever I run into my childhood friend, he politely _ my parents before leaving.",
+  "o": [
+   "asks for",
+   "attends on",
+   "asks after",
+   "accounts for"
+  ],
+  "a": 2,
+  "e": "💡 \"Ask after\" অর্থ কারো স্বাস্থ্য বা কুশলাদি সম্পর্কে খোঁজখবর নেওয়া। বাক্যের অর্থ অনুযায়ী বন্ধু বাবা-মায়ের খোঁজ নিচ্ছে বোঝাতে \"asks after\" সঠিক।"
+ },
+ {
+  "cat": "English",
+  "q": "৭৬. What does the idiom \"to take someone to task\" mean?",
+  "o": [
+   "To assign someone a difficult duty",
+   "To praise someone for hard work",
+   "To reprimand someone for a fault",
+   "To dismiss someone from a job"
+  ],
+  "a": 2,
+  "e": "💡 \"To take someone to task\" বাগধারাটির অর্থ হলো কোনো ভুল বা দোষের জন্য কাউকে তিরস্কার বা ভর্ৎসনা করা।"
+ },
+ {
+  "cat": "English",
+  "q": "৭৭. What does the expression \"a Pyrrhic victory\" mean?",
+  "o": [
+   "A decisive triumph over a strong rival",
+   "A victory gained at an excessive cost",
+   "An unexpected win achieved without effort",
+   "A temporary success followed by defeat"
+  ],
+  "a": 1,
+  "e": "💡 \"A Pyrrhic victory\" বলতে এমন এক বিজয়কে বোঝায় যা অর্জন করতে গিয়ে বিজয়ী পক্ষকে চরম ও অপূরণীয় ক্ষতির সম্মুখীন হতে হয়।"
+ },
+ {
+  "cat": "English",
+  "q": "৭৮. What is the antonym of the word \"Benevolent\"?",
+  "o": [
+   "Cowardly",
+   "Ignorant",
+   "Arrogant",
+   "Malicious"
+  ],
+  "a": 3,
+  "e": "💡 \"Benevolent\" অর্থ দয়ালু বা পরোপকারী, যার সঠিক বিপরীত শব্দ হলো \"Malicious\" (বিদ্বেষপরায়ণ বা অনিষ্টকারী)।"
+ },
+ {
+  "cat": "English",
+  "q": "৭৯. But for the pilot's quick thinking yesterday, the aircraft into the sea.",
+  "o": [
+   "will have crashed",
+   "had crashed",
+   "would crash",
+   "would have crashed"
+  ],
+  "a": 3,
+  "e": "💡 অতীতে কোনো ঘটনা না ঘটলে কী হতো তা বোঝাতে \"But for + noun phrase\" এর পরবর্তী clause-এ \"would have + V3\" ব্যবহৃত হয়।"
+ },
+ {
+  "cat": "English",
+  "q": "৮০. The older the manuscript gets, it becomes for historians to decipher.",
+  "o": [
+   "more difficult",
+   "much more difficult",
+   "the most difficult",
+   "the more difficult"
+  ],
+  "a": 3,
+  "e": "💡 সমানুপাতিক বৃদ্ধি বা হ্রাস বোঝাতে \"The + comparative degree ..., the + comparative degree ...\" গঠনটি ব্যবহৃত হয়।"
+ },
+ {
+  "cat": "English",
+  "q": "৮১. What is the masculine gender of the noun \"Belle\"?",
+  "o": [
+   "Beau",
+   "Baron",
+   "Duke",
+   "Earl"
+  ],
+  "a": 0,
+  "e": "💡 ফরাসি উদ্ভূত \"Belle\" (সুন্দরী নারী) শব্দটির পুংলিঙ্গ হলো \"Beau\" (সুদর্শন পুরুষ বা প্রণয়ী)।"
+ },
+ {
+  "cat": "English",
+  "q": "৮২. What is the plural form of the noun \"Alumna\"?",
+  "o": [
+   "Alumnas",
+   "Alumnae",
+   "Alumni",
+   "Alumnus"
+  ],
+  "a": 1,
+  "e": "💡 লাতিন উদ্ভূত স্ত্রীবাচক একবচন \"Alumna\" শব্দটির বহুবচন হলো \"Alumnae\", যেখানে \"Alumni\" হলো \"Alumnus\" এর বহুবচন।"
+ },
+ {
+  "cat": "English",
+  "q": "৮৩. In the sentence \"The library has a collection rich in rare manuscripts\", the phrase \"rich in rare manuscripts\" is a/an .",
+  "o": [
+   "Adverbial phrase",
+   "Noun phrase",
+   "Adjective phrase",
+   "Prepositional phrase"
+  ],
+  "a": 2,
+  "e": "💡 \"rich in rare manuscripts\" অংশটি \"collection\" নামক noun-টিকে বিশেষায়িত করছে এবং এর মূল শব্দ \"rich\" একটি adjective; তাই এটি adjective phrase।"
+ },
+ {
+  "cat": "English",
+  "q": "৮৪. Choose the word that is most nearly opposite in meaning to \"Laconic\".",
+  "o": [
+   "Reticent",
+   "Cryptic",
+   "Concise",
+   "Verbose"
+  ],
+  "a": 3,
+  "e": "💡 \"Laconic\" অর্থ সংক্ষিপ্ত বা স্বল্পভাষী, আর এর বিপরীত শব্দ হলো \"Verbose\" যার অর্থ বাগাড়ম্বরপূর্ণ বা অতিরিক্ত শব্দবহুল।"
+ },
+ {
+  "cat": "English",
+  "q": "৮৫. What does the idiom \"a white elephant\" mean?",
+  "o": [
+   "A symbol of peace and harmony",
+   "A rare and valuable treasure",
+   "An unexpected stroke of luck",
+   "A costly but useless possession"
+  ],
+  "a": 3,
+  "e": "💡 \"A white elephant\" বাগধারাটি এমন কোনো বস্তু বা প্রকল্পকে বোঝায় যা রক্ষণাবেক্ষণ করা অত্যন্ত ব্যয়বহুল কিন্তু কার্যত কোনো কাজে আসে না।"
+ },
+ {
+  "cat": "English",
+  "q": "৮৬. What is the meaning of the idiom \"swan song\"?",
+  "o": [
+   "A bitter quarrel among close friends",
+   "A joyful celebration of victory",
+   "A false promise made in desperation",
+   "A final performance before retirement"
+  ],
+  "a": 3,
+  "e": "💡 \"Swan song\" বলতে কোনো শিল্পী, লেখক বা কর্মীর অবসর গ্রহণ বা মৃত্যুর আগের শেষ কর্ম বা পরিবেশনাকে বোঝায়।"
+ },
+ {
+  "cat": "English",
+  "q": "৮৭. Please me for a few more minutes while I locate the official documents.",
+  "o": [
+   "bear out",
+   "bear with",
+   "bear down",
+   "bear up"
+  ],
+  "a": 1,
+  "e": "💡 \"Bear with\" অর্থ কারো প্রতি ধৈর্য ধরা বা সহ্য করা, যা প্রদত্ত বাক্যের অর্থের সাথে যথাযথভাবে সামঞ্জস্যপূর্ণ।"
+ },
+ {
+  "cat": "English",
+  "q": "৮৮. The talented debater the coveted trophy at the international championship.",
+  "o": [
+   "bore away",
+   "bore out",
+   "bore with",
+   "bore up"
+  ],
+  "a": 0,
+  "e": "💡 \"Bear away\" (অতীত রূপ \"bore away\") অর্থ কোনো প্রতিযোগিতায় পুরস্কার বা জয় লাভ করা।"
+ },
+ {
+  "cat": "English",
+  "q": "৮৯. Provided that the weather _ favorable tomorrow, the outdoor ceremony will proceed as planned.",
+  "o": [
+   "had remained",
+   "will remain",
+   "remains",
+   "remained"
+  ],
+  "a": 2,
+  "e": "💡 \"Provided that\" যুক্ত শর্তাধীন বাক্যের main clause-এ future tense থাকলে subordinate clause-এ present indefinite tense বসে। তাই \"remains\" সঠিক।"
+ },
+ {
+  "cat": "English",
+  "q": "৯০. Of the two candidates interviewed yesterday, Farhana is undeniably _.",
+  "o": [
+   "most competent",
+   "the more competent",
+   "more competent",
+   "the most competent"
+  ],
+  "a": 1,
+  "e": "💡 দুটি ব্যক্তি বা বস্তুর মধ্যে তুলনা বোঝাতে \"of the two\" থাকলে comparative degree-এর পূর্বে অবশ্যই \"the\" বসে। তাই \"the more competent\" সঠিক।"
+ },
+ {
+  "cat": "English",
+  "q": "৯১. What is the masculine gender of 'Vixen'?",
+  "o": [
+   "Hare",
+   "Wolf",
+   "Deer",
+   "Fox"
+  ],
+  "a": 3,
+  "e": "💡 \"Vixen\" হলো স্ত্রীবাচক শব্দ, যার অর্থ খেকশিয়ালী। এর পুংলিঙ্গ হলো \"Fox\" (খেকশিয়াল)।"
+ },
+ {
+  "cat": "English",
+  "q": "৯২. What is the plural form of the noun 'Oasis'?",
+  "o": [
+   "Oases",
+   "Oasies",
+   "Oasises",
+   "Oasis"
+  ],
+  "a": 0,
+  "e": "💡 \"-is\" দিয়ে শেষ হওয়া গ্রিক উৎসের singular noun-এর শেষে \"-is\" পরিবর্তন করে \"-es\" যুক্ত করলে plural হয়। তাই \"Oasis\"-এর plural হলো \"Oases\"।"
+ },
+ {
+  "cat": "English",
+  "q": "৯৩. In the sentence 'She responded in a polite manner', the expression 'in a polite manner' is a/an _.",
+  "o": [
+   "Adjective phrase",
+   "Noun phrase",
+   "Verb phrase",
+   "Adverbial phrase"
+  ],
+  "a": 3,
+  "e": "💡 \"in a polite manner\" শব্দগুচ্ছটি \"responded\" verb-টি কীভাবে সম্পন্ন হয়েছে তা নির্দেশ করে modify করছে। তাই এটি একটি Adverbial phrase।"
+ },
+ {
+  "cat": "English",
+  "q": "৯৪. In the sentence 'The decision to postpone the match was unanimous', the expression 'to postpone the match' functions as a/an _.",
+  "o": [
+   "Prepositional phrase",
+   "Adjective phrase",
+   "Adverbial phrase",
+   "Noun phrase"
+  ],
+  "a": 1,
+  "e": "💡 \"to postpone the match\" infinitive phrase-টি \"decision\" noun-টির পরে বসে সেটিকে বিশেষায়িত বা modify করছে। Noun-কে modify করায় এটি Adjective phrase।"
+ },
+ {
+  "cat": "English",
+  "q": "৯৫. In the sentence 'Success depends on how consistently you work', the clause 'how consistently you work' is a/an _.",
+  "o": [
+   "Noun clause",
+   "Adverbial clause",
+   "Principal clause",
+   "Adjective clause"
+  ],
+  "a": 0,
+  "e": "💡 এখানে \"how consistently you work\" clause-টি \"on\" preposition-এর object হিসেবে বসেছে। Preposition-এর object হিসেবে ব্যবহৃত হওয়ায় এটি একটি Noun clause।"
+ },
+ {
+  "cat": "English",
+  "q": "৯৬. In the sentence 'You may stay wherever you feel comfortable', the clause 'wherever you feel comfortable' is a/an _.",
+  "o": [
+   "Coordinate clause",
+   "Adverbial clause",
+   "Adjective clause",
+   "Noun clause"
+  ],
+  "a": 1,
+  "e": "💡 পূর্ববর্তী কোনো antecedent ছাড়াই \"wherever you feel comfortable\" clause-টি \"stay\" verb-এর স্থান নির্দেশ করছে। তাই এটি Adverbial clause of place।"
+ },
+ {
+  "cat": "English",
+  "q": "৯৭. What does the idiom 'at sixes and sevens' mean?",
+  "o": [
+   "In great excitement",
+   "In strict discipline",
+   "In complete harmony",
+   "In a state of confusion"
+  ],
+  "a": 3,
+  "e": "💡 \"At sixes and sevens\" একটি প্রচলিত idiom, যার অর্থ বিশৃঙ্খল বা হতবুদ্ধিকর অবস্থা (in a state of confusion)।"
+ },
+ {
+  "cat": "English",
+  "q": "৯৮. I am afraid you will have to _ the noise until the renovation work finishes.",
+  "o": [
+   "bear off",
+   "bear out",
+   "bear away",
+   "bear with"
+  ],
+  "a": 3,
+  "e": "💡 \"Bear with\" group verb-টির অর্থ ধৈর্য ধরে সহ্য করা। বাক্যের অর্থানুযায়ী সংস্কার কাজ শেষ না হওয়া পর্যন্ত শব্দ সহ্য করার কথা বলা হয়েছে।"
+ },
+ {
+  "cat": "English",
+  "q": "৯৯. What is the feminine gender of the noun \"Gander\"?",
+  "o": [
+   "Duck",
+   "Goose",
+   "Ewe",
+   "Mare"
+  ],
+  "a": 1,
+  "e": "💡 \"Gander\" (পুরুষ হাঁস) শব্দের Feminine gender হলো \"Goose\" (হংসী); অন্যদিকে Duck, Mare ও Ewe যথাক্রমে Drake, Stallion ও Ram-এর Feminine রূপ।"
+ },
+ {
+  "cat": "English",
+  "q": "১০০. If Rashed had caught the earlier train, he _ the opening speech right now.",
+  "o": [
+   "would have delivered",
+   "would be delivering",
+   "had been delivering",
+   "will be delivering"
+  ],
+  "a": 1,
+  "e": "💡 অতীতের কোনো অবাস্তব শর্তের (Past unreal condition) ফলাফল বর্তমানে (\"right now\") চলমান বোঝালে Mixed conditional অনুযায়ী Result clause-এ would be + verb-ing ব্যবহৃত হয়।"
+ }
+]
